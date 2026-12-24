@@ -1,12 +1,40 @@
-// All sound is synthesised: traffic hum, birds, crickets, rain, engine and steps. No music.
-let A,m,N={};export let on=true;
+// Sound: recorded voices, cups and streets, three songs of our own, and a few synthesised sounds. Files in snd/ load after the first tap, when a place needs them.
+const SEG={cup:[[0.0,0.5],[0.62,0.26],[1.0,0.23],[1.35,0.72],[2.19,0.33],[2.64,0.4]],spoon:[[3.16,0.51],[3.79,0.2],[4.11,1.61],[5.84,0.3],[6.26,0.24]],plate:[[6.62,0.79],[7.53,0.77],[8.42,0.64],[9.18,0.25],[9.55,1.21],[10.88,0.24]],stool:[[11.24,1.09],[12.45,1.31],[13.88,0.78],[14.78,0.76]],wok:[[15.66,1.69],[17.47,2.5],[20.09,2.61]],pour:[[22.82,1.83],[24.77,2.61]],coin:[[27.5,0.72],[28.34,0.27]],till:[[28.73,0.23]],bike:[[29.08,4.34],[33.54,4.97]],talk:[[38.63,2.144],[40.894,1.748],[42.762,2.762],[45.644,2.878],[52.654,3.21],[62.211,3.514],[65.845,2.976]],call:[[50.679,1.855],[55.983,2.181],[58.284,1.68]],koel:[[68.941,5.45],[74.511,5.45]],gecko:[[80.081,1.17]]};
+let A,m,N={},H={on:true,mus:true};try{Object.assign(H,JSON.parse(localStorage.getItem('ipoh-snd')))}catch{}
+export let on=H.on,music=H.mus;const keep=()=>{try{localStorage.setItem('ipoh-snd',JSON.stringify({on,mus:music}))}catch{}},rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const noise=()=>{const b=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*7}const s=A.createBufferSource();s.buffer=b;s.loop=true;return s};
 const lay=(k,f,q,t='lowpass')=>{const s=noise(),g=A.createGain(),b=A.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b).connect(g).connect(m);s.start();N[k]=g};
-export function start(){if(A)return A.resume();try{A=new(window.AudioContext||window.webkitAudioContext)();m=A.createGain();m.gain.value=.7;m.connect(A.destination);lay('city',240,.4);lay('rain',3800,.3,'bandpass');const o=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter();o.type='sawtooth';f.frequency.value=320;g.gain.value=0;o.connect(f).connect(g).connect(m);o.start();N.eng=g;N.eo=o}catch{A=null}}
-export function mute(v){on=!v;if(m)m.gain.value=v?0:.7}
+const pan=v=>{const p=A.createStereoPanner?.();if(!p)return A.createGain();p.pan.value=Math.max(-1,Math.min(1,v));return p};
+export function start(){if(!A)try{A=new(window.AudioContext||window.webkitAudioContext)();m=A.createGain();m.gain.value=on?.7:0;const c=A.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=6;m.connect(c).connect(A.destination);N.out=c;lay('city',240,.4);lay('rain',3800,.3,'bandpass');const o=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter();o.type='sawtooth';f.frequency.value=320;g.gain.value=0;o.connect(f).connect(g).connect(m);o.start();N.eng=g;N.eo=o;
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){song?.pause();A.suspend()}else if(on){A.resume();if(playing&&music)song.play().catch(()=>{})}});radio()}catch{A=null;return}
+  if(on&&!document.hidden)A.resume()?.catch?.(()=>{})}
+export function mute(v){on=!v;keep();if(m)m.gain.setTargetAtTime(v?0:.7,A.currentTime,.03);if(v)song?.pause();else{start();if(playing&&music)song?.play().catch(()=>{})}}
+// ---------- recordings: decoded at 24 kHz, half the memory ----------
+const B={};function need(k){if(!(k in B)){B[k]=null;fetch(`snd/${k}.m4a`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(d=>new Promise((y,n)=>new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000).decodeAudioData(d,y,n))).then(b=>{B[k]=b}).catch(e=>console.warn('snd',k,e))}return B[k]}
+// one sound out of the big file; p = left to right, d = metres away
+export function hit(g,v=.3,p=0,d=2){if(!A||!on||A.state!='running')return;const b=need('fx'),L=SEG[g];if(!b||!L)return;const L2=L.length>1?L.filter(x=>x!=hit[g]):L,[t,l]=hit[g]=pick(L2),s=A.createBufferSource(),q=A.createGain(),f=A.createBiquadFilter();s.buffer=b;s.playbackRate.value=/talk|call|koel/.test(g)?rnd(.97,1.03):rnd(.9,1.12);q.gain.value=v*rnd(.7,1.1)/(1+d*.22);f.frequency.value=Math.max(1400,11000-d*900);s.connect(f).connect(q);const w=pan(p);q.connect(w).connect(m);s.start(0,t,l);return{s,w,q,l,end:()=>q.gain.setTargetAtTime(0,A.currentTime,.06)}}
+// a bed that never ends: the file holds half a second of its other end on both sides, so the loop point has no click
+function bed(k,v,tc=.9){const b=v>0?need(k):B[k],n='bed'+k;if(b&&!N[n]){const g=N[n]=A.createGain();g.gain.value=0;g.connect(m);for(const i of k=='kopi'?[0,1]:[0]){const s=A.createBufferSource(),p=pan(k=='kopi'?i*1.3-.65:0),a=.25,L=Math.round(b.duration-1);s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+L;s.connect(p).connect(g);s.start(0,a+(i*.47+Math.random()*.3)*L)}}N[n]?.gain.setTargetAtTime(v,A.currentTime,tc)}
+// ---------- the radio: one streamed player; in a food shop it is the small speaker over the counter ----------
+let song,playing='',last='',nextT=0;
+function radio(){song=new Audio();song.preload='none';const s=A.createMediaElementSource(song),d=N.dry=A.createGain(),r=N.wet=A.createGain(),h=A.createBiquadFilter(),l=A.createBiquadFilter(),p=N.rp=pan(0);d.gain.value=r.gain.value=0;h.type='highpass';h.frequency.value=380;l.frequency.value=3400;s.connect(d).connect(m);s.connect(h).connect(l).connect(r).connect(p).connect(m);song.onended=()=>{playing='';nextT=performance.now()+rnd(25,70)*1e3};song.onerror=()=>{playing='';nextT=performance.now()+3e5};if(on&&music)play('title')}
+function play(k){playing=last=k;song.src=`snd/${k}.m4a`;song.play().catch(()=>{playing='';nextT=performance.now()+4e3})}
+export function setMusic(v){music=v;keep();if(!A)return start();if(!v)song.pause();else if(on){if(playing)song.play().catch(()=>{});else play(last=='title'?'morning':'title')}}
 export function tone(f,d=.5,v=.1,ty='triangle',at=0){if(!A||!on)return;const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+at;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(m);o.start(t);o.stop(t+d+.05)}
 export const ui=()=>tone(660,.12,.05),good=()=>[523,659,784].forEach((f,i)=>tone(f,.5,.08,'triangle',i*.09)),bad=()=>[294,233].forEach((f,i)=>tone(f,.4,.08,'triangle',i*.12)),step=r=>tone(70+Math.random()*30,.07,r?.09:.05,'sine');
-let nb=0;
-export function update(t,s){if(!A)return;const k=A.currentTime,set=(n,v)=>N[n]&&N[n].gain.setTargetAtTime(v,k,.4);set('city',s.indoor?.03:.10*(1-s.night*.55));set('rain',s.rain*(s.indoor?.05:.22));N.eng.gain.setTargetAtTime(s.car?.035+Math.abs(s.v)*.0015:0,k,.08);N.eo.frequency.setTargetAtTime(38+Math.abs(s.v||0)*(5.2-Math.min(3,Math.floor(Math.abs(s.v||0)/9))*1.1),k,.06);
-  if(t>nb){nb=t+(s.night>.5?4:7)+Math.random()*9;if(!s.indoor&&s.rain<.2)s.night>.5?[0,.07,.14].forEach(a=>tone(4300,.05,.005,'sine',a)):[0,.12,.2].forEach(a=>tone(2300+Math.random()*1400,.09,.006,'sine',a))}
-}
+// town sounds that now have a real recording or a bed; true = no beep needed
+export const spot=id=>id=='koel'?(hit('koel',.16,rnd(-.9,.9),4),true):/cups|order_call|fan|mynas|mamak/.test(id);
+const T={cup:3,spoon:3.5,plate:5,stool:9,wok:6,pour:11,coin:16,till:30,call:9,talk:13},due={};let nb=0,bike=9;
+// s: indoor, night, rain, car, v, calm, room (js/interior.js), o (player), yaw, hr, talk
+export function update(t,s){if(!A||!on||A.state!='running')return;const k=A.currentTime,set=(n,v,c=.4)=>N[n]&&N[n].gain.setTargetAtTime(v,k,c),R=s.room,food=!!R&&/^(cafe|restaurant|coffee|bar)$/.test(R.kind),hush=s.talk?.55:1,h=s.hr??12;
+  set('city',s.indoor?.03:.10*(1-s.night*.55));set('rain',s.rain*(s.indoor?.05:.22));set('eng',s.car?.035+Math.abs(s.v)*.0015:0,.08);N.eo.frequency.setTargetAtTime(38+Math.abs(s.v||0)*(5.2-Math.min(3,Math.floor(Math.abs(s.v||0)/9))*1.1),k,.06);
+  set('dry',!music?0:(food?0:s.car?.26:s.indoor?.2:.3)*(s.talk?.45:1),.5);set('wet',music&&food?.34*(s.talk?.4:1):0,.5);
+  if(music&&!playing&&performance.now()>nextT&&!document.hidden){const w=s.calm&&!s.talk?'title':h>=17.5||h<5?'market':h<12?'morning':pick(['morning','market','title']);play(w==last?pick(['title','morning','market'].filter(x=>x!=last)):w)}
+  // the room: more people, more talk and more cups; late in the day it thins out
+  const P=food?(R.people||[]).filter(p=>p.root?.visible!==false):[],n=P.length,late=h>20.5||h<6.3?.45:h>14.5&&h<17?.75:1,full=Math.min(1,.25+n*.1)*late;bed('kopi',food?.85*full*hush:0);bed('night',!s.indoor&&s.night>.35?.3*s.night*(s.car?.4:1)*(1-s.rain*.7):0,1.5);
+  const at=(x,z)=>{const dx=x-(s.o?.x||0),dz=z-(s.o?.z||0),d=Math.hypot(dx,dz)||1;return[(dx*Math.cos(s.yaw||0)-dz*Math.sin(s.yaw||0))/d*.85,d]};
+  if(food){const c=at(0,-(R.D||8)/2+1);if(N.rp.pan)N.rp.pan.setTargetAtTime(c[0]*.7,k,.2);
+    for(const g in T){due[g]??=t+rnd(.2,T[g]);if(t<due[g])continue;due[g]=t+rnd(.35,1.7)*T[g]/Math.max(.3,full);if((g=='talk'||g=='call')&&(s.talk||n<2))continue;const q=/wok|pour|till|coin|call/.test(g)||!n?c:(({x,z})=>at(x,z))(pick(P).root.position);hit(g,(g=='talk'||g=='call'?.42:g=='wok'?.2:g=='stool'?.22:.27)*hush,q[0],q[1])}}
+  if(!s.indoor){need('fx');if(t>nb){if(nb)s.night>.5?hit('gecko',.12,rnd(-.8,.8),3):s.rain<.2&&(h<9.5||h>16.5)&&hit('koel',.14,rnd(-.9,.9),5);nb=t+rnd(18,48)}
+    if(t>bike&&!s.calm){bike=t+rnd(14,40)*(1+s.night);const x=Math.random()<.5?1:-1,e=hit('bike',s.car?.1:.2,x,3);if(e?.w.pan)e.w.pan.linearRampToValueAtTime(-x,k+e.l)}}else if(t>4)need('fx')}
+window.__snd=()=>({A,N,B,m,song,playing,state:A?.state}); // for tests

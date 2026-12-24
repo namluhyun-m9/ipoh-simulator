@@ -13,6 +13,7 @@ There is nothing to build. Start any small web server in this folder:
 Then open http://localhost:8000 in a current Chrome, Edge, Firefox or Safari.
 
 - `?gl` at the end of the address forces WebGL2.
+- `?lite=1` shows the phone version, `?lite=0` the full one.
 - `?q=0`, `?q=1`, `?q=2` choose low, medium or high quality.
 
 ## What is where
@@ -22,6 +23,8 @@ Then open http://localhost:8000 in a current Chrome, Edge, Firefox or Safari.
 | `js/` | the game (`main.js` starts it) |
 | `data/` | map of Ipoh, made from OpenStreetMap |
 | `tex/`, `people/`, `fonts/` | pictures, people and the typeface |
+| `tex_s/` | the same pictures at half size, for phones |
+| `snd/` | music and sounds |
 | `lib/r188/` | three.js |
 
 Sources and licences: `licences.txt`.

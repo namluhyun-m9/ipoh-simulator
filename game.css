@@ -52,9 +52,4 @@ h1,h2{font-weight:300;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:
 .card.left>.row:last-child{position:sticky;bottom:calc(-1*clamp(18px,3vw,30px));background:#2a2738;padding:12px 0;margin-bottom:-12px;z-index:1}
 /* 3D maps (js/map3d.js) */
 #mini{background:#14111f}
-.m3d #hud{visibility:hidden}.m3d #panel{background:none;padding:0;overflow:hidden;display:block}.m3d #panel .card{position:absolute;left:20px;top:20px;width:320px;max-height:calc(100dvh - 40px);z-index:2;gap:12px;padding:18px 20px}.m3d .card h2{font-size:26px}.m3d .card p{font-size:15px;line-height:1.4}.m3d .card .pick{gap:6px}.m3d .card .pick button{font-size:14px;padding:4px 9px;min-height:32px}
-#m3{position:fixed;inset:0;touch-action:none;cursor:grab;outline-offset:-3px}#m3:active{cursor:grabbing}#m3:focus{outline:none}#m3:focus-visible{outline:1px solid rgba(255,250,242,.5)}.m3l{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.m3l span{position:absolute;left:0;top:0;white-space:nowrap;opacity:0;transition:opacity .25s;font:400 15px/1 var(--ui);letter-spacing:.02em;color:#fffaf2;text-shadow:0 0 2px #1a1724,0 0 3px #1a1724,0 0 4px #1a1724,0 0 9px #1a1724}.m3l span.on{opacity:1}
-.m3l .m3-s{font-size:14px;margin:-9px 0 0;translate:-50% 0;letter-spacing:.03em;background:rgba(36,32,48,.74);border-radius:6px;padding:2px 6px;text-shadow:none}.m3l .m3-a{font-size:19px;font-weight:500;letter-spacing:.10em;color:#ffc393;translate:-50% -100%}.m3l .m3-l,.m3l .m3-p{translate:-50% calc(-100% - 2px);background:rgba(42,39,56,.86);border:1px solid rgba(255,250,242,.28);border-radius:8px;padding:5px 9px;text-shadow:none}.m3l .m3-p{color:#ffc393;border-color:rgba(255,178,122,.55)}.m3l .m3-l::after,.m3l .m3-p::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:var(--h,0);background:linear-gradient(#fffaf2,rgba(255,250,242,.2))}
-.m3l .m3-f{font-size:13px;translate:-50% -100%;color:#ffd9bd}.m3l .m3-f.w{color:#fffaf2}
-@media(max-width:760px){.m3d #panel .card{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:38dvh;padding:14px}.m3d .card h2{font-size:22px}.m3d .card>p{display:none}}
+#mini{pointer-events:auto;cursor:pointer}

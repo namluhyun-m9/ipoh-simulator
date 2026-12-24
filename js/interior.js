@@ -183,6 +183,9 @@ const WALLS={cafe:[0xd3e6d2,0xecdcb0,0xc6dfdd],restaurant:[0xe6d5b0,0xdce0d2,0xe
 const SIZE={factory:1.7,workshop:1.3,lobby:1.3,shop:1.1,worship:1.6,classroom:1,home:.8,studio:.85,farm:1.1};
 const HIGH={cafe:4.3,restaurant:3.9,factory:5.4,worship:5.8,workshop:4.8,home:3.3,lobby:4,studio:3.7,farm:4,classroom:3.5,shop:3.5,gym:3.8,bank:3.6,coffee:3.6,bar:3.5};
 const OPEN={cafe:1,restaurant:1,workshop:1,farm:1};
+// colours and goods of a room before it is built, for the shopfront outside (0 coffee shop, 1 sundries, 2 hardware, 3 cloth, 4 crockery, 5 medicine)
+const FCOL={fkopi:0xaa9986,ftile:0xd2cfc7,fterr:0xbaae9f,fwood:0x8a5f40,fcement:0x84827d,fvinyl:0xc4cac8,fsoil:0x8a6a48},SHOWS={cafe:0,restaurant:0,coffee:0,bar:0,grocery:1,shop:1,fruit:1,bakery:1,biscuit:1,tea:1,hardware:2,workshop:2,electric:2,phones:2,sports:2,clothes:3,fabric:3,shoes:3,carpets:3,pharmacy:5,clinic:5,salon:5};
+export function roomLook(kind,seed){const skin=SHOP[kind]||{},k=FLOORS[kind]?kind:'shop',rgb=c=>[(c>>16)/255,(c>>8&255)/255,(c&255)/255];return{ty:SHOWS[kind]??4,wall:rgb(skin.w||(WALLS[k]||[0xe5e2d8,0xdce3e6,0xe9dfcc])[floor(hash(seed*77.7+3,3*3.1)*3)]),floor:rgb(FCOL[skin.f||FLOORS[k]]||0xd2cfc7),kopi:k=='cafe'}}
 export function makeInterior(kind,name,seed,scale=1){
   const room=SHOP[kind]?kind:'grocery',skin=SHOP[kind]||{};if(!FLOORS[kind])kind='shop';const floorK=skin.f||FLOORS[kind];rec=[];M=new T.Matrix4();RY=0;
   const S=new T.Scene();S.background=new T.Color(0x0d0f12);const rnd=i=>hash(seed*77.7+i,i*3.1),big=SIZE[kind]||1;

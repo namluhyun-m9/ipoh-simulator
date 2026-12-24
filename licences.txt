@@ -182,3 +182,41 @@ Streets, buildings and places: © OpenStreetMap contributors, Open Database Lice
 Further building outlines: Overture Maps Foundation, https://overturemaps.org, with building footprints by Microsoft and Google.
 Hills: Terrain Tiles by Mapzen on AWS.
 Shop names come from open map data and imply no endorsement.
+
+=== Sound and music (snd/) ===
+Songs (title, morning, market): own compositions made for this game, played by FluidSynth with the MuseScore_General soundfont by S. Christian Collins (MIT), based on FluidR3 GM by Frank Wen (MIT).
+Murmur of the kopitiam (kopi.m4a): cut and mixed from speech in FLEURS, Google (CC BY 4.0, https://huggingface.co/datasets/google/fleurs), Cantonese and Malay parts, cut into short pieces, shuffled and layered; plus room recordings listed below.
+Voices close by (fx.m4a): made with the speech model Kokoro-82M v1.1-zh by hexgrad (Apache 2.0). Stock voices of the model, reading our own lines.
+Koel and gecko: own synthesis.
+Recordings from Freesound, taken from the FSD50K data set (Fonseca et al., CC BY 4.0, https://zenodo.org/records/4060432). All were cut, filtered and mixed:
+Indoor adult murmur, medium group.wav by SpliceSound, https://freesound.org/s/260122/, CC0
+Indoor adult murmur, large group.wav by SpliceSound, https://freesound.org/s/260123/, CC0
+R05_0435.mp3 by Omar Alvarado, https://freesound.org/s/199658/, CC BY 3.0
+Tea Cup Clank.wav by RossBell, https://freesound.org/s/389432/, CC0
+Ding 2 by Adam_N, https://freesound.org/s/325254/, CC0
+Cups tinkling by Moggi, https://freesound.org/s/233586/, CC BY 3.0
+Cup on Table by dersuperanton, https://freesound.org/s/435557/, CC BY 3.0
+put_down_a_plate.wav by 14FPanskaKremenakova_Marie, https://freesound.org/s/418523/, CC0
+spoon tinkle1.flac by clammyhands, https://freesound.org/s/20098/, CC BY 3.0
+cuchara y tasa shoot.wav by Splushionsindasky, https://freesound.org/s/395745/, CC0
+spoon cup 1.flac by clammyhands, https://freesound.org/s/20093/, CC BY 3.0
+put_down_a_fork.wav by 14FPanskaKremenakova_Marie, https://freesound.org/s/418520/, CC0
+Plates 3 by Aiwha, https://freesound.org/s/417448/, CC BY 3.0
+Plates 2 by Aiwha, https://freesound.org/s/417449/, CC BY 3.0
+Plates 1 by Aiwha, https://freesound.org/s/417450/, CC BY 3.0
+plates on the sink by nikviolinist97, https://freesound.org/s/394911/, CC0
+displacement_a_plate.wav by 14FPanskaKremenakova_Marie, https://freesound.org/s/418513/, CC0
+Cutlery-019.wav by kretopi, https://freesound.org/s/406438/, CC0
+chaise_glisse1.wav by MaxDemianAGL, https://freesound.org/s/120178/, CC BY 3.0
+chaise_glisse11.wav by MaxDemianAGL, https://freesound.org/s/120180/, CC BY 3.0
+Wok 1.wav by trydcast, https://freesound.org/s/169075/, CC BY 3.0
+Stirring Food.flac by qubodup, https://freesound.org/s/189626/, CC0
+Stir fry 07.wav by LG, https://freesound.org/s/77923/, CC BY 3.0
+agua en vaso.wav by davilcol, https://freesound.org/s/404086/, CC0
+Pouring Water.m4a by eeriedescence, https://freesound.org/s/419738/, CC0
+coins dropped on wood by ssierra1202, https://freesound.org/s/391951/, CC0
+Natural Metal Coin Sound 3.wav by shnur_, https://freesound.org/s/400113/, CC0
+Kitchen drawer opening by giddster, https://freesound.org/s/414467/, CC0
+scooter_pass-by_speed up3.wav by buddhabeats, https://freesound.org/s/168479/, CC BY 3.0
+scooter_pass-by4.wav by buddhabeats, https://freesound.org/s/168480/, CC BY 3.0
+20070408.vineyard.night.wav by dobroide, https://freesound.org/s/33794/, CC BY 3.0

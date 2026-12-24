@@ -130,7 +130,7 @@ export function makeSky(scene,renderer){
     R.setClearColor(0,0);R.setRenderTarget(city.lamps);R.render(ls,top);R.setRenderTarget(rt);R.setClearColor(cc,ca);R.toneMapping=tm}
 
   const c1=new T.Color(),c2=new T.Color(),S=u.sun.value,l=new T.Vector3(),lq=new T.Vector3(9,0,0),X=new T.Vector3(),Y=new T.Vector3(),P=new T.Vector3(),look={exposure:1,contrast:1,sat:1,warm:0,bloom:.1,vig:.3,night:0,gold:0,rain:0};let frame=0,own=null,ownAz=0;
-  const sky={st,sun,hemi,u,look,city,haze,
+  const sky={rain,st,sun,hemi,u,look,city,haze,
     // hook for another sky photo (equirect, linear light). sunDirection = where its sun is. null goes back to the built-in skies
     setSkyImage(texture,sunDirection){own=texture;envAt=null;envWait=0;if(texture){texture.wrapS=T.RepeatWrapping;ownAz=sunDirection?Math.atan2(sunDirection.z,sunDirection.x):0}},
     setQuality(q){if(q===quality)return;quality=q;setShadows()},
