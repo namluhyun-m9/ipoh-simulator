@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ipoh Simulator</title>
+<meta name="claude:search" content="Ipoh Simulator is a 3D open-world life game set on the real street map of Ipoh, Malaysia. You answer seven small Ipoh situations, the game gives you a job and a life that fit, and your choices branch a story about a family kopitiam. Walk, drive, enter buildings, work, eat and explore. In the spirit of open-world city games and life sims.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="fonts/redhat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css">
+<script type="importmap">{"imports":{"three":"./lib/r188/three.webgpu.js","three/webgpu":"./lib/r188/three.webgpu.js","three/tsl":"./lib/r188/three.tsl.js","three/addons/":"./lib/r188/addons/"}}</script></head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas><div id="fade"></div>
+<output id="fps" hidden></output>
+<div id="hud" hidden>
+  <div id="goal"><i id="way" role="img" aria-label="Direction"><canvas width="120" height="120" aria-hidden="true"></canvas></i><div><b id="goalch"></b><p id="goaltx" aria-live="polite"></p><span id="goald"></span></div></div>
+  <div id="purse"><b id="money" role="img"></b><span id="time" role="img"></span><span id="date"></span></div>
+  <div id="corner"><canvas id="mini" width="340" height="340" role="img" aria-label="Small map. It turns with you."></canvas><div id="spot"><b id="street"></b><span id="area"></span><div id="needs"></div></div></div>
+  <div id="mark" hidden><canvas width="72" height="84" aria-hidden="true"></canvas><b></b></div>
+  <div id="comp" aria-hidden="true"></div>
+  <div id="place" aria-hidden="true"></div><div id="heard" aria-live="off"></div>
+  <div id="tip" role="status" hidden></div><div id="low"><div id="prompt"></div></div><div id="speed" hidden></div>
+  <nav id="bar" aria-label="Game menu"><button id="bhelp">What now? <kbd>H</kbd></button><button id="bmap">Map <kbd>M</kbd></button><button id="bphone">Phone <kbd>P</kbd></button></nav>
+</div>
+<div id="toast" aria-live="polite"></div>
+<div id="talk" hidden><div><h3 id="who"></h3><p id="line"></p><div id="choices" role="group" aria-label="Your answer"></div><button id="next">Continue <kbd>Space</kbd></button></div></div>
+<div id="sit" hidden></div>
+<div id="cap" aria-live="polite" hidden></div><button id="skip" hidden>Skip <kbd>Esc</kbd></button>
+<div id="panel" hidden></div>
+<div id="touch" hidden><div id="stick"><i></i></div><div id="tb"><button data-k="KeyE">Use</button><button data-k="KeyF">Car</button><button data-k="ShiftLeft">Run</button></div></div>
+<section id="start"><h1>Ipoh<br>Simulator</h1><p class="tag">You left. The hills didn’t. Come home for a while.</p><p id="load">Laying out the streets…</p><div id="lb" role="progressbar" aria-label="Loading the city" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><div id="sbtn" hidden><button id="new" class="go">Come home</button><button id="cont" hidden>Continue</button></div><small>Streets and buildings: © OpenStreetMap contributors and Overture Maps Foundation. The story, its people and its workplaces are fictional.</small></section>
+<script type="module" src="js/main.js"></script>
+</body></html>

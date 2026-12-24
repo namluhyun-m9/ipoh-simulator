@@ -1,1 +1,27 @@
-# ipoh-simulator
+# Ipoh Simulator
+
+A 3D life game set in Ipoh, Malaysia. Seven questions decide who you are; Ipoh gives you a job, a room and a story. Walk or drive through the city, go into shops, kopitiams and the mall, work and talk to people.
+
+Made with three.js. It draws with WebGPU and falls back to WebGL2 where WebGPU is missing.
+
+## Play it on your computer
+
+There is nothing to build. Start any small web server in this folder:
+
+    python3 -m http.server 8000
+
+Then open http://localhost:8000 in a current Chrome, Edge, Firefox or Safari.
+
+- `?gl` at the end of the address forces WebGL2.
+- `?q=0`, `?q=1`, `?q=2` choose low, medium or high quality.
+
+## What is where
+
+| Folder | Content |
+|---|---|
+| `js/` | the game (`main.js` starts it) |
+| `data/` | map of Ipoh, made from OpenStreetMap |
+| `tex/`, `people/`, `fonts/` | pictures, people and the typeface |
+| `lib/r188/` | three.js |
+
+Sources and licences: `licences.txt`.
