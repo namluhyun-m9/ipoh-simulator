@@ -65,10 +65,14 @@ export function makePost(R,scene,camera){
   function chain(cine){const D=sp.getTextureNode('depth');litN??=rtt(lit(sp.getTextureNode(),D,root.userData.sky?.city));const z=sp.getViewZNode(),src=cine?dof(litN,z,U.foc,U.far,U.amt):litN,b=bloom(src,U.bl,.6,1.1);if(q<2)b.setResolutionScale(.25);
     const g=rtt(grade(src,b),null,null,{type:T.UnsignedByteType}),p=new T.RenderPipeline(R,lens(fxaa(g),g));p.outputColorTransform=false;old.push(p,b,g);if(cine)old.push(src);return p}
   function build(){for(const o of old)o.dispose();old=[];litN=play=film=null;if(!q)return;sp=pass(P.scene,camera,{samples:q>1?4:0});aoN=ao(sp.getTextureNode('depth'),null,camera);aoN.resolutionScale=.5;aoN.samples.value=q>1?18:9;aoN.thickness.value=2.5;old.push(sp,aoN);play=chain(false)}
-  const P={scene,camera,u:U,setSize(){}, // targets follow the renderer's size by themselves
+  let away=null;const P={scene,camera,u:U,aoIn:[.75,1.3],setSize(){}, // targets follow the renderer's size by themselves
     setQuality(n){n=Math.max(0,Math.min(2,n|0));if(n!==q){q=n;build()}root.userData.sky?.setQuality?.(n)},
     get quality(){return q},
     // Builds the shaders of something new in small slices between frames, before it is shown. Resolves when it can be drawn without a pause.
+    // the same for things of another scene: they are really drawn, into the target of the scene pass (or rt), by a camera that looks away. l = children of that scene, all others stay out
+    warm(sc,l,rt){if(!rt&&(!q||!sp))return;const K=sc.children.filter(o=>!o.isLight),was=K.map(o=>o.visible),cull=[];for(const o of K)o.visible=false;for(const o of l){o.visible=true;o.traverse(m=>{if(m.isMesh&&m.frustumCulled){m.frustumCulled=false;cull.push(m)}})}
+      if(!away){away=new T.PerspectiveCamera(40,1,.1,1);away.position.set(0,-900,0);away.rotation.x=-1.5;away.updateMatrixWorld()}away.layers.set(rt?1:0);const a=R.getRenderTarget(),b=R.getMRT(),h=sc.onBeforeRender,d=R._callDepth;sc.onBeforeRender=()=>{};
+      try{R.setRenderTarget(rt||sp.renderTarget);R.setMRT(rt?null:sp._mrt);if(!rt)R._callDepth=1;R.render(sc,away)}finally{R._callDepth=d;R.setRenderTarget(a);R.setMRT(b);sc.onBeforeRender=h;K.forEach((o,i)=>o.visible=was[i]);for(const m of cull)m.frustumCulled=true}},
     prepare(o){const cull=[],vis=o.visible;o.visible=true;o.traverse(m=>{if(m.isMesh&&m.frustumCulled){m.frustumCulled=false;cull.push(m)}});const rt=R.getRenderTarget(),mr=R.getMRT();let p;
       try{if(q&&sp){R.setRenderTarget(sp.renderTarget);R.setMRT(sp._mrt)}p=R.compileAsync(o,camera,root)}catch(e){p=Promise.resolve()}finally{R.setRenderTarget(rt);R.setMRT(mr);o.visible=vis;for(const m of cull)m.frustumCulled=true}return p.catch(e=>console.warn('prepare',e.message))},cine(on){cineOn=!!on},focus(d){foc=Math.max(.4,d)},
     // Builds the shaders of the opening view without freezing the page; p(0..1) reports progress. Shaders do not depend on
@@ -84,6 +88,6 @@ export function makePost(R,scene,camera){
       U.expo.value=k.exposure*(1-.5*Math.sqrt(k.gold)*f*f); // the eye closes a little when facing a low sun
       for(const n of['contrast','sat','warm','night','gold'])U[n].value=k[n];if(inside)U.night.value=U.gold.value=0;U.wet.value=inside?0:sky?.st.wet||0;U.rain.value=k.rain;U.time.value=time;U.vig.value=k.vig+.12*ck;U.bars.value=bars;U.grain.value=.014+.010*k.night;U.asp.value=W/H;U.bl.value=k.bloom*.8;U.sharp.value=.55;U.zn.value=cam2.near*cam2.far;U.zd.value=cam2.far-cam2.near;U.zf.value=cam2.far;
       if(sky){U.hz.value.copy(sky.u.hzA.value).lerp(sky.u.hzS.value,.3);U.zen.value.copy(sky.u.zen.value)}U.air.value=inside||!sky?.city?.lit.value?0:.0007+.0008*k.rain+.0002*U.wet.value;
-      aoN.radius.value=inside?.5:1.3;aoN.scale.value=inside?1:1.35;U.foc.value=fk;U.far.value=Math.max(.8,fk*fk*.45);U.amt.value=ck*2.2*H/720;
+      aoN.radius.value=inside?P.aoIn[0]:1.3;aoN.scale.value=inside?P.aoIn[1]:1.35;U.foc.value=fk;U.far.value=Math.max(.8,fk*fk*.45);U.amt.value=ck*2.2*H/720;
       if(ck)(film??=chain(true)).render();else play.render()}};
   return P}

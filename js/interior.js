@@ -8,6 +8,7 @@ import {hash} from './world.js';
 import {makePerson,animate,CAST_LIST} from './people.js';
 import {makeCar} from './vehicles.js';import {WARES} from './content.js';
 export {roomOf as KIND} from './rooms.js';
+export const kit=f=>{rec=[];M=new T.Matrix4();RY=0;f({la,tu,ball,kopiPot,bentwood,CREAM});const l=flush(rec);rec=[];return l};
 const PI=Math.PI,{sin,cos,min,max,floor,abs,sqrt}=Math;
 
 // ---------- textures (tex/inside, drawn by our own script) ----------

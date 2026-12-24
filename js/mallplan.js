@@ -26,28 +26,28 @@ export const FLOORS=[
   {out:[[210.5,0,'lift'],[210.5,17,'x'],[236,17,'x'],[236,0,'x']],holes:[]},
   {out:[[206,34,'E5'],[240,34,'P5'],[240,3,'x'],[214.5,3,'x'],[214.5,0,'x'],[210.5,0,'lift'],[210.5,3,'x'],[206,3,'x']],holes:[rect(218,232.9,19.5,23.3)]}];
 export const NVOID=VOIDS.length;
-// Parkson on G, 1 and 2 and Harvey Norman on 3 fill the north end: one hall with a wide middle way
+// Teratai on G, 1 and 2 and Istana Rumah on 3 fill the north end: one hall with a wide middle way
 export const HALL={n0:3,n1:63.8,w0:5.4,w1:68.6,a0:35,a1:46,void:rect(26.4,35.4,38.6,42.4)};
 // escalators: foot, heading, floors, how far; every pair has an up and a down side
 const E=[],pair=(k0,k1,p,q,run,name)=>{const d=[(q[0]-p[0]),(q[1]-p[1])],l=hypot(...d);d[0]/=l;d[1]/=l;const dx=-d[1],dz=-d[0];for(const s of[0,1])E.push({k0,k1,x:X(p[0+1]),z:Z(p[0]),dx,dz,side:s?.95:-.95,run,up:s?1:-1,name})};
 const pr=(k0,k1,a,b,run,name)=>pair(k0,k1,a,b,run,name);
 for(const k of[1,2,3]){pr(k,k+1,bank(4.6,1.9),bank(13.6,1.9),9,'south court');pr(k,k+1,[109.4,46],[118.4,46],9,'round court')}
-for(const k of[1,2])pr(k,k+1,[35.4,40.5],[26.4,40.5],9,'Parkson');
+for(const k of[1,2])pr(k,k+1,[35.4,40.5],[26.4,40.5],9,'Teratai');
 pr(0,1,[65.3,56.3],[74.1,56.3],8.8,'basement');pr(4,6,[218,21.4],[232.9,21.4],14.9,'cinema');
 export const ESC=E.map(e=>({...e,x:e.x+(-e.dz)*-e.side,z:e.z+e.dx*-e.side}));
 export const LIFTS=[{id:'round court',ks:[0,1,2,3,4],x:X(54),z:Z(100.2),ry:-PI/2},{id:'main entrance',ks:[1,2,3,4,5,6],x:X(2.9),z:Z(210.5),ry:0}];
 // lots whose place the JSON gives only in words, and lots set by hand to fit: side, from, to, depth
 const SPOT={B01A:['N',30.2,53.8,44],B01B:['W3',51,63.4,14],'B1':['W',110,122,12],
- G19C:['E',N(228.1),235.8],G19D:['S',48,53.8,12],G20:['S',40.2,47.8],G21:['S',32.2,40],G22:['S',21,32],G23:['S',10.2,20.8],'G24 & G25':['S',-10.2,10],G26B:['C',-10.2,-.3,6.4],G26C:['C',6.3,13.9,11],'G27 & G28':['C',14.1,22.3,11],G26A:['L',211,219,8.6],G30A:['D',2.5,7.5,4],G29:['D',7.9,14.5,6.3],
+ G19C:['E',N(228.1),235.8],G19D:['S',48,53.8,12],G20:['S',40.2,47.8],G21:['S',32.2,40],G22:['S',21,32],G23:['S',10.2,20.8],'G24 & G25':['S',-10.2,10,10.4],G26B:['C',-10.2,-.3,6.4],G26C:['C',6.3,13.9,11],'G27 & G28':['C',14.1,22.3,11],G26A:['L',211,219,8.6],G30A:['D',2.5,7.5,4],G29:['D',7.9,14.5,6.3],
  'F20 & F21':['E',219.3,235.8],'F22 & F53A':['S',31.8,41.2],'F23 & F53B':['S',23.5,31.6],'F24 & F53C':['S',15.3,23.3],F25:['W2',223.2,235.8,26],F26:['W2',214.7,223,13],'F27 & F28':['W2',195.2,206.8,11],F29:['W2',187.7,195],
  S02A:['E',70.6,73.8],S02B:['E',73.8,77.1],S20:['E',218.6,235.8],S21:['S',39.2,53.8],'S22 (S22A on plan)':['S',15.2,39],'S22F, S23 & S24':['W2',214.7,235.8,26],S25:['W2',201,206.8,8],S26:['W2',194,200.8],
  'T12 & T13':['E',201.9,235.8],T06:['E',105.5,112.6],T15A:['S',41.9,47.6],T15:['S',32.9,41.7],T16:['S',24.5,32.7],T17:['S',15.2,24.3],T18:['W2',224.2,235.8,26],T19:['W2',214.7,224,24],'T20 - T22':['W',186,203.3,24],T23:['W',161.9,185.6,28],T24A:['W',157.4,161.7,9],T24B:['W',152.9,157.2,9],T23A:['W',95,152.7,34],R01:['E5',207,239.5,30],
  // shops on the August 2026 list whose lot is not known: put on a free lot of the right floor and half. A guess.
- 'Playzu Pinball':['E',105.5,112.6],'Klinik Terry Lee':['W2',179.9,187.4],Infinix:['E',109.7,112.4],'TNT Select Store':['W2',137.4,146],'Funtasi Land':['W2',146.2,161.4],'Face Wash Cat':['W2',187.7,193.8]};
+ 'Pinball Kinta':['E',105.5,112.6],'Klinik Seri Kinta':['W2',179.9,187.4],'Tanpa Had':['E',109.7,112.4],'Pilihan Outlet':['W2',137.4,146],'Funtasi Kinta':['W2',146.2,161.4],'Kucing Face Wash':['W2',187.7,193.8]};
 const DEEP={1:{W:n=>n<106?9:n<150?18:n<190?14:26},2:{W:n=>n<81?11:n<106?14:n<112?10:28,W2:()=>15},3:{W:n=>n<106?12:n<113?10:26,W2:()=>15},4:{W:()=>11}};
 // kiosks: middle n, middle w, size along n, size along w
 const KIOSK={KG01:[78,46.2,4.4,3],KG02:[87.6,46.2,4,3],KG03:[101,46.2,3.4,2.8],KG04:[107.3,41.6,2.2,2.4],ATM:[107.4,50,1,2.6],KG05:[151.8,45.3,4.6,3],KG06:[231,13,3.2,4],KF02:[94.5,46,2.6,4.2],KF03:[143.8,45.3,2.3,5],KS01:[73,46,8,3.4],KS02:[94.5,46,2.6,4.2],KS03:[143.8,45.3,2.3,5],KS04:[223,22.5,3,2.6],KS05:[228.6,22.5,3,2.6],KT03:[94.5,46,2.4,3.8],KT04:[227.4,26.2,3,2.4],KB01:[70,42,3,2.6],
- 'SK Jewellery':[161,45.3,4.4,3],'Travel For All':[69.6,46.2,2.6,2.8],'Kenangan Coffee':[196.4,45.3,3,3.4],Coway:[66.8,46,2,3.4],'Rest N Go massage chairs':[190.4,45.3,1.8,6]};
+ 'Berlian Jewellery':[161,45.3,4.4,3],'Jalan Jalan Travel':[69.6,46.2,2.6,2.8],'Memori Coffee':[196.4,45.3,3,3.4],'Titis Water':[66.8,46,2,3.4],'Rehat massage chairs':[190.4,45.3,1.8,6]};
 const clip=(a,b)=>[a+.12,b-.12];
 export function plan(J){const units=[],kiosks=[],rest=[];let seed=1;
   const add=(f,u,side,a,b,d)=>{const e={f,n:u.n,kind:u.kind,lot:u.lot,sure:u.sure,size:u.size,side,a,b,seed:((seed++*.6180339)%1),open:u.open};
@@ -59,7 +59,7 @@ export function plan(J){const units=[],kiosks=[],rest=[];let seed=1;
     e.d=Math.max(3.4,e.d);units.push(e);return e};
   const kio=(f,u,k)=>{const[n,w,ln,lw]=k,o={f,n:u.n,kind:u.kind,lot:u.lot,sure:u.sure,x:X(w),z:Z(n),l:ln,w:lw,seed:(seed++*.6180339)%1,kiosk:1};kiosks.push(o)};
   for(const F of J.floors){const f=IX[F.id];if(f===undefined)continue;for(const u of F.units){const lot=(u.lot||'').trim(),m=u.front_m||{},key=SPOT[lot]?lot:u.n,sp=SPOT[key];
-    if(/^Parkson|^Harvey Norman|Magic Game/.test(u.n)||lot=='G44'||lot=='P4'){if(!/Magic/.test(u.n))rest.push({...u,f});else rest.push({...u,f,skip:1});continue}
+    if(/^Teratai|^Istana Rumah|Magic Game/.test(u.n)||lot=='G44'||lot=='P4'){if(!/Magic/.test(u.n))rest.push({...u,f});else rest.push({...u,f,skip:1});continue}
     const kk=KIOSK[lot]||KIOSK[u.n]||(/ATM/.test(u.n)&&KIOSK.ATM);if(kk&&!sp){kio(f,/ATM/.test(u.n)?{...u,n:'Cash machines'}:u,kk);continue}
     const nm={...u,n:u.n.replace(/ \(.*$/,'')};
     if(sp){add(f,nm,sp[0],...clip(sp[1],sp[2]),sp[3]);continue}
@@ -71,6 +71,6 @@ export function plan(J){const units=[],kiosks=[],rest=[];let seed=1;
   // the big stores: six departments either side of the middle way
   const DEP={1:['beauty','jewellery','bags','shoes','ladies','watches'],2:['ladies','teens','lingerie','sports','ladies','kids'],3:['men','home','kitchen','kids','men','luggage'],4:['tv','fridge','phones','computers','sofa','beds']};
   for(const e of units)for(const g of units)if(g!==e&&g.f==e.f&&g.side==e.side&&g.a<=e.a&&g.b>e.a-.2&&g.b<e.b)g.b=e.a-.24,g.w=g.b-g.a;
-  for(const f of[1,2,3,4]){const st=rest.find(u=>f<4?/^Parkson/.test(u.n):/^Harvey/.test(u.n));if(!st)continue;const H=HALL,cut=[[5,24.4],[24.8,43.6],[44,63.4]];cut.forEach(([a,b],i)=>{for(const s of[0,1]){const w=s?H.a1:H.a0,d=(s?H.w1-H.a1:H.a0-H.w0)-.1;units.push({f,n:st.n,kind:st.kind,lot:st.lot,sure:st.sure,size:'XL',side:s?'HE':'HW',a,b,x:X(w),z:Z((a+b)/2),ry:s?-PI/2:PI/2,w:b-a,d,seed:(seed++*.618)%1,sect:DEP[f][i*2+s],hall:1,open:1,first:!i&&!s})}})}
+  for(const f of[1,2,3,4]){const st=rest.find(u=>f<4?/^Teratai/.test(u.n):/^Istana/.test(u.n));if(!st)continue;const H=HALL,cut=[[5,24.4],[24.8,43.6],[44,63.4]];cut.forEach(([a,b],i)=>{for(const s of[0,1]){const w=s?H.a1:H.a0,d=(s?H.w1-H.a1:H.a0-H.w0)-.1;units.push({f,n:st.n,kind:st.kind,lot:st.lot,sure:st.sure,size:'XL',side:s?'HE':'HW',a,b,x:X(w),z:Z((a+b)/2),ry:s?-PI/2:PI/2,w:b-a,d,seed:(seed++*.618)%1,sect:DEP[f][i*2+s],hall:1,open:1,first:!i&&!s})}})}
   return{units,kiosks,rest}}
 export{EW,WW,DG,DU,bank,arcE,arcW};

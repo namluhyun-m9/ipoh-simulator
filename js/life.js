@@ -256,7 +256,7 @@ const BUILD={
     const st=S.obj(q=>{q.bar(PALEW,[0,0,-.05],[0,0,.24],.0022,4);for(let j=0;j<3;j++)q.ball(c(0x8a4a1e,.3,0,5),0,0,.12+j*.035,.013,1,.8,1.3,6)}),b=S.person({id:'m_i1',x:-.1,z:1.05,ry:PI+.35,pose:'idle',role:'customer',gaze:t=>once(t,6,0,1,2,3.5,4.5)?[0,1.4,1]:[-.3,1,1],hands:{R:(t,A)=>{const q=once(t,6,0,1,2,3.5,4.5),m=A.mouth;return wield(st,-1,mix3([-.17,1.1,.3],[m[0]-.17,m[1]-.03,m[2]+.1],q),mix3([-.05,1.24,.42],[m[0]+.01,m[1]-.005,m[2]-.005],q),{f:mix3([.4,.4,.8],[.9,.1,.1],q),n:[.4,-.1,-.9],c:.85})}}});b.g.add(st);
     S.person({id:'f_m1',x:-1.05,z:.98,ry:PI-.2,cloth:0x3f6f8a,tud:0xe0c7a8,pose:'look',role:'shopper',who:/shopper/})},
   roti(S,k){
-    k.counter(1.9,.62,.84,STEEL,null);k.box(c(0x2f6fa8,.6),0,.12,.31,1.9,.68,.012).box(STEEL,0,.12,-.05,1.8,.02,.5);k.board('roti',0,.47,.32,1.75,.42,words(['ROTI CANAI · TEH TARIK','TOSAI · ROTI TELUR · MILO'],'#f3efe2','#a01c18','#1d4f7a'));k.on(0,0,0,q=>q.canopy(2,1.1,2.2,0x2f6fa8,0xf2ede0));S.solid(-.4,0,.6);S.solid(.5,0,.6);
+    k.counter(1.9,.62,.84,STEEL,null);k.box(c(0x2f6fa8,.6),0,.12,.31,1.9,.68,.012).box(STEEL,0,.12,-.05,1.8,.02,.5);k.board('roti',0,.47,.32,1.75,.42,words(['ROTI CANAI · TEH TARIK','TOSAI · ROTI TELUR · KOKO'],'#f3efe2','#a01c18','#1d4f7a'));k.on(0,0,0,q=>q.canopy(2,1.1,2.2,0x2f6fa8,0xf2ede0));S.solid(-.4,0,.6);S.solid(.5,0,.6);
     // griddle with two breads on it
     k.on(.5,.02,0,q=>{q.cyl(IRON,0,.84,0,.27,.045,.29,32).cyl(c(0x3a3a3a,.25,.7),0,.885,0,.285,.008,.285,32);for(const[x,z]of[[-.1,.08],[.13,-.08]])q.cyl(c(0xe0b46a,.55,0,5),x,.893,z,.095,.01,.09,18).ball(c(0xb97a34,.5,0,5),x,.9,z,.045,1,.12,.8)});S.fx('smoke',.5,.95,.02,{n:6,size:.16,rise:.6,r:.15});
     for(let i=0;i<7;i++)k.ball(c(0xf0e4c4,.3),-.12+(i%4)*.085,.875,i>3?.2:.12,.04,1,.75,1,10);
