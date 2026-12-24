@@ -4,7 +4,7 @@ import {Kit,mat,T} from './kit.js';
 const PAINT='pink'; // 'pink' = pink and white (photos of about 2009 to 2012), 'white' = white with taupe (later photos)
 const L=-17.1,R=17.1,F=8.75,B=-8.75,CR=6,CX=R-CR,CZ=F-CR,Q=Math.PI/4,D=Math.PI/180; // outline; centre and radius of the round corner
 const G=7.9,E=14.5,A=16.3,S=19.2,W=2.42,U=i=>.35+i*W; // floor of the columns, entablature, attic, eave; bay width and column lines from the corner
-export const info={id:'hsbc',name:'The 1931 Bank Building',cat:'bank',x:466.5,z:-26,ry:1.2822,hide:8,clear:18,label:33,
+export const info={id:'hsbc',name:'HSBC Ipoh (Hongkong and Shanghai Bank Building)',cat:'bank',x:466.5,z:-26,ry:1.2822,hide:8,clear:18,label:33,
   solid:[[(L+CX)/2,0,CX-L,F-B],[(CX+R)/2,(CZ+B)/2,CR,CZ-B],[CX+1.5,CZ+1.5,8.4,4.24,Q],[CX+2.12,CZ+2.12,5,6,Q]],enter:[CX+5.5,CZ+5.5]};
 const mt=()=>{const p=PAINT=='pink';return{w:mat.plaster(0xf4f1ea,.22),p:mat.plaster(p?0xdb9b95:0xa39a9b,.25),j:mat.flat(p?0xaea49d:0xa3a1a0,.95),g:mat.glass(0x26332c,.5),f:mat.flat(0xd9dacd,.6),n:mat.flat(0x1c1e1e,.6),c:mat.flat(0xb7c08a,.9),t:mat.tile(0x51463c),l:mat.lamp(0xffd9a0),h:mat.glass(0x55606a,1),v:mat.glass(0x1f2a28,.9),o:mat.floorTile(0xcfc6b4,0x8a5a4c,0x55524c),s:mat.steel(),k:mat.stone(0xa5a39d)}};
 // the wall line seen from the street, left to right: long front from uL, round corner, short front to uS. [x,z,nx,nz]

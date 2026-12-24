@@ -25,5 +25,12 @@
 <div id="panel" hidden></div>
 <div id="touch" hidden><div id="stick"><i></i></div><div id="tb"><button data-k="KeyE">Use</button><button data-k="KeyF">Car</button><button data-k="ShiftLeft">Run</button></div></div>
 <section id="start"><h1>Ipoh<br>Simulator</h1><p class="tag">You left. The hills didn’t. Come home for a while.</p><p id="load">Laying out the streets…</p><div id="lb" role="progressbar" aria-label="Loading the city" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><div id="sbtn" hidden><button id="new" class="go">Come home</button><button id="cont" hidden>Continue</button></div><small>Streets and buildings: © OpenStreetMap contributors and Overture Maps Foundation. The story, its people and its workplaces are fictional.</small></section>
+<script>
+// tells the player in words when the browser cannot open the game, instead of a bar that never moves
+(function(){var l=document.getElementById('load'),n=0,say=function(t){if(window.__up)return;l.textContent=t;l.hidden=false};
+if(!('noModule' in HTMLScriptElement.prototype)||!(HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap')))say('This browser is too old for the 3D city. Please update Chrome in the Play Store, or open this page in Chrome or Safari.');
+addEventListener('error',function(e){if(n++<1&&(e.message||e.target&&e.target.tagName=='SCRIPT'))say('The game could not start here ('+(e.message||'a file did not arrive')+'). Reload the page. If you opened it inside WhatsApp, Facebook or Instagram, choose “Open in Chrome”.')},true);
+setTimeout(function(){if(!window.__up&&!n){var s=document.createElement('p');s.id='slow';s.textContent='Still building the city. The first time can take a minute or two on a phone.';l.after(s);var i=setInterval(function(){if(window.__up){s.remove();clearInterval(i)}},500)}},25000)})()
+</script>
 <script type="module" src="js/main.js"></script>
 </body></html>

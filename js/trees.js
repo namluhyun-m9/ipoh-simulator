@@ -1,6 +1,6 @@
 // Trees and plants of Ipoh. Geometry and textures are baked in tex/trees/.
 // loadTrees() gives the parts, makeForest() places them and swaps near and far per tree.
-import * as T from 'three';
+import {pic} from './lite.js';import * as T from 'three';
 import{Fn,uniform,attribute,texture,uv,vec2,vec3,vec4,float,bool,select,varying,varyingProperty,referenceAttribute,modelWorldMatrix,cameraWorldMatrix,cameraViewMatrix,cameraPosition,positionGeometry,positionLocal,positionPrevious,positionViewDirection,normalView,normalViewGeometry,diffuseColor,screenCoordinate,interleavedGradientNoise,specularF90}from'three/tsl';
 const DIR='tex/trees/',RANGE={oilpalm:45,grass:32,hedge:45,shrub:45,bougainvillea:50,frangipani:55,banana:55,bougorange:50,bougwhite:50,ixora:45,ipoh:110},R0=80; // metres of full detail
 // shared by every plant material; the range comes from the mesh, so all kinds share a few materials
@@ -37,7 +37,7 @@ function cardMat(o,map,nrm){const m=new LeafMaterial(o),box=attribute('aBox','ve
   const c=texture(map,vUv),n=texture(nrm,vUv).xyz.mul(2).sub(1);m.colorNode=vec4(c.rgb,cover(c.a,vUv));m.normalNode=vX.mul(n.x).add(vY.mul(n.y)).add(vZ.mul(n.z)).normalize();m.maskNode=farMask(varying(fd));m.maskShadowNode=bool(true);return m}
 
 export async function loadTrees(){
-  const tex=async(n,srgb,wrap)=>{const b=await fetch(DIR+n+'.webp').then(r=>r.blob()),t=new T.Texture(await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'}));t.flipY=false;t.anisotropy=wrap?8:4;if(srgb)t.colorSpace=T.SRGBColorSpace;if(wrap)t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t};
+  const tex=async(n,srgb,wrap)=>{const b=await fetch(pic(DIR+n+'.webp')).then(r=>r.blob()),t=new T.Texture(await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'}));t.flipY=false;t.anisotropy=wrap?8:4;if(srgb)t.colorSpace=T.SRGBColorSpace;if(wrap)t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t};
   const[ab,leaf,frond,bark,barkN,stem,far,farN]=await Promise.all([fetch(DIR+'trees.bin').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),tex('leaf',1),tex('frond',1),tex('bark',1,1),tex('bark_n',0,1),tex('stem',1,1),tex('far',1),tex('far_n')]);
   const hl=new DataView(ab).getUint32(0,true),meta=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,4,hl))),base=4+hl;
   const leafO={alphaTest:.42,side:T.DoubleSide,roughness:.7,envMapIntensity:.7},frondM=plantMat({...leafO,roughness:.6},frond,1);

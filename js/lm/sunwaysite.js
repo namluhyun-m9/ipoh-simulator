@@ -1,16 +1,16 @@
-// The new mall as it stood in 2026: a building site on Jalan Tambun. Concrete frame behind green netting, open ground floor, two luffing cranes,
+// Sunway Ipoh Mall as it stood in 2026: a building site on Jalan Tambun. Concrete frame behind green netting, open ground floor, two luffing cranes,
 // dark green hoarding with banners along the road, site gate, huts and material. Outline and heights are estimates from one photo and a map picture.
 // s = metres south along the road from (8927,-3619), v = metres east of the road centre.
 import {Set,C,G,L,cloth,net,thin,line,rng,T} from './setkit.js';
 const X=8958,Z=-3495,ROAD=[[8927.1,-3618.7],[8886.9,-3435.7],[8880.9,-3409.5],[8873.6,-3379.9],[8858.4,-3312.4],[8848,-3269]].map(([x,z])=>[x-X,z-Z]),R0=line(ROAD),D=R0.at(1),TH=Math.atan2(-D[3],D[2]);
 const P=(s,v)=>[ROAD[0][0]+D[2]*s+D[3]*v,ROAD[0][1]+D[3]*s-D[2]*v],HV=9.2,HS=[[4,60],[60,120],[120,180.5],[193,206.5],[221,250],[250,300],[300,352]];
 const segs=HS.map(([a,b])=>{const p=R0.at(a,-HV),q=R0.at(b,-HV);return[(p[0]+q[0])/2,(p[1]+q[1])/2,Math.hypot(q[0]-p[0],q[1]-p[1]),.35,Math.atan2(-(q[1]-p[1]),q[0]-p[0])]});
-export const info={id:'sunwaysite',name:'New Ipoh Mall (building site)',cat:'mall',x:X,z:Z,ry:0,hide:0,clear:300,label:30,
+export const info={id:'sunwaysite',name:'Sunway Ipoh Mall (building site)',cat:'mall',x:X,z:Z,ry:0,hide:0,clear:300,label:30,
   solid:[[...P(100,62),160,80,TH],...segs,[...P(4,34),.35,50,TH],[...P(195.6,13.5),2.6,2.6,TH]],
   clear2:(x,z)=>{const a=x-X-ROAD[0][0],b=z-Z-ROAD[0][1],s=a*D[2]+b*D[3],v=a*D[3]-b*D[2];return s>2&&s<232&&v>8.4&&v<108}};
 const SH=[2048,512],R={mall:[0,0,620,256],bowl:[630,0,1100,256],open:[1740,0,300,256],stop:[0,262,240,240],ppe:[250,262,400,240],truck:[660,262,360,120]};
 function draw(c,W,H){c.fillStyle='#b3131c';c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='middle';const t=(s,x,y,f,k='#fff',w)=>{c.font=f+' Arial, sans-serif';c.fillStyle=k;c.fillText(s,x,y,w)};
-  {const[x,y,w,h]=R.mall;c.fillStyle='#c5161f';c.fillRect(x,y,w,h);t('OPENING SOON',x+w/2,y+44,'bold 30px','#ffd9b0');t('NEW IPOH MALL',x+w/2,y+118,'bold 62px','#fff',560);t('Jalan Tambun, Ipoh, Perak',x+w/2,y+190,'30px')}
+  {const[x,y,w,h]=R.mall;c.fillStyle='#c5161f';c.fillRect(x,y,w,h);t('OPENING SOON',x+w/2,y+44,'bold 30px','#ffd9b0');t('SUNWAY IPOH MALL',x+w/2,y+118,'bold 62px','#fff',560);t('Jalan Tambun, Ipoh, Perak',x+w/2,y+190,'30px')}
   {const[x,y,w,h]=R.bowl;c.fillStyle='#2a1512';c.fillRect(x,y,w,h);for(let i=0;i<26;i++){c.fillStyle=i%2?'#c99258':'#b97f46';c.beginPath();c.moveTo(x+620+i*8,y);c.lineTo(x+628+i*8,y);c.lineTo(x+440+(i+1)*30,y+h);c.lineTo(x+440+i*30,y+h);c.fill()}c.fillStyle='#c5161f';c.beginPath();c.moveTo(x,y);c.lineTo(x+640,y);c.lineTo(x+560,y+h);c.lineTo(x,y+h);c.fill();
     t('36-LANE',x+280,y+84,'italic bold 104px');t('BOWLING CENTRE',x+280,y+186,'italic bold 60px','#ffe08a',500);for(let i=0;i<4;i++){const a=x+790+i*62,b=y+30+(i%2)*14;c.fillStyle='#f6f3ea';c.beginPath();c.ellipse(a,b+18,13,20,0,0,7);c.ellipse(a,b+82,24,50,0,0,7);c.fill();c.fillStyle='#d8262c';c.fillRect(a-12,b+36,24,5)}c.fillStyle='#1b2f6e';c.beginPath();c.arc(x+720,y+178,60,0,7);c.fill();c.fillStyle='#0a1230';for(const[a,b]of[[0,-26],[22,-20],[12,2]]){c.beginPath();c.arc(x+720+a,y+178+b,8,0,7);c.fill()}}
   {const[x,y,w,h]=R.open;c.fillStyle='#c5161f';c.fillRect(x,y,w,h);t('2027',x+w/2,y+120,'bold 110px');t('DIBUKA AKHIR',x+w/2,y+40,'bold 32px')}

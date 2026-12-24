@@ -9,15 +9,15 @@ import {pal,blend} from './facade.js';
 let DB=new Map();const fr=x=>x-Math.floor(x);
 const MAY=new Uint8Array(65536); // quick no for the thousands of buildings without data
 const key=(x,z)=>x*1e6+z; // sum of the west and east edge, and of the north and south edge, in decimetres
-export async function loadReal(){try{const j=await fetch('data/real.json').then(r=>r.ok?r.json():{b:{}});DB=new Map(Object.entries(j.b).map(([k,e])=>{const[x,z]=k.split(',').map(Number);MAY[x*31+z&65535]=1;return[key(x,z),make(e)]}))}catch(e){console.warn('no street data',e.message)}}
+export async function loadReal(plain){try{const j=await fetch('data/real.json').then(r=>r.ok?r.json():{b:{}});DB=new Map(Object.entries(j.b).map(([k,e])=>{const[x,z]=k.split(',').map(Number);MAY[x*31+z&65535]=1;return[key(x,z),make(e,plain)]}))}catch(e){console.warn('no street data',e.message)}}
 // six bits a channel, so the same colour fits in one vertex number and comes out equal near and far
 // The colours were read off photos, which already hold sun and film contrast; the game adds its own, so they go in with less colour (else yellow walls lose all their blue).
 const rgb=v=>{const c=[v>>16&255,v>>8&255,v&255].map(x=>x/255),l=c[0]*.3+c[1]*.59+c[2]*.11;return c.map(x=>Math.round((.04+.96*(l+(x-l)*.78))*63)/63)},pack=c=>c?2+Math.round(c[0]*63)*4096+Math.round(c[1]*63)*64+Math.round(c[2]*63):1;
 const hex=v=>'#'+v.toString(16).padStart(6,'0'),shade=v=>{const c=[v>>16&255,v>>8&255,v&255],d=c[0]*.3+c[1]*.6+c[2]*.1>150;return`rgb(${c.map(x=>d?x*.78|0:x*.4|0)})`};
 const read=(e,R)=>{for(const[k,n]of[['p','per'],['m','mod'],['i','win'],['d','dead'],['o','door'],['y','fin']])if(e[k]!==undefined)R[n]=e[k];for(const[k,n]of[['w','wall'],['t','trim'],['c','shut'],['a','aw']])if(e[k]!==undefined)R[n]=k=='a'&&e.a<0?1:rgb(e[k]);if(R.wall||R.shut||R.trim)R.cc=[pack(R.wall),pack(R.shut),pack(R.trim)];return R};
-// Everything a building needs is worked out once at the start, so that a tile only has to look it up.
-const make=(e)=>{const R=read(e,{st:e.s,roof:e.r}),q={R,e,n:e.n===undefined?undefined:e.n};if(e.f)R.f=e.f;if(e.h)R.h=1;if(e.q!==undefined)R.rc=[pack(rgb(e.q)),1,1];
-  if(e.u)q.u=e.u.map(u=>{const n=u[0];if(u[2]>=0&&n==u[0])(R.sc??={})[n]=u;return[n,u[1]]});
+// Everything a building needs is worked out once at the start, so that a tile only has to look it up. plain turns a chain into its trade word
+const make=(e,plain)=>{const R=read(e,{st:e.s,roof:e.r}),q={R,e,n:e.n===undefined?undefined:plain(e.n)};if(e.f)R.f=e.f;if(e.h)R.h=1;if(e.q!==undefined)R.rc=[pack(rgb(e.q)),1,1];
+  if(e.u)q.u=e.u.map(u=>{const n=plain(u[0]);if(u[2]>=0&&n==u[0])(R.sc??={})[n]=u;return[n,u[1]]});
   if(e.b!==undefined)R.lean=rgb(e.b);R.skip=e.z==1;R.open=e.z==2;R.up=e.v;if(e.g)R.g=()=>e.g.map(g=>({k:g.k,u:g.u||1,n:g.n===undefined?null:q.u[g.n][0],R:read(g,{...R,cc:undefined,g:undefined})}));return q};
 // o: map building {fl,h,n,pl,x0,x1,z0,z1}
 export function applyReal(o){const x=Math.round((o.x0+o.x1)*10),z=Math.round((o.z0+o.z1)*10);if(!MAY[x*31+z&65535])return;const q=DB.get(key(x,z));if(!q)return;const e=q.e;o.R=q.R;

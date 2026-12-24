@@ -1,6 +1,6 @@
 // The camera: ambient occlusion, wet reflections, bloom, depth of field, tone mapping, grade, edges, grain and letterbox.
 // Reads the time of day from scene.userData.sky.look (js/sky.js). Quality 0 draws straight to the screen for phones.
-import * as T from 'three';
+import {LITE,half} from './lite.js';import * as T from 'three';
 import {Fn,If,Loop,Break,texture,select,length,pass,rtt,uniform,uv,screenCoordinate,float,vec2,vec3,vec4,mat3,mix,smoothstep,step,clamp,min,max,abs,pow,exp,log2,dot,cross,normalize,reflect,fract,floor,sin,dFdx,dFdy,getViewPosition,interleavedGradientNoise} from 'three/tsl';
 import {ao} from 'three/addons/tsl/display/GTAONode.js';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
@@ -10,8 +10,8 @@ import * as G from './ground.js';
 
 // WebGPU, or WebGL2 where WebGPU is missing or the address has ?gl. Returns the ready renderer.
 export async function makeRenderer(at=document.body){
-  const canvas=at instanceof HTMLCanvasElement?at:null,R=new T.WebGPURenderer({canvas:canvas||undefined,antialias:false,powerPreference:'high-performance',forceWebGL:new URLSearchParams(location.search).has('gl')});
-  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.setSize(innerWidth,innerHeight,!canvas);if(!canvas)at.append(R.domElement);await R.init();return R}
+  const canvas=at instanceof HTMLCanvasElement?at:null,R=new T.WebGPURenderer({canvas:canvas||undefined,antialias:false,powerPreference:'high-performance',forceWebGL:(Q=>Q.has('gl')||LITE&&!Q.has('gpu'))(new URLSearchParams(location.search))});
+  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.setSize(innerWidth,innerHeight,!canvas);if(!canvas)at.append(R.domElement);await R.init();if(LITE)half(R);return R}
 
 const lum=c=>dot(c,vec3(.299,.587,.114));
 const h2=p=>fract(sin(dot(p,vec2(127.1,311.7))).mul(43758.5453)),ns=Fn(([p])=>{const i=floor(p).toVar(),f0=fract(p),f=f0.mul(f0).mul(float(3).sub(f0.mul(2))).toVar();return mix(mix(h2(i),h2(i.add(vec2(1,0))),f.x),mix(h2(i.add(vec2(0,1))),h2(i.add(vec2(1,1))),f.x),f.y)});

@@ -1,20 +1,20 @@
 // Ipoh Parade as it stands since the 2013-14 rebuild, checked against photos of 2014, 2018 and 2024-26.
 // Local +z = north (Jalan Sultan Abdul Jalil), +x = west (Jalan Teratai 8 and Jalan Sultan Idris Shah).
-// North end: leaning grey metal slabs, slanted grey portal, the Teratai door. This is the BACK entrance.
+// North end: leaning grey metal slabs, slanted grey portal, the Parkson door. This is the BACK entrance.
 // MAIN entrance: under the green glass light wall on the WEST side at the SOUTH end, local x 42.4, z -83.6..-126.1.
 import {Kit,mat,night,T} from './kit.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';import {fb,fb2} from '../noise.js';
 import {cameraPosition,reflect,uv,vec2,vec3,float,color,mix,time,texture,sin,cos,floor,positionWorld,normalWorldGeometry,normalLocal,transformNormalToView,normalize,smoothstep,fwidth,fract,min,max,mod,abs,step} from 'three/tsl';
-// enter: the north (Teratai) door, kept for older code. doors: local points just outside each real door.
-export const info={id:'parade',name:'Ipoh Parade',cat:'mall',x:1867.5,z:122.5,ry:-2.9991,hide:30,clear:60,label:34,solid:[[-5.6,29.4,73.4,193.6],[-2.8,-75.4,67.8,16.4],[1.35,-104.8,75.9,42.6]],enter:[-5.6,130],doors:[{id:'main',x:41.2,z:-105.9},{id:'teratai',x:-8.5,z:127.4}]};
+// enter: the north (Parkson) door, kept for older code. doors: local points just outside each real door.
+export const info={id:'parade',name:'Ipoh Parade',cat:'mall',x:1867.5,z:122.5,ry:-2.9991,hide:30,clear:60,label:34,solid:[[-5.6,29.4,73.4,193.6],[-2.8,-75.4,67.8,16.4],[1.35,-104.8,75.9,42.6]],enter:[-5.6,130],doors:[{id:'main',x:41.2,z:-105.9},{id:'parkson',x:-8.5,z:127.4}]};
 const CX=-5.6,FZ=126.2,H=24.4,HW=22.6; // street wall heights; HW: the west wall under the sign boards
 let C;
 // one picture sheet: letters above, sign boards below. cell = [x,y,w,h] in 1024ths
-const CELL={ipoh:[0,0,1024,250],parade:[0,256,1024,124],teratai:[0,384,1024,124],b0:[0,512,256,224],b1:[256,512,256,224],b2:[512,512,256,224],b3:[768,512,256,224],b4:[0,736,256,224],b5:[256,736,256,224],b6:[512,736,256,224],b7:[768,736,256,224],parking:[0,960,256,64],masuk:[256,960,176,64],taxi:[432,960,128,64],h21:[560,960,112,64],band:[672,960,352,64]};
+const CELL={ipoh:[0,0,1024,250],parade:[0,256,1024,124],parkson:[0,384,1024,124],b0:[0,512,256,224],b1:[256,512,256,224],b2:[512,512,256,224],b3:[768,512,256,224],b4:[0,736,256,224],b5:[256,736,256,224],b6:[512,736,256,224],b7:[768,736,256,224],parking:[0,960,256,64],masuk:[256,960,176,64],taxi:[432,960,128,64],h21:[560,960,112,64],band:[672,960,352,64]};
 function sheet(){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';
   const t=(k,s,f,col,dy=0,bg)=>{const[a,b,w,h]=CELL[k];if(bg){x.fillStyle=bg;x.fillRect(a,b,w,h)}x.fillStyle=col;x.font=f;x.fillText(s,a+w/2,b+h/2+dy,w-(bg?22:14))};
-  t('ipoh','IPOH','800 300px Arial,Helvetica,sans-serif','#3b3a3d',18);t('parade','P A R A D E','800 118px Arial,Helvetica,sans-serif','#3b3a3d',6);t('teratai','TERATAI  睡莲','600 104px "Trebuchet MS",Arial,"Noto Sans CJK SC","Microsoft YaHei",sans-serif','#2e2d30',6);
+  t('ipoh','IPOH','800 300px Arial,Helvetica,sans-serif','#3b3a3d',18);t('parade','P A R A D E','800 118px Arial,Helvetica,sans-serif','#3b3a3d',6);t('parkson','PARKSON  百盛','600 104px "Trebuchet MS",Arial,"Noto Sans CJK SC","Microsoft YaHei",sans-serif','#2e2d30',6);
   // plain names, one neutral colour each; only the board colours follow the photo
-  const B=[['b0','KINTA','SEGAR','#efeee9','#3a3b3d'],['b1','ABANG BAIKI','','#33363d','#ecebe6'],['b2','KINTA','SUPERBOWL','#dfab58','#2c2f3a'],['b3','K BOX','','#97303a','#efeee9'],['b4','LAYAR KINTA','CINEMAS','#efeee9','#3a3b3d'],['b5','HOCK KEE','KOPITIAM','#efeee9','#3a3b3d'],['b6','TERATAI','睡莲','#f4f3ee','#2a292c'],['b7','HARIAN','','#efeee9','#3a3b3d']];
+  const B=[['b0','JAYA','GROCER','#efeee9','#3a3b3d'],['b1','MR D.I.Y.','','#33363d','#ecebe6'],['b2','AMPANG','SUPERBOWL','#dfab58','#2c2f3a'],['b3','K BOX','','#97303a','#efeee9'],['b4','GOLDEN SCREEN','CINEMAS','#efeee9','#3a3b3d'],['b5','HOCK KEE','KOPITIAM','#efeee9','#3a3b3d'],['b6','PARKSON','百盛','#f4f3ee','#2a292c'],['b7','UNIQLO','','#efeee9','#3a3b3d']];
   for(const[k,a,b,g,p]of B){t(k,a,'800 '+(a.length>9?34:62)+'px Arial,Helvetica,sans-serif',p,b?-32:4,g);if(b)t(k,b,'800 48px Arial,Helvetica,"Noto Sans CJK SC","Microsoft YaHei",sans-serif',p,38)}
   t('parking','◄  PARKING  P','700 36px Arial,sans-serif','#fff',2,'#23306e');t('masuk','MASUK','800 50px Arial,sans-serif','#26282b',3,'#e9e8e4');t('taxi','TAXI','800 50px Arial,sans-serif','#1d1d1d',3,'#f0c62f');t('h21','2.1 m','800 40px Arial,sans-serif','#1d1d1d',3,'#f0c62f');t('band','IPOH PARADE','800 46px Arial,Helvetica,sans-serif','#f3f1ea',3,'#3a3e3e');
   const s=new T.CanvasTexture(c);s.colorSpace=T.SRGBColorSpace;s.anisotropy=4;return s}
@@ -152,9 +152,9 @@ export function build(){const {con,panel,frame,led,clear,glass,steel,pave,lamp}=
     // glass canopy, tilted up to the street, with ribs, slats and four rods
     q.at(-2.95,5.25,.35,0,c=>{const w=14.8,d=5.1,t=.19;c.add(clear,new T.BoxGeometry(w,.03,d),0,d/2*t+.16,d/2,0,-t);for(let i=0;i<9;i++){const x=-w/2+.15+i*(w-.3)/8;pb(c,'paint',0x5d6062,x,d/2*t-.02,d/2,.09,.2,d+.1,0,-t);pb(c,'paint',0x5d6062,x,.02,.6,.1,.42,1.2,0,-t)}for(let j=0;j<8;j++)pb(c,'paint',0xc9d8d2,0,(j+.5)*d/8*t+.22,(j+.5)*d/8,w-.3,.02,.2,0,-t-.35);pb(c,'paint',0x74777a,0,d*t+.02,d+.02,w,.16,.09);
       for(const x of[-5,-1.7,1.7,5]){const a=Math.atan2(3.9,3.4);c.add(steel,new T.CylinderGeometry(.035,.035,Math.hypot(3.9,3.4),6),x,2.75,1.75,0,-(Math.PI/2-a))}});
-    // Teratai door: black granite steps, pale frame, glass, lit cove
+    // Parkson door: black granite steps, pale frame, glass, lit cove
     for(let i=0;i<3;i++)E(i%2?0x26272a:0x2e3033,-2.95,i*.13-(i?0:.3),.35-i*.36,13,i?.13:.43,1.9);E(0x33353a,-2.95,.26,-1.9,12.7,.13,2.6);E(0xd9d5cb,-2.95,4.05,-1.6,12.7,.08,2.3);q.box(lamp,-2.95,3.98,-1.1,11.6,.05,.16);
-    E(0xc6c0b6,-2.95,2.95,-2.5,7.4,1.1,.5);for(const s of[-1,1])E(0xc6c0b6,-2.95+s*3.35,.39,-2.5,.7,2.6,.5);sg(q,'teratai',-2.95,3.5,-2.2,5.6,.68,3);
+    E(0xc6c0b6,-2.95,2.95,-2.5,7.4,1.1,.5);for(const s of[-1,1])E(0xc6c0b6,-2.95+s*3.35,.39,-2.5,.7,2.6,.5);sg(q,'parkson',-2.95,3.5,-2.2,5.6,.68,3);
     q.box(clear,-2.95,.39,-2.75,12.7,3.6,.03);for(let i=0;i<=12;i++)E(0x3e4042,-9.25+i*1.05,.39,-2.72,.06,3.6,.1);E(0x3e4042,-2.95,2.55,-2.7,12.7,.07,.1);for(const x of[-4.1,-2.95,-1.8])for(const s of[-.09,.09])q.box(steel,x+s,1.1,-2.6,.03,1,.04);
     q.at(-2.95,.35,-2.4,0,b=>shopIn(b,12.6,6,5.6));for(const s of[-1,1])q.at(-2.95+s*4.6,.35,-1.9,0,b=>doll(b,0,-1.1,BR[s+3],BR[s+6],s*.2));
     // name, thick letters
