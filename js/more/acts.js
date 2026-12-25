@@ -55,7 +55,7 @@ const MOVE=/^(Key[WASD]|Arrow|Space)/;
 const layer={tick(dt){try{body(dt)}catch(e){console.warn('acts',e.stack);cur=null}}};
 function body(dt){const P=a.P;if(!P||!a.S.more)return;if(P!==P0){P0=P;cur=null;now=''}const play=a.mode=='play',R=P.root;
   if(play&&!a.busy){nat.x=R.position.x;nat.y=R.position.y;nat.z=R.position.z}
-  {const c=cur&&!cur.out&&cur,g=c?.place,e=!c?1.5:c.id=='sit'?g.y-nat.y+1.12:c.id=='ground'?.92:/squat|pet/.test(c.id)?1.12:c.id=='climb'?g.y-nat.y+1.5:1.5;P.eye=lerp(P.eye??1.5,e,1-exp(-dt*4))}
+  {const c=cur&&!cur.out&&cur,g=c?.place,e=!c?1.5:c.id=='sit'?g.y-nat.y+1.12:c.id=='ground'?.92:/squat|pet/.test(c.id)?1.12:c.id=='climb'?g.y-nat.y+1.5:1.5;P.eyeY=lerp(P.eyeY??1.5,e,1-exp(-dt*4))}
   crewTick(dt);faces(dt);if(a.car){if(cur)finish();return}
   if(cur){const c=cur,d=c.d;
     if(!play&&c.place&&hypot(P.o.x-c.o1[0],P.o.z-c.o1[1])>.4){cur=null;now='';return}if(!play&&!c.place&&!d.up){finish();return}
