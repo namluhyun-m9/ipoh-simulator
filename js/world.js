@@ -13,7 +13,7 @@ import {paintSign} from './shophouse.js';
 import {loadReal,applyReal,fitReal,realFirst,realCol,look,spread,signNear,signCol,towerOf,canopy} from './real.js';
 import {ordWall,wallCol,accCol,flags} from './ordinary.js';
 import {nightFall,facadeMat,facade,Writer,lodAt,bays,CEIL,loadSurfaces,sideCol,surface,sampleSet,fb,fb2,h1,h2,paint} from './facade.js';
-export {setSurface} from './facade.js';
+export {setSurface} from './facade.js';import {lay,lift,makeGround} from './floor.js';
 const blank=new T.CanvasTexture(document.createElement('canvas'));blank.colorSpace=T.SRGBColorSpace;
 export const U={room:uniform(1),night:uniform(0),wet:uniform(0),time:uniform(0),ground:texture(blank),gc:uniform(new T.Vector3(0,0,4096))};
 export const CLS=['motorway','trunk','primary','secondary','tertiary','unclassified','residential','service','living_street','pedestrian','footway','path','steps','track','cycleway','bridleway','unknown','rail'];
@@ -25,6 +25,9 @@ let D,terr;
 export async function loadTerrain(){terr=await fetch('data/terrain.json').then(r=>r.json());terr.h=Float32Array.from(terr.h)}
 export function H(x,z){const{r,step,n,h}=terr;let a=(x+r)/step,b=(z+r)/step;a=Math.min(n-1.001,Math.max(0,a));b=Math.min(n-1.001,Math.max(0,b));const i=a|0,j=b|0,u=a-i,v=b-j,k=j*n+i;
   return u+v<1?h[k]+(h[k+1]-h[k])*u+(h[k+n]-h[k])*v:h[k+n+1]+(h[k+n]-h[k+n+1])*(1-u)+(h[k+1]-h[k+n+1])*(1-v)}
+
+// height of the drawn surface people, wheels and things stand on: road, pavement, kerb, five-foot way, landmark steps, or the land. y: where the walker stands now (optional)
+export const groundY=makeGround(H);
 
 // ------- materials: TSL nodes, so they run on WebGPU and on the WebGL2 backup -------
 const P=positionWorld,inv=x=>float(1).sub(x),box=(p,a,b,w)=>{const q=smoothstep(a.sub(w),a.add(w),p).mul(vec2(1).sub(smoothstep(b.sub(w),b.add(w),p)));return q.x.mul(q.y)};
@@ -253,11 +256,11 @@ function* buildNear(q){const c=cellOf(q),g=new T.Group(),[ca,cb]=q.split(',').ma
   // cells with one or two houses join a close one that is as empty: each cell costs two draw calls
   const D=[...det.values()],few=d=>d.b.length<5&&d.b.every(b=>b.st);for(let i=0;i<D.length;i++){const a=D[i];if(a.b.length>2||!few(a))continue;let m=78,o=null;for(const e of D)if(e!==a&&few(e)&&e.b.length+a.b.length<6){const w=Math.max(a.x1,e.x1)-Math.min(a.x0,e.x0),h=Math.max(a.z1,e.z1)-Math.min(a.z0,e.z0),t=Math.max(w,h);if(t<m){m=t;o=e}}
     if(o){o.b.push(...a.b);o.x0=Math.min(o.x0,a.x0);o.x1=Math.max(o.x1,a.x1);o.z0=Math.min(o.z0,a.z0);o.z1=Math.max(o.z1,a.z1);o.far=Math.max(o.far,a.far);D.splice(i--,1)}}
-  g.userData.det=D;g.userData.blds=blds;yield;if(B.i.length){const m=new T.Mesh(B.geo(),M.b);m.castShadow=m.receiveShadow=true;g.add(m);g.userData.walls=m;g.add(thrower(share(m.geometry,m.geometry.index.clone()),M.b,5,6))}yield;F.n=0;
+  g.userData.det=D;g.userData.blds=blds;yield;if(B.i.length){const m=new T.Mesh(B.geo(),M.b);m.castShadow=m.receiveShadow=true;g.add(m);g.userData.walls=m;g.add(thrower(share(m.geometry,m.geometry.index.clone()),M.b,5,6))}yield;F.n=0;F.fl=[];F.fm=1e9;
   const js=[],seen=new Set();for(const[r,i0,i1]of c.r)for(let i=i0;i<=i1;i++){const k=vkey(r.p[2*i],r.p[2*i+1]);if(seen.has(k))continue;seen.add(k);const l=graph.get(k);if(l){let ends=0;for(const[o,j]of l)ends+=o.c<8?(j==0||j==o.p.length/2-1?1:2):0;if(ends>2)js.push([r.p[2*i],r.p[2*i+1]])}}
   const R={p:[],n:[],r:[],q:[],i:[]},W={p:[],n:[],r:[],q:[],i:[]};let nx1=6000;for(const[r,a,b]of c.r){ribbon(R,r,a,b,r.w,.10+(17-r.c)*.0035,js,near);if(R.p.length>nx1){nx1=R.p.length+6000;yield}if(r.c<9&&r.c!=0)ribbon(W,r,a,b,r.w+(r.c<5?2.1:r.c<7?1.3:.5),.055,js)}
-  if(W.i.length){const m=new T.Mesh(rgeo(W),M.w);m.receiveShadow=true;m.renderOrder=6;g.add(g.userData.walk=m)}if(R.i.length){const m=new T.Mesh(rgeo(R,1),M.r);m.receiveShadow=true;m.renderOrder=5;g.add(m)}
-  if(F.n){const m=new T.Mesh(F.geo(),M.k);m.receiveShadow=true;g.add(g.userData.kerb=m)}yield;
+  if(W.i.length){const m=new T.Mesh(rgeo(W),M.w);m.receiveShadow=true;m.renderOrder=6;g.add(g.userData.walk=m);yield;m.userData.floor=lay(m.geometry.attributes.position.array,m.geometry.index.array)}if(R.i.length){const m=new T.Mesh(rgeo(R,1),M.r);m.receiveShadow=true;m.renderOrder=5;g.add(m);yield;m.userData.floor=lay(m.geometry.attributes.position.array,m.geometry.index.array)}
+  if(F.n){const fl=F.floors(),m=new T.Mesh(F.geo(),M.k);m.receiveShadow=true;g.add(g.userData.kerb=m);m.userData.floor=lay(m.geometry.attributes.position.array,fl)}yield;
   // occupancy grid for trees
   const G=126,occ=new Uint8Array(G*G),ox=ca*CH,oz=cb*CH,mark=(x,z,r,v)=>{const a=Math.max(0,Math.floor((x-r-ox)/2)),b=Math.min(G-1,Math.ceil((x+r-ox)/2)),d=Math.max(0,Math.floor((z-r-oz)/2)),e=Math.min(G-1,Math.ceil((z+r-oz)/2));for(let j=d;j<=e;j++)for(let i=a;i<=b;i++)occ[j*G+i]=v};
   for(const b of blds){if(b.x1<ox-4||b.x0>ox+CH+4||b.z1<oz-4||b.z0>oz+CH+4)continue;for(let x=b.x0-2;x<=b.x1+2;x+=2)for(let z=b.z0-2;z<=b.z1+2;z+=2)mark(x,z,1,1)}yield;
@@ -278,11 +281,11 @@ export function isWater(x,z){return waterAt(tiles.get(Math.floor(x/TILE)+','+Mat
 export function pip(p,x,z){let c=false;for(let i=0,n=p.length/2,j=n-1;i<n;j=i++){const a=p[2*i],b=p[2*i+1],d=p[2*j],e=p[2*j+1];if(b>z!=e>z&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c}
 function* buildFar(q){const[a,b]=q.split(',').map(Number),B=new Buf();let nx1=4000;for(let i=0;i<2;i++)for(let j=0;j<2;j++){const c=cellOf((2*a+i)+','+(2*b+j));if(c)for(const o of c.b)if(o.A>40){building(B,o,c.r);if(B.i.length>nx1){nx1=B.i.length+4000;yield}}}
   if(!B.i.length)return new T.Group();const m=new T.Mesh(B.geo(),M.b);m.receiveShadow=false;return m}
-const free=o=>{group.remove(o);const f=o.userData.forest;if(f){forest.drop(f);o.remove(f)}o.traverse(m=>{if(m.isInstancedMesh)m.dispose();else m.geometry?.dispose()});o.userData.sign?.dispose();o.userData.tex?.dispose()};
+const free=o=>{group.remove(o);o.traverse(m=>lift(m.userData.floor));const f=o.userData.forest;if(f){forest.drop(f);o.remove(f)}o.traverse(m=>{if(m.isInstancedMesh)m.dispose();else m.geometry?.dispose()});o.userData.sign?.dispose();o.userData.tex?.dispose()};
 export let ready=0;
-function* buildDet(d){const ctx={corner:(b,i,k,n)=>{const m=b.E.length;return k==0&&b.E[(i+1)%m].D>1||k==n-1&&b.E[(i+m-1)%m].D>1},inside:null,lit:[]};F.n=0;for(const b of d.b){if(b.R?.open)continue;const nb=d.g.userData.blds.filter(o=>o!==b&&o.x0<b.x1+1&&o.x1>b.x0-1&&o.z0<b.z1+1&&o.z1>b.z0-1);ctx.inside=(x,z)=>nb.some(o=>(o.top??1e9)>b.top-4&&pip(o.p,x,z));ctx.near=b.st&&b.st<3?d.g.userData.blds.filter(o=>o!==b&&o.x0<b.x1+9&&o.x1>b.x0-9&&o.z0<b.z1+9&&o.z1>b.z0-9):nb;ctx.pip=pip;yield*facade(F,b,ctx)}
+function* buildDet(d){const ctx={corner:(b,i,k,n)=>{const m=b.E.length;return k==0&&b.E[(i+1)%m].D>1||k==n-1&&b.E[(i+m-1)%m].D>1},inside:null,lit:[]};F.n=0;F.fl=[];F.fm=.9;for(const b of d.b){if(b.R?.open)continue;const nb=d.g.userData.blds.filter(o=>o!==b&&o.x0<b.x1+1&&o.x1>b.x0-1&&o.z0<b.z1+1&&o.z1>b.z0-1);ctx.inside=(x,z)=>nb.some(o=>(o.top??1e9)>b.top-4&&pip(o.p,x,z));ctx.near=b.st&&b.st<3?d.g.userData.blds.filter(o=>o!==b&&o.x0<b.x1+9&&o.x1>b.x0-9&&o.z0<b.z1+9&&o.z1>b.z0-9):nb;ctx.pip=pip;yield*facade(F,b,ctx)}
   d.lit=ctx.lit;d.g.userData.lit=d.g.userData.det.flatMap(q=>q.lit||[]);
-  if(!F.n)return new T.Group();const m=new T.Mesh(F.geo(true),M.f);m.receiveShadow=true;m.geometry.computeBoundingSphere();if(d.far==1)m.add(thrower(share(m.geometry,m.geometry.userData.sh),M.f,4));return m}
+  if(!F.n)return new T.Group();const fl=F.floors(),m=new T.Mesh(F.geo(true),M.f);m.userData.floor=lay(m.geometry.attributes.position.array,fl);m.receiveShadow=true;m.geometry.computeBoundingSphere();if(d.far==1)m.add(thrower(share(m.geometry,m.geometry.userData.sh),M.f,4));return m}
 // swaps the painted walls of a cell out of the chunk mesh (index ranges set to zero) or back in
 function lite(d,on){const w=d.g.userData.walls,ix=w.geometry.index;d.sv??=d.b.map(b=>ix.array.slice(b.ir[0],b.ir[1]));d.b.forEach((b,i)=>{if(on)ix.array.set(d.sv[i],b.ir[0]);else ix.array.fill(0,b.ir[0],b.ir[1]);if(b.ir[1]>b.ir[0])ix.addUpdateRange(b.ir[0],b.ir[1]-b.ir[0])});ix.needsUpdate=true}
 let job=null,ground=null;
@@ -295,12 +298,12 @@ export function update(x,z,budget=9){px=x;pz=z;const{R,FR,dr}=Q(),ca=Math.floor(
   // behind a loading screen or a fade (large budget) the landmark models close by are built too, one a call, so they do not stall the walk
   const more=budget>20&&!miss&&!ground&&updateLandmarks({x,z},U.night.value,1)?1:0;
   const t0=performance.now(),want=[];for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){const k=(ca+i)+','+(cb+j);if(!chunks.has(k)&&Math.hypot(i,j)<R+.6)want.push([i*i+j*j,k,0])}for(let i=-FR;i<=FR;i++)for(let j=-FR;j<=FR;j++){const k=(fa+i)+','+(fb+j);if(!far.has(k)&&Math.hypot(i,j)<FR+.5)want.push([6+4*(i*i+j*j),k,1])}
-  let det=0;for(const g of chunks.values())for(const d of g.userData.det||[]){const e=Math.hypot(Math.max(d.x0-x,0,x-d.x1),Math.max(d.z0-z,0,z-d.z1));if(!d.m&&e<dr*d.far){det++;want.push([2.1+e/1000,d,2])}else if(d.m&&e>dr*d.far+30){d.g.remove(d.m);d.m.traverse(o=>o.geometry?.dispose());d.m=null;lite(d,true)}}
+  let det=0;for(const g of chunks.values())for(const d of g.userData.det||[]){const e=Math.hypot(Math.max(d.x0-x,0,x-d.x1),Math.max(d.z0-z,0,z-d.z1));if(!d.m&&e<dr*d.far){det++;want.push([2.1+e/1000,d,2])}else if(d.m&&e>dr*d.far+30){d.g.remove(d.m);lift(d.m.userData.floor);d.m.traverse(o=>o.geometry?.dispose());d.m=null;lite(d,true)}}
   want.sort((a,b)=>a[0]-b[0]);const nMiss=want.filter(w=>!w[2]).length+det;
   // one job at a time, advanced in small steps until the frame budget is used
   while(!miss&&performance.now()-t0<budget){if(!job){const w=want.shift();if(!w)break;job={k:w[1],f:w[2],ms:0,it:w[2]==2?buildDet(w[1]):w[2]?buildFar(w[1]):buildNear(w[1])}}
     const a=performance.now(),r=job.it.next(),dt=performance.now()-a;job.ms+=dt;if(dt>perf.slice)perf.slice=dt;if(!r.done)continue;const{k,f,ms}=job;job=null;
-    if(f==2){if([...chunks.values()].includes(k.g)&&!k.m){k.m=r.value;k.g.add(k.m);lodQ=-1;lite(k,false);perf.det.push(ms)}else r.value.traverse(o=>o.geometry?.dispose())}else{const m=f?far:chunks;if(m.has(k))free(r.value);else{group.add(r.value);m.set(k,r.value);if(!f)perf.near.push(ms)}}
+    if(f==2){if([...chunks.values()].includes(k.g)&&!k.m){k.m=r.value;k.g.add(k.m);lodQ=-1;lite(k,false);perf.det.push(ms)}else{lift(r.value.userData.floor);r.value.traverse(o=>o.geometry?.dispose())}}else{const m=f?far:chunks;if(m.has(k))free(r.value);else{group.add(r.value);m.set(k,r.value);if(!f)perf.near.push(ms)}}
     const i=want.findIndex(w=>w[1]===k);if(i>=0)want.splice(i,1)}
   for(const[k,o]of chunks){const[i,j]=k.split(',').map(Number);if(Math.hypot(i-ca,j-cb)>R+1.7){free(o);chunks.delete(k)}}
   for(const[k,o]of far){const[i,j]=k.split(',').map(Number);if(Math.hypot(i-fa,j-fb)>FR+1.5){free(o);far.delete(k);continue}let all=true;for(let a=0;a<2;a++)for(let b=0;b<2;b++)if(!chunks.has((2*i+a)+','+(2*j+b)))all=false;o.visible=!all}

@@ -3,7 +3,7 @@
 // Hours, days and spoken lines come from culture.js. Everyone here is invented.
 import * as T from 'three';
 import {attribute,uniform,uv,vec2,vec3,vec4,float,mix,smoothstep,step,fract,floor,sin,abs,max,min,color,positionLocal,positionWorld,positionGeometry,normalGeometry,normalLocal,materialColor,sqrt,dot,mx_noise_float,mx_fractal_noise_float,cameraProjectionMatrix,modelViewMatrix,Fn} from 'three/tsl';
-import {Kit,mat} from './lm/kit.js';import {makePerson,animate,holdable,dress,CAST_LIST} from './people.js';import {SCENES,CHAT} from './culture.js';
+import {Kit,mat} from './lm/kit.js';import {makePerson,animate,holdable,dress,CAST_LIST} from './people.js';import {clear} from './feet.js';import {SCENES,CHAT} from './culture.js';
 const{PI,cos,hypot,atan2}=Math,S1=Math.sin,abs1=Math.abs,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k);
 const rnd=(a,b=0)=>{const s=S1(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 export const uNight=uniform(0),uTime=uniform(0); // 0 day .. 1 night; seconds
@@ -69,7 +69,7 @@ class Actor{
   constructor(S,o){this.S=S;this.o=o;this.g=new T.Group();this.g.position.set(o.x||0,(S.ground(o.x||0,o.z||0))+(o.y||0),o.z||0);this.g.rotation.y=o.ry||0;S.group.add(this.g);this.miss={L:0,R:0};this.mouth=[0,1.5,.1];this.g.updateMatrix()}
   // a point of the scene in this person's frame
   see(x,y,z){const d=a1.set(x,y,z).applyMatrix4(m1.copy(this.g.matrix).invert());return[d.x,d.y,d.z]}
-  async load(){const o=this.o,P=this.P=await makePerson({id:o.id,hue:o.hue,cloth:o.cloth,tud:o.tud,seed:Math.abs(Math.sin((o.x||0)*12.9+(o.z||0)*78.2+(o.dress?.top||0)%97)*43758.5)%1});if(o.scale)P.root.scale.multiplyScalar(o.scale);if(o.dress)dress(P,o.dress);P.pose=val(o.pose,0,this)||'idle';this.g.add(P.root);this.info=CAST_LIST.find(q=>q.id==o.id)}
+  async load(){const o=this.o,P=this.P=await makePerson({id:o.id,hue:o.hue,cloth:o.cloth,tud:o.tud,seed:Math.abs(Math.sin((o.x||0)*12.9+(o.z||0)*78.2+(o.dress?.top||0)%97)*43758.5)%1});P.feet=0;/* feet are set below */if(o.scale)P.root.scale.multiplyScalar(o.scale);if(o.dress)dress(P,o.dress);P.pose=val(o.pose,0,this)||'idle';this.g.add(P.root);this.info=CAST_LIST.find(q=>q.id==o.id)}
   update(dt,t){const{P,o}=this,N=P.N,mv=o.move?.(t,this)||{},pose=val(o.pose,t,this)||'idle';if(P.pose!=pose)P.pose=pose;const seat=o.seat;if(seat!==undefined)P.pose='sit';if(P.fade<1)P.fade=Math.max(0,P.fade-dt*2.4);animate(P,dt,0);
     P.root.position.set(mv.x||0,mv.y||0,mv.z||0);P.root.rotation.y=mv.ry||0;const s=P.root.scale.x,hip=P.bones[0],gq=this.g.getWorldQuaternion(q4).clone(),up=this.g.matrixWorld;P.root.updateWorldMatrix(true,true);
     // the clips jump a few centimetres where they loop or change: let the hips glide instead
@@ -81,6 +81,7 @@ class Actor{
     for(const b of['Bip01_Spine','Bip01_Spine1','Bip01_Spine2']){if(lean)bend(N[b],Z_,lean/3);if(turn)bend(N[b],X_,turn/3)}hip.updateWorldMatrix(false,true);
     for(const f of['L','R']){const ft=N[`Bip01_${f}_Foot`],keep=K[f],qb=Qn();if(o.toes)keep.premultiply(Qn().setFromAxisAngle(V().set(1,0,0).applyQuaternion(gq),o.toes));reach(N[`Bip01_${f}_Thigh`],N[`Bip01_${f}_Calf`],ft,F[f].applyMatrix4(up),V().set(f=='L'?.22:-.22,seat!==undefined?.35:.1,1).applyQuaternion(gq),-1,qb);ft.quaternion.copy(qb.invert()).multiply(keep)}
     hip.updateWorldMatrix(false,true);
+    clear(P,this.floor??=(x,z)=>{const g=this.g,k=cos(g.rotation.y),n=Math.sin(g.rotation.y);return this.S.ground(g.position.x+x*k+z*n,g.position.z-x*n+z*k)-g.position.y});hip.updateWorldMatrix(false,true);
     // eyes: head turns to what the person is doing
     const gz=val(o.gaze,t,this);if(gz){const hd=a1.setFromMatrixPosition(N.Bip01_Head.matrixWorld).applyMatrix4(m1.copy(up).invert()),dx=gz[0]-hd.x,dy=gz[1]-hd.y-.08,dz=gz[2]-hd.z,yaw=clamp(atan2(dx,dz)-turn-(mv.ry||0),-1.05,1.05),pit=clamp(atan2(-dy,hypot(dx,dz))-lean*.75,-.6,.65);this.hy=lerp(this.hy??yaw,yaw,Math.min(1,dt*5));this.hp=lerp(this.hp??pit,pit,Math.min(1,dt*5));for(const[b,k]of[['Bip01_Neck',.4],['Bip01_Head',.6]]){bend(N[b],X_,this.hy*k);bend(N[b],Z_,this.hp*k)}N.Bip01_Neck.updateWorldMatrix(false,true)}
     if(N.Bip01_MJaw){const m=a1.setFromMatrixPosition(N.Bip01_MUpperLip?.matrixWorld||N.Bip01_MJaw.matrixWorld).applyMatrix4(m1.copy(up).invert());this.mouth=[m.x,m.y,m.z]}
@@ -458,7 +459,7 @@ for(const[x,z,r,d,s]of GATES)PLACES.push([x+S1(r)*d+cos(r)*s,z+cos(r)*d-S1(r)*s,
 // measured floor area of each scene, people and props up to head height: [x0,x1,z0,z1] in its own frame
 const FOOT={kopitiam:[-2.15,2.4,-1.75,.3],kuetiau:[-1.05,1.35,-.95,1.2],dimsum:[-2.1,2.2,-1.75,0],taufufah:[-.8,1.75,-.8,1.2],satay:[-1.7,1.25,-.75,1.3],roti:[-1.05,1.05,-.95,1.2],market:[-2.55,2.25,-.9,1.3],chess:[-1.75,1,-1.85,1.05],taichi:[-2,3.25,-2.1,1.35],icecream:[-1,.95,-.85,1.25],trishaw:[-.6,.6,-1.45,1],joss:[-1.4,1.4,-1.7,1.35],garland:[-1.05,1.05,-1.25,1.15],bazaar:[-2.55,3.25,-.9,1.25],lion:[-2,2.65,-1.7,1.25],mural:[-2.5,2.4,-.7,2.55],shelter:[-2.2,2.2,-1.85,0],sweep:[-2.2,2.2,-1.85,0],buskers:[-2.5,2.5,-1.25,2.3]};
 // reads the city from js/world.js; pass the module: new Life(scene,worldHooks(W))
-let LM=[];export function worldHooks(W){import('./landmarks.js').then(m=>LM=m.LANDMARKS.flatMap(l=>l.solid.filter(s=>s[2]*s[3]>30)),()=>{});return{H:W.H,road:(x,z,m=60)=>W.roadAt(x,z,m),
+let LM=[];export function worldHooks(W){import('./landmarks.js').then(m=>LM=m.LANDMARKS.flatMap(l=>l.solid.filter(s=>s[2]*s[3]>30)),()=>{});return{H:W.H,G:W.groundY,road:(x,z,m=60)=>W.roadAt(x,z,m),
   // r metres around x,z clear of walls, columns, landmarks and water, and off every carriageway (main roads are asked for apart, as they are wider than the nearest lane)
   free(x,z,r,road=true){const o={x,z};if(W.collide(o,r)||W.isWater?.(x,z))return false;if(road)for(const w of[0,2.5,3.5,5]){const q=W.roadAt(x,z,14,e=>e.c<9&&e.w>w);if(!q)break;if(q.d<q.r.w+.1)return false}return true},
   // on or within r metres of the raised floor of a five-foot way, where only the arcade scenes belong
@@ -507,6 +508,6 @@ export class Life{
     if(this.look&&!keep.has(this.look.i))this.look=null;if(!this.look)for(const[i,[,,kind,q]]of keep)if(!this.on.has(i)){const clear=(X,Z)=>{for(const s of this.on.values())if(hypot(s.x-X,s.z-Z)<(Math.max(...KIND[s.kind].size)+Math.max(...KIND[kind].size))/2+.6)return false;return true};this.look={i,kind,g:this.find(kind,q[0],q[1],q[3],clear)};break}}
   // spends about a millisecond a frame on finding room for the next scene
   seek(p){const L=this.look;if(!L)return;const t=performance.now();for(;;){const r=L.g.next();if(r.done){this.look=null;const at=r.value;if(!at||hypot(at.x-p.x,at.z-p.z)>this.near)this.bad.set(L.i+L.kind,this.t+(at?3:25));else this.add(L.i,L.kind,at);return}if(performance.now()-t>1)return}}
-  async add(i,kind,at){this.busy=true;const e={kind,x:at.x,z:at.z,ok:false};this.on.set(i,e);try{const c=cos(at.ry),s=S1(at.ry),y=this.H(at.x,at.z),sc=await makeScene(kind,i+1,{ground:(x,z)=>this.H(at.x+x*c+z*s,at.z-x*s+z*c)-y});sc.group.position.set(at.x,y+this.lift,at.z);sc.group.rotation.y=at.ry;sc.group.updateMatrixWorld(true);await this.prepare?.(sc.group);if(this.on.get(i)!==e){sc.dispose();return}e.scene=sc;e.solid=sc.solids.map(([x,z,r])=>[at.x+x*c+z*s,at.z-x*s+z*c,r]);this.scene.add(sc.group);e.ok=true}catch(q){console.warn('life '+kind,q.message);this.on.delete(i);this.bad.set(i+kind,this.t+60)}finally{this.busy=false}}
+  async add(i,kind,at){this.busy=true;const e={kind,x:at.x,z:at.z,ok:false};this.on.set(i,e);try{const c=cos(at.ry),s=S1(at.ry),G=this.G||((x,z)=>this.H(x,z)+this.lift),y=G(at.x,at.z),sc=await makeScene(kind,i+1,{ground:(x,z)=>G(at.x+x*c+z*s,at.z-x*s+z*c)-y});sc.group.position.set(at.x,y,at.z);sc.group.rotation.y=at.ry;sc.group.updateMatrixWorld(true);await this.prepare?.(sc.group);if(this.on.get(i)!==e){sc.dispose();return}e.scene=sc;e.solid=sc.solids.map(([x,z,r])=>[at.x+x*c+z*s,at.z-x*s+z*c,r]);this.scene.add(sc.group);e.ok=true}catch(q){console.warn('life '+kind,q.message);this.on.delete(i);this.bad.set(i+kind,this.t+60)}finally{this.busy=false}}
   drop(i){const s=this.on.get(i);this.on.delete(i);s?.scene?.dispose()}
   clear(){for(const i of[...this.on.keys()])this.drop(i);for(const l of this.pl)l.intensity=0}}

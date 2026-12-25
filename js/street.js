@@ -203,7 +203,7 @@ const show=_show;
 const addPool=(name,geo,mat,far,shadow,glow)=>{for(const k in geo.attributes)if(!'position normal uv aC aM'.includes(k))geo.deleteAttribute(k);pool[name]={name,geo,mat,far,shadow,glow,mesh:null,cap:0};grow(pool[name],512)};
 /** Loads the scanned props and builds every model. Returns the group with all shared props: add it to the scene once. */
 // vehicles.js hands its motorcycle over when it loads. Importing it from here made the packed game wait for itself for ever
-let bikeOf=null;export const setBike=f=>{bikeOf=f};
+let bikeOf=null;let standOn=null;export const setBike=(f,g)=>{bikeOf=f;standOn=g};const WHEELED={kapcai:1,bicycle:1,topbox:1,helmet:1}; // g: height of the drawn ground
 export async function loadStreet(){if(root)return root;root=new T.Group();root.name='street';
   const tl=new T.TextureLoader(),tex=async(n,c)=>{const t=await tl.loadAsync(`tex/street/${n}.webp`);t.flipY=false;t.anisotropy=4;if(c)t.colorSpace=T.SRGBColorSpace;return t};
   const[g,...k]=await Promise.all([new GLTFLoader().loadAsync('tex/street/props.glb'),...[0,1].map(i=>Promise.all([tex(`kit${i}_c`,1),tex(`kit${i}_n`),tex(`kit${i}_m`)]))]);
@@ -405,7 +405,7 @@ function paint(Z,bay,boxes,H){const P=[],V=[],N=[],C=[],I=[],WH=[.68,.67,.62],YE
 /** player={x,z}; night 0..1 */
 export function updateStreet(dt,player,night=0){if(!root)return;uT.value+=dt;uN.value=night;const x=player.x,z=player.z;
   if(dirty||hypot(x-lx,z-lz)>5){dirty=false;lx=x;lz=z;uE.value.set(x,z);const L={};for(const c of chunks){const d=hypot(max(c.ox-x,0,x-c.ox-c.C),max(c.oz-z,0,z-c.oz-c.C));c.g.visible=d<FAR;if(d>FAR)continue;for(const[k,a]of c.items){const P=pool[k],r=P.far*P.far;if(d>P.far)continue;let l=L[k]||(L[k]=[]);for(let i=0;i<a.length;i+=8){const dx=a[i]-x,dz=a[i+2]-z;if(dx*dx+dz*dz<r)l.push(a,i)}}}
-    for(const k in pool){if(k=='bird'||k=='birdf')continue;const P=pool[k],l=L[k]||[],n=l.length/2;if(n>P.cap)grow(P,Math.ceil(n*1.4)+8);const g=P.mesh.geometry,A=g.attributes.iA.array,B=g.attributes.iB.array;for(let i=0;i<n;i++){const a=l[2*i],o=l[2*i+1],q=4*i;for(let j=0;j<4;j++){A[q+j]=a[o+j];B[q+j]=a[o+4+j]}}show(P,n)}}
+    for(const k in pool){if(k=='bird'||k=='birdf')continue;const P=pool[k],l=L[k]||[],n=l.length/2;if(n>P.cap)grow(P,Math.ceil(n*1.4)+8);const g=P.mesh.geometry,A=g.attributes.iA.array,B=g.attributes.iB.array;for(let i=0;i<n;i++){const a=l[2*i],o=l[2*i+1],q=4*i;for(let j=0;j<4;j++){A[q+j]=a[o+j];B[q+j]=a[o+4+j]}if(standOn&&WHEELED[k]){const y=standOn(A[q],A[q+2]);if(abs(A[q+1]-y)<.45)A[q+1]=y}}show(P,n)}}
   pool.glow.mesh.visible=night>.02&&pool.glow.mesh.geometry.instanceCount>0;pigeons(dt,x,z)}
 
 const BC=[[1,1,1],[.55,.6,.68],[1.5,1.5,1.5],[.7,.55,.45]];

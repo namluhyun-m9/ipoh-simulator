@@ -1,5 +1,6 @@
 // The electric intercity train to Ipoh, six cars, after photographs of the real one at the station: long sloping nose, black windscreen in a yellow and a blue
 // band, one dark window band down white sides, lit seats behind the glass. No operator name or logo.
+// The rails are drawn 10 cm above the bare ground that onRail gives.
 // makeTrain(onRail) -> group with at(s): the tip of the nose stands at s metres along the line. onRail(s) -> {x,y,z}.
 // Paint, glass and the rooms behind the windows are worked out per pixel, so the whole train is one material and three draw calls.
 import * as T from 'three';import {attribute,cameraPosition,color,cross,dot,float,fract,fwidth,max,min,mix,normalWorldGeometry,normalize,positionGeometry,positionWorld,select,sign,smoothstep,step,varying,vec2,vec3} from 'three/tsl';
@@ -59,5 +60,5 @@ let MAT;function paint(){if(MAT)return MAT;const m=MAT=new T.MeshStandardNodeMat
 export function makeTrain(onRail){const g=new T.Group(),m=paint(),mats=(geo,n,cab)=>{const k=geo.attributes.position.count;geo.setAttribute('aCab',new T.BufferAttribute(new Float32Array(k).fill(cab),1));geo.setAttribute('aTail',new T.InstancedBufferAttribute(new Float32Array(n).map((_,i)=>i),1));const o=new T.InstancedMesh(geo,m,n);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);g.add(o);return o};
   const ends=mats(cabCar(),2,1),mid=mats(midCar(),N-2,0),pan=mats(pantograph(),1,0),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(0,0,0,'YXZ'),V=new T.Vector3(),W=new T.Vector3(1,1,1);
   // each car hangs between its two bogies, so it follows a bend without a kink
-  g.at=s=>{for(let i=0;i<N;i++){const c=s-11-i*GAP,a=onRail(c+7.3),b=onRail(c-7.3),dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z,last=i==N-1;V.set((a.x+b.x)/2,(a.y+b.y)/2+.28,(a.z+b.z)/2);Q.setFromEuler(E.set(-Math.atan2(dy,Math.hypot(dx,dz))*(last?-1:1),Math.atan2(dx,dz)+(last?PI:0),0));M.compose(V,Q,W);if(i==0||last)ends.setMatrixAt(last?1:0,M);else mid.setMatrixAt(i-1,M);if(i==2)pan.setMatrixAt(0,M)}for(const o of[ends,mid,pan])o.instanceMatrix.needsUpdate=true};
+  g.at=s=>{for(let i=0;i<N;i++){const c=s-11-i*GAP,a=onRail(c+7.3),b=onRail(c-7.3),dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z,last=i==N-1;V.set((a.x+b.x)/2,(a.y+b.y)/2+.38,(a.z+b.z)/2);Q.setFromEuler(E.set(-Math.atan2(dy,Math.hypot(dx,dz))*(last?-1:1),Math.atan2(dx,dz)+(last?PI:0),0));M.compose(V,Q,W);if(i==0||last)ends.setMatrixAt(last?1:0,M);else mid.setMatrixAt(i-1,M);if(i==2)pan.setMatrixAt(0,M)}for(const o of[ends,mid,pan])o.instanceMatrix.needsUpdate=true};
   g.userData.tris=[ends,mid,pan].reduce((n,o)=>n+o.geometry.attributes.position.count/3*o.count,0);return g}
