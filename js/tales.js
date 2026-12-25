@@ -11,10 +11,13 @@ export const place=n=>{const a=typeof n.at=='function'?n.at(c.S()):n.at;return t
 // ---------- which side stories run ----------
 const away=()=>c.S().flags.left&&!c.S().seen.e4; // in Singapore
 // a new one rings at most every few game hours, and never more than three wait at once
-export function calls(){const S=c.S(),R=st();if(!S.seen.a1)return;if(away())return;
+export function calls(){const S=c.S(),R=st();if(!S.seen.a1||S.day<8)return; // the first week belongs to the family
+  if(away())return;
   const live=Object.values(R).filter(r=>r.node);if(live.length>2||S.nextCall>now())return;const L=Object.values(TALES).filter(t=>!R[t.id]&&(!t.if||t.if(S)));if(!L.length)return;const t=L[([...S.name+S.job].reduce((a,q)=>a*31+q.charCodeAt(0)|0,7)>>>3)%L.length]; // another life meets the stories in another order
   R[t.id]={node:t.start,open:now(),d:S.day};S.nextCall=now()+(live.length?210:90);c.Snd.good();c.toast(`Message from ${CAST[t.call[0]].n(S)}: ${t.call[1]}`)}
-export const open=()=>Object.entries(st()).filter(([id,r])=>r.node&&TALES[id]).map(([id,r])=>{const n=TALES[id].nodes[r.node];return{id,r,t:TALES[id],n,ready:!away()&&now()>=r.open&&inHours(n)&&(!n.dow||n.dow.includes(c.S().cal.w))&&(!n.if||!!n.if(c.S())),p:place(n)}});
+// a scene whose evening went by without you: late:{if(S,r),go} leads to another way to close the story
+const late=()=>{for(const id in st()){const r=st()[id],l=r.node&&TALES[id]?.nodes[r.node]?.late;if(l&&!away()&&l.if(c.S(),r)){r.node=l.go;r.open=now()}}};
+export const open=()=>(late(),Object.entries(st())).filter(([id,r])=>r.node&&TALES[id]).map(([id,r])=>{const n=TALES[id].nodes[r.node];return{id,r,t:TALES[id],n,ready:!away()&&now()>=r.open&&inHours(n)&&(!n.dow||n.dow.includes(c.S().cal.w))&&(!n.if||!!n.if(c.S())),p:place(n)}});
 export const goals=()=>open().filter(o=>o.ready).map(o=>({x:o.p.x,z:o.p.z,ch:o.t.n,tx:o.n.go,k:'tale',id:o.id}));
 export const when=o=>away()?'when you’re back from Singapore':o.n.dow&&!o.n.dow.includes(c.S().cal.w)?'on '+DAYS[o.n.dow[0]]:o.n.if&&!o.n.if(c.S())?'later':now()<o.r.open?'from '+c.clock12(o.r.open):o.n.when?'between '+c.clock12(o.n.when[0]*60)+' and '+c.clock12(o.n.when[1]*60):'now';
 export const near=(o,r=3.6)=>open().filter(q=>q.ready&&Math.hypot(q.p.x-o.x,q.p.z-o.z)<r).sort((a,b)=>(b.id==c.S().follow)-(a.id==c.S().follow)||Math.hypot(a.p.x-o.x,a.p.z-o.z)-Math.hypot(b.p.x-o.x,b.p.z-o.z))[0];

@@ -30,7 +30,7 @@ export const sampleSet=(kind,q,g)=>{const s=SETS[kind],t=q.div(s.scale).toVar(),
 // ------- sign, year and faded wall-paint atlas: generic trade words and shop mottoes only -------
 const HZ=['KEDAI KOPI 茶室','GUNTING RAMBUT','KEDAI RUNCIT 杂货','PERABOT 家私','TAILOR 洋服','HARDWARE 五金','DISEWA  FOR RENT','STOR 货仓','தேநீர்  TEH TARIK','மளிகை  RUNCIT','PASAR MINI','KLINIK 诊所','DOBI 洗衣','CERMIN MATA 眼镜','KEDAI UBAT 药材','RESTORAN 饭店'],VT=['茶室','药行','五金','洋服','钟表','酒家','杂货','旅社'],
   GW=['KOPI & TEH','SABUN 肥皂','ICE COLD DRINKS','UBAT BATUK 咳药','தேநீர் கடை','冰室 AIS KRIM','MINYAK KELAPA','BATERI · TAYAR'],GV=['童叟無欺','貨真價實','價廉物美','歡迎光臨','生意興隆','五金雜貨','茶餐點心','布疋洋服'];
-function atlas(){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d',{willReadFrequently:true});x.textAlign='center';x.textBaseline='middle';const F='"Noto Sans","PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Nirmala UI","Tamil Sangam MN","Noto Sans Tamil",Arial,sans-serif';
+function atlas(){const c=document.createElement('canvas');c.width=1024;c.height=1280;const x=c.getContext('2d',{willReadFrequently:true});x.textAlign='center';x.textBaseline='middle';const F='"Noto Sans","PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Nirmala UI","Tamil Sangam MN","Noto Sans Tamil",Arial,sans-serif';
   // Tamil only where the device has a font for it (an unassigned character shows the missing-glyph width)
   x.font='40px '+F;const ta=x.measureText('க').width!=x.measureText('\u0BFF').width,T_=t=>ta?t:t.replace(/[\u0B80-\u0BFF]+/g,'').trim()||'KEDAI MAKAN',fit=(t,w,f,wt=700)=>{do{x.font=`${wt} ${f}px ${F}`;f-=2}while(x.measureText(t).width>w)};
   for(let i=0;i<16;i++){const u=i%8*128,v=(i>>3)*48;x.fillStyle='#d9d2c0';x.fillRect(u,v,128,48);x.strokeStyle='#8d8676';x.lineWidth=3;x.strokeRect(u+4,v+4,120,40);x.fillStyle='#4e483d';x.font='700 32px Georgia,"Times New Roman",serif';x.fillText(1908+i*2,u+64,v+26)}
@@ -40,9 +40,20 @@ function atlas(){const c=document.createElement('canvas');c.width=c.height=1024;
   x.fillStyle='rgba(70,55,35,.10)';for(let i=0;i<500;i++)x.fillRect(hash(i,1)*1024,hash(i,2)*512,1+hash(i,3)*3,4+hash(i,4)*30);
   // white on black: the shader paints these on the wall and wears them off
   x.fillStyle='#000';x.fillRect(0,512,1024,192);x.fillRect(0,704,512,320);x.fillStyle=x.strokeStyle='#fff';x.lineWidth=4;GW.forEach((t,i)=>{const u=i%4*256,v=512+(i>>2)*96;t=T_(t);x.strokeRect(u+9,v+9,238,78);fit(t,212,46,800);x.fillText(t,u+128,v+50)});GV.forEach((t,i)=>{x.font=`700 54px ${F}`;[...t].forEach((q,j)=>x.fillText(q,i*64+32,740+j*72))});
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=2;return t}
+  homeMarks(x,F,ta);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=2;return t}
+// what hangs by the doors of homes. The Chinese lines are old and known to everybody, first line on the right hand of who comes in; the rest is a greeting, a number or a drawing
+const HM={a1:[0,1024,40,256],a2:[40,1024,40,256],b1:[80,1024,40,256],b2:[120,1024,40,256],h0:[160,1024,160,40],h1:[160,1064,160,40],h2:[160,1104,160,40],fu:[160,1144,64,64],chun:[224,1144,64,64],salam:[160,1216,160,36],om:[320,1024,64,64],sky:[320,1088,56,112],earth:[376,1088,56,112],k0:[448,1024,128,128],k1:[576,1024,128,128],k2:[704,1024,128,128]};
+export const A_M=k=>cellT(...typeof k=='number'?[448+k%8*64,1152+(k>>3)%3*32,64,32]:HM[k]);
+function homeMarks(x,F,ta){const R='#b3201a',G='#f2c65a',box=(k,c)=>{const[a,b,w,h]=HM[k];x.fillStyle=c;x.fillRect(a,b,w,h);return[a,b,w,h]},down=(k,t,f,c=R)=>{const[a,b,w,h]=box(k,c),s=h/(t.length+.35);x.fillStyle=G;x.font=`700 ${f}px ${F}`;[...t].forEach((q,i)=>x.fillText(q,a+w/2,b+s*(i+.7)))},flat=(k,t,f,c=R,g=G)=>{const[a,b,w,h]=box(k,c);x.fillStyle=g;x.font=`700 ${f}px ${F}`;x.fillText(t,a+w/2,b+h/2+2,w-8)};
+  down('a1','天增歲月人增壽',30);down('a2','春滿乾坤福滿門',30);down('b1','一帆風順年年好',30);down('b2','萬事如意步步高',30);flat('h0','五 福 臨 門',28);flat('h1','出 入 平 安',28);flat('h2','吉 星 高 照',28);flat('fu','福',50);flat('chun','春',50);down('sky','天官賜福',24);down('earth','門口土地財神',17);
+  flat('salam','Assalamualaikum',19,'#1c5a43','#f1e6c4');{const[a,b]=box('om','#f0b92c');x.fillStyle='#a51d1a';if(ta){x.font=`700 34px ${F}`;x.fillText('ஓம்',a+32,b+34)}else for(let i=0;i<8;i++){x.beginPath();x.ellipse(a+32+Math.cos(i*.785)*14,b+32+Math.sin(i*.785)*14,9,5,i*.785,0,7);x.fill()}}
+  // kolam: one line looping round the dots of a grid
+  x.fillStyle='#000';x.fillRect(448,1024,384,128);x.strokeStyle=x.fillStyle='#fff';x.lineCap='round';for(let k=0;k<3;k++){const cx=512+k*128,cy=1088,dot=(a,b,r=2.6)=>{x.beginPath();x.arc(cx+a,cy+b,r,0,7);x.fill()};x.lineWidth=3.6;
+    if(k==0)for(let i=-2;i<3;i++)for(let j=-2;j<3;j++){if(Math.abs(i)+Math.abs(j)>2)continue;dot(i*20,j*20);x.beginPath();x.arc(cx+i*20,cy+j*20,14.2,0,7);x.stroke()}
+    else{const n=k==1?8:6;for(let i=0;i<n;i++){const a=i/n*6.2832,c=Math.cos(a),s=Math.sin(a);x.beginPath();x.moveTo(cx,cy);x.bezierCurveTo(cx+c*30-s*24,cy+s*30+c*24,cx+c*56-s*14,cy+s*56+c*14,cx+c*58,cy+s*58);x.bezierCurveTo(cx+c*56+s*14,cy+s*56-c*14,cx+c*30+s*24,cy+s*30-c*24,cx,cy);x.stroke();dot(c*36,s*36,3.4);const q=a+Math.PI/n;dot(Math.cos(q)*50,Math.sin(q)*50,3.4)}x.beginPath();x.arc(cx,cy,k==1?14:18,0,7);x.stroke()}}
+  for(let i=0;i<24;i++){const a=448+i%8*64,b=1152+(i>>3)*32,d=i%3;x.fillStyle=['#1d3f7a','#f3f1ea','#2a2a2a'][d];x.fillRect(a,b,64,32);x.fillStyle=['#fff','#1a1a1a','#e8c66a'][d];x.font='700 24px Arial,sans-serif';x.fillText(1+i*7%97,a+32,b+18)}}
 let ATLAS=null;
-const H_=i=>i<8?[i%4*256,96+(i>>2)*64]:[512+i%2*256,704+(i-8>>1)*64],cellT=(u,v,w,h)=>[u/1024,1-(v+h)/1024,w/1024,h/1024];
+const H_=i=>i<8?[i%4*256,96+(i>>2)*64]:[512+i%2*256,704+(i-8>>1)*64],cellT=(u,v,w,h)=>[u/1024,1-(v+h)/1280,w/1024,h/1280];
 export const A_Y=i=>cellT(i%8*128,(i>>3)*48,128,48),A_H=i=>cellT(...H_(i),256,64),A_V=i=>cellT(i*128,224,128,288),A_G=i=>cellT(i%4*256,512+(i>>2)*96,256,96),A_P=i=>cellT(i*64,704,64,288);
 
 // The one near-wall material. aC = paint and occlusion, aK = (kind, seed, lamp light, extra), aU = metres on the wall or 0..1 on a panel.
@@ -56,7 +67,7 @@ export const facadeMat=()=>surface({roughness:.9},o=>{
   const n1=fb(q.mul(.55)).toVar(),st=fb(vec2(q.x.mul(2.6),q.y.mul(.22))).toVar(),pe=fb2(q.mul(vec2(.8,.65))).mul(.62).add(fb(q.mul(5.3).add(3)).mul(.26)).add(ns(q.mul(31)).mul(.12)).toVar(),grain=fb2(vec2(u.mul(9).add(sd.mul(40)),v.mul(.7))).toVar(),spot=fb(q0.mul(3).add(sd.mul(20))).toVar(),
     wear=fb2(select(flat,P.xz.mul(.35),q0.mul(.8).add(sd.mul(9)))).toVar(),S=sampleSet('plaster',q),W={tint:vec3(1).toVar(),bump:vec2(0).toVar(),rough:float(.9).toVar()},sign=vec3(0).toVar(),wq=select(flat,P.xz,q).toVar(),wg=[dFdx(wq).toVar(),dFdy(wq).toVar()],wv=fb(vec2(P.x.add(P.z),P.y).mul(1.3)).toVar();
   // concrete and the sign sheet are read only by the kinds that show them (gradients are taken outside the branch)
-  If(is(CO).or(flat),()=>{const w=sampleSet('concrete',wq,wg);W.tint.assign(w.tint);W.bump.assign(w.bump);W.rough.assign(w.rough)}).ElseIf(is(AT).or(is(GH)),()=>{sign.assign(texture(ATLAS??=atlas(),q0).grad(shopG.gx,shopG.gy).rgb)});
+  If(is(CO).or(flat),()=>{const w=sampleSet('concrete',wq,wg);W.tint.assign(w.tint);W.bump.assign(w.bump);W.rough.assign(w.rough)}).ElseIf(is(AT).or(is(GH)).or(is(34)),()=>{sign.assign(texture(ATLAS??=atlas(),q0).grad(shopG.gx,shopG.gy).rgb)});
   If(k.lessThan(2),()=>{const gr=X.div(255).toVar();col.mulAssign(n1.mul(.12).add(.93));
     If(is(PL),()=>{const th=float(.735).sub(gr.mul(.15)),pm=smoothstep(th,th.add(.012),pe).toVar();
       col.assign(mix(col,mix(col.mul(.9),vec3(.70,.66,.58),.45),smoothstep(.52,.60,n1).mul(.55)));
@@ -136,12 +147,20 @@ export const facadeMat=()=>surface({roughness:.9},o=>{
   .ElseIf(is(DK),()=>{lum.assign(1.6)})
   .ElseIf(is(31),()=>{ // see-through steel fence or gate (ordinary.js). X: pattern 0..2, +4 gate, +8 or +16 fence height
     const pt=mod(X,4),gt=step(3.5,mod(X,8)).mul(step(X,7.5)).toVar(),h=select(gt.greaterThan(.5),1.55,select(X.lessThan(15.5),1.0,.6)).toVar(),wx=max(fw.x.mul(.6),.011).toVar(),wy=max(fw.y.mul(.6),.013).toVar(),bar=step(abs(fract(u.div(.125)).sub(.5)).mul(.125),wx),slat=step(abs(fract(v.div(.15)).sub(.5)).mul(.15),max(wy,.05)),rail=max(step(v,wy.mul(2).add(.02)),max(step(h.sub(wy.mul(2).add(.02)),v),step(abs(v.sub(h.mul(.72))),wy))).toVar(),
-      m=max(select(pt.lessThan(.5),bar,select(pt.lessThan(1.5),max(bar.mul(step(v,h.mul(.72))),step(abs(length(vec2(fract(u.div(.25)).sub(.5).mul(.25),v.sub(h.mul(.86)))).sub(.10)),wx)),max(slat,step(abs(fract(u.div(1.1)).sub(.5)).mul(1.1),.03)))),max(rail,gt.mul(max(step(u,.05),select(pt.lessThan(1.5),step(v,.42),0))))).toVar(),fa=smoothstep(.03,.06,fw.x),px=fract(sin(dot(floor(screenCoordinate.xy),vec2(12.9898,78.233))).mul(43758.5453));
+      m=max(select(pt.greaterThan(2.5),max(bar.mul(step(.25,fract(u.div(.5)))),step(abs(abs(fract(u.div(1.0)).sub(.5)).mul(1.6).add(abs(v.div(h).sub(.5)).mul(.9)).sub(.55)),wx.mul(1.6))),select(pt.lessThan(.5),bar,select(pt.lessThan(1.5),max(bar.mul(step(v,h.mul(.72))),step(abs(length(vec2(fract(u.div(.25)).sub(.5).mul(.25),v.sub(h.mul(.86)))).sub(.10)),wx)),max(slat,step(abs(fract(u.div(1.1)).sub(.5)).mul(1.1),.03))))),max(rail,gt.mul(max(step(u,.05),select(pt.lessThan(1.5),step(v,.42),0))))).toVar(),fa=smoothstep(.03,.06,fw.x),px=fract(sin(dot(floor(screenCoordinate.xy),vec2(12.9898,78.233))).mul(43758.5453));
     Discard(mix(m,select(px.lessThan(select(pt.lessThan(1.5),.34,.6)),1,rail),fa).lessThan(.5));col.mulAssign(gt.mul(step(v,.42)).mul(step(pt,1.5)).mul(-.12).add(1));o.r.assign(.45);o.m.assign(.1)})
   .ElseIf(is(33),()=>{ // clean paint: ledges, porches, gutters and pipes of ordinary buildings
     col.mulAssign(float(1).sub(smoothstep(.45,.8,st).mul(step(abs(normalWorldGeometry.y),.5)).mul(.14)).mul(n1.mul(.08).add(.95)));nn.addAssign(S.bump.mul(near.mul(.25)));o.r.assign(.62)})
   .ElseIf(is(32),()=>{ // ribbed sheet of awnings and car porches
     const s=fract(u.div(.18)),l=float(1).sub(smoothstep(.03,.09,fw.x)).toVar();col.mulAssign(mix(.95,smoothstep(0,.12,s).mul(smoothstep(1,.8,s)).mul(.22).add(.78),l));nn.x.addAssign(select(s.lessThan(.12),-.5,select(s.greaterThan(.8),.5,0)).mul(l));col.assign(mix(col,vec3(.45,.38,.30),smoothstep(.62,.85,st).mul(.35)));o.r.assign(.42);o.m.assign(.1)})
+  // homes (js/homeyard.js): 34 white shape of the sheet cut out, 35 boards, 36 gloss paint, 37 leaves (X: 1 fruit, 2..5 flowers), 38 pierced blocks, 39 carved edge under the eaves
+  .ElseIf(is(34),()=>{Discard(sign.r.lessThan(.35));o.r.assign(.95)})
+  .ElseIf(is(35),()=>{const w=select(X.greaterThan(.5),v,u).div(.13),b1=h1(floor(w).add(sd.mul(31)));col.mulAssign(b1.mul(.24).add(.84).mul(mix(1,smoothstep(.46,.5,abs(fract(w).sub(.5))).mul(-.6).add(1),float(1).sub(smoothstep(.03,.08,max(fw.x,fw.y))))));o.r.assign(.8)})
+  .ElseIf(is(36),()=>{col.mulAssign(n1.mul(.06).add(.96));o.r.assign(.24)})
+  .ElseIf(is(37),()=>{const p=v.sub(.5).mul(2).toVar(),x=u.sub(.5).mul(2),l=sin(u.mul(83).add(sin(v.mul(47).add(sd.mul(40))).mul(1.4)).add(spot.mul(9))).mul(sin(v.mul(71).add(sin(u.mul(53)).mul(1.4)).add(spot.mul(7)))).mul(.6).add(spot.sub(.5).mul(1.6)).toVar();Discard(x.mul(x).add(p.mul(p)).sub(l.mul(.45)).greaterThan(.74));
+    col.mulAssign(l.mul(.3).add(.72).add(v.mul(.4)));const g=vec2(u,v).mul(6).toVar(),r=length(fract(g).sub(.5).sub(h2(floor(g)).sub(.5).mul(.4))),f=step(r,.17).mul(step(.45,h2(floor(g).add(sd.mul(9))))).mul(step(.5,X));col.assign(mix(col,select(X.lessThan(1.5),vec3(.96,.62,.12),select(X.lessThan(2.5),vec3(.97,.96,.90),select(X.lessThan(3.5),vec3(.88,.14,.16),select(X.lessThan(4.5),vec3(.90,.22,.56),vec3(.98,.80,.18))))),f));o.r.assign(.75)})
+  .ElseIf(is(38),()=>{const p=fract(q0.div(.2)).sub(.5).toVar(),r=length(p),e=max(abs(p.x),abs(p.y)),t=mod(X,3),h=select(t.lessThan(.5),step(r,.36).mul(step(.09,min(abs(p.x),abs(p.y)))),select(t.lessThan(1.5),step(e,.38).mul(step(.07,abs(abs(p.x).sub(abs(p.y))))),step(abs(p.x).add(abs(p.y)),.44).mul(step(.12,r)))).mul(float(1).sub(smoothstep(.05,.12,fw.x)));col.mulAssign(mix(1,.30,h).mul(smoothstep(.46,.5,e).mul(-.25).add(1)));o.r.assign(.9)})
+  .ElseIf(is(39),()=>{const w=fract(u.div(.2)).sub(.5).toVar();Discard(v.lessThan(abs(w).mul(1.5)).or(length(vec2(w.mul(.2),v.sub(.55).mul(.2))).lessThan(.022)));o.r.assign(.7)})
   .ElseIf(is(KERB),()=>{ // painted black and white where X is set
     col.mulAssign(spot.mul(.3).add(.82));col.assign(mix(col,mix(vec3(.12),vec3(.80,.79,.74),step(.5,fract(u.mul(.5)))),step(.5,X).mul(float(1).sub(smoothstep(.45,.62,spot))).mul(.85)));col.mulAssign(float(1).sub(smoothstep(.985,1,fract(u)).mul(.35)))})
   .ElseIf(is(PAVE),()=>{const t=q0.mul(1.7),f=smoothstep(.93,.97,fract(t));col.assign(mix(vec3(.38,.365,.34),vec3(.52,.50,.46),h2(floor(t)).mul(near).mul(.4).add(.3)).mul(max(f.x,f.y).mul(near).mul(-.35).add(1)));col.assign(mix(col,vec3(.24,.235,.21),smoothstep(.5,.78,wear).mul(.55)));tx.assign(mix(vec3(1),W.tint,.6));nn.addAssign(W.bump.mul(near))})
@@ -159,7 +178,7 @@ export const facadeMat=()=>surface({roughness:.9},o=>{
 // ------- vertex writer. Local frame of one wall: u to the right seen from the street, v up, w out of the wall -------
 const LOD=[0,.03,.045,.06,.08,.1,.12,.15,.18,.22,.28,.36,.45];
 export const lodAt=(g,t,k='lod')=>{let j=LOD.length-1;while(t<LOD[j])j--;return g.userData[k][j]};
-const FLAT=new Set([31,AT,GH,EM,GO,TL,PAVE,DK,AC,BO,40,41,42,43]);
+const FLAT=new Set([31,34,37,39,AT,GH,EM,GO,TL,PAVE,DK,AC,BO,40,41,42,43]);
 const STAND=new Set([TL,CO,PAVE,KERB]);
 export class Writer{constructor(){this.cap=1<<15;this.P=new Float32Array(this.cap*3);this.N=new Int8Array(this.cap*4);this.C=new Uint8Array(this.cap*4);this.K=new Uint8Array(this.cap*4);this.T=new Float32Array(this.cap*2);this.Q=new Uint8Array(this.cap);this.ns=0;this.gl=null;/* light from the shops below: 8 none .. 40 full, by place along the wall */this.n=0;this.s(0,[1,1,1])}
   grow(){this.cap*=2;for(const k of'PNCKTQ'){const a=this[k],b=new a.constructor(a.length*2);b.set(a);this[k]=b}}
@@ -208,7 +227,7 @@ export const gem=(F,x,y,rx,ry,w,h)=>{const c=[x,y,w+h],P=[[x-rx,y,w],[x,y-ry,w],
 const swag=(F,a,b,y,d,t=.09)=>{const f=q=>y-d*4*q*(1-q),n=8;for(let i=0;i<n;i++){const p=i/n,q=(i+1)/n,x=a+(b-a)*p,z=a+(b-a)*q,h=t*(.6+1.6*p*(1-p)),j=t*(.6+1.6*q*(1-q));F.q([x,f(p)-h,.01],[z,f(q)-j,.01],[z,f(q),.075],[x,f(p),.075],[0,-.45,.89]);F.q([x,f(p),.075],[z,f(q),.075],[z,f(q)+h*.5,.01],[x,f(p)+j*.5,.01],[0,.8,.6])}gem(F,a,y,.09,.12,.01,.08);gem(F,b,y,.09,.12,.01,.08)};
 export const ghost=(F,a,b,c,d,w,t,col,X)=>{F.decal(a,b,c,d,w,t);const n=F.n-4;for(let i=0;i<4;i++){F.K[4*(n+i)]=GH;F.K[4*(n+i)+3]=X;for(let j=0;j<3;j++)F.C[4*(n+i)+j]=col[j]*255}};
 
-export function* facade(F,b,o){if(b.st==0)yield*shophouse(F,b,o);else{o.sign=A_H;yield*ordinary(F,b,o)}}
+export function* facade(F,b,o){if(b.st==0)yield*shophouse(F,b,o);else{o.sign=A_H;o.mark=A_M;yield*ordinary(F,b,o)}}
 
 // colour of the bare side walls, also used for roof gables
 export const sideCol=b=>blend(b.R?.wall||pal(fr(b.seed*5.317)),[.70,.67,.60],.45);

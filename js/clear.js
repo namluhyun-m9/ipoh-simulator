@@ -1,8 +1,8 @@
 // Keeps buildings off the roads: data/clear.json (made by tools/clear.py, proved by _clear-check.mjs) laid over the map while a tile loads.
 // The map draws a lane through an arcade, a car park or a filling station right through the outline of the house; raised as it is, the house would stand across the road.
-import {LANDMARKS} from './landmarks.js';
+let LANDMARKS=[]; // fetched in loadClear, not imported on top: js/landmarks.js waits for its files, and js/world.js must not wait in a circle
 let D={b:{},r:{},g:[]};
-export async function loadClear(){try{const r=await fetch('data/clear.json');if(r.ok)D=await r.json()}catch(e){console.warn('no clear data',e.message)}}
+export async function loadClear(){({LANDMARKS}=await import('./landmarks.js'));try{const r=await fetch('data/clear.json');if(r.ok)D=await r.json()}catch(e){console.warn('no clear data',e.message)}}
 const poly=a=>{const o=new Float32Array(a.length);let x=0,z=0;for(let i=0;i<a.length;i+=2){x+=a[i];z+=a[i+1];o[i]=x/10;o[i+1]=z/10}return o};
 // what is left of a map building: none, the building itself (maybe as a roof on posts), or its parts beside the road. The biggest part keeps the names
 export function bodies(o){const c=D.b[Math.round((o.x0+o.x1)*10)+','+Math.round((o.z0+o.z1)*10)];if(c===undefined)return[o];if(!c)return[];if(c===2){o.R={...o.R,open:true};return[o]}

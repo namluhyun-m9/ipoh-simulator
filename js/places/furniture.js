@@ -1,0 +1,3 @@
+// Doors to the furniture shop (New Town) and to the second-hand yard. The rooms are in js/sets/furniture.js, everything one can do there in js/more/furniture.js
+export default [{id:'furn',n:'Kedai Perabot Tiga Kerusi',at:[798.2,394.5],r:5,hours:[9.5,19],set:'furn_shop',go:'Enter the furniture shop Tiga Kerusi',shut:'Tiga Kerusi opens at half past nine. Through the grille you see a sofa in plastic, and it sees you.'},
+ {id:'furnyard',n:'Maniam Barang Lama',at:[1163.7,467.4],r:5,hours:[9,18.5],set:'furn_yard',go:'Enter Maniam’s second-hand yard',shut:'The yard is shut. On the gate: “Back at 9. If not, 10.”'}];

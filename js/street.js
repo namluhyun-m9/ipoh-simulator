@@ -188,11 +188,9 @@ const MODELS={
   slab:[0,m=>{m.c(0x050505,{r:1,g:0}).quad([-.28,.006,-1.2],[-.28,.006,1.2],[.28,.006,1.2],[.28,.006,-1.2]);const S=(z,l,y,rx,rz,c)=>{m.c(c,{r:.93,g:.85}).box(.545,.055,l,0,y,z,rx,0,rz);m.c(0x0a0a09,{r:1,g:0});for(const e of l>.5?[-.17,.17]:[]){const h=y+.0285-sin(rx)*e;m.quad([-.05,h,z+e-.013],[-.05,h,z+e+.013],[.05,h,z+e+.013],[.05,h,z+e-.013])}};
     S(-.9,.575,.012,-.028,.02,0xa9a9a3);S(.42,.27,.004,.05,-.03,0x9b9b95);S(.125,.27,.012,-.035,.012,0x9b9b95);S(.885,.57,.022,.02,-.026,0xb0b0a9);
     m.c(0x5c5047,{r:.7,m:.45,g:.45});const y=.026;for(const x of[-.262,.262])m.box(.03,.045,.575,x,.012,-.3);for(const z of[-.572,-.028])m.box(.52,.045,.03,0,.012,z);for(let i=0;i<10;i++){const x=-.216+i*.048;m.quad([x-.008,y,-.56],[x-.008,y,-.04],[x+.008,y,-.04],[x+.008,y,-.56]).quad([x+.008,0,-.56],[x+.008,y,-.56],[x+.008,y,-.04],[x+.008,0,-.04]).quad([x-.008,0,-.04],[x-.008,y,-.04],[x-.008,y,-.56],[x-.008,0,-.56])}m.box(.5,.012,.018,0,.014,-.3)}],
-  bird:[0,m=>{m.c(0x6d737d,{r:.7,t:.5,g:.1}).ball(.07,0,.13,-.01,.85,.85,1.55,8,6).box(.07,.012,.13,0,.125,-.15,.12);m.c(0x3f4a52,{r:.45,m:.2,g:0}).ball(.045,0,.175,.075,.8,1.1,.9,7,5).ball(.034,0,.235,.1,1,1,1.05,7,5);m.c(0x8f95a0,{r:.7,t:.5}).ball(.055,.032,.14,-.03,.5,.75,1.75,6,4).ball(.055,-.032,.14,-.03,.5,.75,1.75,6,4);m.c(0x2a2a2a,{r:.6}).add(new T.ConeGeometry(.009,.035,4),0,.23,.145,PI/2);m.c(0xb5524a,{r:.7}).bar([.022,.08,0],[.025,0,.01],.005,3).bar([-.022,.08,0],[-.025,0,.01],.005,3)}],
-  birdf:[0,m=>{m.c(0x6d737d,{r:.7,t:.5,g:.1}).ball(.065,0,0,0,.8,.8,1.7,8,6).quad([-.05,0,-.1],[.05,0,-.1],[.08,0,-.24],[-.08,0,-.24]);m.c(0x3f4a52,{r:.5}).ball(.034,0,.02,.12,1,1,1.1,6,5);m.c(0x9aa0aa,{r:.75,t:.5,k:4});for(const s of[-1,1])m.quad([s*.03,.02,.07],[s*.03,.02,-.07],[s*.19,.02,-.09],[s*.19,.02,.09]).quad([s*.19,.02,.09],[s*.19,.02,-.09],[s*.36,.02,-.1],[s*.33,.02,.0])}],
 };
 const KIT={aircon:[0,0],cabinet:[0,1],cabinet2:[0,1],hydrant:[1,0],manhole:[1,0],barrier:[1,1],wetsign:[1,0]}; // atlas, far range
-const NOSHADOW=new Set(['manhole','poster','slab','birdf','meter']);
+const NOSHADOW=new Set(['manhole','poster','slab','meter']);
 
 export const _pool={},pool=_pool,chunks=new Set();let root,M,dirty=true,lx=1e9,lz=1e9;
 // a pool is one mesh whose geometry carries the item attributes; its size only changes when it is full
@@ -364,12 +362,14 @@ export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.b
   // --- meshes that belong to this chunk only: cables, name plates, crossings
   const[cm,line,skin]=fixed(wires,names,guide);cm.visible=line.index.count>3;g.add(cm);
   if(zeb.length||names.length&&(bay.length||boxes.length))g.add(paint(zeb,bay,boxes,H));
-  const ch={g,ox,oz,C,items:Object.entries(I).map(([k,l])=>[k,Float32Array.from(l)]),flocks:birds.map(b=>({x:b[0],z:b[1],n:b[2],H,l:null}))};chunks.add(ch);dirty=true;g.userData.items=ch.items;
+  const ch={g,ox,oz,C,items:Object.entries(I).map(([k,l])=>[k,Float32Array.from(l)]),flocks:birds.map(b=>({x:b[0],z:b[1],n:b[2]})),wires:wires.filter(w=>!w[4])};chunks.add(ch);dirty=true;g.userData.items=ch.items;
   // the world frees a chunk by disposing its geometries: that also takes the items out of the pools
   line.addEventListener('dispose',()=>{chunks.delete(ch);dirty=true;if(skin){skin.map.dispose();skin.dispose()}});return g}
 
 // Cables, street name plates and guide boards of one chunk in one mesh. Flat colours come from a strip on top of the picture.
 const TO=[['STESEN KERETAPI',95,34],['MENARA JAM BIRCH',345,87],['MASJID NEGERI',261,65],['LORONG PANGLIMA',540,110],['GERBANG MALAM',1202,230],['GUNUNG LANG',1921,-3310]],SHORT=[[/^jalan /i,'Jln. '],[/^lorong /i,'Lrg. '],[/^persiaran /i,'Psn. '],[/^lebuh /i,'Lbh. ']];
+/** a point on a cable as it is drawn: the cable is a chain of straight pieces, a bird must sit on those. w = one of chunk.wires, t 0..1 */
+export function wireAt([a,b,sag,r],t){const n=hypot(b[0]-a[0],b[2]-a[2])>14?9:6,i=min(n-1,floor(t*n)),f=t*n-i,q=k=>{const u=k/n;return a[1]+(b[1]-a[1])*u-sag*4*u*(1-u)};return[a[0]+(b[0]-a[0])*t,q(i)+(q(i+1)-q(i))*f+r,a[2]+(b[2]-a[2])*t]}
 function fixed(L,names,guide){const P=[],N=[],V=[],I=[],top=16,ht=top+names.length*128+guide.length*256;let sw=[0,1];
   for(const[a,b,sag,r,m]of L){const n=m||hypot(b[0]-a[0],b[2]-a[2])>14?m?1:9:6,k=P.length/3,dx=b[0]-a[0],dz=b[2]-a[2],l=hypot(dx,dz)||1,px=-dz/l,pz=dx/l;for(let i=0;i<=n;i++){const t=i/n,x=a[0]+dx*t,y=a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),z=a[2]+dz*t;for(const[u,v]of[[0,1],[-.87,-.5],[.87,-.5]]){P.push(x+px*u*r,y+v*r,z+pz*u*r);N.push(px*u,v,pz*u);V.push(8/512,1-8/ht)}if(i)for(let e=0;e<3;e++){const f=(e+1)%3,q=k+3*i;I.push(q-3+e,q-3+f,q+e,q-3+f,q+f,q+e)}}}
   if(!P.length)P.push(0,0,0),N.push(0,1,0),V.push(0,0),I.push(0,0,0);let skin=null;
@@ -405,21 +405,8 @@ function paint(Z,bay,boxes,H){const P=[],V=[],N=[],C=[],I=[],WH=[.68,.67,.62],YE
 /** player={x,z}; night 0..1 */
 export function updateStreet(dt,player,night=0){if(!root)return;uT.value+=dt;uN.value=night;const x=player.x,z=player.z;
   if(dirty||hypot(x-lx,z-lz)>5){dirty=false;lx=x;lz=z;uE.value.set(x,z);const L={};for(const c of chunks){const d=hypot(max(c.ox-x,0,x-c.ox-c.C),max(c.oz-z,0,z-c.oz-c.C));c.g.visible=d<FAR;if(d>FAR)continue;for(const[k,a]of c.items){const P=pool[k],r=P.far*P.far;if(d>P.far)continue;let l=L[k]||(L[k]=[]);for(let i=0;i<a.length;i+=8){const dx=a[i]-x,dz=a[i+2]-z;if(dx*dx+dz*dz<r)l.push(a,i)}}}
-    for(const k in pool){if(k=='bird'||k=='birdf')continue;const P=pool[k],l=L[k]||[],n=l.length/2;if(n>P.cap)grow(P,Math.ceil(n*1.4)+8);const g=P.mesh.geometry,A=g.attributes.iA.array,B=g.attributes.iB.array;for(let i=0;i<n;i++){const a=l[2*i],o=l[2*i+1],q=4*i;for(let j=0;j<4;j++){A[q+j]=a[o+j];B[q+j]=a[o+4+j]}if(standOn&&WHEELED[k]){const y=standOn(A[q],A[q+2]);if(abs(A[q+1]-y)<.45)A[q+1]=y}}show(P,n)}}
-  pool.glow.mesh.visible=night>.02&&pool.glow.mesh.geometry.instanceCount>0;pigeons(dt,x,z)}
-
-const BC=[[1,1,1],[.55,.6,.68],[1.5,1.5,1.5],[.7,.55,.45]];
-function pigeons(dt,px,pz){let a=0,b=0;const S=pool.bird,F=pool.birdf;
-  for(const c of chunks)for(const f of c.flocks){if(hypot(f.x-px,f.z-pz)>55){f.l=null;continue}f.l??=Array.from({length:f.n},(_,i)=>{const t=hs(i,f.x)*6.28,r=1.5*Math.sqrt(hs(i,f.z));return{x:f.x+cos(t)*r,z:f.z+sin(t)*r,y:0,ry:t*3,s:0,t:hs(i,3)*2,hx:0,hz:0,i}});
-    for(const p of f.l){const d=hypot(p.x-px,p.z-pz);p.t-=dt;if(p.s<2&&d<4.2+hs(p.i,1)*1.6){p.s=2;p.t=9+hs(p.i,f.x)*8;const t=atan2(p.x-px,p.z-pz)+(hs(p.i,7)-.5)*1.4;p.vx=sin(t)*(4+hs(p.i,8)*2.5);p.vz=cos(t)*(4+hs(p.i,9)*2.5);p.vy=3.4+hs(p.i,4)*1.6}
-      if(p.s==2){p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=p.vy*dt;p.vy=max(.25,p.vy-dt*.7);const w=dt*.35*(p.i%2?1:-1),q=p.vx;p.vx=q*cos(w)-p.vz*sin(w);p.vz=q*sin(w)+p.vz*cos(w);p.ry=atan2(p.vx,p.vz);if(p.t<0&&hypot(f.x-px,f.z-pz)>11){p.s=3;p.t=3.2;p.x0=p.x;p.z0=p.z;p.y0=min(p.y,16);const t=hs(p.i,p.x)*6.28,r=1.5*Math.sqrt(hs(p.i,p.z));p.hx=f.x+cos(t)*r;p.hz=f.z+sin(t)*r}}
-      else if(p.s==3){const t=1-max(0,p.t)/3.2,e=t*t*(3-2*t);p.ry=atan2(p.hx-p.x0,p.hz-p.z0);p.x=p.x0+(p.hx-p.x0)*e;p.z=p.z0+(p.hz-p.z0)*e;p.y=p.y0*(1-e);if(t>=1){p.s=0;p.y=0;p.t=1}}
-      else if(p.s==1){const k=min(1,dt/max(.001,p.t+dt));p.x+=(p.hx-p.x)*k;p.z+=(p.hz-p.z)*k;p.y=sin(max(0,p.t)/.22*PI)*.05;if(p.t<=0){p.s=0;p.y=0;p.t=.3+Math.random()*2.2}}
-      else if(p.t<0){if(Math.random()<.6){const t=p.ry+(Math.random()-.5)*2.2,x=p.x+sin(t)*.22,z=p.z+cos(t)*.22;if(hypot(x-f.x,z-f.z)<1.6){p.hx=x;p.hz=z;p.ry=t;p.s=1;p.t=.22}else p.ry+=2}else p.t=.4+Math.random()}
-      const up=p.s>1,P=up?F:S,n=up?b:a,c=BC[p.i%4];if(n>=P.cap)continue;up?b++:a++;const A=P.mesh.geometry.attributes;
-      A.iA.setXYZW(n,p.x,f.H(p.x,p.z)+(up?.2:.055)+p.y,p.z,p.ry);A.iB.setXYZW(n,c[0],c[1],c[2],up?-9.75:p.s==0&&p.t%.8<.25?-10.55:1)}}
-  show(S,a);show(F,b)}
-/** For tests and the profiler. */
+    for(const k in pool){const P=pool[k],l=L[k]||[],n=l.length/2;if(n>P.cap)grow(P,Math.ceil(n*1.4)+8);const g=P.mesh.geometry,A=g.attributes.iA.array,B=g.attributes.iB.array;for(let i=0;i<n;i++){const a=l[2*i],o=l[2*i+1],q=4*i;for(let j=0;j<4;j++){A[q+j]=a[o+j];B[q+j]=a[o+4+j]}if(standOn&&WHEELED[k]){const y=standOn(A[q],A[q+2]);if(abs(A[q+1]-y)<.45)A[q+1]=y}}show(P,n)}}
+  pool.glow.mesh.visible=night>.02&&pool.glow.mesh.geometry.instanceCount>0}
 export const streetStats=()=>{let tri=0,draws=0;const n={};for(const k in pool){const P=pool[k],c=P.mesh.visible?P.mesh.geometry.instanceCount:0;if(c){draws++;const t=(P.geo.index?.count??P.geo.attributes.position.count)/3;tri+=t*c;n[k]=[c,t]}}return{tri,draws,n}};
 // a car touches something light: it falls over and stays down until the street is built again. True when there was such a thing
 const LIGHT=new Set(['chair','cone','crate','carton','bin','bags','stool','psign','bicycle','brolly']);

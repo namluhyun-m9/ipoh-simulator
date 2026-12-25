@@ -36,7 +36,7 @@ const Q={x:0,y:0,vx:0,vy:0,yaw:0,pitch:0,t:0,a:0,shown:''},PL=[['goal',13,1],['p
 export function visor(s){if(!band)compass();const dt=min(.05,s.dt);Q.t+=dt;let dy=s.yaw-Q.yaw;dy=atan2(sin(dy),cos(dy));const dp=s.pitch-Q.pitch;Q.yaw=s.yaw;Q.pitch=s.pitch;
   // the plates lag a little behind the head, like something with weight
   if(!still){Q.vx+=(-Q.x*70-Q.vx*13)*dt+dy*150;Q.vy+=(-Q.y*70-Q.vy*13)*dt+dp*120;Q.x=max(-9,min(9,Q.x+Q.vx*dt));Q.y=max(-7,min(7,Q.y+Q.vy*dt));const bob=s.run*sin(Q.t*9)*1.6,k=`${Q.x.toFixed(1)},${(Q.y+bob).toFixed(1)}`;if(k!=Q.shown){Q.shown=k;for(const[i,r,g]of PL)$(i).style.transform=`perspective(900px) translate3d(${(Q.x*1.6).toFixed(1)}px,${(Q.y*1.4+bob).toFixed(1)}px,0) rotateY(${(r+Q.x*.9).toFixed(1)}deg) rotateX(${(-Q.y*.8).toFixed(1)}deg)`}}
-  const h=round(-s.yaw*1800/PI)/10;if(h!=Q.h){Q.h=h;band.style.transform=`rotateY(${h}deg)`}if(s.goal!=null){const g=round(s.goal*180/PI);if(g!=Q.g){Q.g=g;goalTag.style.transform=`rotateY(${-g}deg) translateZ(-428px)`}}
+  const h=round(-s.yaw*1800/PI)/10;if(h!=Q.h){Q.h=h;band.style.transform=`rotateY(${h}deg)`}if(Q.off!=(s.goal==null)){Q.off=s.goal==null;goalTag.style.visibility=Q.off?'hidden':''}if(s.goal!=null){const g=round(s.goal*180/PI);if(g!=Q.g){Q.g=g;goalTag.style.transform=`rotateY(${-g}deg) translateZ(-428px)`}}
   // the shapes turn 30 times a second at most
   if((Q.a+=dt)<.033)return;Q.a=0;const da=atan2(sin(s.arrow-(Q.ar??s.arrow)),cos(s.arrow-(Q.ar??s.arrow)));Q.ar=(Q.ar??s.arrow)+da*.35;paint($('way').firstElementChild,ARROW,Q.ar,.95,still?46:46+sin(Q.t*3.2)*2.5);const m=$('mark');if(!m.hidden)paint(m.firstElementChild,GEM,still?.4:Q.t*1.9,.16,25,still?0:sin(Q.t*2.6)*4)}
 

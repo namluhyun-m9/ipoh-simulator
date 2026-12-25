@@ -58,6 +58,9 @@ const goal=(P,o,dx,dy,dz)=>{const a=P.at;if(!a){o[0]=dx;o[1]=dy;o[2]=dz;return}c
 // name: (P, t seconds since it began, d seconds of a single go or 0 while it lasts)
 const once=(t,d,n)=>d?cl(t/d,0,1):(t/n)%1;
 export const ARMS={
+  // the phone: looking down at it (thumb at work when P.tapping is set), and at the ear. Both also while walking
+  read(P,t){const j=.004*sin(t*1.9)+(P.tapping?.004*sin(t*21):0);set(R,-.07,-.13+j,.31,.25,.80,.54,-.94,.08,.32,.2,-.7,-1,.05);if(P.tapping)set(L,.055,-.125+.006*sin(t*17),.30,-.45,.5,.74,.1,.7,-.7,.42,.75,-1,.05);Bd.nod+=.2;P.B.busy=[-.05,-.03,.36]},
+  ear(P,t){face(P,-.10,.035,-.055,v3);set(R,v3[0],v3[1],v3[2],.12,.93,-.2,1,-.05,.2,.5,-.75,-1,.2);Bd.nod-=.02;Bd.jaw=0},
   carry(P){const w=(P.wide??.34)/2;set(R,-w,-.30,.36,.12,.05,1,-.35,.95,0,.22,-.45,-1,-.45);set(L,w,-.30,.36,-.12,.05,1,.35,.95,0,.22,.45,-1,-.45)},
   tray(P){set(R,-.34,.17,.10,-.75,.06,.55,-.6,0,-.8,.06,-.35,-1,.05)},
   bagHand(P){const s=P.B.sw*.35;set(R,-.275,-.615,.02+s*.09,.02,-1,.06+s*.2,.05,.06,1,.95,-.35,0,-1);Bd.roll+=.03*(P.load??.3)/.3},

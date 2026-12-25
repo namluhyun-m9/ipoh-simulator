@@ -1,9 +1,10 @@
-// One calendar for story, weather, phone and festivals. Day 1 is Monday 4 January 2027. The first five weeks are real days, up to Chinese New Year.
-// After that every seven days of play are one week of a later month, so that a long life sees Raya, durian season, Merdeka, Deepavali and the year's end. Weekdays always run on.
-const WEEKS=['2027-03-08','2027-04-12','2027-05-17','2027-06-14','2027-07-12','2027-08-30','2027-09-13','2027-10-25','2027-11-15','2027-12-20'];
-const FEASTS={cny:'2027-02-06',raya:'2027-03-10',vesak:'2027-05-20',merdeka:'2027-08-31',midautumn:'2027-09-15',deepavali:'2027-10-28',christmas:'2027-12-25'},DAY=864e5;
+// One calendar for story, weather, phone and festivals. Day 1 is Monday 4 January 2027. The story is 92 real days, up to Cheng Beng, Monday 5 April (js/road.js).
+// Whoever goes on living after that week meets the rest of the year faster: from day 99 every seven days of play are one week of a later month. Weekdays always run on.
+export const LAST=92;
+const WEEKS=['2027-04-26','2027-05-17','2027-06-14','2027-07-12','2027-08-30','2027-09-13','2027-10-25','2027-11-15','2027-12-20','2028-01-24','2028-02-21'];
+const FEASTS={ponggal:'2027-01-15',thaipusam:'2027-01-22',cny:'2027-02-06',raya:'2027-03-10',chengbeng:'2027-04-05',vesak:'2027-05-20',merdeka:'2027-08-31',midautumn:'2027-09-15',deepavali:'2027-10-28',christmas:'2027-12-25'},DAY=864e5;
 export const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],MONTHS='January February March April May June July August September October November December'.split(' ');
-export function date(day){if(day<=35)return new Date(Date.UTC(2027,0,3+day));const n=day-36,w=Math.floor(n/7),W=Date.parse(WEEKS[w%WEEKS.length]);return new Date(W+Math.floor(w/WEEKS.length)*364*DAY+n%7*DAY)}
+export function date(day){if(day<99)return new Date(Date.UTC(2027,0,3+day));const n=day-99,w=Math.floor(n/7),W=Date.parse(WEEKS[w%WEEKS.length]);return new Date(W+Math.floor(w/WEEKS.length)*364*DAY+n%7*DAY)}
 // m 1 to 12, d day of the month, w 0 Monday to 6 Sunday; feast: today's; soon: a feast at most 4 days ahead, after: one at most 4 days ago
 export function cal(day){const t=date(day),o={m:t.getUTCMonth()+1,d:t.getUTCDate(),w:(day-1)%7};for(const k in FEASTS){let n=Math.round((Date.parse(FEASTS[k])-t)/DAY);n=((n+182)%364+364)%364-182;if(!n)o.feast=k;else if(n>0&&n<5)o.soon=k;else if(n<0&&n>-5)o.after=k}return o}
 export const label=day=>{const c=cal(day);return`${DAYS[c.w].slice(0,3)} ${c.d} ${MONTHS[c.m-1].slice(0,3)}`};

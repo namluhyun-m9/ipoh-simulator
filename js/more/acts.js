@@ -88,7 +88,7 @@ function sayFor(kind,p){const l=lk(p),c=People.CAST_LIST.find(c=>c.id==p.id)||l,
 const JOIN={dance:.55,exercise:.4,clap:.35,wave:1,selfie:.7,sing:.3};
 export function react(kind,at){const L=folk(9);let n=0,spoke=0;const holy=/dance|sing|clap|exercise/.test(kind)&&faith(22);if(holy)kind='noise';for(const{p,d}of L){if(n>4)break;if(looks.has(p))continue;const seated=p.pose=='sit'||p.sitting,walks=p.stop!==undefined,rush=walks&&random()<.25&&kind!='wave';const T=kind=='wave'?3:4+random()*4;
     looks.set(p,{t:-.15-random()*.5-d*.05,T,k:kind,sm:kind=='noise'?0:rush?.3:.9,turn:!seated&&!rush&&p.pose!='work',was:p.pose,at});if(walks&&!rush)p.stop=max(p.stop||0,T+.3);n++;
-    if(!spoke&&d<6.5&&!rush){spoke=1;const t=sayFor(kind,p);if(t)setTimeout(()=>{if(a.mode=='play')hear(nameOf(p),t)},700+random()*500);if(kind=='noise')a.apply({mood:-1})}
+    if(!spoke&&d<6.5&&!rush){spoke=1;const t=sayFor(kind,p);if(t)setTimeout(()=>{if(a.mode=='play'&&!a.said?.has(t)){a.said?.add(t);hear(nameOf(p),t)}},700+random()*500);if(kind=='noise')a.apply({mood:-1})}
     if(JOIN[kind]&&random()<JOIN[kind]&&!seated&&!rush&&kind!='noise')looks.get(p).join=kind}}
 // they turn, look, smile, and some join in
 function faces(dt){const P=a.P;for(const[p,l]of looks){l.t+=dt;const R=p.root;if(!R.parent||l.t>l.T+.6||p.talking){looks.delete(p);if(p.lookY)p.lookY=0;if(p.act)p.act.w=0;continue}if(l.t<0)continue;const on=l.t<l.T,q=(cur?.place&&!cur.out)?cur.place:P.root.position,to=atan2(q.x-R.position.x,q.z-R.position.z);l.w=clamp((l.w||0)+(on?dt*3:-dt*2.2),0,1);if(l.turn&&on&&(p.go===undefined||p.go<.3))R.rotation.y+=wrap(to-R.rotation.y)*min(1,dt*4.5);
@@ -223,12 +223,13 @@ export default {name:'acts',
     if(wh){if(c=='KeyQ'){turn(1);return true}if(/^Digit[1-8]$/.test(c)){choose(+c[5]-1);return true}if(c=='Escape'||c=='KeyE'){finishWheel();return true}if(MOVE.test(c)&&c!='Space'){finishWheel()}}
     if(c=='KeyQ'){if(!ready())return false;downAt=performance.now();open();return true}
     if(cur&&!cur.out&&MOVE.test(c)){const pl=cur.place;end();return c=='Space'&&!!pl}return false},
-  near(o){if(a.car||a.ride||!a.P)return null;if(cur?.place&&!cur.out&&/sit|ground/.test(cur.id))return['E','Rest here for half an hour',()=>{a.pass(30,'Half an hour goes by. You watched all of it.');a.apply({energy:8,mood:4})},{first:1}];if(cur)return null;if(room())return held?null:null;
+  near(o){if(a.car||a.ride||!a.P||other('eat')?.row?.())return null;if(cur?.place&&!cur.out&&/sit|ground/.test(cur.id))return['E','Rest here for half an hour',()=>{a.pass(30,'Half an hour goes by. You watched all of it.');a.apply({energy:8,mood:4})},{first:1}];if(cur)return null;if(room())return held?null:null;
     if(held){const b=binNear();if(b)return['E','Throw it in the bin',()=>binIt(b)]}else{const t=trashNear(1.15);if(t&&t.n!='stone')return['E','Pick up '+LITTER[t.n].replace(/^an? /,'the '),()=>pickUp(t)]}
     if(a.tt>bT){bT=a.tt+.4;bn=a.P.sp<.4&&benchNear()}if(bn)return['E','Sit down',()=>DO.sit()];return null},
   // the old "sit" of a room: now with the body, on the nearest real seat
   act(q){if(q.t!='sit'||cur?.place)return false;const s=here((q.x+a.P.o.x)/2,(q.z+a.P.o.z)/2);if(!s.seat)return false;sitAt(s.seat);setTimeout(()=>{if(cur?.id=='sit'){a.pass(30,'You sit for half an hour.');a.apply({energy:7,mood:5})}},1600);return true},
   entered(){clear();for(const c of[...crew])letGo(c)},left(){clear();for(let i=trash.length-1;i>=0;i--)if(trash[i].k=='stone'){drop(trash[i].m);trash.splice(i,1)}},
   phone(){if(other('phone')?.photo)return'';const L=mine();return L.length?`<h3>Photos</h3><div id="aalbum">${L.map(p=>`<img src="${p.url}" alt="${a.esc(p.cap)}" title="${a.esc(p.cap+'. '+p.at)}">`).join('')}</div>`:''},
+  seen:()=>cats.map((c,i)=>({k:"cat",id:"cat"+i,n:"a cat",x:c.x,y:c.y||c.b?.root?.position.y,z:c.z,h:.3})), // what the phone camera may see
   do:(id,o)=>DO[id]&&!o?DO[id]():start(id,o),stop:end,react,add:r=>extra.push(r),get now(){return now}};
 function clear(){finishWheel();if(a.P)a.P.to=null;if(cur){finish();if(a.P){a.P.pose='idle';a.P.act&&(a.P.act.wL=a.P.act.wR=0)}}next=null;stow();if(birds){birds.free();birds=null}}

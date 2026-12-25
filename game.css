@@ -53,3 +53,5 @@ h1,h2{font-weight:300;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:
 /* 3D maps (js/map3d.js) */
 #mini{background:#14111f}
 #mini{pointer-events:auto;cursor:pointer}
+/* a phone held upright: what you can do and the tips stay left of the round buttons */
+@media(max-width:600px){.touch #low{left:12px;transform:none;width:calc(100vw - 104px);justify-items:start}.touch #tip{left:12px;transform:none;max-width:calc(100vw - 104px)}}

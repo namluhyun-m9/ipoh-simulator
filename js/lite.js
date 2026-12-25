@@ -21,7 +21,7 @@ const Q=new URLSearchParams(location.search),q=Q.get('lite'),sg=signs(),run=glob
 let want=null;try{want=localStorage.getItem('ipoh-want')}catch{}
 const [own,why]=q?[q=='tiny'?0:q!='0'?1:2,'asked']:want!=null&&want in[0,1,2]?[+want,'chosen']:(navigator.webdriver||!globalThis.screen)&&!Q.has('auto')?[sg.coarse?1:2,'test']:judge(sg);
 export const LEVEL=q?own:Math.min(own,run.cap),LITE=LEVEL<2,TINY=LEVEL<1,PAD=isPad(sg),TOUCH=sg.coarse||PAD;
-run.lv=LEVEL;run.why=LEVEL<own?'last start: '+run.capWhy:why;run.s=sg;run.start?.();if(run.hold)await run.hold; // closed too often: the page asks first
+run.lv=LEVEL;run.why=LEVEL<own?'last start: '+run.capWhy:why;run.s=sg;run.start?.(); // closed too often: the page asks first (run.hold, js/main.js). No await in this file: many files import it, and files that import each other in a circle would then wait for each other for ever in a packed copy and in some Safaris
 // ---------- the picture engine stopped, or never started ----------
 let lost=false;
 // Comes back by itself, one level lighter, in the saved game. A page in the background loses the engine without any fault: same level again.
@@ -34,9 +34,11 @@ export const pic=u=>LITE?u.replace(/(^|\/)tex\/([\w/]+)\.webp$/,(a,b,n)=>SMALL.h
 if(LITE)DefaultLoadingManager.setURLModifier(pic);
 
 // Drawn sheets (signs, posters) and people's skins go to the graphics card at half size. The big drawing stays with whoever drew it: when they draw again, the small one follows.
+// Safari before 17 hands over <img> where others hand over an ImageBitmap: without the first, no skin was ever halved on an iPhone
+const pics=i=>i instanceof ImageBitmap||i instanceof HTMLImageElement;
 export function half(R){const X=R._textures,up=X?.updateTexture,big=new WeakMap();if(!up)return console.warn('lite: no texture hook');
   X.updateTexture=function(t,...r){const s=t.source;if(s&&!t.isRenderTargetTexture&&!t.isDepthTexture&&!t.isDataTexture&&!t.isDataArrayTexture){let b=big.get(s);const i=s.data;
-      if(!b&&i&&i.width*i.height>=4e5&&(i instanceof HTMLCanvasElement||i instanceof ImageBitmap&&(TINY&&i.width*i.height>=1e6||/_(body|head)$/.test(t.name)))){const c=document.createElement('canvas');c.width=Math.max(1,i.width>>1);c.height=Math.max(1,i.height>>1);b={i,c,x:c.getContext('2d'),v:-1};big.set(s,b);s.data=c}
-      if(b&&b.v!=s.version){b.v=s.version;b.x.clearRect(0,0,b.c.width,b.c.height);b.x.imageSmoothingQuality='high';b.x.drawImage(b.i,0,0,b.c.width,b.c.height);if(b.i instanceof ImageBitmap&&b.i.close){b.i.close();b.v=1/0;b.done=1}}
+      if(!b&&i&&i.width*i.height>=4e5&&(i instanceof HTMLCanvasElement||pics(i)&&(TINY&&i.width*i.height>=1e6||/_(body|head)$/.test(t.name)))){const c=document.createElement('canvas');c.width=Math.max(1,i.width>>1);c.height=Math.max(1,i.height>>1);b={i,c,x:c.getContext('2d'),v:-1};big.set(s,b);s.data=c}
+      if(b&&b.v!=s.version){b.v=s.version;b.x.clearRect(0,0,b.c.width,b.c.height);b.x.imageSmoothingQuality='high';b.x.drawImage(b.i,0,0,b.c.width,b.c.height);if(pics(b.i)){b.i.close?.();b.i=null;b.done=1}}
       if(b?.done)b.v=s.version}
     return up.call(this,t,...r)}}
