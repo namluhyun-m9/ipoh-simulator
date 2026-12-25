@@ -10,13 +10,15 @@ export const loadSets=()=>all??=Promise.all(FILES.map(f=>Promise.resolve().then(
 export const typeOf=d=>d.hs&&d.st<3?(d.hs.U>2?'terrace':d.hs.U==2?'semi':d.A<75?'small':d.A<190||d.rz?'terrace':d.A<310?'semi':'big'):d.st==9?'hut':d.st==5?'shed':d.st==0?'shop':d.st==3||d.st==4?'flat':d.st==2?'low':d.st==1?(d.A<75?'small':d.A<190?'terrace':d.A<310?'semi':'big'):d.k==7?null:'semi';
 const NEXT={small:['small','terrace'],terrace:['terrace','small','semi'],semi:['semi','terrace','big'],big:['big','semi'],low:['flat','terrace'],flat:['flat'],shop:['shop'],shed:['shed'],hut:['hut']};
 export const homes=()=>Object.values(SETS).filter(s=>s.for?.some(f=>!f.startsWith('k:')));
+// a set with nm:/words/ is only for places with such a name, and goes before the sets for every name
+const named=(L,n)=>{const F=L.filter(s=>!s.nm||s.nm.test(n)),N=F.filter(s=>s.nm);return N.length?N:F};
 const pool=t=>Object.values(SETS).filter(s=>s.for?.length).filter(s=>(NEXT[t]||[t]).some(q=>s.for.includes(q)));
 // the family inside is the family the front of the house shows (js/houses.js): 0 Chinese, 1 Indian, 2 Malay. Sets without a family fit everybody
 const fits=(s,e)=>{const f=s.e||Object.values(s.fam||{})[0]?.l?.e;/* e: the family's people, for a home where nobody is in */return e===undefined||!f||'cim'[e]==f};
 // H is kept in the save: {d:{door:home}, l:[homes in the order you saw them]}
 // a named place takes a set made for its kind of room, for:['k:restaurant']; without one it keeps its old room
 export const hasKind=k=>Object.values(SETS).some(s=>s.for?.includes('k:'+k));
-export function homeAt(d,H,hash,kind){const t=kind&&kind!='home'?'k:'+kind:typeOf(d);if(!t)return null;const k=Math.round(d.cx)+','+Math.round(d.cz)+(kind&&kind!='home'?kind[0]+(d.pi||0):d.un?'u'+d.un:'');let s=SETS[H.d[k]];if(!s){let P=pool(t).filter(s=>!s.only);{const nm=kind&&kind!='home'&&d.pl?.[d.pi||0]?.[0]||'',A=Object.values(SETS),D=A.filter(s=>s.door?.test(nm)),L=D.length?D:pool(t).filter(s=>s.like?.test(nm));if(L.length)P=L} // door: the name of one well-known shop, like: words that tell the sort of shop, only: nowhere else
+export function homeAt(d,H,hash,kind){const t=kind&&kind!='home'?'k:'+kind:typeOf(d);if(!t)return null;const k=Math.round(d.cx)+','+Math.round(d.cz)+(kind&&kind!='home'?kind[0]+(d.pi||0):d.un?'u'+d.un:'');let s=SETS[H.d[k]];if(!s){let P=pool(t).filter(s=>!s.only);{const nm=kind&&kind!='home'&&d.pl?.[d.pi||0]?.[0]||'',A=Object.values(SETS),D=A.filter(s=>s.door?.test(nm)),L=D.length?D:pool(t).filter(s=>s.like?.test(nm));P=L.length?L:named(P,(d.pl?.[d.pi||0]?.[0]||d.n||'').toLowerCase())} // door: the name of one well-known shop, like: words that tell the sort of shop, only: nowhere else
     if(!P.length)return null;if(d.hs&&t[1]!=':'){const e=d.hs.u[(d.un||0)%d.hs.u.length].e,q=P.filter(s=>fits(s,e));if(q.length)P=q}const fresh=P.filter(s=>!H.l.includes(s.id)),old=H.l.filter(i=>P.some(s=>s.id==i)),own=fresh.filter(s=>s.for.includes(t)),L=own.length?own:fresh.length?fresh:old.slice(0,Math.max(1,old.length>>1)).map(i=>SETS[i]);s=L[Math.floor(hash(d.cx*.37,d.cz*.53)*L.length)];
     H.d[k]=s.id;const q=Object.keys(H.d);if(q.length>600)delete H.d[q[0]]}
   H.l=H.l.filter(i=>i!=s.id);H.l.push(s.id);return s}

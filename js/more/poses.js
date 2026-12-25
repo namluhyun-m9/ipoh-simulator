@@ -133,11 +133,11 @@ export const POSES={
   // paying: out of the pocket, over to at (a hand, a tray, a reader), back
   pay_note:pay('note'),pay_card:pay('card'),pay_phone:pay('phone'),
   // one cigarette, about five draws. For grown-ups who want to; what people and the law say comes from below
-  smoke:{up:1,start(r){if(young(r.P))return'no';r.c=hold(r,'R','cig','cig');r.c.s={...r.c.s,pose:cigAt};r.nx=1.1;r.k=0;r.lit=0;r.wh=0},
+  smoke:{up:1,start(r){if(young(r.P))return'no';r.c=hold(r,'R','cig','cig');r.c.s={...r.c.s,pose:cigAt};r.nx=1.1;r.k=0;r.lit=0;r.wh=0;r.em=new T.Mesh(new T.SphereGeometry(.0043,8,6),new T.MeshBasicMaterial({color:0x000000}));r.em.scale.y=.7;r.em.userData.held=1},
     body(r,t){if(!r.d&&t>r.nx){r.d=t;r.len=2.7+random()*.6}let m=0,ex=0;if(r.d){const u=(t-r.d)/r.len;m=seg(u,.02,.26)*(1-seg(u,.5,.72));ex=seg(u,.66,.72)*(1-seg(u,.95,1));r.dr=u>.3&&u<.48;if(r.dr&&!r.lit)r.lit=1;if(ex>.3&&(r.pf=(r.pf||0)+1)%3==0){const p=lips(r,.02);puff(p,B((random()-.5)*.12,.02,.55),.045,.9)}if(u>1){r.d=0;r.k++;r.c.it.left=max(.05,1-r.k/(r.o.draws??5));r.nx=t+2.5+random()*3.5;if(r.k>=(r.o.draws??5))r.last=t+1}}r.m=m;r.ash=!r.d&&r.k&&r.nx-t<1.5&&r.nx-t>1;return{free:1,nod:-.05*ex+.03*m,side:r.sit?0:.03*sin(t*.4),turn:.05*sin(t*.33),mouth:.05*ex}},
-    arms(r,t){const m=r.m,S=L.ST.cig,p0=r.sit?W(r,-.2,.80,.36):sh(r,'R',...S.p);if(r.ash)p0.y+=sin(t*22)*.006;const f=[lerp(-.1,-.78,m),lerp(-.55,.6,m),lerp(.84,.1,m)],n=[lerp(-.95,-.05,m),.05,lerp(-.1,-1,m)];let to=p0;if(m>.01){const x=lipTip(r,f,n);to=p0.clone().lerp(x,m);to.add(B(-.03*sin(m*PI),0,.05*sin(m*PI)))}hand(r,'R',{to,f,n,c:r.m>.4?.22:.32,r:20});
+    arms(r,t){const m=r.m,S=L.ST.cig,p0=r.sit?W(r,-.2,.80,.36):sh(r,'R',...S.p);if(r.ash)p0.y+=sin(t*22)*.006;const f=[lerp(-.1,-.78,m),lerp(-.55,.6,m),lerp(.84,.1,m)],n=[lerp(-.95,-.05,m),.05,lerp(-.1,-1,m)];let to=p0;if(m>.01){const x=lipTip(r,f,n);to=p0.clone().lerp(x,m);to.add(B(-.03*sin(m*PI),0,.05*sin(m*PI)))}hand(r,'R',{to,f,n,c:r.m>.4?.22:.32,r:20});{const e=r.em,l=r.c.it.left;if(e.parent!==r.c.g)r.c.g.add(e);e.position.set(0,.0245+lerp(.03,.058,l),0);e.visible=!!r.lit;r.gl=lerp(r.gl||0,r.dr?1:.18,.12);e.material.color.setRGB(.35+3.2*r.gl,.05+.75*r.gl,.02+.12*r.gl)}
       if(r.lit&&(r.wh+=1)%14==0){const g=r.c.g.matrixWorld,e=V(0,.03+.04*r.c.it.left,0).applyMatrix4(g);puff(e,B(0,.06,0),.012,.5)}},
-    end(r){if(r.h.me&&r.k>0&&!r.o.show){const i=A.more.own('butt');i.rub=1;i.left=0;L.make_room(r.h,'R');L.put(r.h,'R',i);L.sack()}}}};
+    end(r){r.em.removeFromParent();if(r.h.me&&r.k>0&&!r.o.show){const i=A.more.own('butt');i.rub=1;i.left=0;L.make_room(r.h,'R');L.put(r.h,'R',i);L.sack()}}}};
 // grip so that the filter end touches the lips
 function lipTip(r,f,n){const P=r.P,at=lips(r,-.003),c=.22,a=tipTo(P,'R',V(),f,n,c,1),b=tipTo(P,'R',V(),f,n,c,2),u=.01*r.sc,F=B(-f[0],f[1],f[2]).normalize(),N=B(-n[0],n[1],n[2]);N.addScaledVector(F,-N.dot(F)).normalize();const g=a.lerp(b,.5).add(at);// finger tips at the lips; the filter end is 1.7 below the middle of the last joints, along the palm
   const tip=V().addScaledVector(F,-2.2*u*cos(AN[2]*c+AN[1]*c+AN[0]*c)).addScaledVector(N,-2.2*u*sin(AN[2]*c+AN[1]*c+AN[0]*c)),ax=N.clone().multiplyScalar(-1).addScaledVector(F,.25).normalize();return g.sub(tip).addScaledVector(ax,1.7*u)}
@@ -165,23 +165,9 @@ function act(P,name,o={}){if(P===undefined||P===null)P=A.P;const h=P?.root?L.of(
     const s=d.body?.(r,r.t);if(s&&!nested){if(s.hands?.R&&loaded(P))delete s.hands.R;const was=P.act;own.mc=was?.mc;P.act=own;const fw=(P.B?.fwd||0)*r.sc/(s.abs?1:solveSize(P));if(fw>.01){for(const f in s.feet)s.feet[f]={...s.feet[f],2:s.feet[f][2]+fw};for(const q in s.hands)if(!s.hands[q].knee&&s.hands[q].p)s.hands[q].p=[s.hands[q].p[0],s.hands[q].p[1],s.hands[q].p[2]+fw]}if(d.up||r.sit||(P.y||0)>.02){s.free=1;delete s.feet;delete s.drop;delete s.rise;delete s.seat}solve(P,s,ease(r.w),dt);P.act=was;if(own.mc){(P.act??={}).mc=own.mc}}
     if(!r.out||r.dish&&r.w>.35)d.arms?.(r,r.t)};return pr}
 
-// ---------- the player: a packet of cigarettes, where one may, who minds ----------
-const NO=['“Outside, please. The fan brings it to everybody.”','“Not in here, boss. The sign is older than you.”','“Outside can. Inside, my wife can smell it from upstairs.”'],NEAR=['“Three metres from the tables, please. The yellow line.”','“People are eating here. Over there, can?”','“A bit further, boss. If the council comes, it’s my licence.”'],COUGH=['Somebody coughs, and does not mean the dust.','A woman moves her bag to the other shoulder and changes the side of the walkway.','A man looks at the smoke, then at you, then at his own empty pocket.','A boy asks his mother why. She says: “Later.”'];
-const say=(t,p)=>{const e=A.$('heard');if(e){e.classList.remove('on');void e.offsetWidth;e.innerHTML=(p?`<b>${A.esc(p)}</b> `:'')+A.esc(t);e.classList.toggle('own',!p);e.classList.add('on')}};
-const crowd=(m=4)=>{const o=A.P.o,L=A.inside?A.inside.people||[]:[...A.peds||[]];return L.filter(p=>p!==A.P&&p.root?.visible!==false&&hypot(p.root.position.x-o.x,p.root.position.z-o.z)<m).sort((a,b)=>hypot(a.root.position.x-o.x,a.root.position.z-o.z)-hypot(b.root.position.x-o.x,b.root.position.z-o.z))};
-// a table with food within three metres: a stall of the street, or the tables put out before a coffee shop
-const eatery=()=>{const o=A.P.o;try{for(const s of A.life?.spots||[]){const q=s.pos(V());if(hypot(q.x-o.x,q.z-o.z)<3&&/hawker|satay|roti|dim sum|tea|tau fu|kuih|stall/.test(s.role))return s.role}}catch{}return A.W?.eatery?.(o.x,o.z,3)||null};
-let sv=null,run=null;const packs=()=>A.more.has?.(/^cigarettes/i);
-function light(){const i=packs();if(!i)return false;if(run&&!run.gone)return true;if(A.car){return false}
-  if(A.inside){const w=crowd(9).find(p=>p.duty||p.job?.staff||p.staff||p.pose=='work');if(w){lookAt(w,A.P);say(pick(NO),'')}else A.toast('Not in here. Outside.');return true}
-  const e=eatery(),day=A.S.day;if(e&&sv.near!==day){sv.near=day;const w=crowd(5)[0];if(w){lookAt(w,A.P);act(w,'talk',{seconds:2.6,with:A.P})}say(pick(NEAR),'');return true}
-  i.stk??=20;const p=act(A.P,'smoke',{});run={gone:0,e,t:0,seen:0};i.stk--;if(i.stk<=0)A.more.lose(i);A.save();p.then(()=>{run=null});run.p=p;return true}
-function watch(dt){if(!run)return;run.t+=dt;if(run.t<4)return;if(!run.seen){run.seen=1;const c=crowd(3.4).filter(p=>!p.talking);if(c.length){lookAt(c[0],A.P);if(c[0]!==A.P)act(c[0],pick(['scratch_head','listen']),{seconds:2.2});setTimeout(()=>lookAt(c[0],null),4200);say(pick(COUGH))}}
-  // second time beside a table on one day: the council's paper, the usual compound
-  if(run.e&&run.t>9&&!run.law){run.law=1;const w=crowd(8)[0];if(w)lookAt(w,A.P);A.apply({money:-250,mood:-6});A.more.own?.('Receipt, council, RM 250');say('“Smoking within three metres of an eating place. Compound, two hundred and fifty. Please sign here. And here.”','Council officer');run.p.stop()}}
 // ---------- the player looks at a thing of a room or orders at a counter: the body that belongs to it, found from what stands there ----------
 const ray=new T.Raycaster(),shut=o=>{while(o){if(o.userData?.held||o===A.P.root||!o.visible)return 1;o=o.parent}return 0};
-const cast=(o,d,far)=>{ray.set(o,d);ray.near=0;ray.far=far;const S=A.inside?.scene;if(!S)return null;return ray.intersectObjects(S.children.filter(c=>c.visible&&c!==A.P.root&&!A.inside.people?.some(p=>p.root===c)),true).find(q=>q.object.isMesh&&!q.object.isSkinnedMesh&&!shut(q.object))||null};
+const cast=(o,d,far)=>{ray.set(o,d);ray.camera=A.cam;ray.near=0;ray.far=far;const S=A.inside?.scene;if(!S)return null;return ray.intersectObjects(S.children.filter(c=>c.visible&&c!==A.P.root&&!A.inside.people?.some(p=>p.root===c)),true).find(q=>q.object.isMesh&&!q.object.isSkinnedMesh&&!shut(q.object))||null};
 function facing(x,z){const P=A.P,p=P.root.position,dx=x-p.x,dz=z-p.z,d=hypot(dx,dz),y0=p.y,yaw=d>.3?atan2(dx,dz):P.root.rotation.y,F=V(sin(yaw),0,cos(yaw)),f=cast(V(p.x,y0+.72,p.z),F,1.1),top=f&&cast(V(p.x,y0+1.7,p.z).addScaledVector(F,f.distance+.1),V(0,-1,0),1.6),at=cast(V(x,y0+1.9,z),V(0,-1,0),1.9);return{yaw,d,edge:f?.distance,top:top?top.point.y-y0:0,y:at?at.point.y-y0:0,F,y0,p}}
 let see=null;function gazeAt(a,order){const P=A.P,h=L.of(P);if(h.act||seated(P)||!A.inside||A.inside.kind=='mall')return;const q=facing(a.x,a.z),turn=dt=>{P.root.rotation.y+=wrap(q.yaw-P.root.rotation.y)*min(1,dt*8)};let n,o;
   if(q.edge<.62&&q.edge>.12&&q.top>.78&&q.top<1.2){n='lean_counter';o={h:q.top,d:q.edge+.02,...(order&&{two:true})};if(!order)o.at={x:a.x,y:q.y0+max(.5,min(q.y||9,q.top)),z:a.z}}
@@ -191,10 +177,8 @@ let see=null;function gazeAt(a,order){const P=A.P,h=L.of(P);if(h.act||seated(P)|
 const seeing=dt=>{if(!see)return;const e=see;e.t+=dt;if(e.t<.5)e.turn(dt);if(!e.p&&e.t>.12)e.p=act(A.P,e.n,e.o);const on=A.busy||A.mode!='play';if(e.t>1&&!on||A.car||!A.inside){e.p?.stop();see=null}};
 const down=()=>{const P=A.P;if(!P)return;const h=L.of(P);if(P.pose!='crouch'){if(h.pz&&LAST.get(P)?.name=='crouch')LAST.get(P).out=1}else if(!h.pz&&!h.act&&!(P.sp>.3)&&A.mode!='cine'&&!A.car)act(P,'crouch')};
 const always={tick(dt){drift(dt);for(const r of[...LAST.values()])if(!r.P.root.parent)r.cut();/* a walker who went out of sight goes back to the pool with empty hands */seeing(dt);down()}};
-export default{name:'poses',lab:{POSES,tips,LAST,act},light,
-  init(a){A=a;a.extras.push(always);L=a.more.hands||a.more.MORE?.hands?.lab;sv=a.S.more.poses??={};if(!Object.isExtensible(a.more))a.more={...a.more};Object.assign(a.more,{act,poses:()=>Object.keys(POSES),smoke:light})},
+export default{name:'poses',lab:{POSES,tips,LAST,act},
+  init(a){A=a;a.extras.push(always);L=a.more.hands||a.more.MORE?.hands?.lab;if(!Object.isExtensible(a.more))a.more={...a.more};Object.assign(a.more,{act,poses:()=>Object.keys(POSES)})},
   // hook of main.js: something of a room is used. The body follows; what happens is decided there
   act(a){try{if(a?.t=='look')gazeAt(a);else if(a?.t=='food')gazeAt(a,1)}catch(e){console.warn('poses',e.message)}},
-  tick(dt){L??=A.more.hands;if(!A.extras.includes(always))A.extras.push(always);watch(dt)},
-  key(c){if(c!='KeyG'||!run)return false;run.p.stop();return true},
-  near(){if(A.car||run||A.inside||!packs()||A.P.sp>.4)return null;const h=L.me();return h.R||h.act||h.pz?null:['G','Smoke a cigarette',light]}};
+  tick(dt){L??=A.more.hands;if(!A.extras.includes(always))A.extras.push(always);}};

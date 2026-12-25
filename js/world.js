@@ -62,6 +62,7 @@ const buildingMat=()=>surface({roughness:.88},o=>{const F=attribute('aF','vec4')
   .Else(()=>{col.mulAssign(patch.mul(.2).add(.86));const gb=step(6.5,front).toVar();/* gables of the shophouses: lime plaster, rain marks, a raked coping, brick where it fell off */col.assign(mix(col,mix(col,vec3(.90,.85,.74),.6).mul(PT.tint.mul(.25).add(.75)).mul(inv(smoothstep(.42,.75,dirt).mul(.42))),gb));col.assign(mix(col,mix(vec3(.60,.32,.23),vec3(.72,.62,.50),step(.82,fract(v.div(.08)))),gb.mul(smoothstep(.66,.68,moss.mul(.7).add(patch.mul(.3))))));o.e.assign(col.mul(U.night).mul(step(11.5,s)).mul(.9))});
   return select(ord,olin,paint(col)).mul(select(s.lessThan(7.5),nightFall(v,N.y),1)).mul(inv(U.wet.mul(.2)))});
 
+export let treeKit=null; // the loaded trees, for open-air places with their own scene
 let forest;let karst=null,last=0,px=0,pz=0;
 // called once per frame with the camera: trees, hills, street life, water, and the landmark models near it. wind is 1 + 2 x rain
 export function growTrees(cam,time,wind=1,rain=(wind-1)/2){const dt=Math.min(.1,Math.max(0,time-last)),near=Math.hypot(px-cam.x,pz-cam.z)<60;last=time;Gr.time.value=time;Gr.wet.value=U.wet.value;Gr.rain.value=Math.max(0,Math.min(1,rain));
@@ -103,7 +104,7 @@ export async function init(sc){scene=sc;group=new T.Group();scene.add(group);til
   // everything is fetched side by side; the hills are optional, the city runs without them
   const files=Promise.all([loadTrees(),loadStreet(),import('./karst.js').catch(e=>(console.warn('no karst hills:',e.message),null)),LITE?Gr.loadGround(128,'g0'):Gr.loadGround(1024),loadSurfaces(),loadReal(plain),loadClear()]);files.catch(()=>{});
   // a light device puts up the landmarks at the start while those files are still coming: they need only the land
-  if(first){buildLandmarks(scene,H,first);for(let i=0;i<40&&updateLandmarks(first,0,1,LITE?45:120);i++)await new Promise(r=>setTimeout(r,0))}const[tr,st,k]=await files;forest=Object.assign(makeForest(scene,tr),{crown:k=>tr.kinds[k]?.radius||0});scene.add(st);streetG=st;
+  if(first){buildLandmarks(scene,H,first);for(let i=0;i<40&&updateLandmarks(first,0,1,LITE?45:120);i++)await new Promise(r=>setTimeout(r,0))}const[tr,st,k]=await files;treeKit=tr;forest=Object.assign(makeForest(scene,tr),{crown:k=>tr.kinds[k]?.radius||0});scene.add(st);streetG=st;
   try{k?.buildKarst(scene,H);karst=k}catch(e){console.warn('no karst hills:',e.message)}M={b:buildingMat(),f:facadeMat(),r:Gr.roadMat(),w:Gr.walkMat(),k:Gr.kerbMat()};
   const tm=Gr.groundMat({ground:U.ground,gc:U.gc}),n=terr.n,P=50,ix=[],lv=[];
   // one index for all pieces of ground: every step, then every second, then every fifth. The coarse ones have a skirt that hides the gap to a finer neighbour
@@ -368,7 +369,7 @@ export const things=(k,x,z,m=40)=>{const o=[];for(const g of chunks.values())for
 // posts and trunks round a place, [x,z,radius], for the camera
 export function posts(x,z,m,out=[]){for(const a of[-1,0,1])for(const b of[-1,0,1]){if((a||b)&&Math.floor((x+a*m)/CH)==Math.floor(x/CH)&&Math.floor((z+b*m)/CH)==Math.floor(z/CH))continue;const g=chunks.get(cellK(x+a*m,z+b*m));if(!g||out.includes(g))continue;out.push(g)}return out.flatMap(g=>(g.userData.trees||[]).filter(t=>Math.abs(t[0]-x)<m&&Math.abs(t[1]-z)<m))}
 export function doorNear(x,z,max=3.4){let best=null,m=max;for(const b of nearB(x,z,max,1)){if(b.st===undefined)continue;const p=b.p,n=p.length/2;if(b.in&&pip(p,x,z)){m=0;best=b;break}for(let i=0;i<n;i++){const j=(i+1)%n,d=segD(x,z,p[2*i],p[2*i+1],p[2*j],p[2*j+1]);if(d<m){m=d;best=b}}}
-  for(const l of LANDMARKS)if(l.enter&&Math.hypot(l.enter[0]-x,l.enter[1]-z)<7)return{lm:l,n:l.name,pl:[[l.name,l.cat]],seed:hash(l.x),st:6,A:900};if(!best)return null;
+  for(const l of LANDMARKS)if(l.enter&&!l.own&&Math.hypot(l.enter[0]-x,l.enter[1]-z)<7)return{lm:l,n:l.name,pl:[[l.name,l.cat]],seed:hash(l.x),cx:l.enter[0],cz:l.enter[1],st:6,A:900};if(!best)return null;
   {const i=signNear(best,x,z);if(i>=0)return{...best,pi:i}}if(best.pl.length>1){const names=best.pl,n=best.p.length/2,i=best.front,j=(i+1)%n,a=best.p[2*i],c=best.p[2*i+1],u=best.p[2*j]-a,v=best.p[2*j+1]-c,L=Math.hypot(u,v),t=((x-a)*u+(z-c)*v)/(L*L);return{...best,pi:Math.max(0,Math.min(names.length-1,Math.floor(t*Math.min(names.length,best.st==0?bays(L):Math.max(1,Math.floor(L/5.6))))))}}return{...best,pi:0,un:unitOf(best,x,z)}}
 // which house of a row stands behind a place in the street
 const unitOf=(b,x,z)=>{const f=b.hs?.U>1&&b.E?.[b.front];if(!f)return 0;const n=homeBays(b.st,f.L)>>1,t=((x-f.x)*f.nz-(z-f.z)*f.nx)/f.L;return Math.max(0,Math.min(n-1,Math.floor(t*n)))};

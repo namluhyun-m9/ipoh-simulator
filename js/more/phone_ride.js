@@ -81,3 +81,6 @@ export function tick(dt){if(F)food(F,dt);for(const r of[R,F])if(r?.run&&r.run.e&
 export function near(o){if(R?.ph=='wait'&&!A.inside&&!A.car&&D(R.run.c,o)<4.6)return['E',`Get in: ${R.n}, ${R.car}`,getIn,{first:true}];
   if(F?.ph=='wait'){if(A.inside){const x=A.inside.acts?.find(a=>a.t=='exit');if(x&&hypot(x.x-o.x,x.z-o.z)<(x.r||1.5)+1.6)return['E','Take your food from '+F.n,takeFood,{first:true}]}else if(!A.car&&(F.door||F.run&&D(F.run.c,o)<4))return['E','Take your food from '+F.n,takeFood,{first:true}]}
   if(G&&!G.p.met&&!A.car&&D(G.b.o,o)<3)return['E','Say hi to '+P.name(G.p.who),hang,{first:true}];return null}
+
+// the parcel riders of js/more/shop_door.js drive with the same code
+export {Run,comeTo,cut,live,leave,drop,solid};export const up=()=>!!A;

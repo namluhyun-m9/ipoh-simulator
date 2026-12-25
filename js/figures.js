@@ -3,7 +3,7 @@
 // Also the small things that street people carry (umbrella, bag, newspaper ...), one draw call per kind.
 import * as T from 'three';
 import {attribute,textureLoad,ivec2,int,float,vec3,mix,fract,floor,mod,sin,cos,varying,positionGeometry,normalLocal,Fn} from 'three/tsl';
-import {animate} from './people.js';
+import {animate} from './people.js';import {tintOf} from './skin.js';
 const W=1024,FR=10,{min,max,hypot,PI}=Math;
 const px8={};function pixels(img,S=128){if(!img)return null;const k=img.__px??=Object.keys(px8).length+1;return px8[k]??=(()=>{const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,S,S);return x.getImageData(0,0,S,S).data})()}
 const lin=v=>v<=0?0:v**2.2,C=new T.Color(),rgb=h=>{C.set(h);return[C.r,C.g,C.b]};// linear 0..1
@@ -22,9 +22,9 @@ export class Figures{
     const o=this.mesh=new T.Mesh(g,m);o.frustumCulled=false;o.name='life_far';o.visible=false;o.castShadow=true}
   // P: a person made just now, not yet in use, standing anywhere
   async bake(P,kind){const{NV,ROWS}=this,pl=P.plan||{},o=pl.o||{},body=[],par=P.root.parent;const rp=P.root.position.clone(),rq=P.root.quaternion.clone();P.root.position.set(0,0,0);P.root.rotation.set(0,0,0);P.root.hold=false;const w=new T.Vector3();
-    P.root.traverse(x=>{if(!x.isSkinnedMesh||!x.visible)return;const G=x.geometry,I=G.index.array,n=G.attributes.position.count,map=x.userData.src?.map||x.material.map;body.push({x,I,u:G.attributes.uv,n,A:G.attributes.position,name:x.userData.part||x.material.name,d:pixels(map?.image),flip:map?.flipY})});
+    P.root.traverse(x=>{if(!x.isSkinnedMesh||!x.visible)return;const G=x.geometry,I=G.index.array,n=G.attributes.position.count,map=x.userData.src?.map||x.material.map;body.push({x,I,u:G.attributes.uv,n,A:G.attributes.position,name:x.userData.part||x.material.name,d:pixels(map?.image),tint:map?null:tintOf(x,pixels),flip:map?.flipY})});
     const hair=pl.hair!=null?rgb(pl.hair):null,skin=(pl.hand||[.5,.23,.12]).map(v=>v*(pl.tone||1)),top=o.top!=null?rgb(o.top):null,bot=o.bot?rgb(o.bot):null,tud=pl.tud!=null?rgb(pl.tud):null,shoe=o.shoe?rgb(o.shoe):null;
-    const paint=(b,i)=>{const X=b.A.getX(i),x=Math.abs(X),y=b.A.getY(i);let t=[.2,.15,.12];if(b.d){const U=min(127,((b.u.getX(i)%1+1)%1*128)|0),v=(b.u.getY(i)%1+1)%1,V=min(127,((b.flip?1-v:v)*128)|0),q=(V*128+U)*4;t=[lin(b.d[q]/255),lin(b.d[q+1]/255),lin(b.d[q+2]/255)]}
+    const paint=(b,i)=>{const X=b.A.getX(i),x=Math.abs(X),y=b.A.getY(i);if(b.tint)return b.tint(b.u.getX(i),b.u.getY(i),y).slice(0,3).map(v=>lin(v/255));let t=[.2,.15,.12];if(b.d){const U=min(127,((b.u.getX(i)%1+1)%1*128)|0),v=(b.u.getY(i)%1+1)%1,V=min(127,((b.flip?1-v:v)*128)|0),q=(V*128+U)*4;t=[lin(b.d[q]/255),lin(b.d[q+1]/255),lin(b.d[q+2]/255)]}
       const l=Math.sqrt(t[0]*.3+t[1]*.59+t[2]*.11);if(b.name=='body'){if(!top)return t;if(x>(o.arm??.2))return skin;if(y<.085)return o.sandal?skin:shoe||t;if(y<(o.leg||0))return skin;const f=(l+(.42-l)*(o.flat||0))*1.05+.46;return y<(o.waist||0)?bot&&!o.jean?bot.map(v=>v*f):t:top.map(v=>v*f)}
       const mx=max(...t),mn=min(...t),sat=1-Math.sqrt(mn/(mx+1e-4));if(tud&&!(x<.062&&b.A.getZ(i)>.045&&y>1.50))return tud.map(v=>v*(.55+l*.5));if(b.name=='opacity')return hair?hair.map(v=>v*.8):[.018,.014,.012];if(l<.33&&(y>1.5))return hair?hair.map(v=>v*(.5+l)):t;return sat>.1?skin.map(v=>v*(.6+l*.75)):t};
     // points that share a small cell become one; the cells grow until few enough triangles are left

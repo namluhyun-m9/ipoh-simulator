@@ -1,0 +1,87 @@
+// What comes back from the stories at work (js/tales/work.js): the two chicken stalls, the last fare, the flowers on the five-foot way. Letters wk. Format: js/road.js.
+// Their people stand in CAST already. Seeds read here are the answers given in those stories: ayam_*, fare_*, bunga_*.
+// Chains: hm + taste, book · fan + fan2 · thurs + lift · teeth + sorry · back · cough + wall · jar, jar2
+const MARKET=[985,165],STREET=[515,164],RANK=[70,30],DURIAN=[1209,226],GATE=[2031,-600];
+const ill=has=>has('hosp','home','above'),chicken=has=>has('ayam_six','ayam_one','ayam_jar'),siva=has=>has('fare_off','fare_nights','fare_tin'),shoes=has=>has('bunga_cut','bunga_list','bunga_unsolved');
+export default [
+// ---------- Aunty Sum's hand ----------
+{id:'wk_hm',t:'Fourteen kinds of “hm”',at:MARKET,h:[5,11],day:[14,88],lane:'friend',who:'sum',when:(S,has)=>chicken(has),
+ l:(S,has)=>[...(has('ayam_six')?[['sum','You see what you did? Now I have customers.'],['*','The queue has brought its own stools. She salts with one hand, and with the other she points at the end of the line.'],['sum','The first one comes at five. He doesn’t even like chicken. He likes the queue.']]
+  :has('ayam_one')?[['sum','One shop now. They fight about the price of string.'],['sum','At nine I’m finished. I’ve seen every film twice. The ticket boy tells me about his exams.']]
+  :[['*','Aunty Sum tastes what you salted on Monday. She looks at the ceiling, and then at the fish.'],['sum','Hm.'],['*','That was a new one. You write it down as number five.']]),...(has('ayam_same')?[['sum','Don’t ask this one if it’s good. This one tells you.']]:[])],
+ c:[{t:'“One parcel. It’s for {gran}.”',when:(S,has)=>!has('gran_goes'),m:'warm',s:'wk_parcel',next:'wk_taste',in:1,fx:{money:-25,mood:3},r:'She asks how many teeth. Then she opens the paper again and puts in the soft part.'},
+  {t:'Carry plates for an hour.',m:'quiet',s:'wk_plates',fx:{energy:-8,social:10,mood:4},r:'His on the left, hers on the right, still. You ask why. “So they can find them,” she says.'},
+  {t:'“Write it all down. Before you forget.”',m:'blunt',s:'wk_recipe',next:'wk_book',in:14,r:'“Forget?” she says. “I’m only waiting until you people stop asking for spoons.” But she looks at your pen.'}]},
+{id:'wk_taste',t:'Whose hand is this?',lane:'gran',who:'gran',
+ l:(S,has)=>ill(has)?[['*','You open the brown paper on the blanket. '+(has('hosp')?'Six beds turn their heads.':'The whole room smells of a market in the morning.')],['gran','Whose hand is this?'],['gran','I know this hand. Her mother sold it from a bicycle. She rang the bell with her elbow.']]
+  :[['*','You put the parcel on the table. {gran} doesn’t open it yet. She smells the string.'],['gran','Whose hand is this?'],['gran','I know this hand. Her mother sold it from a bicycle. I thought it had stopped.']],
+ c:[{t:'“Come with me tomorrow. Eat it there.”',when:(S,has)=>!ill(has),m:'warm',s:'wk_meet',fx:{gran:6,mood:6},r:'She puts on the going-out slippers for it. Two old women look at each other across a marble table. “You’re too thin,” they both say.'},
+  {t:'“She fixed two stalls for nineteen years. Nobody knew.”',when:(S,has)=>!ill(has),m:'practical',fx:{gran:4},r:'“Somebody always knows,” says {gran}. “It’s only rude to say it.” She gives you the drumstick.'},
+  {t:'“Her name is Sum. Shall I tell her something?”',when:(S,has)=>ill(has),m:'warm',s:'wk_meet',fx:{gran:6},r:'“Tell her,” says {gran}, and eats a bit of the skin. “Tell her the bell was too loud.” She keeps the string.'},
+  {t:'Hold the paper. Let her eat.',m:'quiet',fx:{gran:4,mood:3},r:'It takes a long time. She folds the paper in four, although it’s full of fat, and puts it under the cup. “Good paper,” she says.'}]},
+{id:'wk_book',t:'Page one: salt',at:MARKET,h:[5,11],lane:'friend',who:'sum',
+ l:()=>[['*','Aunty Sum gives you a school exercise book. On page one it says “Salt”. The other pages are empty.'],['sum','Three nights I sat there. My hand knows it. I’m only the person standing next to it.']],
+ c:[{t:'Film her hands.',m:'practical',s:'wk_film',fx:{mood:5},r:'Nineteen minutes, and not one face. At minute eleven somebody outside the picture says “hm”.'},
+  {t:'“Do it slowly. I’ll write.”',m:'warm',s:'wk_wrote',fx:{mood:7,energy:-4},r:'“Salt until it sounds right,” she says. You ask what it sounds like. She does it again. You write: like rain on a newspaper.'},
+  {t:'“Then leave it empty.”',m:'quiet',fx:{social:5},r:'She takes the book back and looks at the empty pages. “It’s a good book for the shopping,” she says.'}]},
+// ---------- at your own work ----------
+{id:'wk_fan',t:'Somebody who says things',at:'work',lane:'work',day:[15,72],when:(S,has)=>has('ayam_mic','ayam_push','ayam_hush'),
+ l:(S,has)=>[['*',has('ayam_mic')?'Somebody at work has a film of you on the padang, with the microphone. It’s eleven seconds long. You look taller.':has('ayam_push')?'At work they know about you and the two chickens. People tell it with their hands.':'“You knew whose chicken it was, and you said nothing,” somebody at work tells you. “My aunt washes plates there. She likes you.”'],
+  ['*','So now they come to you. The fan has been broken since September. Somebody should tell the boss.'],['*',has('ayam_hush')?'“You can say it so that nobody loses face,” they say. Seven people look at you, and one looks at the fan.':'Seven people look at you, and one looks at the fan.']],
+ c:[{t:'“Fine. I’ll say it.”',m:'bold',s:'wk_said',next:'wk_fan2',in:5,fx:{mood:3},r:'You say it in one sentence, standing up. Your boss writes “fan” on a hand. The hand is washed at noon.'},
+  {t:'“We all go in, or nobody.”',m:'warm',s:'wk_all',next:'wk_fan2',in:5,fx:{social:10},r:'Seven people don’t fit into that office. Your boss looks at the doorway and asks who died.'},
+  {t:'Mend it yourself, after work.',m:'practical',s:'wk_mended',next:'wk_fan2',in:5,fx:{energy:-9},r:'It was one screw, and nine months of dust. You put the cover back and tell nobody.'},
+  {t:'“Not me. Not again.”',m:'blunt',r:'They nod. They all go on fanning themselves with the holiday list, quite near you.'}]},
+{id:'wk_fan2',t:'It has three speeds',at:'work',lane:'work',
+ l:(S,has)=>has('wk_mended')?[['*','The fan is going round. Nobody knows why. Your boss thinks it was the electric company.'],['*','Two people have a theory. One of them has seen dust on your sleeve.']]:[['*',has('wk_all')?'A new fan. It came the same day, second-hand, and it ticks. Everybody says “our fan”.':'A new fan. When it’s hot they leave you the place in front of it. Nobody has said anything about that.'],['*','Now somebody has a question about the holiday list.']],
+ c:[{t:'Turn it towards whoever washes up.',m:'warm',s:'wk_kind',fx:{mood:6,social:4},r:'All afternoon there’s singing at the sink. It isn’t good singing.'},
+  {t:'Ask for the holiday list as well.',m:'bold',need:['dare',45],s:'wk_list',fx:{mood:5},r:'It turns out that nobody has ever read it to the end. There are two days more on it than anybody thought.'},
+  {t:'Stand in front of it for one minute.',m:'quiet',fx:{energy:6,mood:4},r:'Speed three. For one minute you have no opinion about anything.'}]},
+// ---------- Uncle Siva, without a permit ----------
+{id:'wk_thurs',t:'A car that talks',at:GATE,h:[17,21],day:[14,88],lane:'friend',who:'yee',when:(S,has)=>has('fare_nights'),
+ l:(S,has)=>[['yee','You’re the one with time. I’m Yee Ling. On Thursdays I go home in a car that talks.'],['yee',has('fare_told')?'He’s told me nine times now how I was born. Last week it was snowing.':has('fare_who')?'You asked who would drive me. Now he’s there at seven. He’s been there since half past five.':'He tells me every traffic light. “Here your mother shouted. Here she shouted more.”'],['yee','He doesn’t know I know that it’s the long way.']],
+ c:[{t:'“Does he let you pay?”',m:'practical',fx:{mood:4},r:'“I put it in the glove box. The next Thursday there’s a pomelo on my seat, with the change under it.”'},
+  {t:'“What does he say about your father?”',m:'warm',fx:{mood:6},r:'“That he was a terrible passenger,” she says, “and that he never let go of the hat.” Then her break is over.'},
+  {t:'“If somebody of mine ever comes here…”',m:'quiet',s:'wk_yee',fx:{social:5},r:'“Then you ask for me,” she says. She writes the ward on your hand. “I finish at seven. I’ve never once finished at seven.”'}]},
+{id:'wk_lift',t:'“I am outside. No reason.”',at:'phone',h:[17,24],day:[79,91],lane:'friend',who:'siva',when:(S,has)=>siva(has)&&has('hosp')&&!has('gran_goes'),
+ l:(S,has)=>[['siva','I’m outside the hospital. No reason.'],['siva',has('fare_off')?'It’s my nephew’s car. He eats crisps in it. But it goes.':'The meter is off.'],['siva',has('wk_yee')?'Yee Ling told me. Bed eleven. She also told me that you haven’t eaten.':'You know who told me that you’re a person with time? She did. Bed eleven. Tonight I’m also a person with time.']],
+ c:[{t:'Go down to him.',m:'quiet',s:'wk_rode',fx:{energy:9,mood:5},r:'He doesn’t ask how she is. He takes the long way, past the station, where the lights are good. At your door he says: “Tomorrow, same time. No reason.”'},
+  {t:'“Can you fetch her own pillow?”',m:'practical',s:'wk_pillow',fx:{mood:5},r:'He’s back in nineteen minutes. The pillow has come on the front seat, with the belt on.'},
+  {t:'“Come up. She wants somebody to argue with.”',m:'warm',s:'wk_visit',fx:{mood:7,social:6},r:'“1996,” she says when she sees him. “Six ringgit to the market. Robbery.” He says it was five. You can hear them as far as the lift.'}]},
+{id:'wk_back',t:'The back seat',at:RANK,h:[8,21],day:[14,88],lane:'friend',who:'siva',when:(S,has)=>has('fare_off'),
+ l:()=>[['*','Uncle Siva is standing in front of the station. He’s waiting for a taxi.'],['siva','I sold it to my nephew. He eats crisps in it. Now I go by taxi, like people.'],['siva','Forty-one years, and I never sat at the back. It’s very far from everything. How did you all stand it?']],
+ c:[{t:'Share a taxi with him.',m:'warm',s:'wk_share',fx:{money:-9,mood:7},r:'He says nothing as far as the second roundabout. Then he says “left”, very softly, just before the driver does it.'},
+  {t:'“Then sit in front.”',m:'practical',fx:{mood:4},r:'He asks the driver whether he may. The driver moves an umbrella. “I know,” says Uncle Siva. “It’s always umbrellas.”'},
+  {t:'“Do you miss it?”',m:'blunt',fx:{social:6},r:'“The car, no,” he says. He thinks about it, and a free taxi drives past him. “‘Where to?’ I miss ‘Where to?’”'}]},
+// ---------- the tin ----------
+{id:'wk_teeth',t:'Somebody came for the teeth',lane:'gran',who:'gran',at:'home',h:[7,23],day:[14,76],when:(S,has)=>has('fare_tin'),
+ l:()=>[['gran','Somebody came for the teeth.'],['gran','He didn’t say thank you. He couldn’t.'],['*','The biscuit tin is open on the table. Under the umbrella you find a paper, folded small.']],
+ c:[{t:'Unfold it.',m:'practical',s:'wk_apology',next:'wk_sorry',in:2,r:'“I didn’t take it. But I’m sorry.” No name. The paper smells a little of durian.'},
+  {t:'“How did he know they’re here?”',m:'playful',fx:{gran:3,mood:4},r:'“I told the market,” says {gran}. “I only said there are teeth. Four people came. I let them try.”'},
+  {t:'Put the lid back on.',m:'quiet',fx:{mood:2},r:'“Right,” says {gran}. “It’s not a tin for reading.” She has read it. You can see it from how she folds the tea towel.'}]},
+{id:'wk_sorry',t:'“I didn’t take it”',at:DURIAN,h:[18,24],lane:'friend',who:'ros',
+ l:(S,has)=>[['ros','Wait. That’s my uncle’s writing. He makes his R like a chair.'],...(has('fare_call','fare_uncle','fare_pay')?[['ros','It’s about the knife. All those years my father said it was him. He wrote this, and then he left it in a taxi.']]:[['ros','My father looked for his knife for nine years. He said my uncle took it.'],['*','You look in the tin once more. Under the umbrella lies a pocket knife. On the handle somebody has scratched an R.']]),...(has('fare_uncle')?[['ros','You told me to phone him first. We talked about the weather for an hour. He never said a word about a letter.']]:[])],
+ c:[{t:'“Read it to your father.”',m:'warm',s:'wk_read',fx:{mood:8},r:'She reads it to him on the phone, over the television. Then there’s no television. “Tell him,” says the old man, “he can come. He must bring the plastic chairs back.”'},
+  {t:'“Give it back to your uncle. Say it arrived.”',m:'practical',s:'wk_arrived',fx:{mood:8},r:'“After nine years,” she says. “He’ll say the post is getting worse.” She puts it in with the money, where it can’t get wet.'},
+  {t:'“Is it too late for that?”',m:'quiet',fx:{hunger:22,mood:4},r:'“It’s a durian family,” she says, and opens one. “We’re used to waiting until something falls down.”'}]},
+// ---------- next door ----------
+{id:'wk_cough',t:'Louder, for the audience',at:STREET,h:[8,19],day:[14,88],lane:'friend',who:'choy',when:(S,has)=>shoes(has),
+ l:(S,has)=>[...(has('bunga_cut')?[['*','Behind the wall somebody coughs. Uncle Choy puts down his scissors and coughs back.'],['choy','He coughs louder now. For the audience.']]:has('bunga_list')?[['choy','He mended my chair. I didn’t ask for it. The bill says: paid, one flower.'],['choy','I gave ONE flower. Who told him?']]:[['choy','Sit. Free haircut. Don’t ask me why. Don’t ask me anything.'],['*','In the mirror you can see the wall. There’s a cough behind it, and then a hammer.']]),['choy','Fourteen years. Now I say good morning to him. It’s very tiring.']],
+ c:[{t:'Sit down, and let him cut.',m:'quiet',s:'wk_hair',fx:{mood:6,energy:3},r:'He cuts slowly, and he says nothing at all. It’s the best conversation you’ve had this week.'},
+  {t:'Cough.',m:'playful',fx:{mood:7},r:'It’s quiet for a moment. Then two people cough back, from two sides of one wall. One of them adds a hammer.'},
+  {t:'“He’s three metres away. Go in.”',m:'blunt',s:'wk_goin',next:'wk_wall',in:9,r:'“And then what do I say?” asks Uncle Choy. You tell him that people start with something small. He looks around his shop for something small.'}]},
+{id:'wk_wall',t:'Three metres',at:STREET,h:[9,19],lane:'friend',who:'meng',
+ l:()=>[['meng','He was here on Tuesday. He asked if I had string. I had string.'],['meng','I asked him what for. He said, for a sign. Then he stood there. Then he went home.'],['*','On the barber’s door hangs a card: BACK IN 10 MINUTES. It hangs from a brown shoelace.']],
+ c:[{t:'“That’s his way of visiting you.”',m:'warm',fx:{mood:7},r:'“I know that,” says Uncle Meng. “I cut the lace too short, so he has to come again.”'},
+  {t:'“Where is he now?”',m:'practical',fx:{mood:5},r:'He points at the back of the shop with his hammer. Someone is asleep there on the customer chair, with a comb in his hand. It’s been longer than ten minutes.'},
+  {t:'Leave your shoes with him. Say nothing.',m:'quiet',s:'wk_date',fx:{money:-12,mood:5},r:'You get them back on Friday. Inside, where nobody sees it, stands a date, in pencil. There’s space for a lot more.'}]},
+// ---------- the jar comes to your door ----------
+{id:'wk_jar',t:'Who died?',at:'home',h:[6,22],day:[79,91],lane:'you',when:(S,has)=>shoes(has)&&ill(has)&&!has('gran_goes'),
+ l:(S,has)=>[['*','In front of your door stands a jam jar. Marigolds, white cotton, a double knot. You know that knot.'],['*','A man from the next street stops and takes off his hat. “Who died?”'],...(has('bunga_list','bunga_cut')?[['*','Under the jar lies a bill. “Paid,” it says, in a shoemaker’s writing.']]:[['*','The jar smells of hair tonic.']])],
+ c:[{t:'“Nobody. She’s got the flu, and an opinion.”',m:'playful',fx:{mood:6},r:'He puts the hat back on, a little disappointed. The next morning there are two jars, and one of them is from him.'},
+  {t:'Take the flowers to her.',m:'warm',s:'wk_flowers',fx:{gran:6,mood:5},r:'“From whom?” she asks. You say you’re working on it. “A detective,” she says to the window. “In this family.”'},
+  {t:'Go round and wash the jar. Put it back.',m:'quiet',s:'wk_wash',fx:{mood:6},r:'You leave it outside two shops on Jalan Bandar Timah, exactly in the middle. Nobody sees you. Somebody coughs.'}]},
+{id:'wk_jar2',t:'Every morning, different ones',at:'home',h:[5,22],day:[90,92],stay:3,lane:'you',when:(S,has)=>shoes(has)&&has('gran_goes'),
+ l:()=>[['*','There’s a jar in front of the door. There was one yesterday. Today the flowers are different.'],['*','Marigolds, pomelo blossom, a lotus that has been carried on a motorbike. Nobody has seen anybody.'],['*','People go past, and they slow down. In this street nobody asks who died.']],
+ c:[{t:'Give them water.',m:'quiet',fx:{mood:5},r:'You use her watering can. It drips on your foot, as it always dripped on hers.'},
+  {t:'Get up early, and wait behind the door.',m:'practical',fx:{mood:7},r:'At ten to six you hear a slipper, and then a crutch, and then somebody who is trying not to cough. You don’t open the door.'}]}];

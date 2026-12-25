@@ -16,7 +16,7 @@
 // next: that echo comes "in" days later (3 when not said). An echo that is only ever a next, without day and without when, never comes by itself.
 // More, all optional: lane:'gran|shop|work|love|friend|you' (else from who and at) · stay: days it waits (4) · ask: the quiet line in the corner ("Kar Yan asked: lunch, Saturday") · stage, cam: for in, as in js/tales.js · s may be a list · r may be a function of (S,has) · c.when:(S,has)=>
 import {cal,LAST} from './calendar.js';
-const FILES=[()=>import('./road/moments.js'),()=>import('./road/first.js'),()=>import('./road/gran.js'),()=>import('./road/love.js'),()=>import('./road/town.js'),()=>import('./road/shop.js')];
+const FILES=[()=>import('./road/moments.js'),()=>import('./road/first.js'),()=>import('./road/gran.js'),()=>import('./road/love.js'),()=>import('./road/town.js'),()=>import('./road/net.js'),()=>import('./road/shop.js'),()=>import('./road/street.js'),()=>import('./road/work.js')];
 const {max}=Math;export {LAST};export const act=d=>d<34?1:d<71?2:3,ACTS=['','Home','Ordinary days','What is kept'],LANES=['gran','shop','work','love','friend','you'],LANE_N={gran:'Grandmother',shop:'The shop',work:'Work',love:'Love',friend:'Friends',you:'You'};
 export const ALL={},ENDS=[],ONLY=new Set(),SEEDS=new Set(),big=e=>e.big||e.must;let all=null;
 export const add=L=>{for(const e of(L||[]).filter(e=>e.part).reverse())ENDS.unshift(e);for(const e of L||[])if(!e.part){if(ALL[e.id])console.warn('road: two echoes are called',e.id);ALL[e.id]=e}};

@@ -56,3 +56,5 @@ h1,h2{font-weight:300;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:
 #mini{pointer-events:auto;cursor:pointer}
 /* a phone held upright: what you can do and the tips stay left of the round buttons */
 @media(max-width:600px){.touch #low{left:12px;transform:none;width:calc(100vw - 104px);justify-items:start}.touch #tip{left:12px;transform:none;max-width:calc(100vw - 104px)}}
+/* a phone held sideways: map and street side by side above the stick, round buttons two by two, what you hold above them */
+@media(max-height:480px){.touch #corner{top:88px;left:12px;flex-direction:row;align-items:center}.touch #mini{width:84px;height:84px}.touch #tb,.touch #tb.four{grid-template-columns:68px 68px;gap:8px;bottom:62px;right:12px}.touch #tb button,.touch #tb.four button{height:50px}.touch #tip{left:290px;right:176px;transform:none;bottom:auto;top:98px;max-width:none;width:fit-content}.touch #low{bottom:58px;width:calc(100vw - 350px)}.touch #speed,.touch #place{right:176px}}

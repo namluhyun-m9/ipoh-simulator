@@ -292,7 +292,7 @@ export function makeMall({name='Ipoh Parade',quality=1,door='main',hour=12,quiet
     for(let i=0;i<W;i++)for(let j=0;j<W;j++)if(hypot(i-n,j-n)*G<a.r-.1&&free_(i,j)){seen[i*W+j]=1;q.push([i,j])}for(let h=0;h<q.length;h++){const[i,j]=q[h];if(hypot(i-n,j-n)*G>3)return true;for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const I=i+u,J=j+v;if(I<0||J<0||I>=W||J>=W||seen[I*W+J])continue;seen[I*W+J]=1;if(free_(I,J))q.push([I,J])}}return false};
   const near=(k,x,z)=>cells[k].get(floor(x/CELL)*1000+floor(z/CELL))||NONE;
   const lane=(e,x,z)=>{const dx=x-e.x,dz=z-e.z;return[dx*e.dx+dz*e.dz,dx*e.dz-dz*e.dx]};
-  function collide(o,r){M_.o=o;o.k??=1;o.h??=LV[o.k];
+  function collide(o,r){if(o.k===undefined&&M_.o){o.k=M_.o.k??1;o.t_=1}if(!o.t_)M_.o=o;/* a spot somebody only tries out has no level yet: it is tried on yours, and it is not you */o.k??=1;o.h??=LV[o.k];
     // sitting: stays until he is moved by the keys, then stands in front of the seat
     if(o.seat){const q=o.seat;if(hypot(o.x-q.x,o.z-q.z)<.004){o.x=q.x;o.z=q.z;o.h=LV[o.k];return}q.by=null;o.seat=null;o.x=q.x+sin(q.ry)*.55;o.z=q.z+cos(q.ry)*.55}
     if(lifts.collide(o,r))return;
@@ -422,7 +422,7 @@ export function makeMall({name='Ipoh Parade',quality=1,door='main',hour=12,quiet
   const M_={scene,W:BSX,D:BSZ,H:27,kind:'mall',get name(){return name+(M_.o?NAMES[M_.o.k??1]:'')},ready,solid,people,stats,start,o:null,FLOORS:LEV,LV,LIFTS,ESC,
     lifts,trips,seats,souls,solidAt,freeWay,restock:(u,a)=>{if(!u.areas)return;const o=a.p;if(!o)return;const p=new Pile(u.areas.G,{light:a.l,size:a.R<9?99:2.4});p.list=a.L.slice();p.commit();a.p=p;o.dispose()},
     staffFor:u=>{if(people.some(P=>P.duty&&P.act?.unit==u&&P.job&&P.job!='walk'))return;const s=slots[u.k].find(s=>s.staff&&s.unit==u&&!s.by);if(!s)return;let b=null,m=5;for(const P of people)if(P.duty=='polo'&&!P.own){const o=P.root.position,d=P.job&&P.k==u.k?hypot(o.x-s.x,o.z-s.z):99;if(d>m&&(d>30||!inView(o.x,o.z))){m=d;b=P}}if(b){const f=fresh;fresh=1;free(b);assign(b,s.x,s.z,u.k);fresh=f}},
-    slots,addSolid:(k,L)=>{solid[k].push(...L);grid(k,L)},get clock(){return clock.value},get acts(){return list},ways:WAY,allActs:acts,get units(){return units},get kiosks(){return kiosks},get detailN(){return hot.length},
+    slots,addSolid:(k,L)=>{solid[k].push(...L);grid(k,L);return()=>{solid[k]=solid[k].filter(s=>!L.includes(s));cells[k].clear();grid(k)}},get clock(){return clock.value},get acts(){return list},ways:WAY,allActs:acts,get units(){return units},get kiosks(){return kiosks},get detailN(){return hot.length},
     floorAt:o=>o.h??0,camRoom,clearLine,collide,put:()=>Promise.resolve(null),
     // go to a floor by lift
     goto(k,x,z){const o=M_.o;o.car=o.seat=null;lifts.me=null;o.k=k;o.h=LV[k];o.on=null;if(x!==undefined){o.x=x;o.z=z}tick(0,false);slow=(slow/5|0)*5;fresh=.5;for(const P of people)free(P);tick(0,true)},

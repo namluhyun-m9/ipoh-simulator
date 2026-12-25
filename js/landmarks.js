@@ -1,6 +1,6 @@
 // Hand-made Ipoh landmarks: one file each in js/lm/. Loads the list, places the light version of all, and swaps in the full model nearby.
 import * as T from 'three';import {vec3,positionGeometry} from 'three/tsl';import {night} from './lm/kit.js';import {lay,lift} from './floor.js';import {feet} from './lm/feet.js';
-const IDS='station townhall court mosque clock hsbc chartered straits mercantile concubine hanchin fms kongheng masjidindia smi acs convent anderson pasarbesar utc gerbang parade weil majestic angsana convention hospital stadium indera library kintacity station18 panglima stjohn stmichael kallumalai sampohtong keklok peraktong seeni riverfront towboo airport hydro littleindia pomelorow marketlane halelane gerbangroof sunwaysite'.split(' ');
+const IDS='station townhall court mosque clock hsbc chartered straits mercantile concubine hanchin fms kongheng masjidindia smi acs convent anderson pasarbesar utc gerbang parade weil majestic angsana convention hospital stadium indera library kintacity station18 panglima stjohn stmichael kallumalai sampohtong keklok peraktong seeni riverfront towboo airport hydro littleindia pomelorow marketlane halelane gerbangroof sunwaysite cinema lostworld'.split(' ');
 // a landmark that fails to load is left out, and the plain map building stays
 const mods=(await Promise.all(IDS.map(i=>Promise.resolve().then(()=>import(`./lm/${i}.js`)).catch(e=>(console.warn('landmark '+i,e.message),null))))).filter(Boolean);
 const out=(i,x,z)=>{const c=Math.cos(i.ry||0),s=Math.sin(i.ry||0);return[i.x+x*c+z*s,i.z-x*s+z*c]};

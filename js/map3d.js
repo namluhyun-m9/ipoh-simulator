@@ -132,8 +132,8 @@ function place(m,o,s){light(s.hour,s.night);m.q.dim.value.set(.72,.67,.70).multi
 export function drawMini(canvas,o,s){if(!R||map.on||mini.bad)return!!mini.shown;try{const t0=performance.now(),m=mini;
   // the model is made for 420 m around and made again after 110 m, a little in each frame
   let have=0;for(const t of W.mapTiles().values())if(t)have++;const off=m.at?hypot(o.x-m.at[0],o.z-m.at[1]):1e9;
-  if(!m.job&&(off>110||have!=m.have)){m.have=have;m.at=[o.x,o.z];const i=v=>Math.floor(v/TILE),L=[];for(const[k,t]of W.mapTiles())if(t){const[a,b]=k.split(',').map(Number);if(a>=i(o.x-450)&&a<=i(o.x+450)&&b>=i(o.z-450)&&b<=i(o.z+450))L.push(t)}if(L.length)m.job=buildMini(o.x,o.z,L);else m.at=null}
-  if(m.job){let r;do r=m.job.next();while(!r.done&&performance.now()-t0<1.6);m.cost.build=mx(m.cost.build,performance.now()-t0);if(r.done){m.job=null;m.mesh.geometry.dispose();m.mesh.geometry=m.sh.geometry=r.value.geo;m.pins=r.value.pins;m.key='';}if(!r.done||!m.pins)return!!m.shown;return!!m.shown}
+  if(!m.job&&(off>110||have!=m.have)){m.have=have;m.far=off>300;m.at=[o.x,o.z];const i=v=>Math.floor(v/TILE),L=[];for(const[k,t]of W.mapTiles())if(t){const[a,b]=k.split(',').map(Number);if(a>=i(o.x-450)&&a<=i(o.x+450)&&b>=i(o.z-450)&&b<=i(o.z+450))L.push(t)}if(L.length)m.job=buildMini(o.x,o.z,L);else m.at=null}
+  const fr=mn(120,t0-(m.lt||t0));m.lt=t0;if(m.job){const ms=m.shown&&!m.far?mx(1.6,mn(5,fr*.08)):mx(6,mn(14,fr*.2));let r;do r=m.job.next();while(!r.done&&performance.now()-t0<ms);m.cost.build=mx(m.cost.build,performance.now()-t0);if(r.done){m.job=null;m.mesh.geometry.dispose();m.mesh.geometry=m.sh.geometry=r.value.geo;m.pins=r.value.pins;m.key='';}if(!r.done||!m.pins)return!!m.shown;return!!m.shown}
   if(!m.pins||m.busy)return!!m.shown;
   // moving: at most 15 pictures a second. Standing: only the light on the route moves, 5 a second
   const g=s.goal,key=[o.x*3|0,o.z*3|0,s.yaw*60|0,s.dir*30|0,s.path?.length,g?.x|0,g?.z|0,s.night*20|0,s.wide].join(),dt=t0-(m.t||0);if(dt<(key!=m.key?66:calm||!g?1e9:200))return true;

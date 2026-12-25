@@ -36,3 +36,9 @@ export class Shots{
 }
 // room for the words below: turn the picture down until the faces stand in the free part, and step back a little when that part is small
 export function above(F,cover){const k=1+max(0,cover-.42)*1.5,at=F.at,c={},d={};for(const i of'xyz')c[i]=at[i]+(F.c[i]-at[i])*k;const l=hypot(c.x-at.x,c.y-at.y,c.z-at.z),low=tan(F.f*PI/360)*l*cover;return{c,at:{x:at.x,y:at.y-low,z:at.z},f:F.f,d:l}}
+// one person and nobody opposite (a call): the first free place that sees the face, always inside the walls. W: {h head, ry, free(o,d,m), sight(a,b), block[[x,z,r]]}
+const ROUND=[.5,-.5,.85,-.85,.2,-.2,1.25,-1.25,1.7,-1.7,2.2,-2.2,2.7,-2.7];
+export function solo(W){const h=W.h;let b=null,m=-9;for(const a of ROUND){const d={x:sin(W.ry+a)*.998,y:.06,z:cos(W.ry+a)*.998};let f=W.free(h,d,2.05);if(f>.5)f=min(f,W.sight(h,{x:h.x+d.x*f,y:h.y+d.y*f,z:h.z+d.z*f})-.12);
+    for(const[x,z,r]of W.block||[]){const u=x-h.x,v=z-h.z,t=u*d.x+v*d.z;if(t>.1&&t<f+r&&hypot(u-d.x*t,v-d.z*t)<r)f=min(f,t-r-.1)}
+    const s=min(f,1.9)-abs(a)*.16;if(f>.55&&s>m){m=s;b={c:{x:h.x+d.x*min(f,1.9),y:h.y+d.y*min(f,1.9),z:h.z+d.z*min(f,1.9)},at:{x:h.x,y:h.y-.1,z:h.z},f:f<1?54:42}}}
+  return b}
