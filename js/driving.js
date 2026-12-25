@@ -25,7 +25,7 @@ function helped(c,fw,st,fast,way,list,people,on,dt){const s=sin(c.yaw),k=cos(c.y
 export function step(A,c,dt,fw,sd,way,list,hear){const tr=A.traffic,K=A.keys,fast=!!(K.ShiftLeft||K.ShiftRight),d0=fw;if(tr)tr.honk??=(o,d)=>{const v=.05*(1-d/45);A.Snd.tone(o.k=='bike'?620:o.len>5?250:415,.22,v,'square');A.Snd.tone(o.k=='bike'?700:o.len>5?310:520,.22,v*.7,'square')};
   const[th,st,br]=helped(c,fw,-sd,fast,way,list,(A.peds||[]).map(p=>p.o),!A.S.free,dt),x=c.x,z=c.z,hit=drive(c,th,st,K.Space||br,dt,fast);if(c.tipped)A.Snd.tone(180,.12,.09,'triangle');if(hit>.8)blow(A,c,hit,null,hear);
   if(!(c.free>A.tt)){const h=bump(c,list);if(h>.8)blow(A,c,h,c.knock?.o,hear)}
-  jam=abs(d0)>.3&&hypot(c.x-x,c.z-z)<.7*dt&&!br?jam+dt:abs(c.v)>2.5?0:max(0,jam-dt*.3);lost=c.off&&abs(c.v)<1.2?lost+dt:0;if(m)other(A,c,dt,hear)}
+  jam=abs(d0)>.3&&hypot(c.x-x,c.z-z)<.7*dt&&!br?jam+dt:abs(c.v)>2.5?0:max(0,jam-dt);lost=c.off&&abs(c.v)<1.2?lost+dt:0;if(m)other(A,c,dt,hear)}
 export const stuck=()=>jam>1.4||lost>2.5;
 
 // ---------- a knock ----------

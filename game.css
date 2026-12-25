@@ -47,6 +47,7 @@ h1,h2{font-weight:300;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:
 @media(prefers-reduced-motion:reduce){.card,#prompt span,#choices button,.opts button,#toast div,#cap,#place.on{animation:none}#heard.on{animation-timing-function:step-end}#place.on{opacity:1}#fade{transition:none}}
 @media(min-width:1100px){body:not(.touch) #tip{top:146px;left:98px;transform:none;bottom:auto;text-align:left;max-width:min(430px,100vw - 820px)}body:not(.touch) #toast{top:104px}}
 #fade.under{z-index:19}
+#still{position:fixed;inset:0;z-index:18;background:#8f8398 url(tex/title.webp) 78% 40%/cover}
 #fps{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;padding:3px 10px;border-radius:6px;background:#17151fcc;color:#b9d8f7;font:500 13px/1.4 system-ui;font-variant-numeric:tabular-nums;pointer-events:none}
 
 .card.left>.row:last-child{position:sticky;bottom:calc(-1*clamp(18px,3vw,30px));background:#2a2738;padding:12px 0;margin-bottom:-12px;z-index:1}

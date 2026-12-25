@@ -56,7 +56,7 @@ export function homeYard(F,b,e,o,C){const{n,bw,lean,seedI,ih}=C,L=e.L,g=(u,w)=>H
     // the way in: steps up to a house on posts
     const w0=po==P.timber&&pd>1&&lk!=ANX?pd:0,gd=g(dx,w0+.8),rise=deck-gd;if(rise>.25){const m=Math.ceil(rise/.2),s=Q.wood&&r(5)<.45?BD:PT,c=s==BD?[.44,.34,.26]:[.80,.76,.70],room=D||(b.gap??9)-.4;F.s(s,c,1,0,1);
       if(w0+m*.25<=room){for(let i=0;i<m;i++){const y=deck-(i+1)*rise/(m+1),z=w0+i*.25;F.box(dx-.62,dx+.62,gd-.2,y,z,z+.27,15)}if(r(6)<.6)for(const x of[dx-.7,dx+.7]){F.s(PT,mx(ac,WHITE,.3));F.box(x-.09,x+.09,gd-.2,gd+rise*.55,w0+m*.25-.2,w0+m*.25,15)}for(const x of[dx-.62,dx+.62])seg(x,w0,x,w0+m*.25)}
-      else if(w0+.95<=room){F.box(dx-.62,dx+.62,gd-.2,deck,w0,w0+.95,15);for(let i=0;i<m;i++)F.box(dx+.62+i*.25,dx+.89+i*.25,gd-.2,deck-(i+1)*rise/(m+1),w0,w0+.95,15);seg(dx-.62,w0+.95,dx+.62+m*.25,w0+.95)}} // no room towards the road: the steps run along the wall
+      else if(w0+.95<=room){/* they go to the side with room and never past the end of the wall, where a lane may be: a high floor gets steeper steps */const sd=dx+.62+m*.25<=L||L-dx>=dx?1:-1,k=min(m,max(2,Math.floor(((sd>0?L-dx:dx)-.62)/.25)));F.box(dx-.62,dx+.62,gd-.2,deck,w0,w0+.95,15);for(let i=0;i<k;i++){const p=dx+sd*(.62+i*.25),q=p+sd*.27;F.box(min(p,q),max(p,q),gd-.2,deck-(i+1)*rise/(k+1),w0,w0+.95,15)}seg(dx-sd*.62,w0+.95,dx+sd*(.62+k*.25),w0+.95)}} // no room towards the road: the steps run along the wall
     // floors
     const fl=deck||max(0,g(dx,.5)+.02),T_=who==0?[70,125,60,175]:who==1?[60,20,70,225]:[175,225,20,125];if(!up&&lk!=ANX&&pd>1&&po!=P.timber)flat(a,q,0,pd,lk==VIL&&r(3)<.5?PAVE:TL,WHITE,T_[r(3)*4|0]);if(D&&!up&&lk!=ANX)flat(terr?um-1.7:dx-1.6,terr?um+1.7:dx+1.6,max(0,pd),D+.9,PAVE,[.70,.69,.66],0);
     // ---- fence and gate

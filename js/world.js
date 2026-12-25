@@ -101,7 +101,9 @@ export function mergeGeo(list){let nv=0,ni=0;for(const g of list){nv+=g.attribut
 export async function init(sc){scene=sc;group=new T.Group();scene.add(group);tilesHave=new Set((await fetch('data/tiles.json').then(r=>r.json())).map(t=>t.join()));
   groundCv=document.createElement('canvas');groundCv.width=groundCv.height=2048;gctx=groundCv.getContext('2d',{willReadFrequently:true});const gt=U.ground.value=new T.CanvasTexture(groundCv);gt.colorSpace=T.SRGBColorSpace;gt.premultiplyAlpha=false;gt.anisotropy=4;gt.flipY=true;
   // everything is fetched side by side; the hills are optional, the city runs without them
-  const[tr,st,k]=await Promise.all([loadTrees(),loadStreet(),import('./karst.js').catch(e=>(console.warn('no karst hills:',e.message),null)),Gr.loadGround(LITE?512:1024),loadSurfaces(),loadReal(plain),loadClear()]);forest=Object.assign(makeForest(scene,tr),{crown:k=>tr.kinds[k]?.radius||0});scene.add(st);streetG=st;
+  const files=Promise.all([loadTrees(),loadStreet(),import('./karst.js').catch(e=>(console.warn('no karst hills:',e.message),null)),LITE?Gr.loadGround(128,'g0'):Gr.loadGround(1024),loadSurfaces(),loadReal(plain),loadClear()]);files.catch(()=>{});
+  // a light device puts up the landmarks at the start while those files are still coming: they need only the land
+  if(first){buildLandmarks(scene,H,first);for(let i=0;i<40&&updateLandmarks(first,0,1,LITE?45:120);i++)await new Promise(r=>setTimeout(r,0))}const[tr,st,k]=await files;forest=Object.assign(makeForest(scene,tr),{crown:k=>tr.kinds[k]?.radius||0});scene.add(st);streetG=st;
   try{k?.buildKarst(scene,H);karst=k}catch(e){console.warn('no karst hills:',e.message)}M={b:buildingMat(),f:facadeMat(),r:Gr.roadMat(),w:Gr.walkMat(),k:Gr.kerbMat()};
   const tm=Gr.groundMat({ground:U.ground,gc:U.gc}),n=terr.n,P=50,ix=[],lv=[];
   // one index for all pieces of ground: every step, then every second, then every fifth. The coarse ones have a skirt that hides the gap to a finer neighbour
@@ -109,7 +111,7 @@ export async function init(sc){scene=sc;group=new T.Group();scene.add(group);til
     if(s>1)for(let e=0;e<4;e++)for(let i=0;i<P;i+=s){const v=q=>[q,P*(P+1)+q,q*(P+1),q*(P+1)+P][e],a=v(i),b=v(i+s),c=(P+1)**2+e*(P+1)+i,d=c+s;ix.push(a,b,c,b,d,c,a,c,b,b,c,d)}lv.push([s,at,ix.length-at])}const IX=new T.Uint16BufferAttribute(ix,1);
   for(let a=0;a<n-1;a+=P)for(let b=0;b<n-1;b+=P){const g=new T.BufferGeometry(),p=[],no=[];for(let j=0;j<=P;j++)for(let i=0;i<=P;i++){const x=(a+i)*terr.step-terr.r,z=(b+j)*terr.step-terr.r;p.push(x,terr.h[Math.min(n-1,b+j)*n+Math.min(n-1,a+i)],z);const e=40;const v=new T.Vector3(H(x-e,z)-H(x+e,z),2*e,H(x,z-e)-H(x,z+e)).normalize();no.push(v.x,v.y,v.z)}
     for(let e=0;e<4;e++)for(let i=0;i<=P;i++){const k=3*[i,P*(P+1)+i,i*(P+1),i*(P+1)+P][e];p.push(p[k],p[k+1]-180,p[k+2]);no.push(no[k],no[k+1],no[k+2])}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(no,3));g.setIndex(IX);const m=new T.Mesh(g,tm);m.receiveShadow=true;m.renderOrder=7;/* front to back: buildings, road (5), pavement (6), ground (7), so what lies under something is never painted */scene.add(m);land.push({g,lv,x:a*terr.step-terr.r,z:b*terr.step-terr.r,w:P*terr.step})}
-  buildLandmarks(scene,H)}
+  if(!first)buildLandmarks(scene,H)}
 
 const undelta=(a)=>{const o=new Float32Array(a.length);let x=0,z=0;for(let i=0;i<a.length;i+=2){x+=a[i];z+=a[i+1];o[i]=x/10;o[i+1]=z/10}return o};
 const vkey=(x,z)=>Math.round(x*2)*100003+Math.round(z*2);
@@ -302,6 +304,8 @@ export function pip(p,x,z){let c=false;for(let i=0,n=p.length/2,j=n-1;i<n;j=i++)
 function* buildFar(q){const[a,b]=q.split(',').map(Number),B=new Buf();let nx1=4000;for(let i=0;i<2;i++)for(let j=0;j<2;j++){const c=cellOf((2*a+i)+','+(2*b+j));if(c)for(const o of c.b)if(o.A>40){building(B,o,c.r);if(B.i.length>nx1){nx1=B.i.length+4000;yield}}}
   if(!B.i.length)return new T.Group();const m=new T.Mesh(B.geo(),M.b);m.receiveShadow=false;return m}
 const free=o=>{group.remove(o);o.traverse(m=>lift(m.userData.floor));const f=o.userData.forest;if(f){forest.drop(f);o.remove(f)}o.traverse(m=>{if(m.isInstancedMesh)m.dispose();else m.geometry?.dispose()});o.userData.sign?.dispose();o.userData.tex?.dispose()};
+// first: the page still loads, a light device. Only the map within half a kilometre and the landmarks at hand are waited for (js/main.js ends it with the first step)
+let first=false;export const setFirst=v=>first=v,fineGround=()=>Gr.loadGround(512,'g',40).catch(e=>console.warn('ground',e.message));
 export let ready=0,around400=99; // around400: what is still missing within some 400 m
 function* buildDet(d){const ctx={corner:(b,i,k,n)=>{const m=b.E.length;return k==0&&b.E[(i+1)%m].D>1||k==n-1&&b.E[(i+m-1)%m].D>1},inside:null,lit:[]};F.n=0;F.fl=[];F.fm=.9;for(const b of d.b){if(b.R?.open)continue;const nb=d.g.userData.blds.filter(o=>o!==b&&o.x0<b.x1+1&&o.x1>b.x0-1&&o.z0<b.z1+1&&o.z1>b.z0-1);ctx.inside=(x,z)=>nb.some(o=>(o.top??1e9)>b.top-4&&pip(o.p,x,z));ctx.near=b.st&&b.st<3?d.g.userData.blds.filter(o=>o!==b&&o.x0<b.x1+9&&o.x1>b.x0-9&&o.z0<b.z1+9&&o.z1>b.z0-9):nb;ctx.pip=pip;yield*facade(F,b,ctx)}
   d.lit=ctx.lit;d.g.userData.lit=d.g.userData.det.flatMap(q=>q.lit||[]);
@@ -318,7 +322,7 @@ let lastT=0,owe=0,rest=0,rx=1e9,rz=0,rq=-1; // nothing to do: look again only ev
 export function update(x,z,budget=9){px=x;pz=z;heading(x,z);if(rest>0&&budget<20&&!job&&!ground&&rq==quality&&!dirtyGround&&Math.abs(x-rx)+Math.abs(z-rz)<6){rest--;low.tick(x,z,chunks,LANDMARKS,quality?1.2:.8);return 0}const{R,FR,dr}=Q(),ca=Math.floor(x/CH),cb=Math.floor(z/CH),fa=Math.floor(x/(2*CH)),fb=Math.floor(z/(2*CH)),v=Math.hypot(vx,vz),fast=v>7,sx=vx*6,sz=vz*6,sl=sx*sx+sz*sz,t9=performance.now(),gap=t9-lastT;let miss=0;lastT=t9;if((fast||owe)&&budget<9)budget=Math.max(budget,Math.min(12,gap*.14)); // slow pictures: a seventh of the time goes to what is still missing
   // squared distance, in chunks, from the way the player will go in the next 6 seconds; what lies behind counts double
   const ahead=(X,Z)=>{const a=X-x,b=Z-z;if(!fast)return(a*a+b*b)/CH/CH;const u=a*sx+b*sz,t=Math.max(0,Math.min(1,u/sl)),e=a-sx*t,f=b-sz*t;return(e*e+f*f)/CH/CH*(u<0?4:1)+t*.3};
-  const tr=(FR+1)*2*CH,ts=[];for(let i=Math.floor((x-tr)/TILE);i<=Math.floor((x+tr)/TILE);i++)for(let j=Math.floor((z-tr)/TILE);j<=Math.floor((z+tr)/TILE);j++){const k=i+','+j;if(!tilesHave.has(k))continue;if(!tiles.has(k))ts.push([ahead(Math.max(i*TILE,Math.min(x+sx,(i+1)*TILE)),Math.max(j*TILE,Math.min(z+sz,(j+1)*TILE))),k]);if(!tiles.get(k))miss++}
+  const tr=first?450:(FR+1)*2*CH,ts=[];for(let i=Math.floor((x-tr)/TILE);i<=Math.floor((x+tr)/TILE);i++)for(let j=Math.floor((z-tr)/TILE);j<=Math.floor((z+tr)/TILE);j++){const k=i+','+j;if(!tilesHave.has(k))continue;if(!tiles.has(k))ts.push([ahead(Math.max(i*TILE,Math.min(x+sx,(i+1)*TILE)),Math.max(j*TILE,Math.min(z+sz,(j+1)*TILE))),k]);if(!tiles.get(k))miss++}
   if(ts.length)for(const[,k]of ts.sort((a,b)=>a[0]-b[0]))loadTile(k);
   for(const[k,t]of tiles){const[i,j]=k.split(',').map(Number);if(t&&(Math.abs((i+.5)*TILE-x)>7000||Math.abs((j+.5)*TILE-z)>7000)){tiles.delete(k);for(const r of t.r)for(let e=0;e<r.p.length;e+=2)graph.delete(vkey(r.p[e],r.p[e+1]))}}
   if(!miss&&(dirtyGround||Math.hypot(x-gcx,z-gcz)>500)){dirtyGround=false;gcx=Math.round(x/200)*200;gcz=Math.round(z/200)*200;ground=paintGround(x,z)}
@@ -333,7 +337,7 @@ export function update(x,z,budget=9){px=x;pz=z;heading(x,z);if(rest>0&&budget<20
   want.sort((a,b)=>a[0]-b[0]);
   // the 1 px read makes the browser rasterise what it has queued now, instead of in one 200 ms block later. On the road the houses go first
   if(ground&&!job&&!(fast&&want[0]?.[0]<1.5)){const t=performance.now();do{const r=ground.next();gctx.getImageData(0,0,1,1);if(r.done){ground=null;break}}while(performance.now()-t<budget*.5)}
-  const more=budget>20&&!miss&&!ground&&updateLandmarks({x,z},U.night.value,1)?1:0;
+  const more=budget>20&&!miss&&!ground&&updateLandmarks({x,z},U.night.value,1,first?LITE?45:120:1e9)?1:0;
   // one job at a time, advanced in small steps until the frame budget is used. A map tile that is still on its way holds up only the squares that need it
   while(performance.now()-t0<budget){if(!job){const n=want.findIndex(w=>{if(w[2]>1)return true;const[i,j]=w[1].split(',').map(Number),s=w[2]?2*CH:CH,m=w[2]?0:CH+20;return!miss||has(i*s-m,j*s-m,(i+1)*s+m-.1,(j+1)*s+m-.1)});if(n<0)break;const w=want.splice(n,1)[0];job={k:w[1],f:w[2],far:w[0]>=2.7,ms:0,it:w[2]==3?w[1].userData.rest():w[2]==2?buildDet(w[1]):w[2]?buildFar(w[1]):buildNear(w[1])}}
     const a=performance.now(),r=job.it.next(),dt=performance.now()-a;job.ms+=dt;if(dt>perf.slice)perf.slice=dt;if(!r.done)continue;const{k,f,ms}=job;job=null;
@@ -343,7 +347,7 @@ export function update(x,z,budget=9){px=x;pz=z;heading(x,z);if(rest>0&&budget<20
   if(!miss&&!job&&!ground&&!want.length&&!dirtyGround){rest=6;rx=x;rz=z;rq=quality}
   for(const[k,o]of chunks){const[i,j]=k.split(',').map(Number);if(Math.hypot(i-ca,j-cb)>R+(fast?2.4:1.7)){free(o);chunks.delete(k)}}
   for(const[k,o]of far){const[i,j]=k.split(',').map(Number);if(Math.hypot(i-fa,j-fb)>FR+1.5){free(o);far.delete(k);continue}let all=true;for(let a=0;a<2;a++)for(let b=0;b<2;b++)if(!chunks.has((2*i+a)+','+(2*j+b)))all=false;o.visible=!all}
-  low.tick(x,z,chunks,LANDMARKS,budget>20?8:quality?1.2:.8);
+  low.tick(x,z,chunks,LANDMARKS,budget>20?8:quality?1.2:.8,budget>20||first?4:1e9);
   owe=want.length;around400=miss||ground?99:want.filter(w=>w[0]<2.7).length+(job&&!job.far?1:0)+more;ready=miss?0:1-want.filter(w=>w[2]!=2).length/110;return miss?99:nMiss+(ground?1:0)+more}
 export function night(v,wet){U.night.value=v;U.wet.value=wet}
 // ------- queries -------

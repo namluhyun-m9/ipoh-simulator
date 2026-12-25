@@ -1,14 +1,14 @@
 // What a room shows beyond its door: the real street before that door, with its time, weather and light.
 // The street is drawn from where the player's own eye would be behind the real wall, cut off at the edge of the walkway, so everything near and far stands where it is.
 // Strong computers draw it again whenever the eye moves and the door is in sight (only then). Phones and slow computers keep one picture (512 wide on phones),
-// laid by direction from that eye on the ground and a far wall, and draw a new one when the player has walked on and stands, or when hour, light or rain have changed.
+// laid by direction from that eye on the ground and a far wall, and draw a new one a few times a second while the eye moves, a sharper one once it rests, none while nothing changes.
 import * as T from 'three';
 import {texture,uniform,positionWorld,materialColor,vec2,vec3,vec4,fract,floor,sin,smoothstep,step,time,mix} from 'three/tsl';
 import {bays} from './facade.js';import {LITE} from './lite.js';
 const EYE=1.6,OUT=2.6,uR=uniform(0),uE=uniform(new T.Vector3()),uS=uniform(new T.Vector4()),E=new T.Vector3(),e0=new T.Vector3(),v=new T.Vector3(),has=(a,b)=>a[0]<=b[0]&&a[1]>=b[1]&&a[2]<=b[2]&&a[3]>=b[3],area=r=>(r[1]-r[0])*(r[3]-r[2]);
 let rt=null,src=null,quad=null,last=null,eye=null;
 // live.on: a new picture for every step of the eye. Goes off for good when the computer cannot hold 37 pictures a second with it
-export const live={on:!LITE,ms:16,n:0,shots:0};
+export const live={on:!LITE,ms:16,n:0,shots:0,gap:300};
 // a camera that looks straight out of the house; r = what it sees one metre away [left, right, down, up]
 class Eye extends T.PerspectiveCamera{updateProjectionMatrix(){const r=this.r,n=this.near;if(!r)return super.updateProjectionMatrix();this.projectionMatrix.makePerspective(r[0]*n,r[1]*n,r[3]*n,r[2]*n,n,this.far,this.coordinateSystem,this.reversedDepth);this.projectionMatrixInverse.copy(this.projectionMatrix).invert()}}
 // the front wall next to a player who stands at a door: middle of the bay (shophouses) or the point of the wall before him, with the way it faces
@@ -49,6 +49,10 @@ export function tick(c,room){const V=room.view;if(!V||!last)return;const p=V.p,n
   const go=E.distanceTo(last.e),v0=E.distanceTo(e0)/Math.max(.001,dt/1e3),s=seen(V,E,c.cam,on?3:1.6),was=V.on;e0.copy(E);V.on=!!s;
   try{if(on){if(!s){V.ran=0;if(must)whole(c,V);return}const x=(s[1]-s[0])*.05,y=(s[3]-s[2])*.05,r=[s[0]-x,s[1]+x,s[2]-y,s[3]+y];
       if(must||go>.003||!has(last.r,s)||area(last.r)>1.6*area(r)){shoot(c,E,r,V.z0);if(V.ran){live.ms+=(dt-live.ms)*.06;if(++live.n>30&&live.ms>27)live.on=false}V.ran=1}else V.ran=0}
-    // one picture: made anew unseen when the door comes into sight, else when the player stands again
-    else if(must||s&&(go>.2&&!was||now-last.t>700&&(go>.45&&v0<.25||go>1.4)))shoot(c,E,seen(V,E,null,1.6,.6),V.z0)}
+    // else at most every 120 ms, and only as often as costs an eighth of the time: the whole opening while eye or view move, and once they rest a sharp one of what is on the screen
+    else{const t=now-last.t;if(V.shot){V.dear=Math.max(V.dear||0,dt-(V.dt||dt));if(--V.shot==0){live.gap=Math.max(120,Math.min(900,live.gap*.6+V.dear*8*.4));V.dear=0}}else V.dt=(V.dt||dt)*.9+dt*.1;
+      const S=V.s;V.s=s;V.rest=s&&S&&v0<.05&&s.reduce((a,x,i)=>a+Math.abs(x-S[i]),0)<.01?(V.rest||0)+1:0;if(!s&&!must)return;const n0=live.shots;
+      if(!must&&V.rest>2){const x=(s[1]-s[0])*.08,y=(s[3]-s[2])*.08,r=[s[0]-x,s[1]+x,s[2]-y,s[3]+y];if(t>live.gap&&(go>.03||!has(last.r,s)||area(last.r)>1.5*area(r)))shoot(c,E,r,V.z0)}
+      else if(must||t>120&&(!has(last.r,s)||go>.2&&!was)||t>live.gap&&go>.25)shoot(c,E,seen(V,E,null,1.6,.6),V.z0);
+      if(live.shots>n0)V.shot=2}}
   catch(e){console.warn('view',e.message);room.view=null}}

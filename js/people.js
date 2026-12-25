@@ -1,5 +1,5 @@
 // People: photoreal rigged characters (Microsoft Rocketbox, MIT) moved by motion-capture clips from people/moves.bin.
-import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {clone} from 'three/addons/utils/SkeletonUtils.js';import {plan,shape,ageMap,pause,perm,combed} from './folk.js';export {fresh} from './folk.js';import {move} from './body.js';import {plant} from './feet.js';
+import {unpack} from './unpack.js';import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {clone} from 'three/addons/utils/SkeletonUtils.js';import {plan,shape,ageMap,pause,perm,combed} from './folk.js';export {fresh} from './folk.js';import {move} from './body.js';import {plant} from './feet.js';
 import {Fn,materialColor,vec2,vec3,vec4,max,min,step,smoothstep,mix,sqrt,dot,cross,float,floor,fract,sin,uniform,uv,texture,normalMap,normalViewGeometry,output,positionViewDirection,cameraViewMatrix,normalize,atan,positionGeometry,positionLocal,normalGeometry,normalLocal,color,select,frontFacing} from 'three/tsl';
 // id = gender_community+number, with 'o' in the number for elders
 const RAW=[
@@ -14,7 +14,7 @@ const UNI=new Set(['f_c4','f_c5','f_i2','m_io','m_m4']); // work clothes, and th
 export function castFor(l){if(l.id&&CAST_LIST.some(c=>c.id==l.id))return l.id;const near={y:'ymo',m:'myo',o:'omy'}[l.a]||'ymo',office=['office','suit','shirt','polo'].includes(l.outfit);let best=null,m=1e9;
   for(const c of CAST_LIST){if(c.g!=l.g)continue;const s=(c.e==l.e?0:40)+near.indexOf(c.a)*9+(c.outfit==l.outfit?0:office&&['office','suit','shirt'].includes(c.outfit)?1:3)+(UNI.has(c.id)&&c.outfit!=l.outfit?12:0)+(((l.variant??0)*7+(l.hair??0)*3+c.id.charCodeAt(3))%5)*.9;if(s<m){m=s;best=c.id}}return best}
 const gl=new GLTFLoader(),bodies={};let moves;
-const loadMoves=()=>moves??=fetch('people/moves.bin').then(r=>{if(!r.ok)throw Error('moves');return r.arrayBuffer()}).then(b=>{const n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));for(const c of Object.values(h.clips))c.q=new Int16Array(b,4+n+c.o,c.n*h.bones.length*4);h.bones=h.bones.map(x=>x.replace(/ /g,'_'));return h});
+const loadMoves=()=>moves??=fetch('people/moves.bin').then(unpack).then(b=>{const n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));for(const c of Object.values(h.clips))c.q=new Int16Array(b,4+n+c.o,c.n*h.bones.length*4);h.bones=h.bones.map(x=>x.replace(/ /g,'_'));return h});
 const JAW=[0,0,1],LIDS=['Bip01_REyeBlinkTop','Bip01_LEyeBlinkTop'];
 const HUES=[0,.09,.42,.58,.86];
 // node copy of a loaded material whose colour passes through f

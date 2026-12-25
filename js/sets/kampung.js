@@ -343,7 +343,7 @@ export default [
   if(!k.scene){fam('zah',1.2,-1.45,PI,'work');fam('teh',-X+.62,4.5,PI/2,'sit')}}},
 
 // ================= nobody home: a mine worker's house, dark boards, one lamp, everything he kept =================
-{id:'kam_lombong',n:'The dulang on the wall',for:['small','terrace'],
+{id:'kam_lombong',e:'c',n:'The dulang on the wall',for:['small','terrace'],
  shell:{W:6.8,D:10.4,H:3.85,wall:0x1c1712,floor:'fsoil',tint:0xb09a7c,roof:'none',lid:0x2a2622,skirt:0,age:0,mat:0,start:[2.1,4.4,.3],frame:0x3a2c20,door:{k:'none'},gi:1,
   sun:[-6.5,9,13.5],aim:[-.6,0,1.6],fill:[[-.2,1.95,.7,9,0xffdcae],[1.7,2,-3.4,7,0xffe2bc]],top:[-.9,3.7,16,0xf0f3fb,2.45],
   front:[[-2.1,0,1.1,2.1],[1.35,.02,3.7,2.25,'none']],left:[[-.4,1.15,.9,.8,'none'],[3.3,1.2,.8,.7,'none']],right:[[-3.4,1.1,1.3,.9,'none']],back:[]},
