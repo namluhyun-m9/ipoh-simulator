@@ -2,10 +2,10 @@
 // Local +z = north (Jalan Sultan Abdul Jalil), +x = west (Jalan Teratai 8 and Jalan Sultan Idris Shah).
 // North end: leaning grey metal slabs, slanted grey portal, the Parkson door. This is the BACK entrance.
 // MAIN entrance: under the green glass light wall on the WEST side at the SOUTH end, local x 42.4, z -83.6..-126.1.
-import {Kit,mat,night,T} from './kit.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';import {fb,fb2} from '../noise.js';
+import {Kit,mat,night,T} from './kit.js';import {yard} from './paradeyard.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';import {fb,fb2} from '../noise.js';
 import {cameraPosition,reflect,uv,vec2,vec3,float,color,mix,time,texture,sin,cos,floor,positionWorld,normalWorldGeometry,normalLocal,transformNormalToView,normalize,smoothstep,fwidth,fract,min,max,mod,abs,step} from 'three/tsl';
 // enter: the north (Parkson) door, kept for older code. doors: local points just outside each real door.
-export const info={id:'parade',name:'Ipoh Parade',cat:'mall',x:1867.5,z:122.5,ry:-2.9991,hide:30,clear:60,label:34,solid:[[-5.6,29.4,73.4,193.6],[-2.8,-75.4,67.8,16.4],[1.35,-104.8,75.9,42.6]],enter:[-5.6,130],doors:[{id:'main',x:41.2,z:-105.9},{id:'parkson',x:-8.5,z:127.4}]};
+export const info={id:'parade',name:'Ipoh Parade',cat:'mall',x:1867.5,z:122.5,ry:-2.9991,hide:30,clear:60,label:34,solid:[[-5.6,29.4,73.4,193.6],[-2.8,-75.4,67.8,16.4],[1.35,-104.8,75.9,42.6],[-13.1,-127,20,2.9],[-6.3,-132.7,2.4,7.6],[-21.3,-134.1,2.4,4.8],[35,-125.8,8.4,.5]],enter:[-5.6,130],doors:[{id:'main',x:41.2,z:-105.9},{id:'parkson',x:-8.5,z:127.4}]};
 const CX=-5.6,FZ=126.2,H=24.4,HW=22.6; // street wall heights; HW: the west wall under the sign boards
 let C;
 // one picture sheet: letters above, sign boards below. cell = [x,y,w,h] in 1024ths
@@ -124,7 +124,7 @@ const WB=209.8/25,wx=n=>104.9-(n+.5)*WB,WS=[[-.28,-.03],[1.42,1.2],[2.15,2.6],[4
 const glassFace=(k,w,z)=>{const g=new T.PlaneGeometry(w,GH),u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,u.getX(i)*w,u.getY(i)*GH);k.add(C.led,g,0,GY+GH/2,z)};
 const signs=(k)=>{for(let n=0;n<8;n++){pb(k,'paint',0x5b5d5f,wx(n),17.95,.42,5.1,4.5,.3);sg(k,'b'+n,wx(n),20.2,.6,4.9,4.3);if(n%2)for(const s of[-1.8,1.8])pb(k,'paint',0x4c4f52,wx(n)+s,17,.3,.08,1,.08)}};
 
-export function build(){const {con,panel,frame,led,clear,glass,steel,pave,lamp}=mats(),k=new Fast(),P=(...a)=>pb(k,'paint',...a);
+export function build(land){const {con,panel,frame,led,clear,glass,steel,pave,lamp}=mats(),k=new Fast(),P=(...a)=>pb(k,'paint',...a);
   // ---- floors and roof ----
   const K=(a,b,z0,z1,y,h)=>cb(k,(a+b)/2,y,(z0+z1)/2,b-a,h,z1-z0);
   K(-41.8,30.6,-67,125,14.6,.4);K(-41.8,30.6,-67,125,18.8,.4);K(-41.8,15,-67,125,22.9,.35);K(-36.2,30.7,-125.6,-67,14.6,.4);K(-36.2,30.7,-125.6,-67,18.8,.4);K(-36.2,31,-125.6,-67,22.9,.35);
@@ -210,7 +210,7 @@ export function build(){const {con,panel,frame,led,clear,glass,steel,pave,lamp}=
     for(const y of[.45,.75,1.05])E(0xe6e4dc,e-16,y,2.6,24,.06,.05);for(let i=0;i<=12;i++)E(0xe6e4dc,e-28+i*2,.05,2.6,.07,1.06,.07);q.box(pave,0,-.3,1.6,L,.4,3.2);for(let i=0;i<64;i++)E(i%2?0xe2c23b:0x2b2c2d,-L/2+1.5+i*3,-.3,3.25,3,.46,.18);
     for(let i=0;i<9;i++){hedge(q,-88+i*16,2.2,7,.9,.75,i%2?[0x7a3a30,0x93503a,0x4f6a34,0x5a2f2c]:undefined,.1,20);palm(q,-80+i*16,2.3,i*1.7,.95+.12*(i%3))}});
   k.at(-36.6,0,-95.5,-Math.PI/2,q=>plain(q,56.4,7,{tower:[5]}));cb(k,-39.4,0,-67.1,5.8,H,.5);
-  k.wall(con,-2.9,0,-125.5,67,H,[],.4,Math.PI);cb(k,-2.9,H,-125.4,67,.28,.8);
+  yard(k,{pb,pc,cb,roller,louvre,deck,hedge,palm,strip,C},spot(land));
   // ---- main entrance: glass light wall over an open porch ----
   k.at(42.4,0,-104.85,Math.PI/2,q=>{const E=(...a)=>pb(q,'paint',...a),D=(...a)=>pb(q,'goods',...a),px=(i,f)=>POSTS[i][1]+(POSTS[i][0]-POSTS[i][1])*f;
     glassFace(q,42.5,0);for(const s of[-1,1])q.at(s*21.25,0,-5.65,s*Math.PI/2,b=>{glassFace(b,11.3,0);const c=0x5f6b69;for(const[a,d]of[[-1.8,-.4],[2.4,1.3]])bar(b,c,[d,GY],[a,GY+GH],.24,.26,.06);for(const y of[.2,.42,.66,.9])bar(b,c,[-5.6,GY+GH*(y-.02)],[5.6,GY+GH*(y+.03)],.2,.2,.06)});
@@ -241,7 +241,8 @@ export function build(){const {con,panel,frame,led,clear,glass,steel,pave,lamp}=
   k.at(-46.2,-.15,128.6,.25,q=>{pb(q,'paint',0x23306e,0,1.6,0,2.1,1,.16);sg(q,'parking',0,2.1,.09,1.95,.5);for(const s of[-.8,.8])pb(q,'paint',0x8d9092,s,0,0,.1,1.7,.1)});
   return k.done()}
 
-export function far(){const {con,panel,led}=mats(),k=new Fast();const W=(x,z,w,h,ry,y=0,m=con)=>k.at(x,0,z,ry,q=>{const g=new T.PlaneGeometry(w,h),u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,(u.getX(i)-.5)*w,u.getY(i)*h);q.add(m,g,0,y+h/2,0)});
+const spot=land=>land?(x,z)=>{const c=Math.cos(info.ry),s=Math.sin(info.ry);return land(info.x+x*c+z*s,info.z-x*s+z*c)-land(info.x,info.z)}:(x,z)=>-.39+(z+130)*.004;
+export function far(land){const {con,panel,led}=mats(),k=new Fast();yard(k,{pb,cb,C},spot(land),true);const W=(x,z,w,h,ry,y=0,m=con)=>k.at(x,0,z,ry,q=>{const g=new T.PlaneGeometry(w,h),u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,(u.getX(i)-.5)*w,u.getY(i)*h);q.add(m,g,0,y+h/2,0)});
   W(31.1,-50,67.2,HW,Math.PI/2);W(31.1,54.9,142.6,21.6,Math.PI/2);W(-42.3,29.45,193.5,H,-Math.PI/2);W(-36.6,-95.5,56.4,H,-Math.PI/2);W(CX,FZ-.5,73.4,H,0);W(-2.9,-125.5,67,H,Math.PI);
   cb(k,-12.4,20,29,59.6,3.2,192);cb(k,-2.7,20,-96,67.6,3.2,59);cb(k,23,18,29,16,2.6,192);cb(k,19.5,HW,-77.6,23.1,4.8,12);cb(k,23.5,23,-104,31,5.8,41);cb(k,33.5,29,-88,8.5,2.7,7);cb(k,-39.4,0,-67.1,5.8,H,.5);for(const x of[-24,-6])pb(k,'paint',0x34393f,x,26,20,9.6,.15,154);
   k.at(CX,0,FZ,0,q=>{for(const s of SLABS)shape(q,panel,s,.35,.42);shape(q,C.paint,PORTAL,2.95,2.7,0x74726e);pb(q,'paint',0x2b2d2f,0,.3,-.3,56,3.4,.1);pb(q,'paint',0x9db3ad,-2.95,5.6,2.9,14.8,.12,5);name(q,-27.4,20.6,.62,5.2);sg(q,'b6',32.4,22.4,.6,5.2,4.4)});

@@ -7,3 +7,6 @@ export function date(day){if(day<=35)return new Date(Date.UTC(2027,0,3+day));con
 // m 1 to 12, d day of the month, w 0 Monday to 6 Sunday; feast: today's; soon: a feast at most 4 days ahead, after: one at most 4 days ago
 export function cal(day){const t=date(day),o={m:t.getUTCMonth()+1,d:t.getUTCDate(),w:(day-1)%7};for(const k in FEASTS){let n=Math.round((Date.parse(FEASTS[k])-t)/DAY);n=((n+182)%364+364)%364-182;if(!n)o.feast=k;else if(n>0&&n<5)o.soon=k;else if(n<0&&n>-5)o.after=k}return o}
 export const label=day=>{const c=cal(day);return`${DAYS[c.w].slice(0,3)} ${c.d} ${MONTHS[c.m-1].slice(0,3)}`};
+// what the wall calendars in the rooms show; main.js keeps it at the day of the player
+export const today={m:1,d:7,w:3};
+export const page=()=>[String(today.d),['ISNIN  MONDAY','SELASA  TUESDAY','RABU  WEDNESDAY','KHAMIS  THURSDAY','JUMAAT  FRIDAY','SABTU  SATURDAY','AHAD  SUNDAY'][today.w],['JANUARI','FEBRUARI','MAC','APRIL','MEI','JUN','JULAI','OGOS','SEPTEMBER','OKTOBER','NOVEMBER','DISEMBER'][today.m-1]];

@@ -279,7 +279,7 @@ export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.b
   yield;
   // --- power poles and lamps first: they decide where the cables run
   const wires=[],isE=r=>r.c>=4&&r.c<9&&(r.c>4||hs(r.p[0],3)>.35)&&r.c!=8,pc=new Map();
-  const pole=(r,k)=>{const id=r.p[0]+','+r.p[1]+r.p[r.p.length-2]+':'+k;if(pc.has(id))return pc.get(id);const sd=hs(r.p[0],r.p[1])<.5?-1:1;let q=null;for(const s of[sd,-sd])for(const d of[0,5,-5,9,-9]){if(q)break;const p=at(r,14+k*34+d);if(!p)continue;const x=p[0]-p[3]*s*(r.w+.5),z=p[1]+p[2]*s*(r.w+.5);if(near(x,z,3)<.33||nearJ(x,z,2.5))continue;const w=wall(x,z);if(w.b&&(w.d<.2||!w.arc&&w.d<1.36)||taken(x,z,.16))continue;if((o.avoid||[]).some(t=>hypot(t[0]-x,t[1]-z)<t[2]+.4))continue;q={x,z,y:gy(x,z),ry:atan2(p[3]*s,-p[2]*s),nx:p[3]*s,nz:-p[2]*s}}pc.set(id,q);return q};
+  const avoid=o.avoid||[],pole=(r,k)=>{const id=r.p[0]+','+r.p[1]+r.p[r.p.length-2]+':'+k;if(pc.has(id))return pc.get(id);const sd=hs(r.p[0],r.p[1])<.5?-1:1;let q=null;for(const s of[sd,-sd])for(const d of[0,5,-5,9,-9]){if(q)break;const p=at(r,14+k*34+d);if(!p)continue;const L=arcs(r),e=14+k*34+d,o=r.c==7?1.7:r.c>4?.9:.5;if(r.c==7&&min(e,L[L.length-1]-e)<9)continue;const x=p[0]-p[3]*s*(r.w+o),z=p[1]+p[2]*s*(r.w+o);if(near(x,z,3)<o-.17||nearJ(x,z,2.5))continue;const w=wall(x,z);if(w.b&&(w.d<.2||!w.arc&&w.d<1.36)||taken(x,z,.16))continue;if((avoid).some(t=>hypot(t[0]-x,t[1]-z)<t[2]+.4))continue;q={x,z,y:gy(x,z),ry:atan2(p[3]*s,-p[2]*s),nx:p[3]*s,nz:-p[2]*s}}pc.set(id,q);return q};
   along(34,14,isE,(r,p,k)=>{const q=pole(r,k);if(!q||!inC(q.x,q.z))return;if(!group([[q.x,q.z,.16]],1,()=>{}))return;put('epole',q.x,q.y,q.z,q.ry);glow(q.x+q.nx*1.4,q.z+q.nz*1.4,15,[1,.62,.3]);
     const n=pole(r,k+1);if(n&&hypot(n.x-q.x,n.z-q.z)<52){const flip=n.nx*q.nx+n.nz*q.nz<0?-1:1;for(const e of[-.62,-.2,.2,.62])wires.push([[q.x+q.nx*e,q.y+8.9,q.z+q.nz*e],[n.x+n.nx*e*flip,n.y+8.9,n.z+n.nz*e*flip],.9,.011]);const h=hs(q.x,q.z),T2=(a,b,sag,r,e=.14)=>wires.push([[q.x+q.nx*e,q.y+a,q.z+q.nz*e],[n.x+n.nx*e*flip,n.y+b,n.z+n.nz*e*flip],sag,r]);
       // the bundle below: power, then telephone and fibre lines of all ages, each with its own sag
@@ -309,7 +309,7 @@ export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.b
     if(lit){const a=j.a.reduce((q,b)=>b.r.c<q.r.c?b:q),p=arm(a,.5);if(p){const w=max(0,...j.a.filter(b=>{const q=arm(b,.5);return q&&abs(q[2]*p[2]+q[3]*p[3])<.5}).map(b=>b.r.w));if(w)boxes.push([j.x,j.z,p[2],p[3],w-.2,a.r.w-.25,a.r.c])}}}
   yield;
   // --- along the kerb
-  let stops=0;along(57,31,r=>r.c>1&&r.c<5,(r,p,k)=>{for(const sd of[1,-1]){const h=hs(p[0]*sd,p[1]);if(stops>1||h>.4||nearJ(p[0],p[1],14))continue;const dx=p[2],dz=p[3],nx=p[3]*sd,nz=-p[2]*sd,x=p[0]-nx*(r.w+1.35),z=p[1]-nz*(r.w+1.35);if(group([-1.9,-.95,0,.95,1.9].map(e=>[x+dx*e-nx*.12,z+dz*e-nz*.12,.6]),1,()=>put('shelter',x,gy(x,z),z,atan2(nx,nz))))stops++}});
+  let stops=0;along(57,31,r=>r.c>1&&r.c<5,(r,p,k)=>{for(const sd of[1,-1]){const h=hs(p[0]*sd,p[1]);if(stops>1||h>.4||nearJ(p[0],p[1],14))continue;const dx=p[2],dz=p[3],nx=p[3]*sd,nz=-p[2]*sd,x=p[0]-nx*(r.w+1.35),z=p[1]-nz*(r.w+1.35);if(group([-1.9,-.95,0,.95,1.9].map(e=>[x+dx*e-nx*.12,z+dz*e-nz*.12,.75]),1,()=>put('shelter',x,gy(x,z),z,atan2(nx,nz))))stops++}});
   along(7.5,3,r=>r.c>1&&r.c<9,(r,p,k)=>{for(const sd of[1,-1]){const dx=p[2],dz=p[3],nx=p[3]*sd,nz=-p[2]*sd,h=hs(p[0]*1.7+sd,p[1]*.9);if(h>.675)continue;const P=o=>[p[0]-nx*(r.w+o),p[1]-nz*(r.w+o)],ry=atan2(nx,nz),q=P(.6);if(!inC(q[0],q[1])||near(q[0],q[1],2)<.4||nearJ(q[0],q[1],4))continue;const w=wall(q[0],q[1]),town=w.b&&w.b.st==0;
       if(h<.30){const d=min(.98,max(.62,w.d*.5+.3));if(town||h<.08)bikes(...P(d),dx,dz,nx,nz,3+floor(h*20)%4,1,h)}
       else if(h<.36)one(h<.33?'cabinet':'cabinet2',...P(.55),h<.33?.4:.32,ry+PI,1);
@@ -321,12 +321,12 @@ export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.b
       else if(h<.66&&town)cart(...P(.85),ry+PI,1,h);
       else if(h<.675)for(const s of[-.8,.8])group([[q[0]+dx*s-dx*.4,q[1]+dz*s-dz*.4,.34],[q[0]+dx*s+dx*.4,q[1]+dz*s+dz*.4,.34]],1,()=>put('barrier',q[0]+dx*s,gy(...q),q[1]+dz*s,ry))}});
   along(41,20,r=>r.c>2&&r.c<9,(r,p,k)=>{const h=hs(p[0],p[1]*3),x=p[0]-p[3]*r.w*(h-.5),z=p[1]+p[2]*r.w*(h-.5);if(h<.6&&inC(x,z))put('manhole',x,H(x,z)+.085+(17-r.c)*.0035,z,h*9)});
-  // --- bays along the free side of one-way streets, plastic chairs and cones that keep some of them, motorcycles side by side
+  // --- bays along the free side of one-way streets, cones that keep some of them (no chairs: nothing to sit on stands on a carriageway), motorcycles side by side
   const bay=[];let mb=0;along(33,9,r=>r.f&4&&r.c>3&&r.c<8,(r,p,k)=>{if(!inC(p[0],p[1]))return;const h=hs(p[0]*.7,p[1]*1.3),s0=k*33+9,moto=h>.62&&mb<2,n=moto?5:4,L=moto?.95:5.4,D=moto?1.9:2.05,o=(q,e)=>[q[0]-q[3]*(r.w-e),q[1]+q[2]*(r.w-e)],P=[];let i0=-1;for(let i=0;i<=n;i++){const q=at(r,s0+i*L);if(!q||nearJ(q[0],q[1],7.5)){if(P.length)break;continue}if(i0<0)i0=i;P.push(q)}
     if(P.length<3||!town(...o(P[1],-3)))return;if(moto)mb++;bay.push({r,P:P.map(q=>[o(q,.1),o(q,D)]),E:P.map(q=>o(q,.40))});const yr=(x,z)=>H(x,z)+.105+(17-r.c)*.0035;
     for(let i=0;i+1<P.length;i++){const q=at(r,s0+(i0+i+.5)*L),g=hs(h*77,i),[x,z]=o(q,1);if(!inC(x,z)||taken(x,z,.5))continue;const ry=atan2(q[3],-q[2]),free=(x,z,r)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const t of PL.get(pk(x+a*4,z+b*4))||[])if(hypot(t[0]-x,t[1]-z)<t[2]+r)return false;return true};
       if(moto){if(g<.72&&free(x,z,.4)){keep(x+q[3]*.4,z-q[2]*.4,.28,1);keep(x-q[3]*.4,z+q[2]*.4,.28,1);put('kapcai',x,yr(x,z),z,ry+PI+(g-.36)*.2,pick(PAINT,g*17),1,.09);if(g<.2)put('topbox',x,yr(x,z),z,ry+PI+(g-.36)*.2,W1,1,.09)}}
-      else if(g<.42){const c=g<.2;for(const e of c?[(g-.1)*4]:[-1.1,1.1]){const X=x+q[2]*e,Z=z+q[3]*e;if(!free(X,Z,.3))continue;keep(X,Z,.24,1);if(c)put('chair',X,yr(X,Z),Z,ry+(g-.1)*6,pick([[.42,.035,.03],[.035,.11,.32],[.50,.50,.47],[.03,.18,.09]],g*31));else put('cone',X,yr(X,Z),Z,e)}}}
+      else if(g<.42){if(g>.2)for(const e of[-1.1,1.1]){const X=x+q[2]*e,Z=z+q[3]*e;if(!free(X,Z,.3))continue;keep(X,Z,.24,1);put('cone',X,yr(X,Z),Z,e)}}}
     const q=P[0];sign(moto?'moto':'park',q[0]-q[3]*(r.w+.42),q[1]+q[2]*(r.w+.42),atan2(-q[2],-q[3])+(h-.5)*.2)});
   // --- lifted and cracked drain covers with an iron grating, on the same 60 cm step as the painted ones (js/ground.js)
   for(const[r,a,b,l0]of S){if(r.c<2||r.c>6)continue;for(let k=Math.ceil((a-l0-1.2)/13.2);l0+k*13.2+2.4<b;k++){const s=l0+k*13.2;if(s<a)continue;const p=at(r,s+1.2),f=at(r,s),e=at(r,s+2.4);if(!p||!f||!e||f[2]*e[2]+f[3]*e[3]<.999)continue;for(const sd of[1,-1]){const h=hs(p[0]*sd,p[1]*1.7);if(h>.45)continue;const O=q=>[q[0]-q[3]*sd*(r.w+.52),q[1]+q[2]*sd*(r.w+.52)],m=O(p),A=O(f),B=O(e);if(!inC(...m)||[m,A,B].some(q=>near(q[0],q[1],2)<.47||taken(...q))||nearJ(...m,5))continue;let ok=true;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const t of PL.get(pk(m[0]+a*4,m[1]+b*4))||[])if(hypot(t[0]-m[0],t[1]-m[1])<t[2]+1.25)ok=false;if(!ok)continue;const u=h<.225?1:-1;
@@ -360,11 +360,11 @@ export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.b
   const birds=[];let mk=0;if(own.length>12)for(let i=0;i<46;i++){const x=ox+8+hs(i+ox,oz)*(C-16),z=oz+8+hs(i*1.9+oz,ox)*(C-16),h=hs(x,z),rd=near(x,z,30),wd=wall(x,z);if(o.water?.(x,z)||rd>16||abs(H(x+4,z)-H(x-4,z))>.7)continue;
     if(mk<1&&rd>4.5&&wd.d>5){let n=0;for(let c=0;c<3;c++)if(cart(x-3.2+c*3.2,z-2.2,0,0,h+c*.3))n++;if(n){mk++;for(let c=0;c<6;c++)table(x-3+c%3*3,z+.9+floor(c/3)*2.6,0,1,true,0,h,hs(c,h)<.6)}}
     else if(birds.length<3&&rd>1.7&&wd.d>1.7)birds.push([x,z,6+floor(h*9)])}
-  g.userData.birds=birds;g.userData.solid=solid;g.userData.counts=Object.fromEntries(Object.entries(I).map(([k,l])=>[k,l.length/8]));
+  g.userData.birds=birds;g.userData.bins=(I.bin||[]).filter((v,i)=>i%8<3);g.userData.solid=solid;g.userData.counts=Object.fromEntries(Object.entries(I).map(([k,l])=>[k,l.length/8]));
   // --- meshes that belong to this chunk only: cables, name plates, crossings
   const[cm,line,skin]=fixed(wires,names,guide);cm.visible=line.index.count>3;g.add(cm);
   if(zeb.length||names.length&&(bay.length||boxes.length))g.add(paint(zeb,bay,boxes,H));
-  const ch={g,ox,oz,C,items:Object.entries(I).map(([k,l])=>[k,Float32Array.from(l)]),flocks:birds.map(b=>({x:b[0],z:b[1],n:b[2],H,l:null}))};chunks.add(ch);dirty=true;
+  const ch={g,ox,oz,C,items:Object.entries(I).map(([k,l])=>[k,Float32Array.from(l)]),flocks:birds.map(b=>({x:b[0],z:b[1],n:b[2],H,l:null}))};chunks.add(ch);dirty=true;g.userData.items=ch.items;
   // the world frees a chunk by disposing its geometries: that also takes the items out of the pools
   line.addEventListener('dispose',()=>{chunks.delete(ch);dirty=true;if(skin){skin.map.dispose();skin.dispose()}});return g}
 
@@ -421,3 +421,6 @@ function pigeons(dt,px,pz){let a=0,b=0;const S=pool.bird,F=pool.birdf;
   show(S,a);show(F,b)}
 /** For tests and the profiler. */
 export const streetStats=()=>{let tri=0,draws=0;const n={};for(const k in pool){const P=pool[k],c=P.mesh.visible?P.mesh.geometry.instanceCount:0;if(c){draws++;const t=(P.geo.index?.count??P.geo.attributes.position.count)/3;tri+=t*c;n[k]=[c,t]}}return{tri,draws,n}};
+// a car touches something light: it falls over and stays down until the street is built again. True when there was such a thing
+const LIGHT=new Set(['chair','cone','crate','carton','bin','bags','stool','psign','bicycle','brolly']);
+export function tip(x,z,a=1.35){let n=0;for(const c of chunks){if(x<c.ox-1||x>c.ox+c.C+1||z<c.oz-1||z>c.oz+c.C+1)continue;for(const[k,l]of c.items)if(LIGHT.has(k))for(let i=0;i<l.length;i+=8)if(hypot(l[i]-x,l[i+2]-z)<(k=='bicycle'?.45:.15)&&!(l[i+7]<-.5&&l[i+7]>-5)){l[i+7]=-a;n++}}if(n)dirty=true;return n>0}

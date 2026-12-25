@@ -1,13 +1,15 @@
 // Former Mercantile Bank building (1931), Jalan Dato Maharajalela, corner of Jalan Shaik Adam. Shapes follow photos of the real building.
 // +z = Jalan Dato Maharajalela, +x = Jalan Shaik Adam, -z = back lane, -x = the office tower next door.
 // The map draws bank and office tower as one box, so a plain version of the tower is part of this model.
-import {Kit,mat,T} from './kit.js';
+import {Kit,mat,T} from './kit.js';import {lime,pane as glass,weeds} from './old.js';import {min,step,mix} from 'three/tsl';
 const W=10,D=17.8,TX=3.5,TZ=11.6,CX=7.1,CZ=14.9; // half width, half depth, inner edges of the corner towers, walls behind the open walks
 const FZ=17.25,SX=9.45,F1=5.4,F2=9.3,TOP=13.2,BL=-32.7; // planes of the open floors, floor heights, main cornice, far side of the office tower
 const SB=2*TZ/5,PIERS=[-1.5,-.5,.5,1.5].map(i=>i*SB); // five open bays along the side street
 export const info={id:'mercantile',name:'Mercantile Bank Building',cat:'bank',x:370.8,z:-10.7,ry:-.2775,hide:14,clear:24,label:22,
   solid:[[-1.45,-1.45,17.1,32.7],[(BL-W)/2,-.6,-W-BL,34],[8.55,-14.7,2.9,6.2],[-9.1,16.4,1.8,2.8],[-4.2,17.1,1.4,1.4],[4.2,17.1,1.4,1.4],[9.1,16.9,1.8,1.8],[9.3,12.2,1.4,1.3],...PIERS.map(z=>[9.2,z,1.3,1.3])],enter:[0,20.3]};
-const C=()=>({w:mat.plaster(0xf4f1e9,.2),t:mat.plaster(0xdfd9c9,.85),s:mat.stone(0x9d988c),g:mat.glass(),q:mat.glass(0x24584c,.45),d:mat.wood(0x5a3122),p:mat.wood(0xa47a70),i:mat.flat(0x2a2c2c,.8),v:mat.flat(0xd8d6cc,.6),k:mat.floorTile(0xb7a58a,0x7b4336,0x4c5a52),c:mat.flat(0x7d7b74,.95),l:mat.lamp(),b:mat.glass(0x2c7389,.22),a:mat.plaster(0xe3dccd,.12),n:mat.flat(0x34542a,.85)});
+// deep shade in the open walks of all three floors, on both streets
+const DIM=['mb',({x,y,z})=>{const e=min(x.negate().add(9.9),z.negate().add(17.65)),h=mix(y.div(F1),mix(y.sub(F1).div(F2-F1),y.sub(F2).div(TOP-F2),step(F2-.1,y)),step(F1-.1,y)).clamp(0,1).mul(.36).add(.68);return e.sub(.6).div(1.9).clamp(0,1).mul(h).mul(step(y,TOP-.02)).mul(step(-W+.3,x)).mul(step(-17.3,z)).mul(.56).oneMinus()}];
+const C=()=>({w:lime(0xf6f4ef,{age:.42,ledges:[4.95,F2-.36,TOP+.02,14.42,15.2],foot:1.2,dim:DIM}),t:lime(0xebe7de,{age:.9,ledges:[14.3,15.86,16.5,17.3]}),s:mat.stone(0x9d988c),g:glass({tone:0xc4b79a,share:.4,cell:1.4,storey:3.9,base:F1+.7}),q:glass({hex:0x163a32,tone:0x43a184,share:.78,cell:.78,storey:3.75,base:2.25,glow:.4}),d:mat.wood(0x5a3122),p:mat.wood(0xa47a70),i:mat.flat(0x2a2c2c,.8),v:mat.flat(0xd8d6cc,.6),k:mat.floorTile(0xb7a58a,0x7b4336,0x4c5a52),c:mat.flat(0x7d7b74,.95),l:mat.lamp(),b:mat.glass(0x2c7389,.22),a:lime(0xe9e4d8,{age:.2}),n:mat.flat(0x34542a,.85)});
 const letters=()=>mat.picture('mercantile-letters',2048,512,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#857c68';c.textAlign='center';c.textBaseline='middle';
   const put=(s,cx,y,px,len)=>{c.font=`700 ${px}px "Futura","Century Gothic","Trebuchet MS",sans-serif`;const a=[...s].map(q=>c.measureText(q).width),gap=(len-a.reduce((p,q)=>p+q,0))/(s.length-1);let x=cx-len/2;[...s].forEach((q,i)=>{c.fillText(q,x+a[i]/2,y);x+=a[i]+gap})};
   put('THE',w/2,24,44,130);put('MERCANTILE BANK',w/2,134,180,1960);put('LIMITED',w/2,236,44,300);put('1931',w/2,392,200,600)},{alpha:1,rough:.9});
@@ -148,7 +150,7 @@ function office(k,c,lite){const H=31,h2=20.5,x1=-W-.05,xm=-W-13.2,x0=BL+.05,z=16
   k.box(c.w,xm+6,H,-9,7,3.6,8).box(c.a,xm+6,H+3.6,-9,7.4,.2,8.4).box(c.w,(x1+xm)/2,H,z-.55,hw,.9,.5).box(c.w,x1-.2,H,(z+zb)/2,.4,.9,z-zb-1).box(c.w,xm+.2,H,(z+zb)/2,.4,.9,z-zb-1);for(const u of[-1.6,0,1.6])k.cyl(c.v,xm+5.2+u,H+.9,z-1,.05,3.4+u*.4,.03,6);
   k.box(c.w,(xm+x0)/2,h2,z-.55,lw,.8,.5).box(c.w,x0+.2,h2,(z+zb)/2,.4,.8,z-zb-1);for(let i=0;i<3;i++)k.box(c.v,x0+3+i*2,h2+.1,2,1.4,1.3,1.4).cyl(c.i,x0+3+i*2,h2+1.4,2,.5,.06,.5,14)}
 
-export function build(){const k=new Kit(),c=C();towers(k,c);centre(k,c);side(k,c);rest(k,c);office(k,c);return k.done()}
+export function build(){const k=new Kit(),c=C();towers(k,c);centre(k,c);side(k,c);rest(k,c);office(k,c);for(const[x,y,z,s,n]of[[4.4,15.05,18.4,1.8,1],[8.9,15.8,17.9,1.6,2],[9.95,15.8,13,1.6,3],[-8.4,14.95,18.3,1.6,4],[-2.4,TOP+.86,18.3,1.5,5],[10.5,TOP+.86,3.2,1.5,6],[10.4,TOP+.86,-7.4,1.7,7],[5.1,5.58,18.5,1.3,8],[10.3,5.58,15.9,1.3,9]])weeds(k,x,y,z,s,n);return k.done()}
 export function far(){const k=new Kit(),c=C(),P=(x,y,z,w,h,r=0,m=c.q)=>k.add(m,new T.PlaneGeometry(w,h),x,y+h/2,z,r);
   k.box(c.w,-1.45,0,-1.45,17,TOP+1,32.6).box(c.w,0,4.4,16,2*TX,1.9,2.4).box(c.w,0,F2-.3,16,2*TX,1.3,2.4).box(c.w,0,TOP,16.4,8,.8,3.6).box(c.t,0,14.9,16.3,2*TX,2.3,1.2);
   for(const[x,z,w,d]of[[6.65,14.6,6.3,5.8],[-6.65,14.6,6.3,5.8],[6.95,-14.6,5.7,5.9]])k.box(c.w,x,4.2,z,w,11.1,d).box(c.w,x,15.3,z,w+.5,.55,d+.5).box(c.t,x,15.85,z,w-.9,1,d-.9);

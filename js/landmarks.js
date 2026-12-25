@@ -1,5 +1,5 @@
 // Hand-made Ipoh landmarks: one file each in js/lm/. Loads the list, places the light version of all, and swaps in the full model nearby.
-import * as T from 'three';import {vec3,positionGeometry} from 'three/tsl';import {night} from './lm/kit.js';import {lay,lift} from './floor.js';
+import * as T from 'three';import {vec3,positionGeometry} from 'three/tsl';import {night} from './lm/kit.js';import {lay,lift} from './floor.js';import {feet} from './lm/feet.js';
 const IDS='station townhall court mosque clock hsbc chartered straits mercantile concubine hanchin fms kongheng masjidindia smi acs convent anderson pasarbesar utc gerbang parade weil majestic angsana convention hospital stadium indera library kintacity station18 panglima stjohn stmichael kallumalai sampohtong keklok peraktong seeni riverfront towboo airport hydro littleindia pomelorow marketlane halelane gerbangroof sunwaysite'.split(' ');
 // a landmark that fails to load is left out, and the plain map building stays
 const mods=(await Promise.all(IDS.map(i=>Promise.resolve().then(()=>import(`./lm/${i}.js`)).catch(e=>(console.warn('landmark '+i,e.message),null))))).filter(Boolean);
@@ -12,14 +12,16 @@ const inBox=(s,x,z,g)=>{const c=Math.cos(s[4]),q=Math.sin(s[4]),dx=x-s[0],dz=z-s
 // roofs over railway tracks that the map draws as solid houses: a train would run into their walls. The platform roofs are in js/lm/station.js
 const SHEDS=[[-8,-23],[-65,82],[78,-201],[5225,-6131],[5214,-6140]];
 // [x,z,radius] kept free of parked motorbikes and street furniture: the neighbour's radio table of the question scene stands there
-export const CLEAR=[[600.2,75.55,1.7],[603.07,76.44,1.7],[605.94,77.32,1.7],[608.8,78.2,1.7]];
+export const CLEAR=[[600.2,75.55,1.7],[603.07,76.44,1.7],[605.94,77.32,1.7],[608.8,78.2,1.7],/* yard behind Ipoh Parade and the lane to it */[1848.5,258,8],[1840,262,8],[1859.4,256.0,9],[1870.7,257.4,8],[1882.6,255.7,9],[1896.4,253.7,9]];
 // true when the plain map building centred at x,z is replaced by a landmark, or must not be drawn
-export const covers=(x,z)=>SHEDS.some(s=>Math.abs(s[0]-x)<1&&Math.abs(s[1]-z)<1)||LANDMARKS.some(l=>{const d=Math.hypot(l.x-x,l.z-z);return d<l.hide||d<200&&l.clear2?.(x,z)||d<260&&l.solid.some(s=>s[2]*s[3]>30&&inBox(s,x,z,0))});
+export const covers=(x,z,L=LANDMARKS)=>SHEDS.some(s=>Math.abs(s[0]-x)<1&&Math.abs(s[1]-z)<1)||L.some(l=>{const a=l.x-x,b=l.z-z,d=a*a+b*b;return d<l.hide*l.hide||d<4e4&&l.clear2?.(x,z)||d<67600&&l.solid.some(s=>s[2]*s[3]>30&&inBox(s,x,z,0))});
+// the few landmarks that covers() can find within r of a point
+export const lmNear=(x,z,r)=>LANDMARKS.filter(l=>Math.hypot(l.x-x,l.z-z)<r+Math.max(260,l.hide||0));
 // near: the full model is shown inside this distance; cast: it throws its own shadow inside this one, beyond it the light model does
 let scene,H;const D={near:300,cast:90};// how a new model gets its shaders ready before it is shown (js/main.js sets it to post.prepare)
 export const ready={prepare:null};export const landmarkDetail=(near,cast)=>{D.near=near;D.cast=cast};
 const ghost=new T.MeshBasicNodeMaterial();ghost.positionNode=vec3(0);ghost.castShadowPositionNode=positionGeometry; // folded to nothing for the camera, whole for the shadow
-const put=(l,g)=>{g.position.set(l.x,H(l.x,l.z),l.z);g.rotation.y=l.ry||0;scene.add(g);return g},gone=g=>{scene.remove(g);lift(g.userData.floor);g.traverse(o=>o.geometry?.dispose())};
+const put=(l,g)=>{g.position.set(l.x,H(l.x,l.z),l.z);g.rotation.y=l.ry||0;try{feet(l,g,H)}catch(e){console.warn('feet '+l.id,e.message)}scene.add(g);return g},gone=g=>{scene.remove(g);lift(g.userData.floor);g.traverse(o=>o.geometry?.dispose())};
 // the paving, steps and platforms of a full model, up to 2.6 m over the land, for js/floor.js; a few milliseconds a call
 function* floors(l,g){const P=[],v=[0,1,2].map(()=>new T.Vector3());g.updateMatrixWorld(true);const L=[];g.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry.attributes.position&&o.material.depthWrite!==false)L.push(o)});let t0=performance.now();
   for(const o of L){const p=o.geometry.attributes.position,I=o.geometry.index?.array,e=I?I.length:p.count,M=o.matrixWorld,m=M.elements,up=m[5]>.99&&Math.abs(m[1])+Math.abs(m[9])<.02;if(o.geometry.boundingBox===null)o.geometry.computeBoundingBox();if(up&&o.geometry.boundingBox.min.y+m[13]-g.position.y>9)continue;

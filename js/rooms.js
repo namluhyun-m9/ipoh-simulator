@@ -27,6 +27,7 @@ const T=[
  ['electric',/ele[ck]tri[ck]|appliance|air ?-?cond|aircond|\baudio|\bradio\b|piano|music (?!bar)|muzik|guitar|电[器业]|電[器業]|冷气|冷氣/,/electronics|music_shop|musical|electric_util/],
  ['phones',/phone|\bmobiles?\b|telefon|bimbit|tele(kom|co)|\bvap[eoru]|telecommunic|gadget|comput|komputer|laptop|camera|kamera|digital|\bcyber|i\.?t\.? (centre|solution|repair)|softw|\btech\b|手[机機]|电[脑腦讯訊话]|電[腦訊話]|通[讯訊]/,/phone|telecom|technical_service|technology/],
  ['bank',/\bbank\b(?! rakyat holdings)|maybank|\bcimb\b|\brhb\b|\batm\b|money chang|pengurup|remit|western union|\bbsn\b|[银銀]行|[兑兌][换換]|kewangan/,/^bank|_bank|\batm$|money_/],
+ ['karaoke',/karaoke|\bktv\b|\bk ?room\b|\bkarok\b|\bk ?box\b|^enco\b/,/x^/],
  ['bar',/\bbars?\b(?!ber)|\bpub\b|karaoke|\bktv\b|\bwines?\b|liquor|whisky|\bbeers?\b|night ?club|taproom|cocktail|lounge|speakeasy|酒吧/,/^bar$|lounge|nightlife|karaoke|dance_club|music_venue|(?<!non_)alcoholic_beverage|comedy|casino/],
  ['fruit',/fruit|buah|durian|pomelo|limau bali|水果|果[栏欄]|榴[莲槤蓮]|柚/,/fruit|pomelo/],
  ['cafe',/kopi ?tiam|kedai kopi|\bkopi\b|coffee ?shop|white coffee|\bwarung|roti canai|mamak|gerai|medan selera|food ?court|food cent|hawker|茶[室餐]|咖啡店|茶店|小食[中档]|白咖啡/,/kopitiam|food_court|stall/],
@@ -44,7 +45,7 @@ const T=[
  ['office',/nombor ekor|insur|\boffice|pesuruhjaya|travel|pelancong|agenc[yi]|agensi|peguam|advocat|law firm|solicitor|consult|perunding|hartanah|propert(y|ies)|jabatan|pejabat|kurier|courier|\bpos\b|account|\baudit|architect|akitek|juru(tera|kur)|engineer|developer|holdings|persatuan|pertubuhan|koperasi|association|printing|percetakan|\bcetak|\bbalai|polis|\bdewan|jawatankuasa|委员会|majlis|会馆|會館|公会|公會|律[师師]|保[险險]|旅游/,/office|financ|professional|government|attorney|real_estate|b2b|service|civic|corporate|insurance|police|organization|agent|courier|lawyer|hall$|association|party|community|estate|public_|transportation|military|civil/],
  ['lobby',/x^/,/\bpark\b|_park|lake|mountain|trail|river|historic|garden|nature|waterfall|bridge|island/]];
 // these stay what the map says they are, whatever else the name says; beside them, the rooms a name may still choose
-const EAT='cafe coffee restaurant bar bakery tea biscuit fruit grocery'.split(' '),FIRM='worship clinic classroom lobby gym home bank farm office salon'.split(' '),
+const EAT='cafe coffee restaurant bar bakery tea biscuit fruit grocery karaoke'.split(' '),FIRM='worship clinic classroom lobby gym home bank farm office salon'.split(' '),
   KEEP={worship:['worship'],clinic:[...FIRM,'optician','pharmacy'],classroom:FIRM,lobby:[...FIRM,'studio'],gym:['worship','clinic','lobby','home'],home:FIRM,bank:['bank','office'],workshop:['workshop'],pets:['pets'],cafe:EAT,coffee:EAT,restaurant:EAT,bar:EAT,salon:[...FIRM,'beauty','pharmacy']};
 const GAME=/^(cafe|restaurant|factory|clinic|classroom|office|workshop|farm|studio|home|worship|lobby|gym|shop)$/;
 export function roomOf(type,name=''){

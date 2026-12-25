@@ -19,7 +19,7 @@ export class Sheet{
   slot(s,w,h,soft){if(soft&&s.y+(s.x+w+6>this.w?s.r:0)+h+6>s.end)return null;if(s.x+w+6>this.w){s.x=4;s.y+=s.r;s.r=0}if(s.y+h+6>s.end){if(!s.full)console.warn('mall sheet full');s.full=1;s.y=s.end-h-6}const o=[s.x,s.y];s.x+=w+6;s.r=mx(s.r,h+6);return o}
   uv(x,y,w,h,asp){return{u0:(x+.5)/this.w,v0:(y+h-.5)/this.h,u1:(x+w-.5)/this.w,v1:(y+.5)/this.h,asp:asp??w/h}}
   // words in one line; asp = width over height of the written area
-  text(t,font='800',fam='Arial,Helvetica,sans-serif',px=46,sp=0,soft){const k='t'+t+font+fam+px+sp;let r=this.m.get(k);if(r)return r;const x=this.x;x.save();x.font=`${font} ${px}px ${fam}`;if(sp)x.letterSpacing=sp+'px';const w=mn(1000,Math.ceil(x.measureText(t).width)+12),h=Math.ceil(px*1.24);
+  text(t,font='800',fam='Arial,Helvetica,sans-serif',px=41,sp=0,soft){const k='t'+t+font+fam+px+sp;let r=this.m.get(k);if(r)return r;const x=this.x;x.save();x.font=`${font} ${px}px ${fam}`;if(sp)x.letterSpacing=sp+'px';const w=mn(1000,Math.ceil(x.measureText(t).width)+12),h=Math.ceil(px*1.24);
     // words are only masks, so red, green and blue each hold their own page of them
     let ch=soft?2:0,S_=null;for(;ch<3&&!S_;ch++)S_=this.slot(this.a[ch],w,h,soft||ch<2);if(!S_){x.restore();return null}ch--;const[X,Y]=S_;x.globalCompositeOperation='lighter';draw(x,t,X,Y,w,h,['#f00','#0f0','#00f'][ch]);x.restore();r=this.uv(X,Y,w,h);r.ch=ch;this.m.set(k,r);return r}
   pic(k,w,h,f){let r=this.m.get('p'+k);if(r)return r;const[X,Y]=this.slot(this.b,w,h),x=this.x;x.save();x.translate(X,Y);x.beginPath();x.rect(-1,-1,w+2,h+2);x.clip();f(x,w,h);x.restore();r=this.uv(X,Y,w,h);this.m.set('p'+k,r);return r}
@@ -48,7 +48,7 @@ export function patterns(){if(PAT)return PAT;const d=new Uint8Array(SZ*SZ*4*NL).
   // painted plaster: hardly to be seen, but no wall is ever quite even
   base(200);for(let i=0;i<60;i++){const q=x.createRadialGradient(0,0,0,0,0,1),v=hash(i,41)<.5?120:255,X=hash(i,42)*SZ,Y=hash(i,43)*SZ,r=40+hash(i,44)*90;q.addColorStop(0,g(v,.07));q.addColorStop(1,g(v,0));for(const a of[-SZ,0,SZ])for(const b of[-SZ,0,SZ]){x.save();x.translate(X+a,Y+b);x.scale(r,r);x.fillStyle=q;x.fillRect(-1,-1,2,2);x.restore()}}speck(24000,.05,2);keep(0,1);
   // polished porcelain, four tiles, faint clouds
-  base(196);for(let i=0;i<4;i++){const v=hash(i,9)*10-5;x.fillStyle=g(v<0?0:255,Math.abs(v)/255);x.fillRect((i%2)*256,(i>>1)*256,256,256)}for(let i=0;i<150;i++){const q=x.createRadialGradient(0,0,0,0,0,1),v=hash(i,4)<.5?90:255;q.addColorStop(0,g(v,.06));q.addColorStop(1,g(v,0));x.save();x.translate(hash(i,1)*SZ,hash(i,2)*SZ);x.rotate(hash(i,3)*6);x.scale(20+hash(i,6)*70,8+hash(i,7)*22);x.fillStyle=q;x.fillRect(-1,-1,2,2);x.restore()}speck(5000,.05);x.fillStyle='rgba(70,66,60,.5)';for(const q of[0,256]){x.fillRect(q,0,1.6,SZ);x.fillRect(0,q,SZ,1.6)}keep(1);
+  base(196);for(let i=0;i<4;i++){const v=hash(i,9)*10-5;x.fillStyle=g(v<0?0:255,Math.abs(v)/255);x.fillRect((i%2)*256,(i>>1)*256,256,256)}for(let i=0;i<150;i++){const q=x.createRadialGradient(0,0,0,0,0,1),v=hash(i,4)<.5?90:255;q.addColorStop(0,g(v,.06));q.addColorStop(1,g(v,0));x.save();x.translate(hash(i,1)*SZ,hash(i,2)*SZ);x.rotate(hash(i,3)*6);x.scale(20+hash(i,6)*70,8+hash(i,7)*22);x.fillStyle=q;x.fillRect(-1,-1,2,2);x.restore()}speck(5000,.05);x.fillStyle='rgba(96,80,54,.62)';for(const q of[0,256]){x.fillRect(q,0,3.2,SZ);x.fillRect(0,q,SZ,3.2)}keep(1);
   base();speck(60000,.5,2);speck(9000,.4,4);keep(5,.55); // carpet
   base(170);for(let i=0;i<900;i++){x.fillStyle=g(hash(i,1)<.5?90:240,.13);x.fillRect(0,hash(i,2)*SZ,SZ,.6+hash(i,3))}keep(8,.8); // brushed steel
   base();for(let i=0;i<64;i++)for(let j=0;j<64;j++){x.fillStyle=(i+j)%2?g(0,.16):g(255,.14);x.fillRect(i*8,j*8,8,(i+j)%2?8:5)}keep(9,.8); // cloth
@@ -66,7 +66,7 @@ export function patterns(){if(PAT)return PAT;const d=new Uint8Array(SZ*SZ*4*NL).
 //  ct  ceilings: r lamps as the shiny floor sees them, g light thrown up at the ceiling by coves
 const VP=2,VW=BS[0]*VP,VH=BS[1]*VP,VL=6,AS=2,DS=6;
 const SS=[[-.12,-.12],[.12,-.12],[-.12,.12],[.12,.12]],SUN=(()=>{const a=[.30,1,-.17],l=hypot(...a);return a.map(v=>v/l)})();
-const HOT=[1.06,1,.89],COOL=[.92,1,1.10]; // colours of warm and cool lamps
+const HOT=[1.15,1,.73],COOL=[.92,1,1.10]; // colours of warm and cool lamps
 const ROOT=Uint8Array.from({length:4097},(_,i)=>Math.round(Math.sqrt(i/4096)*255)),RT=v=>v>=1?255:v<.03?Math.sqrt(v)*255:ROOT[(v*4096)|0],HK=[.84,.96,1,1,.95,.86],BK=[1.25,1.1,1,.95,.95,1];
 export class Maps{
   constructor(){this.l=Array.from({length:NF},()=>new Float32Array(VW*VH*3).fill(.35));this.c=new Uint8Array(CW*CH*NF*2);for(let i=0;i<this.c.length;i+=2)this.c[i]=20;this.sh=[];this.lp=Array.from({length:NF},()=>[]);this.gl=[];this.ov=[];this.hole=Array.from({length:NF},()=>null)}
@@ -76,6 +76,8 @@ export class Maps{
   ceil(f,x0,z0,x1,z1,v){const C=this.c,o=CW*CH*f,a=mx(0,Math.round((x0-B0[0])*CP)),b=mn(CW,mx(a+1,Math.round((x1-B0[0])*CP))),p=mx(0,Math.round((z0-B0[1])*CP)),q=mn(CH,mx(p+1,Math.round((z1-B0[1])*CP)));for(let j=p;j<q;j++)for(let i=a;i<b;i++)C[(o+j*CW+i)*2]=v*255}
   // a hidden strip round a rectangle throws light at the ceiling, softer with the distance r
   cove(f,x0,z0,x1,z1,r,v){const C=this.c,o=CW*CH*f,a=mx(0,fl((x0-3*r-B0[0])*CP)),b=mn(CW,(x1+3*r-B0[0])*CP),p=mx(0,fl((z0-3*r-B0[1])*CP)),q=mn(CH,(z1+3*r-B0[1])*CP);for(let j=p;j<q;j++)for(let i=a;i<b;i++){const X=(i+.5)/CP+B0[0],Z=(j+.5)/CP+B0[1],d=hypot(mx(0,x0-X,X-x1),mx(0,z0-Z,Z-z1))/r,k=(o+j*CW+i)*2+1;if(d)C[k]=mn(255,C[k]+v*255*Math.exp(-d*1.6))}}
+  // the hidden light round the plaster field of an oval [x,z,half width,half length]: bright at its edge, gone after a metre; floors ks see it mirrored
+  coveOval(f,x,z,a,b,v,ks){const C=this.c,p=mx(0,fl((z-b-B0[1])*CP)),q=mn(CH,(z+b-B0[1])*CP),l=mx(0,fl((x-a-B0[0])*CP)),r=mn(CW,(x+a-B0[0])*CP);for(let j=p;j<q;j++)for(let i=l;i<r;i++){const e=hypot(((i+.5)/CP+B0[0]-x)/a,((j+.5)/CP+B0[1]-z)/b);if(e>=1)continue;const d=(1-e)*mn(a,b),k=(j*CW+i)*2;C[CW*CH*f*2+k+1]=mx(C[CW*CH*f*2+k+1],v*255*Math.exp(-d*1.25));for(const g of ks)C[CW*CH*g*2+k]=mx(C[CW*CH*g*2+k],255*(.16+.62*Math.exp(-d*2.2)))}}
   // a lamp in the ceiling. r: radius of its bright pool, c: strength there. t 0 a spot, 1 a panel, 2 no lamp but light that spills over the floor, 3 a spot that washes the wall beside it
   pool(f,x,z,r,c,t=0){if(t==2)this.gl.push([f,x,z,r,c]);else this.lp[f].push([x,z,r,c,t])}
   // soft darkness under and around a thing standing on the floor, applied last
@@ -147,7 +149,7 @@ export function materials(sheets,slate,lt,ct,opt={}){const on=k=>opt[k]!==0;cons
   // the light at a place of the air: from all sides, from the lamps, and where the lamps stand
   const air=(p,l,h,H,lite)=>{if(!on('air'))return{amb:vec3(.5).toVar(),dir:float(.5).toVar(),D:vec3(0,.86,0).toVar(),col:vec3(1).toVar()};const q=vec3(mapUV(p),l.mul(VL).add(clamp(h.div(H).mul(VL),.5,VL-.5)).div(VL*NF)).toVar(),a=texture3D(lt.v1,q).level(0).toVar(),b=lite||!on('dir')?vec4(.5,.93,.5,.8):texture3D(lt.v2,q).level(0).toVar();return{amb:a.rgb.mul(a.rgb).mul(AS).toVar(),dir:a.a.mul(a.a).mul(DS).toVar(),D:b.xyz.mul(2).sub(1).toVar(),col:mix(vec3(...COOL),vec3(...HOT),b.a).toVar()}};
   // what a shiny surface sees: the lamps in the ceiling above, the lit floor below, shop windows at eye level
-  const seen=(R,l,rough,h,H,g)=>{const t=H.sub(h).div(max(R.y,.05)).clamp(0,60),q=P.xz.add(R.xz.mul(t)),lod=log2(t.mul(rough).mul(5).add(1)).add(rough.mul(3.2)),s=texture(ct,mapUV(q)).depth(int(l.add(.5))).level(lod).r,E=g.amb.add(g.col.mul(g.dir).mul(.42)).toVar(),side=smoothstep(.34,.02,abs(R.y.sub(.03))).mul(sin(R.x.mul(5).add(P.x.mul(.55))).mul(sin(R.z.mul(6).add(P.z.mul(.5)))).mul(.5).add(.6));return mix(E.mul(.42),vec3(1,.965,.90).mul(s.mul(s).mul(4.2).add(.05)).mul(max(E.g,.30)),smoothstep(-.06,.08,R.y)).add(E.mul(side).mul(.55))};
+  const seen=(R,l,rough,h,H,g)=>{const t=H.sub(h).div(max(R.y,.05)).clamp(0,60),q=P.xz.add(R.xz.mul(t)),lod=log2(t.mul(rough).mul(5).add(1)).add(rough.mul(3.2)),s=texture(ct,mapUV(q)).depth(int(l.add(.5))).level(lod).r,E=g.amb.add(g.col.mul(g.dir).mul(.42)).toVar(),side=smoothstep(.34,.02,abs(R.y.sub(.03))).mul(sin(R.x.mul(5).add(P.x.mul(.55))).mul(sin(R.z.mul(6).add(P.z.mul(.5)))).mul(.5).add(.6));return mix(E.mul(.42),vec3(1,.93,.79).mul(s.mul(s).mul(4.2).add(.05)).mul(max(E.g,.30)),smoothstep(-.06,.08,R.y)).add(E.mul(side).mul(.55))};
   const common=lite=>{const N=normalize(N0.xyz).toVar(),V=normalize(P.sub(cameraPosition)).toVar(),l=lay(P.y.add(.28)).toVar(),h=P.y.sub(LVn(l)).toVar(),H=CEn(l).toVar(),g=air(P.xz.add(N.xz.mul(.33)),l,h.add(N.y.mul(.3)),H,lite);return{N,V,l,h,H,g}};
   const body=(fade,lite)=>opt.flat?vec4(A.rgb.mul(A.rgb).mul(.6),1):Fn(()=>{if(fade)Discard(interleavedGradientNoise(screenCoordinate.xy).greaterThan(fade));const{N,V,l,h,H,g:G_}=common(lite),lx=floor(M.x.mul(255).add(.5)).toVar(),g=M.y,e=M.z,m=M.w,{amb,dir,D,col}=G_;
     const ux=dFdx(uv).toVar(),uy=dFdy(uv).toVar(),T4=vec4(.8).toVar();const la=ux.length().toVar(),lb=uy.length().toVar(),lv=opt.lod?log2(max(min(la,lb),max(la,lb).mul(opt.lod)).max(1e-7)).toVar():null,gr=(t,sz)=>opt.lod?t.level(lv.add(log2(float(sz)))):t.grad(ux,uy);if(on('tex'))If(lx.greaterThan(150),()=>{T4.assign(vec4(gr(texture(sheets,uv).depth(int(clamp(lx.sub(200),0,NS-1))),sheets.image.width).rgb,.5))}).Else(()=>{T4.assign(gr(texture(pat.t,uv).depth(int(min(lx,NL-1))),SZ).mul(vec4(2,2,2,1)))});
@@ -162,7 +164,7 @@ export function materials(sheets,slate,lt,ct,opt={}){const on=k=>opt[k]!==0;cons
     const lam=mix(dir.mul(max(dot(n,D),0).add(dl.oneMinus().mul(.22))),fd.mul(n.y),flr).toVar(),irr=amb.mul(n.y.mul(.18).add(.88)).mul(ao).add(col.mul(lam).mul(mix(1,ao,.45))).toVar();
     irr.addAssign(vec3(1.5,1.38,1.16).mul(f.b.mul(U.day).mul(max(dot(n,vec3(...SUN)),0)).mul(2.1)).mul(smoothstep(2.6,1.2,h)));irr.mulAssign(A.a);
     // ceilings: light thrown up by the coves
-    if(!lite)If(N.y.lessThan(-.7).and(h.greaterThan(2)),()=>{const q=texture(ct,mp).depth(int(l.add(.5))).level(0).g;irr.addAssign(vec3(1.1,.93,.66).mul(q.mul(q)).mul(1.5))});
+    if(!lite)If(N.y.lessThan(-.7).and(h.greaterThan(2)),()=>{const q=texture(ct,mp).depth(int(l.add(.5))).level(0).g;irr.addAssign(vec3(1.1,.93,.66).mul(q.mul(q)).mul(1.5).add(amb.mul(vec3(.95,.86,.70))))});
     if(lite)return alb.mul(irr).add(glow);
     const R=reflect(V,n).toVar(),nv=clamp(dot(V,n).negate(),0,1),rough=g.oneMinus(),fr=pow(nv.oneMinus(),5).mul(g.mul(g)).mul(.9).add(.04).mul(smoothstep(.05,.3,g)).toVar(),spc=vec3(0).toVar();
     if(on('spec'))If(g.greaterThan(.12),()=>{const env=seen(R,l,rough,h,H,G_).toVar(),flat=step(.95,N.y).mul(step(abs(P.y.sub(U.mirY)),.06)).mul(smoothstep(.55,.8,g)).mul(U.mir).toVar();

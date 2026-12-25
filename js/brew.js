@@ -5,7 +5,7 @@ const $=i=>document.getElementById(i),{min,max,sin,cos,PI,abs}=Math,mix=(a,b,k)=
 // turns bone b so that its child d points at a place in the room
 const turn=(b,d,to)=>{b.getWorldPosition(A);d.getWorldPosition(B);Q.setFromUnitVectors(B.sub(A).normalize(),D.copy(to).sub(A).normalize());b.parent.getWorldQuaternion(R);b.quaternion.premultiply(R.clone().invert().multiply(Q).multiply(R))};
 // upper arm and forearm bend so that the hand holds something at g
-function reach(P,s,g){const[u,f,h]=['UpperArm','Forearm','Hand'].map(n=>P.N[`Bip01_${s}_${n}`]);if(!u||!f||!h)return;const a=u.getWorldPosition(new T.Vector3()),e=f.getWorldPosition(new T.Vector3()),w=h.getWorldPosition(new T.Vector3()),p=a.distanceTo(e),q=e.distanceTo(w),v=g.clone().sub(a),d=min(v.length()-.08,(p+q)*.985);v.normalize();
+export function reach(P,s,g){const[u,f,h]=['UpperArm','Forearm','Hand'].map(n=>P.N[`Bip01_${s}_${n}`]);if(!u||!f||!h)return;const a=u.getWorldPosition(new T.Vector3()),e=f.getWorldPosition(new T.Vector3()),w=h.getWorldPosition(new T.Vector3()),p=a.distanceTo(e),q=e.distanceTo(w),v=g.clone().sub(a),d=min(v.length()-.08,(p+q)*.985);v.normalize();
   const k=(p*p-q*q+d*d)/(2*d),o=new T.Vector3(s=='R'?-.5:.5,-1,-.25).addScaledVector(v,-new T.Vector3(s=='R'?-.5:.5,-1,-.25).dot(v)).normalize();e.copy(a).addScaledVector(v,k).addScaledVector(o,Math.sqrt(max(0,p*p-k*k)));w.copy(a).addScaledVector(v,d);turn(u,f,e);turn(f,h,w)}
 
 // n = the scene of STORY with n.brew = {sit, in, ask, end, out}; c = helpers of main.js. Returns how it went: well, fixed or skip

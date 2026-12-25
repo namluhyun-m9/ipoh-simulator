@@ -1,0 +1,41 @@
+// What the body can use right here: feels the real shapes around the feet (seats, kerbs, steps, walls, railings), so every bench of the city works without a list.
+import * as T from 'three';import {_pool,chunks} from '../street.js';
+const{hypot,sin,cos,abs,min,max,floor,PI}=Math,C=.07,M=new T.Matrix4(),N=new T.Matrix4(),v=new T.Vector3(),Q=new T.Quaternion(),UP=new T.Vector3(0,1,0),S=new T.Sphere(),B=new T.Vector4();
+// triangles within r of x,y,z (y = the feet), as numbers in the frame of that point; skip: things that move
+function gather(root,x,y,z,r,skip){const out=[],lo=-1,hi=2.3,R=r+.2;
+  const near=(g,m)=>{if(!g.boundingSphere)g.computeBoundingSphere();S.copy(g.boundingSphere).applyMatrix4(m);return S.radius>400||hypot(S.center.x-x,S.center.z-z)<S.radius+R&&abs(S.center.y-y)<S.radius+3};
+  const take=(g,m)=>{const p=g.attributes.position;if(!p||!p.array?.length&&!p.data)return;const I=g.index?.array,n=I?I.length:p.count,e=m.elements,A=!p.isInterleavedBufferAttribute&&!p.normalized&&p.itemSize==3?p.array:null,q=i=>A?A[i*3]:p.getX(i),s=i=>A?A[i*3+1]:p.getY(i),t=i=>A?A[i*3+2]:p.getZ(i),o=[0,0,0,0,0,0,0,0,0],r0=max(0,g.drawRange.start),r1=min(n,r0+(g.drawRange.count??1e9));
+    for(let i=r0;i+2<r1;i+=3){let a=0,b=0,c=0,d=0,f=0,h=0;for(let k=0;k<3;k++){const j=I?I[i+k]:i+k,X=q(j),Y=s(j),Z=t(j),u=e[0]*X+e[4]*Y+e[8]*Z+e[12]-x,w=e[2]*X+e[6]*Y+e[10]*Z+e[14]-z,l=e[1]*X+e[5]*Y+e[9]*Z+e[13]-y;o[k*3]=u;o[k*3+1]=l;o[k*3+2]=w;if(u<-R)a++;else if(u>R)b++;if(w<-R)c++;else if(w>R)d++;if(l<lo)f++;else if(l>hi)h++}if(a==3||b==3||c==3||d==3||f==3||h==3)continue;out.push(...o);if(out.length>270000)return}};
+  const go=o=>{if(!o.visible||skip?.has(o))return;if(o.isMesh&&!o.isSkinnedMesh&&o.geometry&&!o.isSprite){const m=[].concat(o.material)[0];if(m&&!m.positionNode&&!m.vertexNode&&!(m.transparent&&m.isMeshBasicMaterial)&&!(m.alphaTest>0)&&!m.maskNode&&o.name!='street'){if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,N);N.premultiply(o.matrixWorld);if(near(o.geometry,N))take(o.geometry,N)}}else if(!o.isBatchedMesh&&near(o.geometry,o.matrixWorld))take(o.geometry,o.matrixWorld)}}for(const c of o.children)go(c)};go(root);
+  // things of the street are drawn many at a time: their places are numbers of the chunk
+  if(root.isScene&&!skip?.room)for(const c of chunks)if(x>c.ox-9&&x<c.ox+c.C+9&&z>c.oz-9&&z<c.oz+c.C+9)for(const[k,a]of c.items){const P=_pool[k];if(!P||/bird|glow|manhole|poster|slab|washing|meter/.test(k))continue;for(let i=0;i<a.length;i+=8)if(hypot(a[i]-x,a[i+2]-z)<R+1.6){const s=abs(a[i+7])||1;M.compose(v.set(a[i],a[i+1],a[i+2]),Q.setFromAxisAngle(UP,a[i+3]),new T.Vector3(s,s,s));take(P.geo,M)}}
+  return out}
+// heights of flat tops per cell, and what stands upright there
+export function feel(root,x,y,z,r=1.7,skip){const t=gather(root,x,y,z,r,skip),n=2*Math.ceil(r/C)+1,c0=(n-1)/2,top=Array(n*n),wall=Array(n*n),id=(a,b)=>floor(a/C+c0+.5)+n*floor(b/C+c0+.5),inB=(a,b)=>abs(a)<r&&abs(b)<r;
+  for(let i=0;i<t.length;i+=9){const ax=t[i],ay=t[i+1],az=t[i+2],bx=t[i+3],by=t[i+4],bz=t[i+5],cx=t[i+6],cy=t[i+7],cz=t[i+8],ux=bx-ax,uy=by-ay,uz=bz-az,wx=cx-ax,wy=cy-ay,wz=cz-az,nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,L=hypot(nx,ny,nz);if(L<1e-9)continue;
+    if(abs(ny)>L*.82){const x0=max(0,floor(min(ax,bx,cx)/C+c0)),x1=min(n-1,Math.ceil(max(ax,bx,cx)/C+c0)),z0=max(0,floor(min(az,bz,cz)/C+c0)),z1=min(n-1,Math.ceil(max(az,bz,cz)/C+c0)),D=ux*wz-uz*wx;if(abs(D)<1e-10)continue;
+      for(let q=z0;q<=z1;q++)for(let p=x0;p<=x1;p++){const X=(p-c0)*C-ax,Z=(q-c0)*C-az,u=(X*wz-Z*wx)/D,w=(ux*Z-uz*X)/D;if(u<-.02||w<-.02||u+w>1.02)continue;const h=ay+u*uy+w*wy;(top[p+q*n]??=[]).push(h)}}
+    else{const l=max(hypot(ux,uz),hypot(wx,wz),hypot(cx-bx,cz-bz)),k=min(60,Math.ceil(l/C)+1),lo=min(ay,by,cy),hi=max(ay,by,cy);for(let q=0;q<=k;q++)for(const[sx,sz,dx,dz]of[[ax,az,ux,uz],[ax,az,wx,wz],[bx,bz,cx-bx,cz-bz]]){const X=sx+dx*q/k,Z=sz+dz*q/k;if(inB(X,Z)){const j=id(X,Z),e=wall[j]??=[9,-9];e[0]=min(e[0],lo);e[1]=max(e[1],hi)}}}}
+  const at=(a,b)=>inB(a,b)?top[id(a,b)]:null,near=(a,b,h,e=.045)=>{const l=at(a,b);if(l)for(const q of l)if(abs(q-h)<e)return true;return false},block=(a,b,lo,hi)=>{const w=inB(a,b)&&wall[id(a,b)];if(w&&w[0]<hi&&w[1]>lo)return true;const l=at(a,b);if(l)for(const q of l)if(q>lo&&q<hi)return true;return false};
+  // height one would stand on at this place, below h
+  const floorAt=(a,b,h)=>{const l=at(a,b);let m=-1;if(l)for(const q of l)if(q<h&&q>m)m=q;return m<-.6?0:m};
+  return{t,at,near,block,floorAt,r,n:t.length/9,x,y,z}}
+const ring=(n,f)=>{for(let i=0;i<n;i++)f(i/n*2*PI)};
+// a place to sit: [x,z] of the hips, h above the feet, the way one looks. who: people already there
+export function seat(F,o={}){const c=[],yaw=o.yaw||0,who=o.who||[];
+  for(let a=-F.r+.2;a<F.r-.2;a+=.105)for(let b=-F.r+.2;b<F.r-.2;b+=.105){const l=F.at(a,b);if(!l)continue;for(const h of l){if(h<.11||h>.72)continue;
+    const w=h<.3?.12:.10;let ok=0;ring(8,q=>{if(F.near(a+sin(q)*w,b+cos(q)*w,h))ok++});if(ok<7||F.block(a,b,h+.12,h+1.15))continue;if(who.some(p=>hypot(p[0]-F.x-a,p[1]-F.z-b)<.52))continue;
+    let best=null;ring(16,q=>{const s=sin(q),k=cos(q),f1=F.floorAt(a+s*.42,b+k*.42,h-.06),f2=F.floorAt(a+s*.55,b+k*.55,h-.06);if(h-f1<(h<.3?.085:.22)||h-f2<(h<.3?.085:.22)||h-f1>.72)return;for(let d=.14;d<.66;d+=.07)for(const e of[-.13,.13])if(F.block(a+s*d+k*e,b+k*d-s*e,h+.06,h+1))return;
+      // the seat ends a hand's breadth before the knees: not a table, not the middle of a wide floor
+      let edge=0;for(let d=.07;d<.42;d+=.07)if(!F.near(a+s*d,b+k*d,h)){edge=d;break}if(!edge||edge<.12)return;let back=0;for(let d=.14;d<.42;d+=.07)if(F.block(a-s*d,b-k*d,h+.12,h+.6)){back=1;break}
+      const sc=back*.55-abs(edge-(h<.32?.16:.21))*2+cos(q-yaw)*.16;if(!best||sc>best.sc)best={sc,q,f:f1,back,edge}});
+    if(!best)continue;const d=hypot(a,b);if(d>1.55)continue;c.push({x:F.x+a,z:F.z+b,h:h-best.f,y:F.y+best.f,ry:best.q,back:best.back,s:best.sc+(h-best.f>.32?.5:0)-d*.75-abs(h-best.f-.46)*.6})}}
+  return c.sort((p,q)=>q.s-p.s)[0]||null}
+// first upright thing along a ray at height h: distance and the way it faces
+function ray(F,X,Z,h,dx,dz,far){const t=F.t;let m=far,nx=0,nz=0;for(let i=0;i<t.length;i+=9){const ax=t[i],ay=t[i+1],az=t[i+2],bx=t[i+3],by=t[i+4],bz=t[i+5],cx=t[i+6],cy=t[i+7],cz=t[i+8];if(min(ay,by,cy)>h||max(ay,by,cy)<h)continue;const ex=bx-ax,ey=by-ay,ez=bz-az,fx=cx-ax,fy=cy-ay,fz=cz-az,px=-dz*fy,py=dz*fx-dx*fz,pz=dx*fy,D=ex*px+ey*py+ez*pz;if(abs(D)<1e-9)continue;const sx=X-ax,sy=h-ay,sz=Z-az,u=(sx*px+sy*py+sz*pz)/D;if(u<0||u>1)continue;const qx=sy*ez-sz*ey,qy=sz*ex-sx*ez,qz=sx*ey-sy*ex,w=(dx*qx+dz*qz)/D;if(w<0||u+w>1)continue;const d=(fx*qx+fy*qy+fz*qz)/D;if(d>.02&&d<m){m=d;nx=ey*fz-ez*fy;nz=ex*fy-ey*fx}}
+  if(m>=far)return null;const l=hypot(nx,nz)||1;nx/=l;nz/=l;if(nx*dx+nz*dz>0){nx=-nx;nz=-nz}return{d:m,nx,nz}}
+// a wall to put the back on: flat from the calves to the shoulders and as wide as a person
+export function wall(F,o={}){let b=null;ring(20,q=>{const s=sin(q),k=cos(q),a=ray(F,0,0,1.25,s,k,1.45);if(!a)return;const e=ray(F,0,0,.55,s,k,1.7);if(!e||abs(a.d-e.d)>.10)return;const dot=-(a.nx*s+a.nz*k);if(dot<.6)return;const px=s*a.d,pz=k*a.d;for(const u of[-.24,.24]){const X=px+a.nz*u+a.nx*.35,Z=pz-a.nx*u+a.nz*.35,g=ray(F,X,Z,1.25,-a.nx,-a.nz,.6),g2=ray(F,X,Z,.4,-a.nx,-a.nz,.6);if(!g||!g2||abs(g.d-.35)>.07||abs(g2.d-.35)>.10)return}
+    for(let d=.15;d<.75;d+=.1)if(F.block(px+a.nx*d,pz+a.nz*d,.5,1.5)&&d>.25)return;const sc=a.d-cos(q-(o.yaw||0))*.12;if(!b||sc<b.sc)b={sc,x:F.x+px,z:F.z+pz,nx:a.nx,nz:a.nz,d:a.d}});return b}
+// something with a free top between lo and hi right ahead: a railing to lean on or a low wall to climb
+export function ledge(F,yaw,lo,hi,deep=.10){let b=null;for(const e of[0,.35,-.35,.7,-.7]){const s=sin(yaw+e),k=cos(yaw+e);for(let d=.21;d<1.25;d+=.07){const l=F.at(s*d,k*d);if(!l)continue;for(const h of l){if(h<lo||h>hi||F.block(s*d,k*d,h+.1,h+1.6))continue;let ok=0,m=0;ring(8,q=>{m++;if(F.near(s*d+sin(q)*deep,k*d+cos(q)*deep,h,.06))ok++});if(ok<(deep>.06?5:3))continue;let clear=1;for(let u=.1;u<d-.05;u+=.07)if(F.block(s*u,k*u,.35,1.6)&&!F.near(s*u,k*u,h,.08))clear=0;if(!clear)continue;const sc=d+abs(e)*.4;if(!b||sc<b.sc)b={sc,d,h,x:F.x+s*(d+deep*.6),z:F.z+k*(d+deep*.6),ry:yaw+e}}if(b&&b.ry==yaw+e)break}}return b}

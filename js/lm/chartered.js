@@ -1,6 +1,6 @@
 // Chartered Bank building, Ipoh (1924), modelled after a street photo: arcaded five-foot way, long sign band, tall upper order with loggia,
 // notched street corner, deep eaves, hipped roof. +z = Jalan Dato Maharajalela, -x = side street, +x = party wall.
-import {Kit,mat,night,T} from './kit.js';import {color,texture} from 'three/tsl';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {Kit,mat,night,T} from './kit.js';import {lime,pane as glass,weeds} from './old.js';import {color,texture,min,step} from 'three/tsl';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const W=12,D=18,N=.9,Z0=.15,S=4.3,Q=6.6,A=11.5,V=12.65,O=1.25,I=3.2; // half width, half depth, corner notch, floor, sign, sill of upper order, architrave, eaves, overhang, arcade depth
 const FX=[-8.9,-4.4,0,4.4,8.9],SX=[10.3,6.15,2.05,-2.05,-6.15,-10.3],WX=[-10.8,-7.7,-4.6,-1.55,1.55,4.6,7.7,10.8],CF=.45,CS=.45; // bay centres along the front and the side; frames are shifted by the notch
 const FL=2*W-N,SL=2*D-N;
@@ -9,7 +9,9 @@ export const info={id:'chartered',name:'Chartered Bank Building',cat:'bank',x:40
 let hallM,paneM;
 const hall=()=>{if(!hallM){hallM=new T.MeshStandardNodeMaterial({color:0xded3b8,roughness:.9});hallM.emissiveNode=color(0xffb870).mul(night.mul(.42).add(.035))}return hallM};
 const pane=()=>paneM??=new T.MeshStandardMaterial({color:0x6d8480,roughness:.05,metalness:.1,transparent:true,opacity:.42,depthWrite:false});
-const C=()=>({w:mat.plaster(0xe6d3b6,.25),t:mat.plaster(0xf6f1e6,.25),e:mat.plaster(0xd2bfa8,.35),o:mat.plaster(0xe0cdb4,.55),s:mat.stone(0x9c978b),g:mat.glass(),p:pane(),r:mat.tile(0x54443a),i:mat.flat(0x2a2c2c,.8),d:mat.wood(0x4a2f1e),f:mat.flat(0xeeebe2,.7),c:mat.flat(0x55585a,.6,.4),l:mat.lamp(),h:hall()});
+// deep shade in the five-foot way, the open loggia and the second-floor openings of the side street
+const DIM=['ch',({x,y,z})=>{const e=min(x.add(W),z.negate().add(D)).toVar(),h=y.div(4.9).clamp(0,1);return e.sub(.8).div(2.2).clamp(0,1).mul(h.mul(.35).add(.68)).mul(step(y,4.94)).mul(.62).max(z.negate().add(D).sub(.9).div(1.9).clamp(0,1).mul(step(-6.1,x)).mul(step(x,6.95)).mul(step(Q-.1,y)).mul(step(y,A+.02)).mul(step(12,z)).mul(.5)).oneMinus()}];
+const C=()=>({w:lime(0xebdfca,{age:.3,ledges:[A-.05,V-.2],dim:DIM}),t:lime(0xf6f2e9,{age:.4,ledges:[Q-.24,A-.05,V-.02],dim:DIM}),e:lime(0xe4d9ca,{age:.32,ledges:[S-.02,Q-.3],foot:1,dim:DIM}),o:lime(0xe2d5bf,{age:.68,ledges:[4.95,Q+2.6,V-.05],foot:1.4}),s:mat.stone(0x9c978b),g:glass({tone:0xd3c9b2,share:.42,cell:1.5,storey:3,base:Q+.1,glow:.45}),p:pane(),r:mat.tile(0x54443a),i:mat.flat(0x2a2c2c,.8),d:mat.wood(0x4a2f1e),f:mat.flat(0xeeebe2,.7),c:mat.flat(0x55585a,.6,.4),l:mat.lamp(),h:hall()});
 // long plain colour band with small plain lettering at one end
 const lit={},band=(key,...a)=>{if(!lit[key]){const t=art(key,...a).map,q=lit[key]=new T.MeshStandardNodeMaterial({map:t,roughness:.45});q.emissiveNode=texture(t).mul(night).mul(.55)}return lit[key]};
 const art=(key,w,parts,tx,al)=>mat.picture('ch-band-'+key,2048,104,(c,a,b)=>{c.fillStyle='#4a3a2c';c.fillRect(0,0,a,b);c.fillStyle='rgba(0,0,0,.10)';for(let i=1;i<w/1.9;i++)c.fillRect(i*1.9/w*a,0,2,b);c.fillStyle='#f4f6f4';c.font='600 46px Arial,sans-serif';c.textAlign=al;c.textBaseline='middle';c.fillText('Chartered Bank',tx*a,b*.55)},{rough:.45});
@@ -92,6 +94,7 @@ export function build(){const k=new Kit(),m=C();
   for(let i=0;i<20;i++)k.box(m.t,-10.6+i*1.17,V-.12,D+.62,.34,.13,.7);for(let i=0;i<30;i++)k.box(m.t,-W-.62,V-.12,16.6-i*1.17,.7,.13,.34);
   roof(k,m);for(const a of[-.55,-.2,.2])k.pot(N-W-O+.1+a*.5,V+.12,D-N+O-.3-a,.55,0x7d4a34); // weeds rooted in the gutter at the corner
   k.box(m.i,0,.1,D+.62,23,.01,.2).box(m.i,-W-.62,.1,0,.2,.01,35);
+  for(const[x,y,z,n]of[[-11.2,Q+.06,17.3,1],[6.9,Q+.02,18.3,2],[-12.25,9.42,12.9,3],[-12.2,A+.43,-9,5],[11.4,V+.5,19.4,4]])weeds(k,x,y,z,1.3,n);
   const o=k.done();for(const c of o.children)if(c.material==m.p){c.castShadow=false;c.renderOrder=1}return o}
 
 // hipped roof with the street corner cut out to match the notch

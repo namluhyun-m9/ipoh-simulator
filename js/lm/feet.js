@@ -1,0 +1,7 @@
+// Landmark models are built on a level floor, but the land under them falls by up to 1.5 m, so their walls ended in the air on the low side.
+// feet() pulls the lower end of everything that stands on that floor (walls, pillars, kerbs, slabs) down into the land. H(x,z) = height of the land.
+export function feet(l,g,H){const c=Math.cos(l.ry||0),s=Math.sin(l.ry||0),o=H(l.x,l.z),land=(x,z)=>H(l.x+x*c+z*s,l.z-x*s+z*c)-o;
+  g.updateMatrixWorld(true);g.traverse(m=>{const p=m.isMesh&&!m.isInstancedMesh&&m.geometry.attributes.position;if(!p||m.material.depthWrite===false||m.matrixAutoUpdate&&(m.position.lengthSq()>1e-6||m.rotation.x||m.rotation.y||m.rotation.z))return;const a=p.array,I=m.geometry.index?.array,n=I?I.length:p.count,M=new Map();if(p.isInterleavedBufferAttribute)return;
+    const key=(x,y,z)=>((Math.round(x*50)+32768)*65536+Math.round(z*50)+32768)*256+Math.round(y*50)+130;
+    for(let i=0;i<n;i+=3)for(let j=0;j<3;j++){const u=3*(I?I[i+j]:i+j);if(a[u+1]>.35||a[u+1]<-2.5)continue;for(let k=1;k<3;k++){const v=3*(I?I[i+(j+k)%3]:i+(j+k)%3);if(a[v+1]-a[u+1]<.04||Math.abs(a[v]-a[u])>.02||Math.abs(a[v+2]-a[u+2])>.02)continue;const y=land(a[u],a[u+2])-.12;if(y<a[u+1]&&y>-6)M.set(key(a[u],a[u+1],a[u+2]),y)}}
+    if(!M.size)return;for(let i=0;i<a.length;i+=3)if(a[i+1]<=.36&&a[i+1]>=-2.6){const y=M.get(key(a[i],a[i+1],a[i+2]));if(y!==undefined)a[i+1]=y}m.geometry.boundingBox=null;m.geometry.boundingSphere=null;p.needsUpdate=true});return g}

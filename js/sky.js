@@ -6,7 +6,7 @@
 //    street lamps, lit shop fronts and arcade tubes). js/post.js reads the same map for the glow in the air
 // Interiors are their own scenes, so they keep their own light.
 import * as T from 'three';
-import {Fn,If,Loop,uniform,texture,uv,float,vec2,vec3,vec4,mix,smoothstep,step,clamp,min,max,abs,pow,exp,dot,length,normalize,fract,floor,sin,cos,atan,asin,select,output,attribute,varying,varyingProperty,positionGeometry,renderGroup,shadow,lightShadowMatrix,positionWorld,positionWorldDirection,normalWorld,cameraPosition,cameraViewMatrix,diffuseContribution} from 'three/tsl';
+import {Fn,If,Loop,uniform,texture,uv,float,vec2,vec3,vec4,mix,smoothstep,step,clamp,min,max,abs,pow,exp,dot,length,normalize,fract,floor,sin,cos,atan,asin,select,output,attribute,varying,varyingProperty,positionGeometry,renderGroup,shadow,lightShadowMatrix,positionWorld,positionWorldDirection,normalWorld,cameraPosition,cameraViewMatrix,diffuseContribution,fwidth} from 'three/tsl';
 
 const un=v=>uniform(v).setGroup(renderGroup),uV=(x=0,y=0,z=0)=>un(new T.Vector3(x,y,z)),uC=()=>un(new T.Color());
 const SIZE=256,HR=512,mapRT=o=>new T.RenderTarget(HR,HR,{type:T.HalfFloatType,depthBuffer:false,...o});
@@ -49,54 +49,110 @@ City.registerNode(class extends T.AnalyticLightNode{static get type(){return'Cit
     reflectedLight.directDiffuse.addAssign(diffuseContribution.mul(city.lamp).mul(city.lit).mul(min(lp.r,1.5).mul(.036).add(smoothstep(90,20,length(positionWorld.sub(cameraPosition))).mul(max(normalWorld.y,0).mul(.030).add(.008)))));
     b.lightsNode.setupDirectLight(b,this,{lightDirection:normalize(cameraViewMatrix.mul(vec4(to,0)).xyz),lightColor:city.lamp.mul(lp.r).mul(mix(1,v.x.mul(.75).add(.25).mul(clamp(to.y.div(length(to)).mul(1.5),0,1)),hi)).mul(smoothstep(-1.2,.8,to.y)).mul(city.lit)})}});
 
+// ---------- heaps of cloud, billows of noise on a dome ----------
+export function puffSheet(W,H,done,ms=5){const D=new Uint8Array(W*H*4),A=new Float32Array(W*H),h=(x,y,z)=>{let n=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(z,2147483647)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296},L=(p,q,t)=>p+(q-p)*t,
+    ns=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z);let a=x-i,b=y-j,c=z-k;a*=a*(3-2*a);b*=b*(3-2*b);c*=c*(3-2*c);return L(L(L(h(i,j,k),h(i+1,j,k),a),L(h(i,j+1,k),h(i+1,j+1,k),a),b),L(L(h(i,j,k+1),h(i+1,j,k+1),a),L(h(i,j+1,k+1),h(i+1,j+1,k+1),a),b),c)},
+    puff=(x,y,z)=>{let s=0,a=.5,f=1;for(let o=0;o<6;o++){s+=(o<1?ns(x+9,y,z):Math.min(1,Math.abs(ns(x*f,y*f,z*f)*2-1)*1.75))*a;a*=.56;f*=2.13}return s};let y=0;
+  const line=()=>{const e=(y/(H-1))**2*Math.PI/2,ce=Math.cos(e),se=Math.sin(e);for(let x=0;x<W;x++){const a=x/W*2*Math.PI,cx=Math.cos(a)*ce,cz=Math.sin(a)*ce,big=ns(cx*2.1+5,1.5,cz*2.1+5);A[y*W+x]=puff(cx*3.4+20,se*5+3,cz*3.4+20)*.72+big*.64-Math.max(0,se-.10-big*.26)*1.05-Math.max(0,.052+big*.02-se)*24}y++};
+  const go=()=>{const t=performance.now();while(y<H&&performance.now()-t<ms)line();if(y<H)return setTimeout(go,12);for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,v=A[k],up=A[Math.min(H-1,j+(H>>5))*W+i],hi=A[Math.min(H-1,j+(H>>4))*W+(i+3)%W];D[4*k]=Math.max(0,Math.min(255,v*255));D[4*k+1]=Math.max(0,Math.min(255,150+(v-up)*560+(v-hi)*260))}done(D)};go()}
+
 export function makeSky(scene,renderer){
   let R=renderer,quality=2;scene.onBeforeRender=r=>{R??=r};
   const blank=new T.DataTexture(new Uint8Array(4),1,1);blank.needsUpdate=true;const F=v=>un(v),pic=()=>texture(blank);
-  city.lit.value=0;const u={sun:uV(0,1,0),moon:uV(0,1,0),day:F(1),gold:F(0),cloud:F(.45),time:F(0),rain:F(0),zen:uC(),hzA:uC(),hzS:uC(),disc:uC(),ground:uC(),gain:F(1),photo:F(0),mixAB:F(0),raw:F(0),dusk:F(0),iA:pic(),iB:pic(),iR:pic(),pA:uV(),pB:uV(),pR:uV()};
+  city.lit.value=0;const u={sun:uV(0,1,0),moon:uV(0,1,0),day:F(1),gold:F(0),cloud:F(.45),time:F(0),rain:F(0),zen:uC(),hzA:uC(),hzS:uC(),disc:uC(),ground:uC(),gain:F(1),photo:F(0),mixAB:F(0),raw:F(0),dusk:F(0),iA:pic(),iB:pic(),iR:pic(),pA:uV(),pB:uV(),pR:uV(),
+    // weather (js/more/weather.js): the way the storm comes from, how much of the sky its cloud has taken, metres to its rain and how thick that is, its colours; heaps of cloud; a flash and where; the bow; low cloud on the hills
+    front:uV(1,0,0),roll:F(0),far:F(9000),wall:F(0),deck:uC(),fall:uC(),cum:F(0),puff:pic(),flash:F(0),fdir:uV(1,.2,0),bow:F(0),band:F(0),bandC:uC(),hills:F(40)};
   const haze={d:F(0),k:F(1/420),y:F(40),far:F(.00004),mist:F(0)};
   let env=null,envAt=null,envWait=0;const tex={},ld=new T.TextureLoader();
   for(const k in PHOTO)ld.load(new URL(`../tex/sky/${k}.webp`,import.meta.url).href,x=>{x.wrapS=T.RepeatWrapping;x.generateMipmaps=false;x.minFilter=T.LinearFilter;tex[k]=x;envAt=null;envWait=0});
   const h2=p=>fract(sin(dot(p,vec2(127.1,311.7))).mul(43758.5453)),toSun=v=>pow(dot(v,u.sun).mul(.5).add(.5),5);
   // p: turn, bend. The bend slides the photo up or down so its sun sits where the real one is
   const photo=(t,v,p)=>{const e=asin(clamp(v.y,0,1)).div(Math.PI/2),q=t.sample(vec2(atan(v.z,v.x).div(2*Math.PI).add(p.x),select(u.raw.greaterThan(.5),e.mul(.5).add(.5),clamp(pow(e,p.y),.002,.998)))).level(0).rgb;return select(u.raw.greaterThan(.5),q,pow(q,vec3(2.4)).mul(8))};
+  // Rain that is somewhere else: a grey curtain from the cloud to the ground, front.xz the way to it. Below 0 metres it stands all round us. len = how far this ray goes
+  const curtain=(v,len)=>max(min(len,float(750).div(max(v.y,.02))).sub(max(u.far,0).div(max(dot(v.xz,u.front.xz),.05))),0).mul(u.wall);
   const skyNode=forEnv=>Fn(()=>{const v=positionWorldDirection.toVar(),y=max(v.y,0).toVar(),mu=dot(v,u.sun).toVar(),mp=max(mu,0),half=mu.mul(.5).add(.5).toVar(),hz=mix(u.hzA,u.hzS,pow(half,5)).toVar();
     const c=mix(hz,mix(u.zen,hz,u.gold.mul(.25).mul(half.mul(half))),pow(y.oneMinus(),3.4).oneMinus()).toVar(),g=select(u.raw.greaterThan(.5),float(1),u.gain);
     const q=mix(photo(u.iA,v,u.pA),photo(u.iB,v,u.pB),u.mixAB).mul(g).toVar();q.assign(mix(q,q.mul(u.hzS).div(dot(u.hzS,vec3(.3,.5,.2))),u.gold.mul(.9).min(.8).mul(pow(half,3))));q.assign(mix(q,c.mul(clamp(dot(q,vec3(.3,.55,.15)).div(max(u.gain,.001)),.45,1.9)),u.dusk));c.assign(mix(c,q,u.photo));
-    const cover=max(u.rain,smoothstep(.9,1.6,dot(q,vec3(.333)).div(max(u.gain,.001))).mul(.5).mul(u.photo)),ov=photo(u.iR,v,u.pR).toVar();
-    c.assign(mix(c.mul(mix(1,ov.g.mul(.55).add(.5),u.photo.oneMinus().mul(.8))),mix(mix(ov.mul(u.gain),c.mul(clamp(ov.g,.5,1.7)),u.dusk),c,u.raw),u.rain));c.assign(mix(c,hz,exp(y.mul(-13)).mul(.9)));
-    c.addAssign(u.disc.mul(pow(mp,60).mul(.035).add(pow(mp,700).mul(.16))).mul(u.rain.oneMinus()));
+    const toF=dot(v,vec3(u.front.x.mul(.95),.12,u.front.z.mul(.95))).toVar(),cv=smoothstep(-.34,.34,u.roll.mul(2.7).sub(1.36).add(toF)).toVar(),ov=photo(u.iR,v,u.pR).toVar(),az=atan(v.z,v.x).div(2*Math.PI).toVar();
+    // heaps of cloud: one drawn sheet, they grow because the level sinks at which its noise counts as cloud
+    const heap=float(0).toVar();If(u.cum.greaterThan(.01),()=>{const pf=u.puff.sample(vec2(az.add(u.time.mul(.00022)),asin(clamp(v.y,0,1)).div(Math.PI/2).sqrt().max(.004).min(.996))).level(0).toVar(),lv=mix(1.02,.38,clamp(u.cum.mul(toF.mul(.30).add(.78)),0,1));heap.assign(smoothstep(lv,lv.add(.09),pf.r).mul(u.dusk.mul(.35).oneMinus()));
+      c.assign(mix(c,mix(u.hzA.mul(.62),mix(u.hzS,u.hzS.add(u.disc.mul(.28)),pf.g),pf.g.mul(.85).add(.15)).mul(mix(1,.72,cv)),heap.mul(.94)))});
+    const cover=max(max(cv,heap),smoothstep(.9,1.6,dot(q,vec3(.333)).div(max(u.gain,.001))).mul(.5).mul(u.photo)).toVar();
+    // the storm's own cloud: the rainy sky photo in the colour of the storm, blue-black along its edge
+    const edge=cv.mul(cv.oneMinus()).mul(4);c.assign(mix(c.mul(mix(1,ov.g.mul(.55).add(.5),u.photo.oneMinus().mul(.8).mul(cv))),mix(u.deck.mul(clamp(ov.g,.42,1.75)).mul(mix(vec3(1),vec3(.62,.68,.78),edge)),c,u.raw),cv));c.assign(mix(c,hz,exp(y.mul(-13)).mul(.9)));
+    c.addAssign(u.disc.mul(pow(mp,60).mul(.035).add(pow(mp,700).mul(.16))).mul(cv.oneMinus()));
+    // lightning lights the cloud from inside
+    If(u.flash.greaterThan(.003),()=>{const fl=dot(v,u.fdir).mul(.5).add(.5);c.addAssign(vec3(.62,.70,1).mul(u.flash).mul(pow(fl,26).mul(2.2).add(pow(fl,5).mul(.35)).add(.05)).mul(clamp(ov.g,.4,1.8)).mul(max(cv,.25)))});
+    // the falling rain far off, in slanting threads
+    If(u.wall.greaterThan(1e-6),()=>{const cu=exp(curtain(v,float(9000)).negate()),th=sin(az.mul(410).add(v.y.mul(9))).mul(sin(az.mul(171).sub(v.y.mul(5)))).mul(.025).add(1);c.assign(mix(u.fall.mul(th),c,mix(cu,float(1),smoothstep(.12,.5,v.y).mul(u.roll.oneMinus()).mul(.4))))});
+    // the bow stands opposite the sun, 42 degrees round that point, red outside; the second one at 51, the other way round
+    If(u.bow.greaterThan(.002).and(mu.lessThan(-.4)),()=>{const g=asin(clamp(mu.negate(),-1,1)).mul(-180/Math.PI).add(90).toVar(),bow=(a,w)=>{const t=g.sub(a).div(w);return vec3(smoothstep(.45,.80,t).mul(smoothstep(1.12,.88,t)).add(smoothstep(.0,.08,t).mul(smoothstep(.22,.1,t)).mul(.35)),smoothstep(.25,.55,t).mul(smoothstep(.86,.6,t)),smoothstep(-.05,.16,t).mul(smoothstep(.55,.3,t)))};
+      c.addAssign(bow(40.2,2.6).add(bow(53.8,-3.4).mul(.28)).add(vec3(.10).mul(smoothstep(40.6,37,g))).mul(u.bow).mul(max(u.hzS.g,.12)).mul(.55).mul(smoothstep(0,.05,v.y)).mul(cv.mul(.6).add(.4)))});
     if(forEnv)return vec4(mix(min(c,vec3(6)),u.ground,smoothstep(.03,-.06,v.y)),1);
-    const clear=u.day.oneMinus().mul(pow(u.rain.oneMinus(),6)).mul(step(0,v.y)),sp=floor(v.xz.div(v.y.add(.35)).mul(230)),m=dot(v,u.moon);
+    const clear=u.day.oneMinus().mul(pow(cover.oneMinus(),4)).mul(step(0,v.y)),sp=floor(v.xz.div(v.y.add(.35)).mul(230)),m=dot(v,u.moon);
     c.addAssign(vec3(.5,.55,.68).mul(step(.9982,h2(sp))).mul(h2(sp.add(3))).mul(smoothstep(.05,.4,y)).mul(u.gold.oneMinus()).mul(clear));
     c.addAssign(vec3(1.5,1.45,1.3).mul(smoothstep(.99985,.9999,m)).add(pow(max(m,0),900).mul(.05)).mul(clear));
     c.addAssign(u.disc.mul(smoothstep(.9999,.99995,mu)).mul(7).mul(cover.oneMinus()).mul(step(0,v.y)));return vec4(c,1)})();
   scene.background=null;const domeN=scene.backgroundNode=skyNode(false),envScene=new T.Scene();envScene.backgroundNode=skyNode(true);
 
   const layer=(d,dy,k)=>{const a=dy.mul(k).toVar();return d.mul(exp(clamp(cameraPosition.y.sub(haze.y).mul(k),-1,30).negate())).mul(select(abs(a).lessThan(.001),float(1),exp(max(a,-20).negate()).oneMinus().div(a)))};
-  scene.fogNode=Fn(b=>{const r=positionWorld.sub(cameraPosition).toVar(),d=length(r).toVar(),od=haze.d.mul(layer(d,r.y,haze.k)).add(haze.mist.mul(layer(d,r.y,float(.024)))),tr=exp(od.negate().sub(haze.far.mul(d).mul(vec3(.55,1,1.9)))).toVar();
+  scene.fogNode=Fn(b=>{const r=positionWorld.sub(cameraPosition).toVar(),d=length(r).toVar(),od=haze.d.mul(layer(d,r.y,haze.k)).add(haze.mist.mul(layer(d,r.y,float(.024)))),ry=r.div(max(d,.001)).toVar(),cu=float(0).toVar(),bk=float(0).toVar(),
+    tr=vec3(1).toVar();If(u.wall.greaterThan(1e-6),()=>{cu.assign(curtain(ry,d))});tr.assign(exp(od.negate().sub(cu).sub(haze.far.mul(d).mul(vec3(.55,1,1.9)))));
+    // a flat bank of low cloud along the foot and the flanks of the hills; the streets stay clear
+    If(d.greaterThan(260).and(u.band.greaterThan(.01)),()=>{const w=positionWorld,h=w.y.sub(u.hills).toVar();bk.assign(smoothstep(260,900,d).mul(u.band).mul(smoothstep(4,34,h)).mul(smoothstep(sin(w.x.mul(.0051)).add(sin(w.z.mul(.0067).add(w.x.mul(.0023)))).mul(20).add(82),float(24),h)).mul(sin(w.x.mul(.021).add(w.y.mul(.05))).mul(sin(w.z.mul(.017).add(w.y.mul(.03)))).mul(.30).add(.72)))});
     // glows that add light must not add haze as well
     if(b.material.blending===T.AdditiveBlending)return vec4(output.rgb.mul(tr),output.a);
-    return vec4(mix(mix(u.hzA,u.hzS,toSun(r.div(max(d,.001)))),output.rgb,tr),output.a)})();
+    return vec4(mix(mix(mix(u.hzA,u.hzS,toSun(ry)),u.fall,cu.div(cu.add(od).add(1e-5))),mix(output.rgb,u.bandC,bk),tr),output.a)})();
 
   const slices=[0,1,2].map(()=>new Slice()),sun=new T.DirectionalLight(0xffffff,3),CAS=[[[55,20]],[[26,10],[150,95]],[[24,9],[92,60],[380,230]]];sun.castShadow=true;const cas=sun.shadow.shadowNode=new Cascades(sun,slices);scene.add(sun,sun.target,new City());
   let drawn=false; // once a shadow map is in use it never shrinks: WebGL keeps the old texture bound and draws wrongly
   const setShadows=()=>{cas.last.value=quality;slices.forEach((s,i)=>{const r=(CAS[quality][i]||[1])[0],c=s.shadow.camera,m=quality==2?2048:quality?[2048,1024,16][i]:[1024,16,16][i];s.r=r;c.left=c.bottom=-r;c.right=c.top=r;c.near=1;c.far=i==2?1500:700;c.updateProjectionMatrix();s.shadow.normalBias=r*2/m*1.3;s.shadow.bias=-.00012;s.shadow.radius=1.4;const M=drawn?Math.max(m,s.shadow.mapSize.x):m;s.shadow.mapSize.set(M,M);s.key=null})};setShadows();
   const hemi=new T.HemisphereLight(0xffffff,0x80765f,.1);scene.add(hemi);
-  // rain: thin upright streaks at three depths. The graphics chip moves them; those near a lamp or a lit shop shine
-  const DROPS=1500,rainU={at:uV(),c:uC(),a:F(0)};const rain=(()=>{const g=new T.InstancedBufferGeometry(),p=new T.PlaneGeometry(1,1),A=new Float32Array(DROPS*4);g.index=p.index;for(const k of['position','uv','normal'])g.setAttribute(k,p.attributes[k]);for(let i=0;i<A.length;i++)A[i]=Math.random();g.setAttribute('iR',new T.InstancedBufferAttribute(A,4));g.instanceCount=DROPS;
-    const m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,side:T.DoubleSide}),R=attribute('iR','vec4'),lay=floor(R.w.mul(3)),cell=select(lay.lessThan(.5),float(9),select(lay.lessThan(1.5),float(24),float(54))),HT=float(18),q=positionGeometry,sh=varyingProperty('vec4','vRain');
-    m.positionNode=Fn(()=>{const c=rainU.at,w=vec2(fract(R.x.sub(c.x.div(cell))).sub(.5).mul(cell),fract(R.y.sub(c.z.div(cell))).sub(.5).mul(cell)).toVar(),y=fract(R.z.sub(u.time.mul(R.w.mul(.12).add(.50))).sub(c.y.div(HT))).mul(HT).sub(6).toVar(),d=length(vec3(w.x,y,w.y)).toVar(),len=fract(R.w.mul(37)).mul(.35).add(.40),px=d.mul(.0013),wd=max(px,.005).toVar(),
-      lp=texture(city.lamps.texture,w.add(c.xz).sub(city.map.xy).mul(city.map.z).add(.5)).level(0).toVar(),hy=lp.a.div(max(lp.r,1e-4)).add(city.map.w).sub(y.add(c.y)),k=lp.r.mul(exp(abs(hy).mul(-.28))).mul(city.lit);
-      sh.assign(vec4(rainU.c.add(city.lamp.mul(k.mul(.45))),smoothstep(.7,2.2,d).mul(smoothstep(46,14,d)).mul(min(1,float(.006).div(wd)).mul(.5).add(.5)).mul(rainU.a)));
-      const s=normalize(vec3(w.y.negate(),0,w.x));return c.add(vec3(w.x,y,w.y)).add(s.mul(q.x.mul(wd))).add(vec3(.05,1,.02).mul(q.y.mul(len)))})();
-    m.colorNode=Fn(()=>{const e=uv();return vec4(sh.rgb,sh.a.mul(e.y.mul(e.y.oneMinus()).mul(4)).mul(abs(e.x.sub(.5)).mul(2).oneMinus().mul(.6).add(.4)))})();
-    const o=new T.Mesh(g,m);o.frustumCulled=false;o.visible=false;o.renderOrder=9;return o})();scene.add(rain);
-  const st={night:0,rain:0,wet:0,rainTo:0,gold:0,indoor:false,hour:12};
+  // ---------- falling water. Everything here is moved by the graphics chip and knows the roofs from the map of heights below: no drop falls under one ----------
+  const hRT=new T.RenderTarget(HR,HR,{type:T.HalfFloatType}),roofAt=p=>texture(hRT.texture,p.sub(city.map.xy).mul(city.map.z).add(.5)).level(0).r.mul(40).add(city.map.w);
+  const DROPS=2600,rainU={at:uV(),c:uC(),a:F(0),w:uV(),drip:F(0),steam:F(0),veil:F(0),dry:un(new T.Vector4(0,0,0,-1))},rain=new T.Group();rain.name='rain';rain.userData.loose=1;rain.visible=false;scene.add(rain);
+  const quad=new T.PlaneGeometry(1,1),many=(n,k,A)=>{const g=new T.InstancedBufferGeometry();g.index=quad.index;for(const q of['position','uv','normal'])g.setAttribute(q,quad.attributes[q]);if(!A){A=new Float32Array(n*4);for(let i=0;i<A.length;i++)A[i]=Math.random()}g.setAttribute(k,new T.InstancedBufferAttribute(A,4));g.instanceCount=n;return g},
+    wetM=()=>new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,side:T.DoubleSide}),put=(g,m,o=9)=>{const e=new T.Mesh(g,m);e.frustumCulled=false;e.renderOrder=o;rain.add(e);return e},
+    // light on water in the air: the sky, and any lamp or lit shop close by
+    shine=(xz,y)=>{const lp=texture(city.lamps.texture,xz.sub(city.map.xy).mul(city.map.z).add(.5)).level(0).toVar(),hy=lp.a.div(max(lp.r,1e-4)).add(city.map.w).sub(y);return rainU.c.add(city.lamp.mul(lp.r.mul(exp(abs(hy).mul(-.28))).mul(city.lit).mul(.45))).add(vec3(.5,.56,.75).mul(u.flash))},
+    // 0 under the umbrella or in the car of the player: dry = x, height, z, radius
+    inDry=(P,Y)=>step(rainU.dry.w,length(P.sub(rainU.dry.xz))).add(step(rainU.dry.y,Y)).min(1),
+    // a spot in a square of cell metres round the camera: a (0..1) stays where it is in the world while the camera moves
+    round=(a,c,cell)=>fract(a.sub(c.div(cell))).sub(.5).mul(cell),toss=(id,a,m)=>fract(sin(id.mul(m).add(a.mul(78.2))).mul(4375.5));
+  // streaks at three depths, leaning with the wind
+  const drops=(()=>{const m=wetM(),R=attribute('iR','vec4'),lay=floor(R.w.mul(3)),cell=select(lay.lessThan(.5),float(9),select(lay.lessThan(1.5),float(24),float(54))),HT=float(18),q=positionGeometry,sh=varyingProperty('vec4','vRain');
+    m.positionNode=Fn(()=>{const c=rainU.at,lean=rainU.w.xz,y=fract(R.z.sub(u.time.mul(R.w.mul(.12).add(.50))).sub(c.y.div(HT))).mul(HT).sub(6).toVar(),w=vec2(round(R.x,c.x,cell),round(R.y,c.z,cell)).sub(lean.mul(y)).toVar(),d=length(vec3(w.x,y,w.y)).toVar(),len=fract(R.w.mul(37)).mul(.35).add(.40).toVar(),wd=max(d.mul(.0013),.005).toVar(),P=w.add(c.xz).toVar(),Y=y.add(c.y).toVar();
+      sh.assign(vec4(shine(P,Y),smoothstep(.7,2.2,d).mul(smoothstep(46,14,d)).mul(min(1,float(.006).div(wd)).mul(.5).add(.5)).mul(rainU.a).mul(step(roofAt(P),Y.sub(len.mul(.5)))).mul(inDry(P,Y))));
+      const s=normalize(vec3(w.y.negate(),0,w.x));return c.add(vec3(w.x,y,w.y)).add(s.mul(q.x.mul(wd))).add(vec3(lean.x.negate(),1,lean.y.negate()).mul(q.y.mul(len)))})();
+    m.colorNode=Fn(()=>{const e=uv();return vec4(sh.rgb,sh.a.mul(e.y.mul(e.y.oneMinus()).mul(4)).mul(abs(e.x.sub(.5)).mul(2).oneMinus().mul(.6).add(.4)))})();return put(many(DROPS,'iR'),m)})();
+  // heavy rain: three round curtains of many thin threads, 9, 4.5 and 20 m away; their corners look up the roofs, so they end where a roof begins
+  const veil=(()=>{const g=new T.BufferGeometry(),P=[],I=[],N=40,Y=[-5,-2.5,-1,.5,2,4,7,11,16];[9,4.5,20].forEach((r,k)=>{const o=P.length/3;for(const y of Y)for(let i=0;i<=N;i++)P.push(i/N,y*(k>1?1.3:1),k);for(let j=0;j<Y.length-1;j++)for(let i=0;i<N;i++){const a=o+j*(N+1)+i;I.push(a,a+1,a+N+2,a,a+N+2,a+N+1)}});g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);
+    const m=wetM(),q=positionGeometry,sh=varyingProperty('vec4','vVl'),A=varying(vec3(q.x,q.y,q.z)),lean=rainU.w;m.positionNode=Fn(()=>{const r=select(q.z.lessThan(.5),float(9),select(q.z.lessThan(1.5),float(4.5),float(20))).toVar(),a=q.x.mul(2*Math.PI),p=vec3(cos(a).mul(r).sub(lean.x.mul(q.y)),q.y,sin(a).mul(r).sub(lean.z.mul(q.y))).add(rainU.at).toVar();sh.assign(vec4(shine(p.xz,p.y),step(roofAt(p.xz),p.y).mul(inDry(p.xz,p.y))));return p})();
+    m.colorNode=Fn(()=>{const n=select(A.z.lessThan(.5),float(150),select(A.z.lessThan(1.5),float(83),float(230))),thread=(n,sp,h,o)=>{const x=A.x.mul(n),c=floor(x),k=fract(sin(c.mul(12.99).add(o)).mul(4375.5)).toVar(),w=fwidth(x).toVar(),t=fract(A.y.div(h).add(u.time.mul(sp.div(h)).mul(k.mul(.25).add(.9))).add(k.mul(17))),e=max(w,.05);return smoothstep(e,0,abs(fract(x).sub(.5).sub(k.sub(.5).mul(.6)))).mul(min(1,float(.09).div(e))).mul(smoothstep(0,.05,t)).mul(smoothstep(k.mul(.35).add(.18),.05,t)).mul(smoothstep(.8,.6,w))};
+      const f=thread(n,float(9.5),float(5.5),1).add(thread(n.mul(1.73),float(10.5),float(4.1),7).mul(.8));return vec4(sh.rgb.mul(1.12),clamp(f,0,1).mul(sh.a).mul(rainU.veil).mul(smoothstep(-4.9,-3.4,A.y)))})();const e=put(g,m,9);return e})();
+  // where they land: a small crown for a fifth of a second, on the road and on roofs, never on the line between the two
+  const crowns=(()=>{const m=wetM(),R=attribute('iR','vec4'),q=positionGeometry,sh=varyingProperty('vec4','vSpl');
+    m.positionNode=Fn(()=>{const c=rainU.at,k=u.time.mul(R.w.mul(1.4).add(3.2)).add(R.z.mul(17)).toVar(),id=floor(k).toVar(),t=fract(k).toVar(),cell=select(R.w.lessThan(.45),float(9),float(26)),w=vec2(round(toss(id,R.x,12.99),c.x,cell),round(toss(id,R.y,39.35),c.z,cell)).toVar(),P=w.add(c.xz).toVar(),y=roofAt(P).toVar(),flat=step(abs(roofAt(P.add(vec2(.7,.7))).sub(y)),.3).mul(step(abs(roofAt(P.sub(vec2(.7,.7))).sub(y)),.3)),d=length(vec3(w.x,y.sub(c.y),w.y)).toVar(),z=t.mul(.7).add(.3).mul(R.y.mul(.07).add(.07)).mul(max(1,d.mul(.07))).toVar();
+      sh.assign(vec4(shine(P,y),flat.mul(t.oneMinus()).mul(smoothstep(.8,2,d)).mul(smoothstep(21,8,d)).mul(rainU.a).mul(.75).mul(inDry(P,y))));const s=normalize(vec3(w.y.negate(),0,w.x));return vec3(P.x,y.add(.035),P.y).add(s.mul(q.x.mul(z).mul(1.5))).add(vec3(0,q.y.add(.5).mul(z),0))})();
+    m.colorNode=Fn(()=>{const e=uv(),x=e.x.sub(.5).mul(2),y=e.y,l=abs(y.sub(x.mul(x).mul(.85))),r=smoothstep(.16,.02,l).mul(smoothstep(1,.7,abs(x))).mul(.7).add(smoothstep(.09,.01,abs(abs(x).sub(y.mul(.62).add(.12)))).mul(smoothstep(.95,.5,y))).add(smoothstep(.07,.01,abs(x.sub(y.mul(.12)))).mul(smoothstep(.62,.2,y)));return vec4(sh.rgb,sh.a.mul(clamp(r,0,1)))})();return put(many(700,'iR'),m)})();
+  // water running off the edge of roofs near by: iE = x, top, z, how much; iR = metres down, way out x,z, chance
+  const EDGE=320,gE=new Float32Array(EDGE*4),gR=new Float32Array(EDGE*4),eaves=(()=>{const g=many(EDGE,'iE',gE);g.setAttribute('iR',new T.InstancedBufferAttribute(gR,4));g.instanceCount=0;const m=wetM(),E=attribute('iE','vec4'),R=attribute('iR','vec4'),q=positionGeometry,sh=varyingProperty('vec4','vEav');
+    m.positionNode=Fn(()=>{const run=smoothstep(R.w,R.w.add(.25),rainU.drip).toVar(),f=fract(u.time.div(mix(float(1.6),float(.62),rainU.drip)).add(R.w.mul(31))).toVar(),drop=f.mul(f).mul(R.x).toVar(),len=mix(float(.10),min(R.x.mul(.42),1.9),run.mul(rainU.drip)).mul(f.mul(.8).add(.25)),y=E.y.sub(drop).toVar(),P=E.xz.add(R.yz.mul(f.mul(.25).add(.12))).sub(rainU.w.xz.mul(drop).mul(.4)).toVar(),D=vec3(P.x,y,P.y).sub(rainU.at).toVar(),d=length(D).toVar(),wd=max(d.mul(.0012),run.mul(.012).add(.006));
+      sh.assign(vec4(shine(P,y),step(R.w.mul(.9),rainU.drip.mul(E.w)).mul(smoothstep(46,26,d)).mul(smoothstep(.6,1.6,d)).mul(run.mul(.28).add(.42)).mul(smoothstep(0,.06,f)).mul(smoothstep(1,.94,f))));const s=normalize(vec3(D.z.negate(),1e-4,D.x));return vec3(P.x,y,P.y).add(s.mul(q.x.mul(wd))).add(vec3(0,q.y.mul(len),0))})();
+    m.colorNode=Fn(()=>{const e=uv();return vec4(sh.rgb.mul(1.15),sh.a.mul(e.y.mul(e.y.oneMinus()).mul(4)).mul(abs(e.x.sub(.5)).mul(2).oneMinus().mul(.6).add(.4)))})();return put(g,m)})();
+  // steam from a hot road after a storm: a few low, thin wisps
+  const steam=(()=>{const m=wetM(),R=attribute('iR','vec4'),q=positionGeometry,sh=varyingProperty('vec4','vStm');
+    m.positionNode=Fn(()=>{const c=rainU.at,k=u.time.mul(.11).add(R.z.mul(9)).toVar(),id=floor(k).toVar(),t=fract(k).toVar(),w=vec2(round(toss(id,R.x,12.99),c.x,float(34)).add(sin(t.mul(3).add(R.w.mul(9))).mul(.4)),round(toss(id,R.y,39.35),c.z,float(34))).toVar(),P=w.add(c.xz).toVar(),y=roofAt(P).toVar(),d=length(vec3(w.x,y.sub(c.y),w.y)).toVar(),z=t.mul(1.3).add(1.1).mul(R.w.mul(.6).add(.8)).toVar();
+      sh.assign(vec4(rainU.c.mul(1.15).add(u.disc.mul(.10)),sin(t.mul(3.1416)).mul(smoothstep(3,7,d)).mul(smoothstep(17,11,d)).mul(step(y,c.y.add(.6))).mul(rainU.steam).mul(.28)));const s=normalize(vec3(w.y.negate(),1e-4,w.x));return vec3(P.x,y.add(t.mul(.5)).sub(.12),P.y).add(s.mul(q.x.mul(z).mul(1.7))).add(vec3(0,q.y.add(.5).mul(z).mul(.75),0))})();
+    m.colorNode=Fn(()=>{const e=uv(),x=e.x.sub(.5).mul(2),n=sin(e.x.mul(9).add(u.time.mul(.5)).add(sin(e.y.mul(7).sub(u.time.mul(.9))).mul(1.4))).mul(.3).add(.7);return vec4(sh.rgb,sh.a.mul(smoothstep(1,.1,abs(x))).mul(smoothstep(0,.28,e.y)).mul(smoothstep(1,.35,e.y)).mul(n))})();return put(many(26,'iR'),m,8)})();
+  // a stroke of lightning: a bent band with a few branches, drawn anew every time
+  const boltA=F(0),bolt=(()=>{const m=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false,side:T.DoubleSide,blending:T.AdditiveBlending});m.colorNode=vec4(vec3(1.7,1.9,2.6).mul(boltA),boltA);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(3*4*110),3));const I=[];for(let i=0;i<110;i++)I.push(4*i,4*i+1,4*i+2,4*i+1,4*i+3,4*i+2);g.setIndex(I);g.boundingSphere=new T.Sphere(new T.Vector3(),1);g.setDrawRange(0,0);const e=put(g,m,3);e.visible=false;return e})(),hit={t:9,a:0,seen:0,calm:0};
+  const st={night:0,rain:0,wet:0,rainTo:0,gold:0,indoor:false,hour:12,own:0,over:0,roll:0,fx:1,fz:0,far:9000,dens:0,light:1,dim:0,cum:.3,wind:.15,wx:-1,wz:0,haze:0,mist:.5,band:0,bow:0,glow:.3,drip:0,steam:0,flash:0},FILM={dens:0,far:9000,haze:0,band:0,bow:0,glow:.3,drip:0,steam:0,cum:.3,wind:.15};
 
   // ---------- offscreen work ----------
-  let pm=null;function bakeEnv(dt){envWait-=dt;const S=u.sun.value,n=[S.x,S.y,S.z,st.rain*.6,u.mixAB.value*.25,u.photo.value*.2];if(env&&(envWait>0||envAt&&Math.hypot(...n.map((v,i)=>v-envAt[i]))<.022))return;
+  let pm=null;function bakeEnv(dt){envWait-=dt;const S=u.sun.value,n=[S.x,S.y,S.z,u.rain.value*.6,u.roll.value*.3,st.dim*.25,st.haze*.2,u.mixAB.value*.25,u.photo.value*.2];if(env&&(envWait>0||envAt&&Math.hypot(...n.map((v,i)=>v-envAt[i]))<.022))return;
     pm??=new T.PMREMGenerator(R);env=pm.fromScene(envScene,0,.1,10,{size:128,renderTarget:env});scene.environment=env.texture;envAt=n;envWait=1.5}
-  const top=new T.OrthographicCamera(-SIZE/2,SIZE/2,SIZE/2,-SIZE/2,1,600);top.up.set(0,0,-1);const hRT=new T.RenderTarget(HR,HR,{type:T.HalfFloatType});
+  const top=new T.OrthographicCamera(-SIZE/2,SIZE/2,SIZE/2,-SIZE/2,1,600);top.up.set(0,0,-1);
   const hM=new T.NodeMaterial();hM.side=T.DoubleSide;hM.fog=false;hM.lights=false;hM.fragmentNode=vec4(clamp(positionWorld.y.sub(city.map.w).div(40),-1,1),0,0,1);
   // how much sky each spot sees: mean and spread of the roof heights near it, narrow and wide
   const bM=new T.NodeMaterial();bM.fragmentNode=Fn(()=>{const s=vec4(0).toVar(),a=float(0).toVar(),t=texture(hRT.texture),p=uv();Loop(44,({i})=>{const r=float(i).add(.5).div(44).sqrt().toVar(),g=float(i).mul(2.39996),d=vec2(cos(g),sin(g)).mul(r).toVar(),n=t.sample(p.add(d.mul(2.6/SIZE))).level(0).r.toVar(),w=t.sample(p.add(d.mul(13/SIZE))).level(0).r.toVar(),k=float(1.2).sub(r).toVar();s.addAssign(vec4(n,n.mul(n),w,w.mul(w)).mul(k));a.addAssign(k)});return s.div(a)})();
@@ -110,7 +166,7 @@ export function makeSky(scene,renderer){
     a=dot(o,n.xy).toVar(),t=vec2(n.y.negate(),n.x).toVar(),b=dot(o,t).toVar(),b1=b.sub(clamp(b,-1.5,1.5)).toVar(),to=mix(o.negate(),n.xy.mul(max(a,.3)).add(t.mul(b1)).negate(),shop).toVar(),k=mix(30,12,shop).mul(step(9,n.z)).add(step(n.z,9).mul(9)).toVar(),p=k.div(dot(to,to).add(k)),
     w=p.mul(p).mul(f).mul(f).mul(l.w).mul(mix(1,smoothstep(-.9,.5,a).mul(clamp(a.div(length(vec2(a,b1)).add(.3)).add(.35),0,1)),shop)).toVar();return vec4(w,to.x.mul(w),to.y.mul(w),l.y.sub(city.map.w).mul(w))})()}
   const splat=new T.Mesh(lg,lM),ls=new T.Scene();splat.frustumCulled=false;ls.add(splat);
-  const big=new WeakMap(),isStatic=o=>{if(!o.isMesh&&!o.isGroup)return false;if(big.has(o))return true;let b=false;o.traverse(m=>{if(b||!m.isMesh||m.isSkinnedMesh)return;if(m.isInstancedMesh)b=true;else{if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();b=m.geometry.boundingSphere.radius*m.scale.x>12}});if(b)big.set(o,1);return b};
+  const big=new WeakMap(),isStatic=o=>{if(!o.isMesh&&!o.isGroup)return false;if(o.userData.loose)return false;if(big.has(o)||o.name.startsWith('life_'))return true;let b=false;o.traverse(m=>{if(b||!m.isMesh||m.isSkinnedMesh)return;if(m.isInstancedMesh)b=true;else{if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();b=m.geometry.boundingSphere.radius*m.scale.x>12}});if(b)big.set(o,1);return b};
   const M4=new T.Matrix4(),v3=new T.Vector3(),cc=new T.Color();let mapN=-1,lampN=-1,mapT=0,mapAt=null;
   // lamps: InstancedMesh with userData.lamp (or the old lamp head material), or street.js' pool of light pools named "glow"
   function eachLamp(f){scene.traverse(o=>{if(o.isInstancedMesh&&(o.userData.lamp||o.material.emissive?.getHex()==0xffc98a)){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const h=o.geometry.boundingBox.getCenter(new T.Vector3());for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);f(v3.copy(h).applyMatrix4(M4).applyMatrix4(o.matrixWorld))}}
@@ -137,26 +193,36 @@ export function makeSky(scene,renderer){
     update(hour,dt,cam,focus,indoor=false){
     st.hour=hour;st.indoor=indoor;frame++;drawn=frame>1;const a=(hour-6.95)/12.15*Math.PI,el=Math.sin(a)*1.12;S.set(Math.cos(a),el,.20).normalize();u.moon.value.set(-S.x,Math.abs(S.y)+.3,.4).normalize();
     const day=T.MathUtils.smoothstep(S.y,-.09,.17),gold=Math.exp(-Math.pow((S.y-.055)/(S.y>.055?.29:.12),2));st.night=1-T.MathUtils.smoothstep(S.y,-.04,.13);st.gold=gold;
-    st.rain+=(st.rainTo-st.rain)*Math.min(1,dt*.25);st.wet+=((st.rain>.15?1:0)-st.wet)*Math.min(1,dt*(st.rain>.15?.12:.02));const rn=st.rain;u.day.value=day;u.gold.value=gold*(1-rn);u.rain.value=rn;u.time.value+=dt;u.dusk.value=1-T.MathUtils.smoothstep(S.y,-.07,.05);
+    
+    // js/more/weather.js writes the weather into st and sets own; films and questions have only rainTo and wet
+    if(!st.own){st.rain+=(st.rainTo-st.rain)*Math.min(1,dt*.25);st.wet+=((st.rain>.15?1:0)-st.wet)*Math.min(1,dt*(st.rain>.15?.12:.02));Object.assign(st,FILM);st.over=st.rain;st.roll=Math.min(1,st.rain*1.6);st.dim=st.rain*.35;st.light=1-.93*st.rain}const rn=st.over,hz=st.haze,dk=1-.44*st.dim;
+    // a flash: two soft pulses at most, one slow one in calm mode
+    hit.t+=dt;{const t=hit.t,p=(a,w)=>Math.exp(-(((t-a)/w)**2));st.flash=t>1.4?0:hit.a*(hit.calm?.5*p(.3,.22):p(.04,.055)+.6*p(.22,.10)+.12*p(.45,.2));boltA.value=hit.seen&&!hit.calm?Math.min(1,st.flash/Math.max(hit.a,.01)*1.2):0;if(bolt.visible&&t>.6)bolt.visible=false}u.flash.value=st.flash;u.day.value=day;u.gold.value=gold*(1-rn);u.rain.value=rn;u.time.value+=dt;u.dusk.value=1-T.MathUtils.smoothstep(S.y,-.07,.05);
     // sunlight through the haze: the lower the sun, the longer the path and the redder the light
     const up=S.y>-.03,am=1/(Math.max(S.y,0)+.13),k=T.MathUtils.smoothstep(S.y,-.03,.10);l.copy(up?S:u.moon.value);
-    if(up)sun.color.setRGB(Math.exp(-.055*am),Math.exp(-.135*am),Math.exp(-.30*am));else sun.color.setRGB(.55,.70,1);sun.intensity=up?6.2*k*(1-.93*rn):.10*(1-rn)*T.MathUtils.smoothstep(-S.y,.03,.16);
+    if(up)sun.color.setRGB(Math.exp(-.055*am),Math.exp(-.135*am),Math.exp(-.30*am));else sun.color.setRGB(.55,.70,1);sun.intensity=up?6.2*k*Math.min(1-.93*rn,T.MathUtils.smoothstep(st.light,.22,.92))*(1-.62*hz):.10*(1-rn)*T.MathUtils.smoothstep(-S.y,.03,.16);if(up&&hz){sun.color.g*=1-.25*hz;sun.color.b*=1-.5*hz}
     u.disc.value.copy(sun.color).multiplyScalar(up?2.2*k+.25:.15*day);
     // sky and haze colours
-    const Z=key(S.y,1,u.zen.value),A=key(S.y,2,u.hzA.value),B=key(S.y,3,u.hzS.value),gd=Math.max(day*.9+.018,1.75*(A.r*.21+A.g*.72+A.b*.07)*(1-day)),rg=(r,g,b)=>c1.setRGB(r*(.86+.14*day),g,b*(1.22-.22*day)).multiplyScalar(gd);Z.lerp(rg(.24,.27,.30),rn*.93);A.lerp(rg(.36,.39,.42),rn*.93);B.lerp(rg(.40,.42,.44),rn*.93);
+    const Z=key(S.y,1,u.zen.value),A=key(S.y,2,u.hzA.value),B=key(S.y,3,u.hzS.value),gd=Math.max(day*.9+.018,1.75*(A.r*.21+A.g*.72+A.b*.07)*(1-day)),rg=(r,g,b)=>c1.setRGB(r*(.86+.14*day),g,b*(1.22-.22*day)).multiplyScalar(gd);
+    // after rain the evening burns: orange low down, pink above it, violet overhead. Haze: a milky brown sky without blue
+    if(st.glow>0&&gold>.02){const g=st.glow*gold;B.lerp(c1.copy(B).multiply(c2.setRGB(1.35,.86,.62)),g);A.lerp(c1.copy(A).multiply(c2.setRGB(1.22,.86,.98)),g);Z.lerp(c1.copy(Z).multiply(c2.setRGB(1.22,.88,1.1)),g)}
+    if(hz>0){Z.lerp(rg(.44,.42,.36),hz*.8);A.lerp(rg(.62,.55,.44),hz*.85);B.lerp(rg(.74,.60,.42),hz*.75)}
+    Z.lerp(rg(.24,.27,.30),rn*.93);A.lerp(rg(.36,.39,.42),rn*.93);B.lerp(rg(.40,.42,.44),rn*.93);Z.multiplyScalar(dk);A.multiplyScalar(dk);B.multiplyScalar(dk);
+    u.deck.value.copy(rg(.255,.285,.325)).multiplyScalar(dk*(1-.18*st.dim));u.fall.value.copy(rg(.315,.35,.38)).multiplyScalar(dk*.95);u.bandC.value.copy(A).lerp(B,.45).multiplyScalar(1.2).addScalar(.02*day);
+    u.front.value.set(st.fx,0,st.fz);u.roll.value=st.roll;u.far.value=st.far;u.wall.value=st.dens;u.cum.value=st.cum;u.band.value=st.band;u.hills.value=focus.y;u.bow.value=st.bow*day*(1-T.MathUtils.smoothstep(st.haze,.1,.4));
     // which photo, turned and bent to put its sun on ours. Around noon the sun swings fast, so the turn waits for the fade
     const az=h=>Math.atan2(.2,Math.cos((h-6.95)/12.15*Math.PI)),fit=(k,s,o)=>{const[e,x]=PHOTO[k],h=s?Math.max(hour,14):Math.min(hour,12);o.set(x-az(h)/(2*Math.PI),T.MathUtils.clamp(Math.log(e/90)/Math.log(T.MathUtils.clamp(Math.asin(S.y)*180/Math.PI,2,88)/90),.62,1.5),0)};
     let i=PLAN.length-1;while(i>0&&hour<PLAN[i-1][1])i--;let a1=PLAN[i],b1=a1,m=0;if(i>0&&hour<a1[0]){a1=PLAN[i-1];m=(hour-a1[1])/(b1[0]-a1[1])}
-    const have=tex[a1[2]]&&tex[b1[2]];if(own){u.iA.value=u.iB.value=own;u.pA.value.set((ownAz-Math.atan2(S.z,S.x))/(2*Math.PI)+.5,1,0);u.pB.value.copy(u.pA.value);u.raw.value=1;u.photo.value=1}else{u.raw.value=0;u.photo.value=have?.45+.55*T.MathUtils.smoothstep(S.y,-.45,-.20):0;if(have){u.iA.value=tex[a1[2]];u.iB.value=tex[b1[2]];fit(a1[2],a1[3],u.pA.value);fit(b1[2],b1[3],u.pB.value)}}
+    const have=tex[a1[2]]&&tex[b1[2]];if(own){u.iA.value=u.iB.value=own;u.pA.value.set((ownAz-Math.atan2(S.z,S.x))/(2*Math.PI)+.5,1,0);u.pB.value.copy(u.pA.value);u.raw.value=1;u.photo.value=1}else{u.raw.value=0;u.photo.value=have?(.45+.55*T.MathUtils.smoothstep(S.y,-.45,-.20))*(1-.85*hz):0;if(have){u.iA.value=tex[a1[2]];u.iB.value=tex[b1[2]];fit(a1[2],a1[3],u.pA.value);fit(b1[2],b1[3],u.pB.value)}}
     u.mixAB.value=T.MathUtils.smoothstep(m,0,1);u.iR.value=tex.rain||blank;fit('rain',hour>13,u.pR.value);c1.copy(Z).multiplyScalar(.5).add(c2.copy(A).multiplyScalar(.35)).add(c2.copy(B).multiplyScalar(.15));u.gain.value=c1.r*.2126+c1.g*.7152+c1.b*.0722;
     const sunE=sun.intensity/Math.PI*Math.max(l.y,0);u.ground.value.copy(sun.color).multiplyScalar(sunE*.55).add(c1.copy(Z).lerp(A,.5)).multiply(c2.setRGB(.24,.215,.17));
-    const blue=Math.exp(-Math.pow((S.y+.13)/.12,2)),am6=Math.exp(-Math.pow((hour-7.1)/1.1,2));haze.d.value=.00011+.0010*rn+.00006*gold+.00010*st.night+.00030*blue;haze.k.value=1/(420+300*rn);haze.y.value=focus.y;haze.far.value=.00004*(1-rn);haze.mist.value=.0009*blue+.0008*am6+.00022*gold+.0002*st.night;
+    const blue=Math.exp(-Math.pow((S.y+.13)/.12,2)),am6=Math.exp(-Math.pow((hour-7.1)/1.1,2));haze.d.value=.00011+.0004*rn+.0006*st.rain+.0011*hz+.00006*gold+.00010*st.night+.00030*blue;haze.k.value=1/(420+300*rn);haze.y.value=focus.y;haze.far.value=.00004*(1-rn)*(1+3*hz);haze.mist.value=(.0009*blue+.0008*am6)*(st.own?.35+.75*st.mist:1)+.00022*gold+.0002*st.night;
     // light that reaches covered spots after bouncing off the street
     c1.copy(sun.color).multiplyScalar(sunE*.18).add(c2.copy(Z).lerp(A,.6).multiplyScalar(.30));city.bounce.value.set((c1.r+.022*st.night)*1.04,c1.g+.017*st.night,(c1.b+.012*st.night)*.92);
-    const lk=6.4*T.MathUtils.smoothstep(st.night,.02,.7);city.lit.value=lk>0?1:0;city.lamp.value.set(lk,lk*.69,lk*.41);
-    hemi.color.setRGB(.75,.80,.95);hemi.groundColor.setRGB(.55,.45,.34).multiplyScalar(1-.6*st.night);hemi.intensity=.03+.27*st.night;scene.environmentIntensity=1-.26*st.night; // walls in a street see little sky once the lamps rule
+    const lk=6.4*T.MathUtils.smoothstep(Math.max(st.night,st.dim*.24*day),.02,.7);city.lit.value=lk>0?1:0;city.lamp.value.set(lk,lk*.69,lk*.41);
+    hemi.color.setRGB(.75,.80,.95);hemi.groundColor.setRGB(.55,.45,.34).multiplyScalar(1-.6*st.night);hemi.intensity=.03+.27*st.night+st.flash*(.5+1.1*st.night);scene.environmentIntensity=1-.26*st.night; // walls in a street see little sky once the lamps rule
    
-    Object.assign(look,{night:st.night,gold,rain:rn,exposure:indoor?.9:1.46-.38*T.MathUtils.smoothstep(S.y,.34,.6)+.50*gold+.36*st.night+.18*rn,contrast:1.14+.08*st.night,sat:1.09-.06*rn+.07*gold,warm:indoor?.15:1.3*Math.sqrt(gold)*(1-rn)-.22*rn-.10*st.night,bloom:indoor?.05:.07+.05*gold+.20*st.night,vig:.18+.10*st.night});
+    Object.assign(look,{night:st.night,gold,rain:st.rain,exposure:indoor?.9:1.46-.38*T.MathUtils.smoothstep(S.y,.34,.6)+.50*gold+.36*st.night+.10*rn+.22*st.dim*day,contrast:1.14+.08*st.night,sat:1.09-.06*rn+.07*gold+.05*st.glow*gold-.12*hz,warm:indoor?.15:1.3*Math.sqrt(gold)*(1-rn)-.22*rn-.10*st.night,bloom:indoor?.05:.07+.05*gold+.20*st.night,vig:.18+.10*st.night});
     // shadows: only turn the sun in small steps and move in whole texels, so edges do not crawl
     if(lq.angleTo(l)>.0018){lq.copy(l);slices.forEach(s=>s.key=null)}
     sun.position.copy(sun.target.position).addScaledVector(lq,100);
@@ -164,5 +230,17 @@ export function makeSky(scene,renderer){
     slices.forEach((s,i)=>{if(i>quality)return;const t=2*s.r/s.shadow.mapSize.x,off=CAS[quality][i][1],sn=i?t*(i==2?64:16):t;P.set(focus.x+dx*off,focus.y,focus.z+dz*off);const px=Math.round(P.dot(X)/sn)*sn,py=Math.round(P.dot(Y)/sn)*sn,pz=Math.round(P.dot(lq)/20)*20,kk=px+'_'+py+'_'+pz;
       if((i==0?frame%2==0:s.key!==kk||(i==1?frame%10==1:frame%60==7))||frame<4||dt<.002){s.key=kk;s.target.position.set(0,0,0).addScaledVector(X,px).addScaledVector(Y,py).addScaledVector(lq,pz);s.position.copy(s.target.position).addScaledVector(lq,i==2?900:420);s.updateMatrixWorld();s.target.updateMatrixWorld();s.shadow.needsUpdate=true}});
     if(R){bakeEnv(dt);bakeMaps(focus,dt)}}
-    rain.visible=rn>.04&&!indoor;if(rain.visible){rainU.at.value.copy(cam);rainU.c.value.copy(A).lerp(Z,.3).multiplyScalar(1.6).addScalar(.02);rainU.a.value=Math.min(1,rn*4)*.9}}};
+    const R0=st.rain;rain.visible=!indoor&&(R0>.012||st.drip>.01||st.steam>.01||bolt.visible);if(rain.visible){const q=quality,w=st.wind*.55;rainU.at.value.copy(cam);rainU.c.value.copy(A).lerp(Z,.3).multiplyScalar(1.6).addScalar(.02);rainU.a.value=Math.min(1,R0*5)*.9;rainU.w.value.set(st.wx*w,0,st.wz*w);rainU.dry.value.set(st.cx||0,st.cy||0,st.cz||0,st.own&&st.cr||-1);
+      drops.visible=crowns.visible=R0>.012;drops.geometry.instanceCount=[1100,2000,DROPS][q]*Math.min(1,.05+R0*.95)|0;crowns.geometry.instanceCount=[180,420,700][q]*Math.min(1,.06+R0)|0;
+      rainU.veil.value=T.MathUtils.smoothstep(R0,.22,.9)*.62;veil.visible=rainU.veil.value>.01;veil.geometry.setDrawRange(0,q?Infinity:40*8*6);rainU.drip.value=st.drip;eaves.visible=st.drip>.01&&eaves.geometry.instanceCount>0;rainU.steam.value=st.steam;steam.visible=st.steam>.01;steam.geometry.instanceCount=q?26:10}},
+    // edges of roofs that water runs off: [x, top, z, metres down, way out x, z, how much]
+    setEaves(L){const n=Math.min(EDGE,L.length);for(let i=0;i<n;i++){const e=L[i];gE.set([e[0],e[1],e[2],e[6]??1],4*i);gR.set([e[3],e[4],e[5],(i*.61803)%1],4*i)}eaves.geometry.instanceCount=n;eaves.geometry.attributes.iE.needsUpdate=eaves.geometry.attributes.iR.needsUpdate=true},
+    // lightning d metres away, the way there x,z. seen: with its stroke; otherwise only the glow in the cloud
+    strike(at,d,x,z,seen,a=1,calm=false){u.fdir.value.set(x,Math.min(.5,700/d),z).normalize();Object.assign(hit,{t:0,a,seen,calm});if(!seen||calm){bolt.visible=false;return}const P=bolt.geometry.attributes.position,X=at.x+x*d,Z=at.z+z*d,sx=-z,sz=x,top=Math.min(1100,d*.55+250);let n=0;const seg=(a,b,w)=>{if(n>=110)return;for(const[k,p]of[[0,a],[1,b]])for(const s of[-1,1])P.setXYZ(4*n+2*k+(s>0?1:0),X+sx*(p[0]+s*w),at.y+p[1],Z+sz*(p[0]+s*w));n++},
+      walk=(p,h1,w,sp,dep)=>{let dr=(Math.random()-.5)*sp;while(p[1]>h1){const dy=top/26*(.5+Math.random());dr=(dr+(Math.random()-.5)*sp*1.1)*.82;const q=[p[0]+dr*dy+(Math.random()-.5)*dy*.7,Math.max(h1,p[1]-dy)];seg(p,q,w);if(dep&&Math.random()<.13&&p[1]>top*.2)walk(q,Math.max(h1,q[1]-top*(.15+Math.random()*.3)),w*.45,sp*2.2,0);p=q;w*=.985}};
+      walk([(Math.random()-.5)*d*.12,top],-30,d*.0016+.3,.5,1);bolt.geometry.setDrawRange(0,6*n);P.needsUpdate=true;bolt.visible=true},
+    // rain, crowns, steam and lightning get their programs early, so that the first storm does not stutter
+    prepareRain(post){const L=rain.children.map(o=>[o,o.visible]);for(const[o]of L)o.visible=true;const p=post.prepare?.(rain);for(const[o,v]of L)o.visible=v;return p},
+    // heaps of cloud, drawn once in small slices: r height of the heap, g light from above. Azimuth across, elevation (root) up
+    puffs(small){if(u.puff.value!==blank)return;const W_=small?512:1024,H_=small?128:256;puffSheet(W_,H_,D=>{const x=new T.DataTexture(D,W_,H_);x.wrapS=T.RepeatWrapping;x.magFilter=x.minFilter=T.LinearFilter;x.needsUpdate=true;u.puff.value=x})}};
   scene.userData.sky=sky;return sky}

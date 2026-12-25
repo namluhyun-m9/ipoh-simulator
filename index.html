@@ -26,11 +26,42 @@
 <div id="touch" hidden><div id="stick"><i></i></div><div id="tb"><button data-k="KeyE">Use</button><button data-k="KeyF">Car</button><button data-k="ShiftLeft">Run</button></div></div>
 <section id="start"><h1>Ipoh<br>Simulator</h1><p class="tag">You left. The hills didn’t. Come home for a while.</p><p id="load">Laying out the streets…</p><div id="lb" role="progressbar" aria-label="Loading the city" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><div id="sbtn" hidden><button id="new" class="go">Come home</button><button id="cont" hidden>Continue</button></div><small>Streets and buildings: © OpenStreetMap contributors and Overture Maps Foundation. The story, its people and its workplaces are fictional.</small></section>
 <script>
-// tells the player in words when the browser cannot open the game, instead of a bar that never moves
-(function(){var l=document.getElementById('load'),n=0,say=function(t){if(window.__up)return;l.textContent=t;l.hidden=false};
-if(!('noModule' in HTMLScriptElement.prototype)||!(HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap')))say('This browser is too old for the 3D city. Please update Chrome in the Play Store, or open this page in Chrome or Safari.');
-addEventListener('error',function(e){if(n++<1&&(e.message||e.target&&e.target.tagName=='SCRIPT'))say('The game could not start here ('+(e.message||'a file did not arrive')+'). Reload the page. If you opened it inside WhatsApp, Facebook or Instagram, choose “Open in Chrome”.')},true);
-setTimeout(function(){if(!window.__up&&!n){var s=document.createElement('p');s.id='slow';s.textContent='Still building the city. The first time can take a minute or two on a phone.';l.after(s);var i=setInterval(function(){if(window.__up){s.remove();clearInterval(i)}},500)}},25000)})()
+// Old plain JavaScript, so that it runs where the game cannot. It remembers whether the last start reached the game (if not: one level lighter, js/lite.js),
+// comes back after the picture engine stopped, and says in words what went wrong, with a short code to send.
+(function(){var W=window,D=document,N=navigator,t0=Date.now(),K='ipoh-run',C='ipoh-cap',errs=[],shown=0,
+get=function(k,s){try{return(s?sessionStorage:localStorage).getItem(k)}catch(e){return null}},put=function(k,v,s){try{var o=s?sessionStorage:localStorage;v===null?o.removeItem(k):o.setItem(k,v)}catch(e){}},
+read=function(k,s){try{return JSON.parse(get(k,s))||null}catch(e){return null}},id=get('ipoh-tab',1)||String(Math.random()).slice(2,9),R=W.__run={lv:2,cap:2,capWhy:'',tiny:0};put('ipoh-tab',id,1);
+var hand=N.maxTouchPoints>1,cap=read(C),last=read(K),old=get('ipoh-tiny');if(old){put('ipoh-tiny',null);put('ipoh-open',null);cap=cap||{l:0,t:t0,n:0,w:'closed before'}}
+if(cap&&t0-cap.t>6048e5)cap=null; // after a week the device gets its own level again
+function lower(l,w){cap={l:Math.max(0,l),t:Date.now(),n:l<0?(cap&&cap.n||0)+1:0,w:w};put(C,JSON.stringify(cap));R.cap=cap.l;R.capWhy=w;R.tiny=cap.n}
+if(cap){R.cap=cap.l;R.capWhy=cap.w;R.tiny=cap.n}
+// The mark stands while the game is on screen. Still there = the page was closed by the system, or never got ready. The mark of another open window beats every 5 s and does not count
+if(last&&(last.i==id||t0-last.t>2e4)&&(hand||last.up<2||last.t-last.s<9e5))lower(last.l-1,last.up?'closed while playing':'never got ready');
+var mark=function(){if(!R.off&&!D.hidden)put(K,JSON.stringify({i:id,l:R.lv,s:t0,t:Date.now(),up:W.__up?(R.play?2:1):0}))};R.lv=R.cap;mark();setInterval(mark,5000);R.start=mark;
+D.addEventListener('visibilitychange',function(){D.hidden?put(K,null):mark()});addEventListener('pageshow',function(e){if(e.persisted){R.off=0;mark()}});
+addEventListener('pagehide',function(){if(R.off)return;R.off=1;if(!W.__up&&!D.hidden&&Date.now()-t0>4e4)put(K,JSON.stringify({i:id,l:R.lv,s:0,t:0,up:0}));else put(K,null)});
+R.again=function(){R.off=1;put(K,null);location.reload()};
+R.lighter=function(w,back){if(shown)return;var l=(read('ipoh-lost',1)||[]).filter(function(t){return Date.now()-t<3e5});l.push(Date.now());put('ipoh-lost',JSON.stringify(l),1);if(l.length>4)return R.fail('L',w);if(w)lower(R.lv-1,w);if(back&&W.__up)put('ipoh-back','1',1);R.again()};
+R.choose=function(l){put('ipoh-want',String(l));put(C,null);if(R.keep)R.keep();R.again()};
+R.code=function(k){var u=N.userAgent||'',m=function(r){var a=r.exec(u);return a?a[1].split('_')[0]:''},pad=/iPad/.test(u)||/Macintosh/.test(u)&&hand,os=/iPhone|iPod/.test(u)?'iPhone'+m(/OS (\d+_?\d*)/):pad?'iPad'+m(/OS (\d+_\d+)/):/Android/.test(u)?'And'+m(/Android (\d+)/):/Windows/.test(u)?'Win':/Macintosh/.test(u)?'Mac':/CrOS/.test(u)?'CrOS':'Lin',
+b=m(/Firefox\/(\d+)/)?'F'+m(/Firefox\/(\d+)/):m(/Edg\w*\/(\d+)/)?'E'+m(/Edg\w*\/(\d+)/):m(/(?:Chrome|CriOS)\/(\d+)/)?'C'+m(/(?:Chrome|CriOS)\/(\d+)/):'S'+m(/Version\/([\d.]+)/),g=/adreno\D*\d+|mali-\w+|powervr|uhd graphics \d*|hd graphics \d*|iris[^,/]*|geforce[^,/]*|radeon[^,/]*|apple \w+|swiftshader|basic render/i.exec(R.s&&R.s.gpu||'');
+return[k+R.lv,os,b,'c'+(N.hardwareConcurrency||0)+'m'+(N.deviceMemory||0),g?g[0].replace(/\(\w+\)|graphics|direct3d.*|[^\w]/gi,'').slice(0,12):'x'].join('-')};
+var TX={B:'This browser is too old for the 3D city. An iPhone or iPad needs iOS 16.4 or newer. Android phones and computers need Chrome or Edge from 2022, or Firefox from the middle of 2023, or newer. Update it, then open this page again.',
+G:'This browser gives the game no picture engine (WebGL 2). Update the browser, or switch on “graphics acceleration” in its settings, then open this page again.',N:'Some files of the city did not arrive. Check the connection, then try again.',
+M:'This device closed the city more than once while it was opening. Other tabs and apps take the memory it needs: close them, then try again.',L:'The picture engine of this device keeps stopping. Close the browser completely, open it again, then come back here.',E:'The city could not start here.'};
+R.fail=function(k,m){if(shown++)return;var c=R.code(k),b=D.createElement('div'),p=function(t,s){var e=D.createElement('p');e.textContent=t;if(s)e.style.cssText=s;b.appendChild(e);return e},bt=function(t,f){var e=D.createElement('button');e.className='go';e.textContent=t;e.onclick=f;b.appendChild(e)};b.id='lost';b.setAttribute('role','alert');W.__failed=c;
+p(TX[k]||TX.E,'max-width:34em');if(/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/.test(N.userAgent))p('You opened it inside another app. Choose “Open in browser” in its menu.','max-width:34em');p('A saved game stays saved.');bt('Try again',function(){k=='M'&&put(C,JSON.stringify({l:0,t:Date.now(),n:0,w:'again'}));R.again()});if(R.lv>0&&k!='B')bt('Open the light version',function(){R.choose(R.lv-1)});
+p('Code, if you want to tell us: '+c,'font-size:15px;user-select:text;-webkit-user-select:text');if(m)p(String(m).slice(0,160),'font-size:12px;opacity:.6;max-width:44em;word-break:break-word;user-select:text;-webkit-user-select:text');D.body.appendChild(b)};
+// too old? Then nothing below can work
+var S=W.HTMLScriptElement,ok=S&&'noModule'in S.prototype&&(!D.querySelector('script[type=importmap]')||S.supports&&S.supports('importmap'))&&W.DecompressionStream&&W.createImageBitmap&&[].at;try{new RegExp('(?<!a)b')}catch(e){ok=0}
+if(!ok)R.fail('B');else if(!W.WebGL2RenderingContext&&!N.gpu)R.fail('G');
+else if(R.tiny>1){R.fail('M');R.hold=new Promise(function(){})}
+var at=function(){var b=D.getElementById('lb');return(b&&b.getAttribute('aria-valuenow')||'')+(W.performance&&performance.getEntriesByType?performance.getEntriesByType('resource').length:'')},
+bad=function(m,src){if(W.__up||shown)return;errs.push(m);if(src)return R.fail('N',src);if(/SyntaxError|Unexpected token|Invalid regular/.test(m)&&!R.s)return R.fail('B',m);if(errs.length>1)return;var was=at(),i=setInterval(function(){var n=at();if(W.__up||shown)return clearInterval(i);if(n!=was){was=n;return}clearInterval(i);R.lv>0?R.lighter('it did not start: '+m.slice(0,60)):R.fail('E',m)},3e4)}; // an error alone stops nothing: only when nothing moves for half a minute after it
+var w0=at(),still=0,wd=setInterval(function(){if(W.__up||shown)return clearInterval(wd);var n=at();if(D.hidden||n!=w0){w0=n;still=0}else if((still+=5)>=80&&R.lv>1){clearInterval(wd);R.lighter('it stood still at '+n)}},5000); // a graphics driver that never answers
+addEventListener('error',function(e){var t=e.target;if(t&&t.tagName=='SCRIPT')bad('a file did not arrive',String(t.src).split('/').pop());else if(e.message)bad(e.message)},true);
+setTimeout(function(){if(W.__up||shown)return;var l=D.getElementById('load'),s=D.createElement('p');s.id='slow';s.textContent='Still building the city. The first time can take a minute or two on a phone.';l.parentNode.insertBefore(s,l.nextSibling);
+setTimeout(function(){if(W.__up||shown||R.lv<1)return;var b=D.createElement('button');b.textContent='Open the light version';b.style.marginLeft='12px';b.onclick=function(){R.choose(R.lv-1)};s.appendChild(b)},3e4);var i=setInterval(function(){if(W.__up||shown){s.parentNode&&s.parentNode.removeChild(s);clearInterval(i)}},500)},25000)})()
 </script>
 <script type="module" src="js/main.js"></script>
 </body></html>

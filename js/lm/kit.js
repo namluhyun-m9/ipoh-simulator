@@ -39,13 +39,31 @@ export const mat={
   water:()=>mat.flat(0x3c5148,.06,.1),
   // picture made with a canvas: draw(ctx,w,h). For signs, clock faces, tiles, murals. Original artwork only.
   picture:(key,w,h,draw,o={})=>node('c'+key,()=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(o.repeat){t.wrapS=t.wrapT=T.RepeatWrapping}return new T.MeshStandardMaterial({map:t,roughness:o.rough??.7,transparent:!!o.alpha,alphaTest:o.alpha?.5:0,side:o.alpha?T.DoubleSide:T.FrontSide})})};
+// ---------- quick ways to turn and join loose triangles; same arithmetic, in the same order, as three.js does it ----------
+const M1=new T.Matrix4(),EU=new T.Euler(),NM=new T.Matrix3(),fr=Math.fround;let E1=M1.elements,E2=null,N1=new Float64Array(9),N2=new Float64Array(9),TP=new Float32Array(9e3),TN=new Float32Array(9e3);
+const plainF=a=>!!a&&a.isBufferAttribute&&!a.isInterleavedBufferAttribute&&a.array instanceof Float32Array&&!a.normalized;
+const pose=(x,y,z,ry,rx,rz,X)=>{M1.makeRotationFromEuler(EU.set(rx,ry,rz,'YXZ')).setPosition(x,y,z);E2=X.elements;NM.getNormalMatrix(M1).toArray(N1);NM.getNormalMatrix(X).toArray(N2)};
+const points=(p,o,n)=>{const e=E1,f=E2;for(let i=0;i<n;i+=3){const x=p[i],y=p[i+1],z=p[i+2],a=fr(e[0]*x+e[4]*y+e[8]*z+e[12]),b=fr(e[1]*x+e[5]*y+e[9]*z+e[13]),c=fr(e[2]*x+e[6]*y+e[10]*z+e[14]);o[i]=f[0]*a+f[4]*b+f[8]*c+f[12];o[i+1]=f[1]*a+f[5]*b+f[9]*c+f[13];o[i+2]=f[2]*a+f[6]*b+f[10]*c+f[14]}};
+const normals=(p,o,n)=>{for(let i=0;i<n;i+=3){let x=p[i],y=p[i+1],z=p[i+2];for(let k=0;k<2;k++){const e=k?N2:N1,a=e[0]*x+e[3]*y+e[6]*z,b=e[1]*x+e[4]*y+e[7]*z,c=e[2]*x+e[5]*y+e[8]*z,l=1/(Math.sqrt(a*a+b*b+c*c)||1);x=fr(a*l);y=fr(b*l);z=fr(c*l)}o[i]=x;o[i+1]=y;o[i+2]=z}};
+const soup=(p,n,u)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,3));g.setAttribute('uv',new T.BufferAttribute(u,2));return g};
+const BOX=new T.BoxGeometry(2,2,2).toNonIndexed().attributes,BI=Uint8Array.from({length:36},(_,i)=>{const p=BOX.position;return 3*((p.getX(i)>0?1:0)+(p.getY(i)>0?2:0)+(p.getZ(i)>0?4:0))}),BU=BOX.uv.array,BN=Float32Array.from({length:18},(_,i)=>BOX.normal.array[18*(i/3|0)+i%3]),BC=new Float32Array(24),BO=new Float32Array(24),BM=new Float32Array(18);
+// one mesh out of loose parts
+const join=l=>{let c=0;for(const g of l){const A=g.attributes;if(g.index||!plainF(A.position)||!plainF(A.normal)||!plainF(A.uv)||Object.keys(A).length!=3||Object.keys(g.morphAttributes).length||A.position.count*2!=A.uv.array.length)return mergeGeometries(l);c+=A.position.count}
+  const p=new Float32Array(3*c),n=new Float32Array(3*c),u=new Float32Array(2*c);let k=0;for(const g of l){const A=g.attributes;p.set(A.position.array,3*k);n.set(A.normal.array,3*k);u.set(A.uv.array,2*k);k+=A.position.count}return soup(p,n,u)};
 export class Kit{
   constructor(){this.b=new Map();this.extra=[];this.X=new T.Matrix4()}
   // move the pen: everything added inside fn is placed at x,y,z turned by ry
   at(x,y,z,ry,fn){const o=this.X;this.X=o.clone().multiply(new T.Matrix4().makeRotationY(ry||0).setPosition(x,y,z));fn(this);this.X=o;return this}
-  add(m,g,x=0,y=0,z=0,ry=0,rx=0,rz=0){const q=g.index?g.toNonIndexed():g.clone();q.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ')).setPosition(x,y,z));q.applyMatrix4(this.X);if(!q.attributes.uv)q.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(q.attributes.position.count*2),2));if(!q.attributes.normal)q.computeVertexNormals();for(const n of Object.keys(q.attributes))if(!['position','normal','uv'].includes(n))q.deleteAttribute(n);q.morphAttributes={};let l=this.b.get(m);if(!l)this.b.set(m,l=[]);l.push(q);return this}
-  // box standing on y
-  box(m,x,y,z,w,h,d,ry=0){return this.add(m,new T.BoxGeometry(w,h,d),x,y+h/2,z,ry)}
+  // turned by a small matrix of its own, then by the pen. The numbers are the same as with toNonIndexed() and applyMatrix4() twice, in a fifth of the time: a full landmark is built while you walk
+  add(m,g,x=0,y=0,z=0,ry=0,rx=0,rz=0){pose(x,y,z,ry,rx,rz,this.X);const A=g.attributes;let q;
+    if(plainF(A.position)&&plainF(A.normal)&&(!A.uv||plainF(A.uv))&&(!g.index||g.index.array)){const p=A.position.array,n=A.normal.array,u=A.uv?.array,I=g.index?.array,V=A.position.count,c=I?g.index.count:V;if(TP.length<3*V){TP=new Float32Array(3*V+900);TN=new Float32Array(3*V+900)}
+      const P=I?TP:new Float32Array(3*c),N=I?TN:new Float32Array(3*c);points(p,P,3*V);normals(n,N,3*V);let U=null;if(I){const o=new Float32Array(3*c),e=new Float32Array(3*c);U=new Float32Array(2*c);for(let i=0,j=0,w=0;i<c;i++,j+=3,w+=2){const k=3*I[i];o[j]=P[k];o[j+1]=P[k+1];o[j+2]=P[k+2];e[j]=N[k];e[j+1]=N[k+1];e[j+2]=N[k+2];if(u){U[w]=u[2*I[i]];U[w+1]=u[2*I[i]+1]}}q=soup(o,e,U)}else q=soup(P,N,u?u.slice(0,2*c):new Float32Array(2*c))}
+    else{q=g.index?g.toNonIndexed():g.clone();q.applyMatrix4(M1);q.applyMatrix4(this.X);if(!q.attributes.uv)q.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(q.attributes.position.count*2),2));if(!q.attributes.normal)q.computeVertexNormals();for(const n of Object.keys(q.attributes))if(!['position','normal','uv'].includes(n))q.deleteAttribute(n);q.morphAttributes={}}
+    return this.put_(m,q)}
+  put_(m,q){let l=this.b.get(m);if(!l)this.b.set(m,l=[]);l.push(q);return this}
+  // box standing on y: straight from its eight corners
+  box(m,x,y,z,w,h,d,ry=0){if(this.add!==Kit.prototype.add)return this.add(m,new T.BoxGeometry(w,h,d),x,y+h/2,z,ry); /* a kit with an own add sees every part */pose(x,y+h/2,z,ry,0,0,this.X);const a=w/2,b=h/2,c=d/2;
+    for(let i=0;i<8;i++){BC[3*i]=i&1?a:-a;BC[3*i+1]=i&2?b:-b;BC[3*i+2]=i&4?c:-c}points(BC,BO,24);normals(BN,BM,18);const P=new Float32Array(108),N=new Float32Array(108);for(let i=0,j=0;i<36;i++,j+=3){const k=BI[i],f=3*(i/6|0);P[j]=BO[k];P[j+1]=BO[k+1];P[j+2]=BO[k+2];N[j]=BM[f];N[j+1]=BM[f+1];N[j+2]=BM[f+2]}return this.put_(m,soup(P,N,BU.slice()))}
   cyl(m,x,y,z,r,h,r2=r,n=16){return this.add(m,new T.CylinderGeometry(r2,r,h,n),x,y+h/2,z)}
   // moulding strip: profile [[out,up],...] pushed along a straight run of length len, facing +z
   mould(m,x,y,z,len,profile,ry=0){const s=new T.Shape([new T.Vector2(0,profile[0][1]),...profile.map(p=>new T.Vector2(p[0],p[1])),new T.Vector2(0,profile[profile.length-1][1])]),g=new T.ExtrudeGeometry(s,{depth:len,bevelEnabled:false});g.rotateY(-Math.PI/2);g.translate(len/2,0,0);return this.add(m,g,x,y,z,ry)}
@@ -84,5 +102,5 @@ export class Kit{
   // anything that must stay a separate object (instanced or moving)
   object(o){this.extra.push(o);return this}
   tris(){let n=0;for(const l of this.b.values())for(const g of l)n+=g.attributes.position.count/3;return n|0}
-  done(shadow=true){const g=new T.Group();for(const[m,l]of this.b){const o=new T.Mesh(mergeGeometries(l),m);o.castShadow=shadow;o.receiveShadow=true;g.add(o)}for(const o of this.extra)g.add(o);return g}}
+  done(shadow=true){const g=new T.Group();for(const[m,l]of this.b){const o=new T.Mesh(join(l),m);o.castShadow=shadow;o.receiveShadow=true;g.add(o)}for(const o of this.extra)g.add(o);return g}}
 export {T};

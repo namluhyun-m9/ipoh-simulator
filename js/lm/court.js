@@ -1,7 +1,7 @@
 // Ipoh High Court, matched to photographs: white banded walls, arcaded range between stepped pavilions, round-column loggias, balustrade parapet,
 // carriage porch at the road end, and the double-arched gatehouse with black iron gates and pillared fence.
 // Plan frame used inside: x runs along the building (road end at -x), z across. PLAN turns it so that local +z faces the road.
-import {Kit,mat,night,T} from './kit.js';import {color,positionLocal,step,mix} from 'three/tsl';
+import {Kit,mat,night,T} from './kit.js';import {lime,pane,inside,weeds} from './old.js';import {color,positionLocal,step,mix,vec3} from 'three/tsl';
 const X0=218,Z0=-91,RY=-.9767,GX=-23.9,GZ=24.6,GR=-.856; // gatehouse place and turn, square to the road
 const gl=(x,z)=>[GX+x*Math.cos(GR)+z*Math.sin(GR),GZ-x*Math.sin(GR)+z*Math.cos(GR)],gs=(x,z,w,d)=>[...gl(x,z),w,d,GR],ps=(x0,z0,x1,z1)=>[(z0+z1)/2,-(x0+x1)/2,z1-z0,x1-x0];
 const FN=[[-1,3],[1,4]]; // fence bays left and right of the gate, seen from the road
@@ -9,7 +9,7 @@ export const info={id:'court',name:'Ipoh High Court',cat:'civic',x:X0,z:Z0,ry:RY
   solid:[ps(-17,-8.6,26,9.5),ps(-17.1,-11.4,-8.2,-8),ps(-16.7,9,-7.9,14.1),ps(17,-14.7,22.6,-8),ps(16.7,9,23.9,15.5),
     ps(-27.7,-5.1,-26.6,-1.9),ps(-27.7,6.2,-26.6,9.4),ps(-27.7,.35,-26.6,1.05),ps(-27.7,3.25,-26.6,3.95),ps(-26.6,-5.1,-24.6,-4.1),ps(-20.2,-5.1,-17.1,-4.1),ps(-26.6,8.4,-24.6,9.4),ps(-20.2,8.4,-17.1,9.4),
     gs(-6.95,0,2.2,1),gs(6.95,0,2.2,1),gs(0,.25,3.4,3),gs(-3.8,.35,4.2,.15),...FN.map(([e,n])=>gs(e*(8.05+n*2.35),0,n*4.7,.6))],enter:[1.2,30]};
-const F=.15,U=5.4,E=10.35,C=11.65,B0=9.4,B1=-8.7; // ground floor, loggia floor, top of columns, cornice top
+const H0=6.51,F=.15,U=5.4,E=10.35,C=11.65,B0=9.4,B1=-8.7; // ground floor, loggia floor, top of columns, cornice top
 const OUT=[[-27.7,-5.1],[-17.1,-5.1],[-17.1,-11.4],[-8.2,-11.4],[-8.2,-8.7],[17,-8.7],[17,-14.7],[22.6,-14.7],[22.6,-8.7],[26,-8.7],[26,9.5],[23.9,9.5],[23.9,15.5],[16.7,15.5],[16.7,9.5],[-7.9,9.5],[-7.9,14.1],[-16.7,14.1],[-16.7,9.4],[-27.7,9.4]];
 // profile [[out,up],...] swept round a closed plan with proper mitred corners
 function ring(k,m,poly,y,prof){let A=0;const n=poly.length;for(let i=0;i<n;i++){const[a,b]=poly[i],[c,d]=poly[(i+1)%n];A+=a*d-c*b}const P=A>0?poly:[...poly].reverse(),N=P.map((p,i)=>{const q=P[(i+1)%n],l=Math.hypot(q[0]-p[0],q[1]-p[1]);return[(q[1]-p[1])/l,-(q[0]-p[0])/l]}),
@@ -17,9 +17,11 @@ function ring(k,m,poly,y,prof){let A=0;const n=poly.length;for(let i=0;i<n;i++){
   for(let i=0;i<n;i++)for(let j=0;j+1<prof.length;j++){const a=v(i,prof[j]),b=v(i+1,prof[j]),c=v(i+1,prof[j+1]),d=v(i,prof[j+1]);o.push(...a,...c,...b,...a,...d,...c)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(o,3));g.computeVertexNormals();k.add(m,g,0,y,0)}
 const STRING=[[0,-.28],[.06,-.24],[.06,-.1],[.2,-.02],[.2,.12],[.12,.18],[0,.18]],ARCH=[[0,0],[.05,0],[.05,.34],[.1,.38],[.1,.44],[.03,.47],[.03,.8],[.12,.86],[.2,.95],[.56,1],[.56,1.13],[.66,1.25],[.66,1.32],[0,1.36]];
-function parts(){const w=mat.plaster(0xeeeeea,.13),t=mat.plaster(0xf4f4f0,.12),old=mat.plaster(0xeceae4,.36),gv=mat.flat(0xb0b0a9,.95),fl=mat.floorTile(0xb9b2a2,0x8d8a80,0x6b6a64),pave=mat.concrete(0xa39d90),g=mat.glass(0x1a2226,.95),iron=mat.flat(0x17181a,.45,.5),lamp=mat.lamp(0xffe2ac),tl=mat.tile(0x7d4a38),globe=mat.lamp(0xf3e8d6),lf=mat.flat(0x263d1c,.9),lf2=mat.flat(0x4c7034,.65),bark=mat.stone(0x8d8272),wd=mat.wood(0x4b3a2c);
+// deep shade inside the arcades, the loggias and the carriage porch
+const DIM=['ct',q=>{const e=inside(vec3(q.z.negate(),0,q.x),[[-27.7,-5.1,-16.7,9.4],[-17.1,-11.4,-8.2,14.1],[-17.1,-8.7,26,9.5]]).toVar(),up=step(U-.1,q.y),h=mix(q.y.div(U),q.y.sub(U).div(E-U),up).clamp(0,1);return e.sub(.5).div(2).clamp(0,1).mul(mix(.56,.4,up)).add(e.sub(2.6).div(4).clamp(0,1).mul(.14)).mul(h.mul(.35).add(.72)).mul(step(q.y,E+.2)).oneMinus()}];
+function parts(){const w=lime(0xf3f3ef,{age:.24,course:.48,joint:.42,ledges:[U-.3,E+.05],foot:.9,dim:DIM}),t=lime(0xf6f6f2,{age:.34,ledges:[U-.1,E+.95],dim:DIM}),old=lime(0xefeee8,{age:.5,course:.46,to:6.2,joint:.42,ledges:[3.1,6.35,C+1.2],foot:.8}),gv=mat.flat(0xb0b0a9,.95),fl=mat.floorTile(0xb9b2a2,0x8d8a80,0x6b6a64),pave=mat.concrete(0xa39d90),g=pane({hex:0x1a2226,tone:0xd4cfc0,share:.42,cell:1.55,storey:5.25,base:.1,glow:.45}),iron=mat.flat(0x17181a,.45,.5),lamp=mat.lamp(0xffe2ac),tl=mat.tile(0x7d4a38),globe=mat.lamp(0xf3e8d6),lf=mat.flat(0x263d1c,.9),lf2=mat.flat(0x4c7034,.65),bark=mat.stone(0x8d8272),wd=mat.wood(0x4b3a2c);
   // inner walls and ceilings of the verandahs: the same plaster, washed by the wall lamps after dark, brighter towards the ceiling
-  const lit=mat.plaster(0xeeeee9,.13),room=mat.glass(0x1b272b,.61),y=positionLocal.y,up=step(U-.1,y);lit.emissiveNode=color(0xffc56a).mul(night).mul(mix(.05,.5,mix(y.div(U),y.sub(U).div(E-U),up).clamp(0,1).pow(1.6)));room.emissiveNode=color(0xd5e4ff).mul(night).mul(.8);
+  const lit=lime(0xf0efe9,{age:.05,dim:DIM}),room=mat.glass(0x1b272b,.61),y=positionLocal.y,up=step(U-.1,y);lit.emissiveNode=color(0xffc56a).mul(night).mul(mix(.05,.5,mix(y.div(U),y.sub(U).div(E-U),up).clamp(0,1).pow(1.6)));room.emissiveNode=color(0xd5e4ff).mul(night).mul(.8);
   const pic=mat.picture('court3',1024,512,(c,W)=>{c.clearRect(0,0,W,512);// plain wide round letters drawn by hand, so they look the same on every machine
     c.strokeStyle='#1d1e20';c.lineWidth=11;c.lineJoin='miter';c.miterLimit=3;const G={M:[62,q=>[[0,1,.14,0,.5,.8,.86,0,1,1]]],A:[60,()=>[[0,1,.5,0,1,1],[.2,.66,.8,.66]]],H:[50,()=>[[0,0,0,1],[1,0,1,1],[0,.48,1,.48]]],K:[46,()=>[[0,0,0,1],[1,0,.04,.56],[.3,.4,1,1]]],T:[44,()=>[[0,.03,1,.03],[.5,0,.5,1]]],I:[0,()=>[[0,0,0,1]]],N:[52,()=>[[0,1,0,0,1,1,1,0]]],P:[36,()=>[[0,1,0,.03,.45,.03]]],G:[64,()=>[[1,.5,.55,.5]]],O:[66,()=>[]]};
     c.save();c.scale(.79,.79);let x=12;const y=39,h=84;for(const l of'MAHKAMAH TINGGI IPOH'){if(l==' '){x+=46;continue}const[q,f]=G[l];for(const v of f()){c.beginPath();for(let i=0;i<v.length;i+=2)c.lineTo(x+v[i]*q,y+v[i+1]*h);c.stroke()}c.beginPath();if(l=='O')c.ellipse(x+q/2,y+h/2,q/2+5,h/2,0,0,7);if(l=='G')c.ellipse(x+q/2,y+h/2,q/2+5,h/2,0,0,Math.PI*1.72);if(l=='P'){c.moveTo(x+16,y+3);c.ellipse(x+16,y+h*.28,22,h*.25,0,-Math.PI/2,Math.PI/2);c.lineTo(x,y+h*.53)}c.stroke();x+=q+19}c.restore();
@@ -39,7 +41,7 @@ export function build(){const k=new Fast(),{w,t,old,gv,fl,pave,g:gls,iron,lamp,t
   const half=(o,y)=>{if(y<o.y||y>o.y+o.h)return 0;const a=o.w/2;if(!o.arch)return a;const v=o.rise||a,s=o.y+o.h-v;if(y<=s)return a;const R=(a*a+v*v)/(2*v),q=y-s+R-v;return Math.sqrt(Math.max(0,R*R-q*q))};
   // banded wall facing +z: real openings with depth, and the horizontal joints of the plaster cut by them
   const wall=(m,len,y0,y1,holes=[],th=.4,step=.48,joints=1)=>{const s=new T.Shape([[-len/2,y0],[len/2,y0],[len/2,y1],[-len/2,y1]].map(p=>new T.Vector2(...p)));for(const o of holes){const p=new T.Path(),a=o.w/2,b=Math.max(y0+.001,o.y);p.moveTo(o.x-a,b);const n=o.arch?14:1,v=o.arch?(o.rise||a):0,sp=o.y+o.h-v;if(!n||!v){p.lineTo(o.x-a,o.y+o.h);p.lineTo(o.x+a,o.y+o.h)}else{const R=(a*a+v*v)/(2*v),f=Math.asin(Math.min(1,a/R));for(let i=0;i<=n;i++){const u=-f+2*f*i/n;p.lineTo(o.x+Math.sin(u)*R,sp+v-R+Math.cos(u)*R)}}p.lineTo(o.x+a,b);p.closePath();s.holes.push(p)}
-    const q=new T.ExtrudeGeometry(s,{depth:th,bevelEnabled:false});q.translate(0,0,-th);k.add(m,q);if(joints)for(let y=y0+step;y<y1-.12;y+=step){let at=-len/2;for(const o of[...holes].sort((a,b)=>a.x-b.x)){const h=half(o,y);if(!h)continue;if(o.x-h>at)k.box(gv,(at+o.x-h)/2,y-.011,.001,o.x-h-at,.022,.02);at=o.x+h}if(len/2-at>.02)k.box(gv,(at+len/2)/2,y-.011,.001,len/2-at,.022,.02)}};
+    const q=new T.ExtrudeGeometry(s,{depth:th,bevelEnabled:false});q.translate(0,0,-th);k.add(m,q);};
   const balG=new T.LatheGeometry([[.08,0],[.045,.12],[.09,.3],[.045,.56],[.075,.64]].map(p=>new T.Vector2(...p)),6);
   const bal=(x,y,z,len)=>{k.box(t,x,y,z,len,.14,.24).box(t,x,y+.78,z,len,.14,.3);const n=Math.max(2,Math.round(len/.25));for(let i=0;i<n;i++)k.add(t,balG,x-len/2+(i+.5)*len/n,y+.14,z)};
   const colG=new T.LatheGeometry([[.29,0],[.33,.03],[.33,.12],[.28,.17],[.262,.22],[.262,1.5],[.25,3],[.222,4.25],[.24,4.27],[.24,4.32],[.222,4.35],[.222,4.5],[.3,4.62],[.3,4.65]].map(p=>new T.Vector2(...p)),12),CH=E-U-.02;
@@ -49,7 +51,7 @@ export function build(){const k=new Fast(),{w,t,old,gv,fl,pave,g:gls,iron,lamp,t
   const sconce=(x,y,z)=>{k.box(iron,x,y,z+.05,.1,.24,.1).box(iron,x,y+.2,z+.16,.04,.04,.2);k.add(lamp,new T.SphereGeometry(.12,10,7),x,y+.1,z+.27);k.add(iron,new T.ConeGeometry(.17,.12,10),x,y+.24,z+.27)};
   // run along one side, seen from outside from left to right; the pen's x runs along it and +z points out
   const run=(a,b,fn)=>{const d=[b[0]-a[0],b[1]-a[1]],L=Math.hypot(...d);k.at((a[0]+b[0])/2,0,(a[1]+b[1])/2,Math.atan2(-d[1],d[0]),()=>fn(L))};
-  const pier=(x,W,y0=U,y1=E,d=.95)=>k.at(x,0,0,0,()=>{k.box(w,0,y0,-d/2,W,y1-y0,d);for(let y=y0+.48;y<y1-.2;y+=.48)k.box(gv,0,y-.011,-d/2+.001,W+.022,.022,d+.022);k.box(t,0,y1-.2,-d/2,W+.12,.2,d+.12)});
+  const pier=(x,W,y0=U,y1=E,d=.95)=>k.at(x,0,0,0,()=>{k.box(w,0,y0,-d/2,W,y1-y0,d);k.box(t,0,y1-.2,-d/2,W+.12,.2,d+.12)});
   // open loggia: piers at the ends, round columns, balustrade, wall behind with french windows, rafters, wall lamps
   const loggia=(L,cols,pw,wins,o={})=>{const[a,b]=pw;if(a)pier(-L/2+a/2,a);if(b)pier(L/2-b/2,b);const X=[-L/2+a,...cols,L/2-b];cols.forEach(x=>col(x,-.42));k.box(t,0,U-.02,-.42,L-.1,.16,.7);for(let i=0;i+1<X.length;i++){const l=X[i]+(i?.3:0),r=X[i+1]-(i+2<X.length?.3:0);if(r-l>.25)bal((l+r)/2,U+.1,-.42,r-l)}
     const D=-2.35;if(o.open)return;for(const x of wins)fr(x,U+.05,D+.02,1.25,2.9);if(!o.noraft)for(let x=-L/2+.6;x<L/2-.3;x+=.95)k.box(t,x,E-.02,-1.35,.1,.16,1.95);k.box(gv,0,U+3.62,D+.01,L-.6,.03,.02);for(let i=0;i<wins.length;i+=2)sconce(wins[i]+(wins.length>1?(wins[1]-wins[0])/2:1.1),U+3.2,D+.02)};
@@ -106,6 +108,8 @@ export function build(){const k=new Fast(),{w,t,old,gv,fl,pave,g:gls,iron,lamp,t
     // pillared fence with low wall, iron rails and globe lamps
     for(const[e,n]of FN){for(let i=0;i<=n;i++){const x=e*(8.8+i*4.7);k.at(x,0,.36,0,()=>wall(old,1.5,0,3.05,[],.02,.46));k.at(x,0,-.36,Math.PI,()=>wall(old,1.5,0,3.05,[],.02,.46));k.box(old,x,0,0,1.49,3.05,.7).box(old,x,3.05,0,1.62,.12,.84).cyl(iron,x,3.17,0,.1,.1,.08,10);k.add(globe,new T.SphereGeometry(.24,16,12),x,3.48,0);
         if(i<n){const c=x+e*2.35;k.box(old,c,0,0,3.2,.95,.36).box(old,c,.95,0,3.2,.08,.46);for(const y of[1.25,1.95,2.6])k.box(iron,c,y,0,3.2,.05,.04);for(let j=1;j<20;j++)k.box(iron,c-1.6+j*.16,1.03,0,.022,j%2?1.85:1.6,.022)}}}});
+  // ferns that have rooted on the gate and the parapet corners
+  k.at(GX,0,GZ,GR,()=>{weeds(k,-6.1,H0,.5,1.3,1);weeds(k,7.7,H0,.42,1,2);weeds(k,-7.9,3.17,.3,1,3)});k.at(0,0,0,Math.PI/2,()=>{for(const[x,z,n]of[[-17.6,-11.8,1],[-28.1,9.6,2],[-8,14.6,3],[-27.9,-5.4,5]])weeds(k,x,C+.02,z,1.3,n)});
   // shrubs, palms between gate and arcade, flagpoles
   function sh(x,z,r,y=0){for(const[m,b,f]of[[lf,bush,.86],[lf2,leafs,1]]){const g=b.clone();g.rotateY(x*3+z);g.scale(r*f,r*.9*f,r*f);k.add(m,g,x,y+r*.6,z)}}
   const palm=(x,z,h)=>{k.lathe(bark,x,0,z,[[.3,0],[.2,.5],[.16,h*.6],[.13,h],[.02,h+.1]],10);for(let i=1;i<h/.45;i++)k.cyl(bark,x,i*.45,z,.2-.05*i*.45/h,.04,.19-.05*i*.45/h,10);const v=[];for(let f=0;f<15;f++){const a=f*2.4,up=.95-f*.075,R=2.5+rnd()*.5,ca=Math.cos(a),sa=Math.sin(a);let r=0,y=0,an=up*1.35;const p=[];for(let i=0;i<=13;i++){p.push([r,y]);r+=Math.cos(an)*R/13;y+=Math.sin(an)*R/13;an-=.13}
@@ -115,9 +119,9 @@ export function build(){const k=new Fast(),{w,t,old,gv,fl,pave,g:gls,iron,lamp,t
   [0,1,2].forEach(i=>{const x=-14.5,z=-9.5-i*2.1;k.box(pave,x,0,z,.9,.3,.9).cyl(mat.steel(),x,.3,z,.06,9.4,.035,10).add(mat.steel(),new T.SphereGeometry(.1,10,8),x,9.8,z);if(i<2)k.add(pic,plane(2.2,1.15,i?.515:0,.196,i?.995:.486,.686,.16),x+1.15,8.9,z)});
   return k.done()}
 
-export function far(){const k=new Kit(),w=mat.plaster(0xeeeeea,.2),d=mat.flat(0x63666a),tl=mat.tile(0x7d4a38),T1=C+1.1;
+export function far(){const k=new Kit(),w=lime(0xf1f1ec,{age:.3,ledges:[U-.1,E+.95],foot:.9}),d=mat.flat(0x63666a),tl=mat.tile(0x7d4a38),T1=C+1.1;
   k.at(0,0,0,Math.PI/2,()=>{const b=(x0,z0,x1,z1)=>k.box(w,(x0+x1)/2,0,(z0+z1)/2,x1-x0,T1,z1-z0);b(-27.7,-5.1,-16.7,9.4);b(-17.1,-11.4,-8.2,14.1);b(-8.2,-8.7,26,9.5);b(17,-14.7,23.2,15.5);
     k.hip(tl,3.6,C+.4,.4,40,12.6,2,.2);
     k.box(d,-27.72,U+.8,2.15,.02,E-U-.9,11.6).box(d,-22.4,U+.8,2.15,8.6,E-U-.9,14.54).box(d,-12.5,U+.8,1.35,6.6,E-U-.9,25.54).box(d,4.4,U+.8,.4,24,E-U-.9,18.24).box(d,-22.4,.1,2.15,4.3,3.5,14.54);for(const z of[-.75,2.15,5.05])k.box(d,-27.72,.1,z,.02,3.7,2.2);for(let i=0;i<8;i++)k.box(d,-6.3+i*3.1,.3,.4,1.9,3.5,18.24)});
-  k.at(GX,0,GZ,GR,()=>{const a=mat.plaster(0xeceae4,.36);k.box(a,0,5,0,16.1,1.5,1).box(a,-6.95,0,0,2.2,5,1).box(a,6.95,0,0,2.2,5,1).box(a,0,0,.3,3.4,5,1.4);for(const[e,n]of FN)k.box(a,e*(8.05+n*2.35),0,0,n*4.7,1,.4)});
+  k.at(GX,0,GZ,GR,()=>{const a=lime(0xefeee8,{age:.5,ledges:[3.1,6.35],foot:.8});k.box(a,0,5,0,16.1,1.5,1).box(a,-6.95,0,0,2.2,5,1).box(a,6.95,0,0,2.2,5,1).box(a,0,0,.3,3.4,5,1.4);for(const[e,n]of FN)k.box(a,e*(8.05+n*2.35),0,0,n*4.7,1,.4)});
   return k.done(false)}

@@ -1,12 +1,14 @@
 // Hongkong and Shanghai Bank, Ipoh Old Town (opened 1931), built from photos. Long front = Jalan Sultan Yusuf (local +z), short front = Jalan Tun Sambanthan (local +x), round corner between.
 // Arcaded base with mezzanine, two floors behind giant columns, attic under a tiled eave, four roof blocks and a ringed lantern with a dark cone.
-import {Kit,mat,T} from './kit.js';
-const PAINT='pink'; // 'pink' = pink and white (photos of about 2009 to 2012), 'white' = white with taupe (later photos)
+import {Kit,mat,T} from './kit.js';import {lime,pane,inside,weeds} from './old.js';import {float,step,vec2} from 'three/tsl';
+const PAINT='white'; // 'pink' = pink and white (photos of about 2009 to 2012), 'white' = white with taupe (later photos)
 const L=-17.1,R=17.1,F=8.75,B=-8.75,CR=6,CX=R-CR,CZ=F-CR,Q=Math.PI/4,D=Math.PI/180; // outline; centre and radius of the round corner
 const G=7.9,E=14.5,A=16.3,S=19.2,W=2.42,U=i=>.35+i*W; // floor of the columns, entablature, attic, eave; bay width and column lines from the corner
 export const info={id:'hsbc',name:'HSBC Ipoh (Hongkong and Shanghai Bank Building)',cat:'bank',x:466.5,z:-26,ry:1.2822,hide:8,clear:18,label:33,
   solid:[[(L+CX)/2,0,CX-L,F-B],[(CX+R)/2,(CZ+B)/2,CR,CZ-B],[CX+1.5,CZ+1.5,8.4,4.24,Q],[CX+2.12,CZ+2.12,5,6,Q]],enter:[CX+5.5,CZ+5.5]};
-const mt=()=>{const p=PAINT=='pink';return{w:mat.plaster(0xf4f1ea,.22),p:mat.plaster(p?0xdb9b95:0xa39a9b,.25),j:mat.flat(p?0xaea49d:0xa3a1a0,.95),g:mat.glass(0x26332c,.5),f:mat.flat(0xd9dacd,.6),n:mat.flat(0x1c1e1e,.6),c:mat.flat(0xb7c08a,.9),t:mat.tile(0x51463c),l:mat.lamp(0xffd9a0),h:mat.glass(0x55606a,1),v:mat.glass(0x1f2a28,.9),o:mat.floorTile(0xcfc6b4,0x8a5a4c,0x55524c),s:mat.steel(),k:mat.stone(0xa5a39d)}};
+// deep shade behind the arches and in the round corner loggia
+const DIM=['hs',q=>{const o=float(CR).sub(q.xz.sub(vec2(CX,CZ)).length()).toVar(),e=inside(q,[[L,B,CX,F],[CX,B,R,CZ]]).max(o).toVar(),low=step(q.y,7.1),log=step(CX,q.x).mul(step(CZ,q.z)).mul(step(G-.1,q.y)).mul(step(q.y,E+.05));return e.sub(.5).div(2.2).clamp(0,1).mul(q.y.div(7).clamp(0,1).mul(.3).add(.7)).mul(low).mul(.62).max(o.sub(.9).div(3).clamp(0,1).mul(log).mul(.42)).oneMinus()}];
+const mt=()=>{const p=PAINT=='pink';return{w:lime(0xf6f5f1,{age:.2,ledges:[7.25,E+1.35,S-.1,25.1],foot:.7,dim:DIM}),p:lime(p?0xdb9b95:0xa29a98,{age:.24,ledges:[E-.02,S-.15],dim:DIM}),j:mat.flat(p?0xaea49d:0x979594,.95),g:pane({hex:0x24302a,share:0,cell:W,storey:3.83,base:G+.3}),f:mat.flat(0xd9dacd,.6),n:mat.flat(0x1c1e1e,.6),c:mat.flat(0xbccb7c,.85),t:mat.tile(0x51463c),l:mat.lamp(0xffd9a0),h:mat.glass(0x55606a,1),v:pane({hex:0x1f2a28,share:0,glow:1,cell:9,storey:9}),o:mat.floorTile(0xcfc6b4,0x8a5a4c,0x55524c),s:mat.steel(),k:mat.stone(0xa5a39d)}};
 // the wall line seen from the street, left to right: long front from uL, round corner, short front to uS. [x,z,nx,nz]
 const line=(uL,uS,n=18)=>{const q=[[[CX-uL,F,0,1],[CX,F,0,1]]];for(let i=0;i<n;i++)q.push([i,i+1].map(j=>{const a=j/n*Math.PI/2,x=Math.sin(a),z=Math.cos(a);return[CX+CR*x,CZ+CR*z,x,z]}));q.push([[R,CZ,1,0],[R,CZ-uS,1,0]]);return q};
 // push a moulding profile [[out,up],...] (bottom to top) along that line, ends closed

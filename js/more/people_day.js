@@ -1,1 +1,121 @@
-export default {name:'people_day'};
+// Thirty named people of Ipoh who live their own day in the town: same person, same table, same hour. js/more/persons.js holds who they are, this file moves them.
+// What they are asked and answer is js/more/talk.js; it reads p.rec. Outside a few of them (MAX) have a body at a time, near the player; the others are only a line in the plan.
+import * as T from 'three';import {worldHooks} from '../life.js';import {LITE} from '../lite.js';
+const {hypot,atan2,sin,cos,max,min,PI}=Math,wrap=a=>atan2(sin(a),cos(a)),inH=([a,b],h)=>a<b?h>=a&&h<b:h>=a||h<b;
+let A=null,W,PL={},ALL=[],BY={},hooks,ST;const live=new Map(),D=(a,b)=>hypot(a.x-b.x,a.z-b.z);
+const talk=()=>A.more.MORE.talk,phone=()=>A.more.MORE.phone;
+// ---------- memory: what was said is kept by talk.js; what was done, and who has told whom, is kept here ----------
+const note=id=>ST.m[id]??={met:0,day:0,tr:0,did:[],heard:[]};
+const trust=id=>talk()?.mem?.(id)?.trust??note(id).tr,met=id=>note(id).met||talk()?.mem?.(id)?.met||0;
+function warm(id,n,why){const m=note(id);if(talk()?.change)talk().change(id,{trust:n,mood:n*2});else m.tr=max(0,min(100,m.tr+n));if(why){m.did.unshift({t:why,day:A.S.day,s:n});m.did.length=min(m.did.length,6)}}
+// everybody tells two friends in the night: a deed walks through the town one step a day
+function spread(){for(const r of ALL)for(const d of note(r.id).did)if(d.day>=A.S.day-1&&(d.hop||0)<3)for(const f of(r.friend||[]).slice(0,3)){const F=BY[f];if(!F||d.by?.includes(f))continue;const h=note(f).heard;if(h.some(x=>x.t==d.t))continue;h.unshift({t:d.t,from:r.id,who:d.who||r.id,day:A.S.day,s:d.s,hop:(d.hop||0)+1});h.length=min(h.length,4)}
+  for(const r of ALL)for(const h of note(r.id).heard)if(h.day==A.S.day&&h.hop<3&&!note(r.id).did.some(d=>d.t==h.t))note(r.id).did.push({t:h.t,day:A.S.day,s:h.s,hop:h.hop,who:h.who,by:[h.from,h.who]});for(const r of ALL){const m=note(r.id);m.did.length=min(m.did.length,8)}}
+// lines that come from what happened; talk.js finds them in say.again like any other line, newest first
+// a deed is written once, "carried {my} gas cylinder for {me}", and reads right from the owner and from everybody who heard it
+const tell=(t,who,by)=>{const g=BY[who]?.l.g=='f',n=BY[who]?.n||'Somebody';return who==by?t.replace(/{my}/g,'my').replace(/{me}/g,'me'):by===1?t.replace(/{my}/g,g?'her':'his').replace(/{me}/g,g?'her':'him'):t.replace(/{my}/g,n+'’s').replace(/{me}/g,n)};
+// each is said in one conversation only: it counts as said some minutes after it was first read
+function past(r){const m=note(r.id),o=[],now=A.abs(),fresh=d=>d.rd===undefined||now-d.rd<5,d=m.did.find(d=>!d.hop&&fresh(d)),h=m.heard.find(h=>h.who!=r.id&&fresh(h));
+  if(d)o.push([d,`You ${tell(d.t,r.id,r.id)}. I didn’t forget${d.s>0?'':' that either'}.`]);if(h)o.push([h,`${BY[h.from]?.n||'Somebody'} told me. You ${tell(h.t,h.who,h.from==h.who?1:0)}. ${h.s>0?'Good.':'Hm.'}`]);return o}
+function dress(r){r.busy=r.busy||0;const s=r.say??={},again=s.again||[],goss=r.gossip||[],P=(id,w,n,say,min)=>{if(say?.length)(r.topics??=[]).push({id,w,n,say,min:min||0})};
+  P('rain',['rain','weather','hot','hujan','cloud'],'the weather',s.weather);P('makan',['food','eat','makan','hungry','where to eat','best'],'where to eat',s.food);P('leave',['leave','leaving','kl','singapore','go away','stay in ipoh','move'],'leaving Ipoh',s.leave);P('wish',['wish','want','need','dream'],'what would help today',r.wish&&[].concat(r.wish),25);P('secret',['secret','really','truth','worry'],'what is really going on',r.secret&&[].concat(r.secret),65);
+  Object.defineProperty(s,'again',{enumerable:true,get(){const p=past(r);if(p.length){p[0][0].rd??=A.abs();return[p[0][1]]}return trust(r.id)>=40&&s.friend?.length?[...again,...s.friend]:again}});
+  Object.defineProperty(r,'gossip',{enumerable:true,get:()=>goss});r.wants??=r.fav&&{t:r.fav.want,done:'pd_'+r.id};
+  for(const q of r.day){const p=PL[q.p];if(q.do=='cook'&&!q.in)p.kit=1;q.at=p.at;q.n=p.n}}
+// ---------- the plan ----------
+const raining=()=>(A.sky.st.rain||0)>.35;
+function slot(r,h=A.hr(),d=A.S.day%7,wet=raining()){const s=r.day.find(s=>(!s.d||s.d.includes(d))&&inH(s.h,h));if(!s)return null;const p=PL[s.p];if(wet&&p.open&&!s.in){const w=PL[p.wet];return w?{...s,p:p.wet,at:w.at,n:w.n,do:'wait',busy:0,wet:1}:null}return s}
+const next=r=>{const h=A.hr();for(let k=.5;k<24;k+=.5){const s=slot(r,(h+k)%24,(A.S.day+(h+k>=24))%7,false);if(s)return{s,h:(h+k)%24|0}}return null};
+const now=r=>{r=typeof r=='string'?BY[r]:r;if(!r)return null;const s=slot(r);return s?{at:s.at,n:s.n,do:s.do,busy:s.busy||0,in:s.in||0}:{at:null,n:'home, in '+(r.home?.n||'Ipoh'),do:'rest',busy:0}};
+// ---------- where exactly to stand: free of walls, posts, trees, water and roads ----------
+const spots={},loaded=(x,z)=>!!W.mapTiles().get(Math.floor(x/2000)+','+Math.floor(z/2000));
+const NEED={table:1.25,bench:.95,stand:.42};
+function free(x,z,r){if(!hooks.free(x,z,r,true))return false;for(let i=0;r>.5&&i<8;i++)if(!hooks.free(x+cos(i*PI/4)*r*.7,z+sin(i*PI/4)*r*.7,.25,true))return false;for(const s of A.life?.on?.values?.()||[])if(s.ok)for(const q of s.solid)if(hypot(q[0]-x,q[1]-z)<q[2]+r+.35)return false;const m=A.myCar;return!(m&&hypot(m.x-x,m.z-z)<r+2.6)}
+function toRoad(x,z){const a=W.roadAt(x,z,70);if(!a)return null;const p=a.r.p,i=a.i,u=p[2*i+2]-p[2*i],v=p[2*i+3]-p[2*i+1],t=max(0,min(1,((x-p[2*i])*u+(z-p[2*i+1])*v)/(u*u+v*v||1)));return atan2(p[2*i]+u*t-x,p[2*i+1]+v*t-z)}
+function center(k){const p=PL[k];if(spots[k])return spots[k];if(!loaded(...p.at))return null;if(p.dry){const w=A.more.MORE.weather?.shelter?.(p.at[0],p.at[1],22);if(w&&free(w.x,w.z,.42))return spots[k]={x:w.x,z:w.z,ry:toRoad(w.x,w.z)??0,k}}const need=NEED[p.set||(p.kit?'bench':'stand')];for(let i=0;i<240;i++){const a=i*2.4,q=.55*Math.sqrt(i),x=p.at[0]+cos(a)*q,z=p.at[1]+sin(a)*q;if(!free(x,z,need))continue;const ry=p.face??toRoad(x,z)??0,c={x,z,ry,k,set:p.set};if(p.kit){c.kit={x,z};if(p.set){const s=[1,-1].find(s=>free(x+cos(ry)*1.7*s,z-sin(ry)*1.7*s,.9));if(!s)continue;c.kit={x:x+cos(ry)*1.7*s,z:z-sin(ry)*1.7*s}}}return spots[k]=c}console.warn('people_day: no room at',k);return spots[k]={x:p.at[0],z:p.at[1],ry:0,k,none:1}}
+// the seat or standing place of one person: always the same one, because everybody who ever comes here at this hour has a number
+function seat(r,s){const c=center(s.p);if(!c||c.none)return null;const L=ALL.filter(q=>{const t=slot(q);return t&&t.p==s.p&&!t.in&&(t.do=='cook')==(s.do=='cook')}),i=max(0,L.indexOf(r)),n=L.length;
+  if(c.kit&&s.do=='cook'){const o=(i-(n-1)/2)*.6;return{x:c.kit.x-sin(c.ry)*.56+cos(c.ry)*o,z:c.kit.z-cos(c.ry)*.56-sin(c.ry)*o,ry:c.ry,c}}
+  if(c.set=='table'&&!s.busy){const a=c.ry+PI+[0,PI*.62,-PI*.62,PI][i%4];return{x:c.x+sin(a)*.62,z:c.z+cos(a)*.62,ry:a+PI,sit:1,c}}
+  if(c.set=='bench'){if(s.do=='sit'||s.do=='read'){const o=[-.38,.38,0][i%3];return{x:c.x+cos(c.ry)*o,z:c.z-sin(c.ry)*o,ry:c.ry,sit:1,c}}}
+  if(!i&&!c.set&&!c.kit)return{x:c.x,z:c.z,ry:c.ry,c};const key=s.p+r.id,wide=c.set||c.kit;if(spots[key])return spots[key];
+  for(let j=0;j<60;j++){const a=c.ry+PI/2+(i+j)*2.1,q=(wide?1.7:1.15)+j*.05,x=c.x+sin(a)*q,z=c.z+cos(a)*q;if(free(x,z,.42))return spots[key]={x,z,ry:n>1&&!s.busy?atan2(c.x-x,c.z-z):c.ry,c}}return null}
+// ---------- things to sit on; shared shapes, one group per place, taken away with the last person ----------
+let G=null;const props=new Map();
+function shapes(){if(G)return G;const M=(c,r,m=0)=>new T.MeshStandardNodeMaterial({color:c,roughness:r,metalness:m}),lathe=(p,n=20)=>new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),n);
+  G={stool:[lathe([[.001,.45],[.155,.45],[.168,.437],[.17,.39],[.158,.38],[.2,.0],[.185,.0],[.145,.37],[.001,.42]],4).rotateY(PI/4),M(0xb3271f,.42)],top:[lathe([[.001,.745],[.33,.745],[.345,.737],[.345,.722],[.33,.714],[.001,.714]],32),M(0xe4e1d8,.28)],leg:[lathe([[.001,.715],[.09,.71],[.034,.66],[.03,.4],[.045,.2],[.05,.07],[.2,.035],[.21,.0],[.001,.0]],16),M(0x2a211b,.5)],
+    cup:[lathe([[.001,.03],[.02,.03],[.034,.072],[.036,.074],[.038,.072],[.024,.018],[.024,.012],[.068,.02],[.07,.016],[.03,.0],[.001,.0]],20),M(0xf0ece0,.25)],kopi:[new T.CircleGeometry(.032,16).rotateX(-PI/2),M(0x4a2a14,.2)],slab:[new T.BoxGeometry(1.6,.07,.42),M(0xb9b3a6,.85)],foot:[new T.BoxGeometry(.12,.42,.36),M(0xa39d90,.9)],desk:[new T.BoxGeometry(1.3,.035,.6),M(0xb9bec0,.32,.75)],shelf:[new T.BoxGeometry(1.2,.02,.5),M(0x8e9496,.45,.7)],post:[new T.CylinderGeometry(.018,.018,.72,8),M(0x8e9496,.45,.7)],pot:[lathe([[.001,.01],[.17,.01],[.185,.03],[.19,.2],[.2,.205],[.2,.212],[.182,.212],[.176,.17],[.001,.165]],28),M(0xc9ccce,.25,.85)],gas:[lathe([[.001,.0],[.14,.0],[.15,.03],[.15,.4],[.12,.47],[.05,.5],[.05,.53],[.11,.54],[.11,.6],[.095,.6],[.09,.555],[.001,.555]],24),M(0x3f7d5a,.5,.2)],bowls:[lathe([[.001,.0],[.035,.0],[.075,.05],[.045,.05],[.08,.085],[.05,.085],[.085,.12],[.078,.12],[.03,.07],[.001,.07]],20),M(0xe9e2d0,.35)]};return G}
+function prop(c){const e=props.get(c.k);if(e)return e;const g=new T.Group(),S=shapes(),put=(k,x,y,z,r=0)=>{const m=new T.Mesh(...S[k]);m.position.set(x,y,z);m.rotation.y=r;m.castShadow=m.receiveShadow=true;g.add(m)};
+  if(c.set=='table'){put('leg',0,0,0);put('top',0,0,0);for(const[a,cup]of[[PI,1],[PI*1.62,1],[PI*.38,0]]){put('stool',sin(a)*.62,0,cos(a)*.62,a);if(cup){put('cup',sin(a+.35)*.2,.745,cos(a+.35)*.2);put('kopi',sin(a+.35)*.2,.803,cos(a+.35)*.2)}}}else if(c.set=='bench'){put('slab',0,.4,0);put('foot',-.62,0+.21,0);put('foot',.62,.21,0)}
+  if(c.kit){const u=c.kit.x-c.x,v=c.kit.z-c.z,X=u*cos(c.ry)-v*sin(c.ry),Z=u*sin(c.ry)+v*cos(c.ry);put('desk',X,.72,Z);put('shelf',X,.2,Z);for(const a of[-.6,.6])for(const b of[-.25,.25])put('post',X+a,.36,Z+b);put('pot',X,.737,Z-.02);put('bowls',X+.42,.737,Z+.1);put('bowls',X+.44,.737,Z-.12);put('gas',X-.92,0,Z-.1)}
+  g.position.set(c.x,W.groundY(c.x,c.z),c.z);g.rotation.y=c.ry;A.scene.add(g);props.set(c.k,g);return g}
+function sweep(){for(const[k,g]of props){const c=spots[k],o=me();if(![...live.values()].some(p=>p.s.p==k)&&hypot(c.x-o.x,c.z-o.z)>40){A.scene.remove(g);props.delete(k)}}}
+// ---------- bodies ----------
+const me=()=>A.car||A.P.o,MAX=()=>LITE?2:W.quality>1?4:3,POSE={sit:'sit',read:'sit',eat:'sit',sell:'work',cook:'work',work:'work',chat:'talk',phone:'phone',text:'text',look:'look',wait:'wait',guard:'look',sing:'talk',walk:'idle',pray:'idle',rest:'sit',photo:'text'},OVER={eat:'eat',cook:'stir',sing:'sing',sweep:'sweep',pray:'pray'};
+const seen=(x,z)=>{const c=A.cam,d=new T.Vector3();c.getWorldDirection(d);const dx=x-c.position.x,dz=z-c.position.z,l=hypot(dx,dz)||1;return(dx*d.x+dz*d.z)/l>.45};
+let making=0;async function show(r,s,from){making++;try{const q=seat(r,s);if(!q)return;const lk={...r.l};if(lk.seed===undefined)lk.seed=((r.id.charCodeAt(0)*31+r.id.charCodeAt(1)*7+r.id.length)%97)/97;const p=A.afoot(await A.makePerson(lk));p.rec=r;await A.post.prepare?.(p.root).catch?.(()=>{});if(A.inside||live.has(r.id)||D(q,me())>110)return;
+    p.s=s;p.q=q;p.v0=r.l.a=='o'?.85:r.l.a=='m'?1.1:1.25;p.o={x:q.x,z:q.z};live.set(r.id,p);if(from){const w=way(from,q,45);p.o={x:w[0][0],z:w[0][1]};p.path=w.slice(1);p.root.rotation.y=atan2(w[1][0]-w[0][0],w[1][1]-w[0][1])}else there(p,1);
+    A.settleOn(p);p.tick=dt=>step(p,Math.min(dt,.1));A.scene.add(p.root);A.extras.push(p)}catch(e){console.warn('people_day',r.id,e.message)}finally{making--}}
+function hide(p){A.scene.remove(p.root);const i=A.extras.indexOf(p);if(i>=0)A.extras.splice(i,1);live.delete(p.rec.id)}
+function there(p,cut){p.path=null;const q=p.q;p.o.x=q.x;p.o.z=q.z;p.want=q.ry;if(cut)p.root.rotation.y=q.ry;if(q.c&&(q.sit||q.c.kit))prop(q.c);p.pose=q.sit?'sit':POSE[p.s.do]||'idle';if(p.pose=='sit'&&!q.sit)p.pose='idle';if(cut)p.now=1;p.over=OVER[p.s.do]||null;p.act=8+Math.random()*10;p.rec.busy=p.s.busy||0}
+// a way along the pavement: the middle of the streets moved to the side the person starts on. cut = only the last metres of it (arriving)
+function way(a,b,last){const P=[[a.x,a.z]],d=D(a,b);if(d>26){const R=W.route(a.x,a.z,b.x,b.z);if(R.length>1){let sd=0;for(let i=0;i<R.length-1;i++){const[x,z]=R[i],[u,v]=R[i+1],l=hypot(u-x,v-z);if(l<1)continue;const ex=(u-x)/l,ez=(v-z)/l,w=(W.roadAt((x+u)/2,(z+v)/2,4)?.r.w||2.6)+1.15;if(!sd)sd=Math.sign((a.x-x)*-ez+(a.z-z)*ex)||1;const n=max(1,Math.round(l/5));for(let k=0;k<=n;k++){const t=min(1-1.6/l,max(1.6/l,k/n)),o={x:x+(u-x)*t-ez*w*sd,z:z+(v-z)*t+ex*w*sd};if(loaded(o.x,o.z)){for(let j=0;j<9&&W.onRoads(o.x,o.z,-.35)[0];j++){o.x-=ez*sd*.6;o.z+=ex*sd*.6}W.collide(o,.4);if(W.onRoads(o.x,o.z,-.1)[0])continue}P.push([o.x,o.z])}}
+      const near=(q,rev)=>{let m=1e9,j=0;P.forEach((p,i)=>{if(i){const e=hypot(p[0]-q.x,p[1]-q.z);if(e<m){m=e;j=i}}});return j},i0=near(a),i1=near(b);if(i1>=i0)P.splice(1,P.length-1,...P.slice(i0,i1+1))}}
+  P.push([b.x,b.z]);if(!last)return P;let L=0;for(let i=P.length-1;i>0;i--){const l=hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(L+l>=last){const t=(last-L)/l;return[[P[i][0]+(P[i-1][0]-P[i][0])*t,P[i][1]+(P[i-1][1]-P[i][1])*t],...P.slice(i)]}L+=l}return P}
+function go(p,q,s,leaving){p.q=q||p.q;p.s=s||p.s;p.over=null;p.pose='idle';p.path=way(p.o,q||leaving).slice(1);p.away=!!leaving;p.held=p.skip=0;p.want=null}
+function step(p,dt){if(withMe(p)){p.fr=1;return}if(p.fr){p.fr=0;const i=A.peds.indexOf(p);if(i>=0)A.peds.splice(i,1);if(!p.root.parent)return hide(p);p.path=null;p.stop=0;home(p)}const c=me(),o=p.o,r=p.root,d=D(o,c),x0=o.x,z0=o.z;let sp=0;if(p.talking||p.hush){p.pd=0}
+  else{const car=A.car;if(car&&Math.abs(car.v)>4&&D(o,car)<5.5&&!p.q?.sit&&!(p.jt>0)){const s=Math.sign((o.x-car.x)*cos(car.yaw)-(o.z-car.z)*sin(car.yaw))||1;p.jx=cos(car.yaw)*s*3;p.jz=-sin(car.yaw)*s*3;p.jt=.7;if(D(o,car)<3&&note(p.rec.id).scare!=A.S.day){note(p.rec.id).scare=A.S.day;warm(p.rec.id,-4,'nearly ran {me} over on '+(W.roadAt(o.x,o.z,30)?.r.n||'the road'))}}
+    if(p.jt>0){p.jt-=dt;o.x+=p.jx*dt;o.z+=p.jz*dt;W.collide(o,.3);if(p.jt<=0&&!p.path)p.path=[[p.q.x,p.q.z]]}
+    else if(p.path?.length){const[x,z]=p.path[0],ex=x-o.x,ez=z-o.z,l=hypot(ex,ez)||1e-6,fin=p.path.length==1,wait=d<1&&!car&&(c.x-o.x)*ex+(c.z-o.z)*ez>0;if(l<(fin?.06:.5)){p.path.shift();if(!p.path.length){if(p.away){p.path=null}else there(p)}}
+      else{const m=wait?0:min(l,p.v0*dt),ry=atan2(ex,ez);if(Math.abs(wrap(ry-r.rotation.y))<1.3||l>.6){o.x+=ex/l*m;o.z+=ez/l*m}if(!(fin&&p.q?.sit&&l<1.4))W.collide(o,.28);r.rotation.y+=wrap(ry-r.rotation.y)*min(1,dt*6);const mv=hypot(o.x-x0,o.z-z0);p.held=!wait&&mv<m*.35?(p.held||0)+dt:0;if(p.held>1.5){p.held=0;p.skip=(p.skip||0)+1;if(p.path.length>1)p.path.shift();else if(p.skip>2&&(d>25||!seen(o.x,o.z)))p.away?p.path=null:there(p,1)}}}
+    else if(p.want!=null){r.rotation.y+=wrap(p.want-r.rotation.y)*min(1,dt*4);if(p.pose!='sit'&&d<3.2&&!car&&!p.s.busy)p.want=atan2(c.x-o.x,c.z-o.z);else if(p.q)p.want=p.q.ry;
+      // small changes, so that nobody stands frozen
+      p.act-=dt;if(p.act<0){p.act=7+Math.random()*12;if(p.pose!='sit'&&!p.s.busy){const L=[POSE[p.s.do]||'idle','idle','look',p.s.do=='chat'?'listen':'text'];p.pose=L[Math.random()*L.length|0]}}}}
+  if(!A.car&&!A.inside&&A.mode=='play'){const e=D(o,A.P.o);if(e<.5&&e>1e-3){const k=(.5-e)/e;A.P.o.x+=(A.P.o.x-o.x)*k;A.P.o.z+=(A.P.o.z-o.z)*k}}
+  const v=hypot(o.x-x0,o.z-z0)/max(dt,1e-3);p.go=(p.go??v)+(v-(p.go??v))*min(1,dt*8);p.acc=(p.acc||0)+dt;p.nf=(p.nf||0)+1;const ev=d<22?1:d<50?2:3;r.hold=p.nf>2&&p.nf%ev!=0;if(r.hold)return;A.settleOn(p,p.acc);p.far=d>18;A.animate(p,p.acc,p.go<.03?0:p.go);p.acc=0}
+// ---------- who is shown, who comes, who goes ----------
+const len=P=>P.reduce((n,p,i)=>i?n+hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]):0,0),withMe=p=>talk()?.friend?.()?.p===p;
+function home(p,s){const q=s||next(p.rec)?.s,at=q?.at||p.rec.home?.at||[p.o.x+300,p.o.z+200],a=atan2(at[0]-p.o.x,at[1]-p.o.z),w=[0,1,1.6,-1.6].map(k=>W.roadAt(p.o.x+sin(a+k)*85,p.o.z+cos(a+k)*85,40)).find(Boolean);go(p,null,null,w?{x:w.r.p[2*w.i],z:w.r.p[2*w.i+1]}:{x:p.o.x+sin(a)*70,z:p.o.z+cos(a)*70})}
+
+const last={};let clock=0,hs=0;
+function choose(){const c=me(),h=A.hr(),jump=Math.abs(h-hs)>.15;hs=h;const L=[];for(const r of ALL){const s=slot(r),key=s&&!s.in?s.p:'',was=last[r.id],p=live.get(r.id);last[r.id]=key;
+    if(p){if(p.talking||p.hush||p.fr)continue;if(p.away){const d=D(p.o,c);if(!p.path?.length||d>62||d>32&&!seen(p.o.x,p.o.z)){hide(p);if(key)last[r.id]='';continue}}
+      else if(key!=p.s.p){const q=key&&hypot(s.at[0]-p.o.x,s.at[1]-p.o.z)<240&&!jump&&seat(r,s),far=q&&len(way(p.o,q))>D(p.o,q)*2+60;if(jump&&D(p.o,c)>14)hide(p);else if(q&&!far)go(p,q,s);else home(p,s)}
+      if(D(p.o,c)>96){hide(p);continue}L.push([D(p.o,c)-12,r,null]);continue}
+    if(!key)continue;const d=hypot(s.at[0]-c.x,s.at[1]-c.z);if(d<80)L.push([d,r,s,!jump&&was!==undefined&&was!=key&&d<70?was:null])}
+  L.sort((a,b)=>a[0]-b[0]);const n=MAX();L.forEach(([d,r,s,was],i)=>{if(i<n&&s&&making<1&&live.size+making<n+1){const f=was!=null&&((was&&PL[was])||{at:next(r)?.s.at||[c.x+90,c.z]});show(r,s,f?{x:f.at[0],z:f.at[1]}:null)}else if(i>=n&&!s&&!live.get(r.id)?.talking&&d>34)hide(live.get(r.id))});sweep()}
+// ---------- inside a room: the regular takes the chair of a nameless guest ----------
+const fits=(p,s,R)=>{const o=A.outPos;return s.in&&o&&hypot(p.at[0]-o.x,p.at[1]-o.z)<(p.r||24)&&(!p.room||p.room.test(R.kind+' '+R.room+' '+(R.b?.place||'')))};
+async function entered(R){for(const p of[...live.values()])if(!withMe(p))hide(p);if(R.kind=='mall')return;await Promise.race([R.ready,A.wait(15e3)]);if(A.inside!==R||!R.people?.length)return;const L=ALL.map(r=>[r,slot(r)]).filter(([r,s])=>s&&fits(PL[s.p],s,R)).slice(0,3);for(const[r,s]of L){const work=s.busy&&POSE[s.do]=='work',c=R.people.filter(q=>!q.rec&&q!==A.P&&q.root.visible&&(work?q.pose=='work':q.pose!='work')&&!R.acts.some(a=>a.person===q&&a.t!='chat')),q=c.find(q=>work||q.pose=='sit')||c[0];if(!q)continue;
+    const p=await A.makePerson({...r.l,seed:r.l.seed??.4});if(A.inside!==R)return;p.rec=r;p.pose=q.pose;p.v=q.v;p.root.position.copy(q.root.position);p.root.rotation.copy(q.root.rotation);p.o=q.o||{x:p.root.position.x,z:p.root.position.z};p.now=1;await A.post.prepare?.(p.root).catch?.(()=>{});R.scene.add(p.root);R.people.push(p);q.root.visible=false;R.people.splice(R.people.indexOf(q),1);const a=R.acts.find(a=>a.person===q);const n=label(r);if(a){a.person=p;a.label=n}else R.acts.push({x:p.root.position.x,z:p.root.position.z+(work?1.6:0),r:1.5,t:'chat',label:n,person:p})}}
+// ---------- talking ----------
+const label=r=>met(r.id)?(r.day.some(s=>s.busy)&&slot(r)?.busy?'Say hello to ':'Talk to ')+r.n:'Talk to '+(r.as||'the stranger');
+function after(r){const m=note(r.id);m.met++;m.day=A.S.day;bond(r);A.save()}
+function bond(r){const m=note(r.id);if(m.friend||trust(r.id)<30||!met(r.id))return;m.friend=A.S.day;m.did.unshift({t:'stopped for {me} and stayed a while',day:A.S.day,s:2,rd:-99});if(!talk())A.toast(r.n+' gives you a phone number.');ST.next=min(ST.next||1e9,A.abs()+90)}
+async function start(p){const r=p.rec,h=OVER[p.s?.do]?p.over:null;p.over=null;try{if(talk()?.start)await talk().start(p);else await mine(p)}finally{if(p.s&&!p.path&&p.q&&!withMe(p)){p.pose=p.q.sit?'sit':POSE[p.s.do]||'idle';p.over=h}after(r)}}
+// a short conversation for when talk.js is not there
+async function mine(p){const r=p.rec,m=note(r.id),s=r.say,one=a=>a[(m.met+A.S.day)%a.length];A.busy=true;p.hush=1;A.open_();const was=p.pose;A.face(p);try{if(!m.met)await A.say(r.as?A.esc(r.as)[0].toUpperCase()+r.as.slice(1):r.n,s.hi[0],false,p),await A.say('',`${r.n}. ${r.job.t[0].toUpperCase()+r.job.t.slice(1)}.`,true);else await A.say(r.n,one(s.again),false,p);
+    for(let k=0;k<3;k++){const c=await A.ask([{t:'“How are things?”',k:s.small},{t:'“This weather.”',k:s.weather},{t:'“Where should I eat?”',k:s.food},...(m.tr>12?[{t:'“Ever think of leaving?”',k:s.leave}]:[]),{t:'“I’ll go first.”',k:null}]);if(!c.k)break;await A.say(r.n,one(c.k),false,p);m.tr=min(100,m.tr+5)}A.apply({social:9,mood:4})}finally{p.pose=was;p.hush=0;A.close_();A.busy=false}}
+// ---------- they write, and ask for small things ----------
+const msg=(r,t,q)=>{ST.sms.unshift({id:r.id,t,day:A.S.day,min:A.S.min|0});ST.sms.length=min(ST.sms.length,20);if(phone()?.msg)phone().msg(r.n,t,q);else A.toast(`Message from ${r.n}: ${t}`)};
+const favAt=()=>{const f=ST.fav&&BY[ST.fav.id]?.fav;if(!f)return null;if(f.to){const n=now(f.to),p=live.get(f.to);return p?{x:p.o.x,z:p.o.z,to:f.to}:n.at&&!n.in?{x:n.at[0],z:n.at[1],to:f.to}:{to:f.to}}const p=PL[f.at],c=spots[f.at]||{x:p.at[0],z:p.at[1]};return{x:c.x,z:c.z}};
+function mail(){const h=A.hr(),t=A.abs();for(const r of ALL)bond(r);if(A.busy||h<8||h>21.5||A.ride)return;const F=ST.fav;if(F){const no=A.S.flags['pd_no_'+F.id];if(no||t>F.at+2*1440){const r=BY[F.id];if(!no)msg(r,r.fav.late||'Never mind, somebody helped already. Come and eat.');note(F.id).fav='over';ST.fav=null;ST.next=t+600}return}
+  if(t<(ST.next||0))return;const L=ALL.filter(r=>note(r.id).friend);if(!L.length)return;const f=L.find(r=>r.fav&&!note(r.id).fav&&trust(r.id)>=30);
+  if(f){ST.fav={id:f.id,at:t};note(f.id).fav='asked';ST.next=t+500;msg(f,f.fav.t,[{t:f.fav.yes||'Of course',r:'Good. No hurry.'},{t:'Not this time',r:'Can, can. Next time.',f:'pd_no_'+f.id}]);const p=favAt();phone()?.note?.(f.fav.go,{x:p?.x??PL[f.day[0].p].at[0],z:p?.z??PL[f.day[0].p].at[1],done:()=>note(f.id).fav=='done'});return}
+  const g=L.filter(r=>r.txt?.length&&(note(r.id).tx||0)<r.txt.length);if(g.length){const r=g[(A.S.day*7+(h|0))%g.length],m=note(r.id);msg(r,r.txt[m.tx||0]);m.tx=(m.tx||0)+1}ST.next=t+420}
+async function favour(){const F=ST.fav,r=BY[F.id],f=r.fav,S=A.S,p=f.to&&live.get(f.to);if(f.rm&&S.money<f.rm)return A.toast(`You need ${A.rm(f.rm)} for this.`);A.busy=true;if(p)p.hush=1;A.open_();try{if(p)A.face(p);for(const l of[].concat(f.say))await A.say('',l,true);if(f.to&&f.to_say)await A.say(BY[f.to].n,f.to_say,false,p)}finally{if(p)p.hush=0;A.close_();A.busy=false}
+  note(r.id).fav='done';S.flags['pd_'+r.id]=1;ST.fav=null;A.apply({...(f.rm&&{money:-f.rm}),mood:8,social:6,energy:-3,...f.fx});A.pass(f.min||10);warm(r.id,12,f.did);if(f.to)warm(f.to,6);A.Snd.good?.();setTimeout(()=>msg(r,f.ty),4e3);ST.next=A.abs()+500;A.save()}
+// ---------- the feature ----------
+export default {name:'people_day',
+  async init(api){A=api;W=api.W;const m=await import('./persons.js');PL=m.PLACES;ALL=m.PERSONS;hooks=worldHooks(W);ST=api.S.more.people_day??={v:1,m:{},sms:[],next:0};BY=Object.fromEntries(ALL.map(r=>[r.id,r]));for(const r of ALL)dress(r)},
+  street(dt){if(!ALL.length)return;clock-=dt;if(clock>0)return;clock=.4;choose()},
+  tick(){if(props.size&&!A.inside&&!A.car&&!A.ride&&A.P)for(const k of props.keys()){const c=spots[k];for(const[q,r]of[c.set=='table'?[c,.62]:c.set?[c,.5]:0,c.kit?[c.kit,.78]:0].filter(Boolean)){const o=A.P.o,e=hypot(o.x-q.x,o.z-q.z);if(e<r&&e>.01){o.x=q.x+(o.x-q.x)/e*r;o.z=q.z+(o.z-q.z)/e*r}}}if(!ALL.length||A.tt<(this.t||0))return;this.t=A.tt+4;mail()},
+  near(o){if(A.inside||A.car||A.ride)return null;const F=ST?.fav,q=F&&favAt(),f=F&&BY[F.id].fav;if(q&&q.x!==undefined&&hypot(q.x-o.x,q.z-o.z)<(f.to?2.6:4)&&(!f.to||live.has(f.to)))return['E',f.do,favour,{first:1}];
+    let b=null,m=2.3;for(const p of live.values()){const d=D(p.o,o);if(d<m&&!p.talking){m=d;b=p}}if(!b)return null;const a=A.near.find(n=>n[0]=='E');return['E',label(b.rec),()=>start(b),{first:!a||/^(Say hello|Enter|Knock)/.test(a[1])&&m<1.9}]},
+  chat(p){if(!p.rec||!BY[p.rec.id]||talk()?.start)return null;return start(p)},
+  entered,left(){hs=-9;for(const k in last)delete last[k]},newDay(){if(ALL.length)spread()},
+  phone(){const L=ALL.filter(r=>met(r.id));if(!L.length)return'';const F=ST.fav;return`<h3>People you know</h3><div class="list">${F?`<div><b>${A.esc(BY[F.id].n)} asks</b><span>Small favour</span><p>${A.esc(BY[F.id].fav.go)}</p></div>`:''}${L.map(r=>{const n=now(r);return`<div><b>${A.esc(r.n)}</b><span>${note(r.id).friend?'Friend':'Met'}</span><p>${A.esc(r.job.t[0].toUpperCase()+r.job.t.slice(1))}. Now: ${A.esc(n.n)}.</p></div>`}).join('')}</div>`},
+  // for other files
+  all:()=>ALL,of:p=>p?.rec&&BY[p.rec.id]||null,now,find:id=>BY[id]||null,body:id=>live.get(id)||null,bodies:()=>[...live.values()],next,slot,center,
+  // somebody saw what the player did, or the player did it for them: did('foong',+8,'carried my gas cylinder up the steps'). It is remembered, said back once, and told to friends overnight
+  did(id,n,t){if(BY[id])warm(id,n,t)},note:id=>note(id),state:()=>ST,live};

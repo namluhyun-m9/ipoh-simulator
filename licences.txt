@@ -220,3 +220,5 @@ Kitchen drawer opening by giddster, https://freesound.org/s/414467/, CC0
 scooter_pass-by_speed up3.wav by buddhabeats, https://freesound.org/s/168479/, CC BY 3.0
 scooter_pass-by4.wav by buddhabeats, https://freesound.org/s/168480/, CC BY 3.0
 20070408.vineyard.night.wav by dobroide, https://freesound.org/s/33794/, CC BY 3.0
+
+Animals (animals/*.bin, animals/*.webp): body shapes made from free models by Mint, https://mint.gg/free-3d-models , CC0 1.0: basenji-dog, abyssinian-cat, beagle-dog, realistic-kitten, cottontail-rabbit, guinea-pig (reshaped, cut to new detail levels, own skeleton, own coats, eyes and movement)

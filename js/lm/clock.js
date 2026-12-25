@@ -1,9 +1,9 @@
 // Birch Memorial Clock Tower, Ipoh (opened 1909), as it stands today: white plaster with charcoal mouldings, four pointed pylons joined by low walls,
 // paved square, and the long white food-court arcade behind and beside it. Matched to recent photographs; sizes worked out from them and the map outline.
 // Local axes: +z is the door side, towards Jalan Dato Sagor and the state mosque. The arcade stands on -z and -x.
-import {Kit,mat,T,night} from './kit.js';
+import {Kit,mat,T,night} from './kit.js';import {lime,weeds} from './old.js';
 import {texture,color,float,positionLocal,normalLocal,smoothstep,exp} from 'three/tsl';
-const Q=Math.PI/2,WHITE=0xf6f5f0,DARK=0x4a4c51,GROOVE=0x85868a;
+const Q=Math.PI/2,WHITE=0xf6f5f0,DARK=0x3d3f44,GROOVE=0x85868a;
 // the two food-court ranges: x, z of the middle of the front, turn, length, bays, depth
 const REAR=[-11.03,-18.76,.0294,91.2,10,11.3],WING=[-28.5,-2.4,1.686,31,3,14];
 const from=([x,z,r],a,b,w,d)=>[x+a*Math.cos(r)+b*Math.sin(r),z-a*Math.sin(r)+b*Math.cos(r),w,d,r];
@@ -44,7 +44,7 @@ const limb=(k,m,a,b,r,r2=r*.8)=>{const p=new T.Vector3(...a),q=new T.Vector3(...
 const sq=(k,m,pts,y=0)=>{const g=new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0]*Math.SQRT2,p[1])),4).rotateY(Math.PI/4).toNonIndexed();g.computeVertexNormals();return k.add(m,g,0,y,0)};
 const sides=(k,f)=>{for(let i=0;i<4;i++)k.at(0,0,0,i*Q,q=>f(q,i))};
 // plaster washed by the small floodlights on the ledges at night
-const lit={};const wash=(hex,age)=>lit[hex]??=(()=>{const m=mat.plaster(hex,age),y=positionLocal.y,up=exp(y.sub(1).mul(-.1)).mul(.34).add(smoothstep(6.6,7.2,y).mul(smoothstep(13,8,y)).mul(.4)).add(smoothstep(15.3,16,y).mul(smoothstep(21,17,y)).mul(.42)).add(smoothstep(18.8,19.4,y).mul(.22)),face=normalLocal.y.mul(-.4).add(.62);m.emissiveNode=m.colorNode.mul(color(0xffd09a)).mul(night).mul(up).mul(face);return m})();
+const lit={};const wash=(hex,age)=>lit[hex]??=(()=>{const m=lime(hex,{age,ledges:hex==DARK?[]:[6.4,8.42,14.85,21.8],foot:hex==DARK?0:.7}),y=positionLocal.y,up=exp(y.sub(1).mul(-.1)).mul(.34).add(smoothstep(6.6,7.2,y).mul(smoothstep(13,8,y)).mul(.4)).add(smoothstep(15.3,16,y).mul(smoothstep(21,17,y)).mul(.42)).add(smoothstep(18.8,19.4,y).mul(.22)),face=normalLocal.y.mul(-.4).add(.62);m.emissiveNode=m.colorNode.mul(color(0xffd09a)).mul(night).mul(up).mul(face);return m})();
 const W_=()=>wash(WHITE,.27),D_=()=>wash(DARK,.29);
 const poly=(k,m,pts,z,d)=>k.add(m,new T.ExtrudeGeometry(new T.Shape(pts.map(p=>new T.Vector2(...p))),{depth:d,bevelEnabled:false,curveSegments:10}),0,0,z);
 const quad=(k,m,a,b,c,d)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([...a,...b,...c,...a,...c,...d],3));g.computeVertexNormals();return k.add(m,g)};
@@ -89,7 +89,7 @@ const stallPic=()=>mat.picture('clockstalls',1024,1024,(c,W)=>{const t=['NASI CA
 let im,pm;const inner=()=>im??=(()=>{const m=mat.stone(0x4d4e49);m.emissiveNode=m.colorNode.mul(color(0xffdcae)).mul(night).mul(1.5);return m})();
 const stalls=()=>pm??=(()=>{const t=texture(stallPic().map),m=new T.MeshStandardNodeMaterial({roughness:.6});m.colorNode=t;m.emissiveNode=t.rgb.mul(night).mul(.8);return m})();
 // ---- food-court arcade: front along z=0, facing +z, floor one step up ----
-function arcade(k,L,n,D){const w=mat.plaster(0xf1f0ea,.35),g=mat.stone(0x8a8c80),dk=mat.flat(0x24282a,.55,.3),st=mat.stone(0x8f8f8b),rf=mat.flat(0x6d7472,.55,.35),b=L/n,H=7.5,tb=mat.flat(0x7a3027,.5),al=mat.steel(),y=.36;
+function arcade(k,L,n,D){const w=lime(0xf1f0ea,{age:.4,ledges:[5.05,7.5],foot:.6}),g=mat.stone(0x8a8c80),dk=mat.flat(0x24282a,.55,.3),st=mat.stone(0x8f8f8b),rf=mat.flat(0x6d7472,.55,.35),b=L/n,H=7.5,tb=mat.flat(0x7a3027,.5),al=mat.steel(),y=.36;
   k.box(st,0,-.4,-D/2+.1,L+.6,.4+y,D+.7).box(st,0,-.4,.62,L+.2,.58,.4).box(inner(),0,y,-D/2,L-.3,.02,D-.5);
   for(const f of[0,1])k.at(0,0,f?-D:0,f?Math.PI:0,q=>{for(let i=0;i<n;i++){const x=-L/2+b*(i+.5),hw=b/2-.42,P=[[-hw,5.05],[-hw,3.55]];for(let j=0;j<=14;j++){const u=-1+j/7;P.push([u*hw,3.55+.72*(1-u*u)])}P.push([hw,5.05]);
       q.at(x,0,0,0,r=>{poly(r,w,P.reverse(),-.5,.3);r.box(g,0,5.05,-.3,b-.8,.36,.36).box(w,0,5.41,-.36,b-.8,H-5.41,.24);for(const u of[-.25,0,.25])r.box(dk,u*b,5.45,-.235,.035,H-5.6,.02);
@@ -195,4 +195,4 @@ export function far(){const k=new Kit(),w=wash(WHITE,.27),d=wash(DARK,.29),blk=m
   k.box(mat.flat(0xa3a19a,.9),-4.1,-.3,-1.3,50.8,.38,34.6);k.box(w,0,0,0,4.7,8.5,4.7).box(w,0,0,3.1,5.3,2.5,1.7).box(d,0,8.45,0,5.4,.4,5.4);k.box(w,0,8.8,0,4.05,6,4.05).box(d,0,14.75,0,5,.75,5);const X0=k.X;k.X=CROWN();k.box(w,0,15.4,0,3.2,3.5,3.2).box(d,0,18.9,0,3.8,.25,3.8).box(w,0,19.1,0,2.4,1.1,2.4).box(w,0,20.2,0,1.8,1.4,1.8);
   k.cyl(w,0,21.6,0,.82,.95,.3,5).box(w,0,22.5,0,.08,2.6,.08);k.X=X0;sides(k,q=>{quad(q,f,[-2.15,7,2.38],[2.15,7,2.38],[2.15,8.1,2.38],[-2.15,8.1,2.38]);quad(q,blk,[-.6,15.9,1.63],[.6,15.9,1.63],[.6,18.5,1.63],[-.6,18.5,1.63]);q.add(dial(),new T.CircleGeometry(.95,8),0,14.2,2.52);q.box(w,1.7,15.4,1.7,.8,2.6,.8)});
   for(const x of[-5.25,5.25])for(const z of[-5.25,5.25])k.box(w,x,0,z,1.05,4.7,1.05).add(w,new T.ConeGeometry(.65,1.9,4,1,true),x,5.65,z,Math.PI/4);
-  for(const[x,z,r,L,,D]of[REAR,WING])k.at(x,0,z,r,q=>q.box(blk,0,0,-D/2,L-.4,4.2,D-1).box(mat.plaster(0xf1f0ea,.35),0,4.1,-D/2,L,3.4,D-.3).hip(mat.flat(0x6d7472,.55,.35),0,7.5,-D/2,L,D,1.15,.4));return k.done(false)}
+  for(const[x,z,r,L,,D]of[REAR,WING])k.at(x,0,z,r,q=>q.box(blk,0,0,-D/2,L-.4,4.2,D-1).box(lime(0xf1f0ea,{age:.4,ledges:[5.05,7.5],foot:.6}),0,4.1,-D/2,L,3.4,D-.3).hip(mat.flat(0x6d7472,.55,.35),0,7.5,-D/2,L,D,1.15,.4));return k.done(false)}

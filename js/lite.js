@@ -1,12 +1,34 @@
-// Phones: half-size pictures (tex_s/), small drawn sheets, WebGL 2. A phone tab is closed by the system long before a computer tab is.
-// Imported first by main.js, because some modules start loading as soon as they are read. ?lite=1 and ?lite=0 force it.
+// Three games for three kinds of device: 2 full, 1 light (half-size pictures from tex_s/, small drawn sheets, WebGL 2), 0 tiny (light, without shadows, with fewer pixels and people).
+// Imported first by main.js, because some modules start loading as soon as they are read. ?lite=0, ?lite=1 and ?lite=tiny force one.
+// index.html keeps the marks of the last start and shows the page that says what went wrong; both work when this file cannot be read.
 import {DefaultLoadingManager} from 'three';
-const q=new URLSearchParams(location.search).get('lite');
-export const LITE=q?q!='0':matchMedia('(pointer:coarse)').matches;
-// 'ipoh-open' stands while the game is on screen. Still there at the next start = the system closed the page: start lighter
-const K='ipoh-open',mark=()=>{try{document.hidden?localStorage.removeItem(K):localStorage.setItem(K,'1')}catch{}};
-export const TINY=LITE&&(q=='tiny'||(()=>{try{return localStorage.getItem(K)=='1'||localStorage.getItem('ipoh-tiny')=='1'}catch{return false}})());
-if(LITE){if(TINY)try{localStorage.setItem('ipoh-tiny','1')}catch{}mark();document.addEventListener('visibilitychange',mark);addEventListener('pagehide',()=>{try{localStorage.removeItem(K)}catch{}})}
+// ---------- what the device says about itself ----------
+export function signs(){const N=navigator,m=q=>matchMedia(q).matches,s={ua:N.userAgent||'',touch:N.maxTouchPoints||0,coarse:m('(pointer:coarse)'),mem:N.deviceMemory||0,cores:N.hardwareConcurrency||0,w:globalThis.screen?Math.min(screen.width,screen.height):0,dpr:devicePixelRatio||1,gpu:'',tex:0,gl:null};
+  try{const g=document.createElement('canvas').getContext('webgl2');s.gl=!!g;if(g){const e=g.getExtension('WEBGL_debug_renderer_info');s.gpu=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'');s.tex=g.getParameter(g.MAX_TEXTURE_SIZE)||0;g.getExtension('WEBGL_lose_context')?.loseContext()}}catch{}return s}
+// an iPad calls itself a Mac; a Mac has no touch screen
+export const isPad=s=>/iPad/.test(s.ua)||/Macintosh/.test(s.ua)&&s.touch>1;
+const SOFT=/swiftshader|llvmpipe|softpipe|basic render|software/i,OLD=/mali-(4|t\d|g31|g5[12])|adreno\D*([2-5]\d\d|60\d|61[0-8])\b|powervr|vivante|videocore|intel\D*(hd graphics (family|[2-5]\d{3})|gma|hd graphics\b(?! \d)|bay ?trail|cherry)/i,
+  WEAK=/intel(?!.*\barc\b)(?!.*iris\W*(\(r\) )?xe)|radeon(\(tm\)|\(r\))? *(hd|r[2-7]\b|graphics)|vega *[3-8]\b|geforce *(gt|[2-9]\d\dm?|mx *1\d\d|9[1-4]\dm?x?)\b|quadro *(k|nvs|m)\d|mali|adreno|apple a\d/i;
+// -> [level, why]
+export function judge(s){const phone=/iPhone|iPod|Android/.test(s.ua),pad=isPad(s),hand=phone||pad||s.coarse;let l=2,y='strong';const at=(n,w)=>{if(n<l){l=n;y=w}};
+  if(hand)at(1,'touch');if(WEAK.test(s.gpu))at(1,'weak gpu');if(s.mem&&s.mem<=4)at(1,'memory');if(s.cores&&s.cores<=4)at(1,'cores');if(s.tex&&s.tex<8192)at(1,'textures');
+  if(SOFT.test(s.gpu))at(0,'no gpu');if(OLD.test(s.gpu))at(0,'old gpu');if(s.mem&&s.mem<=2)at(0,'memory');if(s.cores&&s.cores<=2&&(s.mem&&s.mem<=4||hand||WEAK.test(s.gpu)))at(0,'cores');
+  if(/iPhone|iPod/.test(s.ua)&&(s.w<375||s.w==375&&s.dpr<3||s.w==414&&s.dpr<3))at(0,'small phone'); // 8, SE, XR: 2 or 3 GB, a page may use far less
+  if(/Android/.test(s.ua)&&s.cores&&s.cores<=4)at(0,'cores');return[l,y]}
+// ---------- the choice ----------
+const Q=new URLSearchParams(location.search),q=Q.get('lite'),sg=signs(),run=globalThis.__run||{cap:2};
+// a test browser gets what it always got, unless it asks for ?auto
+let want=null;try{want=localStorage.getItem('ipoh-want')}catch{}
+const [own,why]=q?[q=='tiny'?0:q!='0'?1:2,'asked']:want!=null&&want in[0,1,2]?[+want,'chosen']:(navigator.webdriver||!globalThis.screen)&&!Q.has('auto')?[sg.coarse?1:2,'test']:judge(sg);
+export const LEVEL=q?own:Math.min(own,run.cap),LITE=LEVEL<2,TINY=LEVEL<1,PAD=isPad(sg),TOUCH=sg.coarse||PAD;
+run.lv=LEVEL;run.why=LEVEL<own?'last start: '+run.capWhy:why;run.s=sg;run.start?.();if(run.hold)await run.hold; // closed too often: the page asks first
+// ---------- the picture engine stopped, or never started ----------
+let lost=false;
+// Comes back by itself, one level lighter, in the saved game. A page in the background loses the engine without any fault: same level again.
+export function engineLost(save){if(lost)return;lost=true;try{save?.()}catch{}const go=()=>{if(document.hidden)return;document.removeEventListener('visibilitychange',go);
+    if(run.lighter)run.lighter(was?'':'the picture engine stopped',1);else location.reload()},was=document.hidden;document.addEventListener('visibilitychange',go);setTimeout(go,400)}
+// true once, right after such a return: go straight back into the game
+export const cameBack=()=>{try{const b=sessionStorage.getItem('ipoh-back');sessionStorage.removeItem('ipoh-back');return b=='1'}catch{return false}};
 const SMALL=new Set('concrete_c concrete_n goods/c goods/m goods/n ground/g inside/boards inside/boards_n inside/cement inside/cement_n inside/green inside/kopi inside/kopi_n inside/street inside/terrazzo inside/wall inside/wall_n inside/wood inside/wood_n mall/food mall/tech mall/wear plaster_c plaster_n shop/goods shop/relief sky/dawn sky/day sky/dusk sky/gold sky/rain street/kit0_c street/kit0_m street/kit0_n street/kit1_c street/kit1_m street/kit1_n trees/far trees/far_n trees/frond trees/leaf'.split(' '));
 export const pic=u=>LITE?u.replace(/(^|\/)tex\/([\w/]+)\.webp$/,(a,b,n)=>SMALL.has(n)?b+'tex_s/'+n+'.webp':a):u;
 if(LITE)DefaultLoadingManager.setURLModifier(pic);
@@ -14,7 +36,7 @@ if(LITE)DefaultLoadingManager.setURLModifier(pic);
 // Drawn sheets (signs, posters) and people's skins go to the graphics card at half size. The big drawing stays with whoever drew it: when they draw again, the small one follows.
 export function half(R){const X=R._textures,up=X?.updateTexture,big=new WeakMap();if(!up)return console.warn('lite: no texture hook');
   X.updateTexture=function(t,...r){const s=t.source;if(s&&!t.isRenderTargetTexture&&!t.isDepthTexture&&!t.isDataTexture&&!t.isDataArrayTexture){let b=big.get(s);const i=s.data;
-      if(!b&&i&&i.width*i.height>=4e5&&(i instanceof HTMLCanvasElement||i instanceof ImageBitmap&&/_(body|head)$/.test(t.name))){const c=document.createElement('canvas');c.width=Math.max(1,i.width>>1);c.height=Math.max(1,i.height>>1);b={i,c,x:c.getContext('2d'),v:-1};big.set(s,b);s.data=c}
+      if(!b&&i&&i.width*i.height>=4e5&&(i instanceof HTMLCanvasElement||i instanceof ImageBitmap&&(TINY&&i.width*i.height>=1e6||/_(body|head)$/.test(t.name)))){const c=document.createElement('canvas');c.width=Math.max(1,i.width>>1);c.height=Math.max(1,i.height>>1);b={i,c,x:c.getContext('2d'),v:-1};big.set(s,b);s.data=c}
       if(b&&b.v!=s.version){b.v=s.version;b.x.clearRect(0,0,b.c.width,b.c.height);b.x.imageSmoothingQuality='high';b.x.drawImage(b.i,0,0,b.c.width,b.c.height);if(b.i instanceof ImageBitmap&&b.i.close){b.i.close();b.v=1/0;b.done=1}}
       if(b?.done)b.v=s.version}
     return up.call(this,t,...r)}}

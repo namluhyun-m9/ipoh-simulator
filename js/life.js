@@ -70,7 +70,7 @@ class Actor{
   // a point of the scene in this person's frame
   see(x,y,z){const d=a1.set(x,y,z).applyMatrix4(m1.copy(this.g.matrix).invert());return[d.x,d.y,d.z]}
   async load(){const o=this.o,P=this.P=await makePerson({id:o.id,hue:o.hue,cloth:o.cloth,tud:o.tud,seed:Math.abs(Math.sin((o.x||0)*12.9+(o.z||0)*78.2+(o.dress?.top||0)%97)*43758.5)%1});P.feet=0;/* feet are set below */if(o.scale)P.root.scale.multiplyScalar(o.scale);if(o.dress)dress(P,o.dress);P.pose=val(o.pose,0,this)||'idle';this.g.add(P.root);this.info=CAST_LIST.find(q=>q.id==o.id)}
-  update(dt,t){const{P,o}=this,N=P.N,mv=o.move?.(t,this)||{},pose=val(o.pose,t,this)||'idle';if(P.pose!=pose)P.pose=pose;const seat=o.seat;if(seat!==undefined)P.pose='sit';if(P.fade<1)P.fade=Math.max(0,P.fade-dt*2.4);animate(P,dt,0);
+  update(dt,t){const{P,o}=this,N=P.N,mv=o.move?.(t,this)||{},pose=val(o.pose,t,this)||'idle';if(P.pose!=pose)P.pose=pose;const seat=o.seat;if(seat!==undefined)P.pose='sit';if(P.fade<1)P.fade=Math.max(0,P.fade-dt*2.4);animate(P,dt,mv.v||0);
     P.root.position.set(mv.x||0,mv.y||0,mv.z||0);P.root.rotation.y=mv.ry||0;const s=P.root.scale.x,hip=P.bones[0],gq=this.g.getWorldQuaternion(q4).clone(),up=this.g.matrixWorld;P.root.updateWorldMatrix(true,true);
     // the clips jump a few centimetres where they loop or change: let the hips glide instead
     const hs=this.hs??=hip.position.clone(),kk=1-Math.exp(-dt*5);if(hs.distanceTo(hip.position)>.6/s)hs.copy(hip.position);else{hs.x+=(hip.position.x-hs.x)*kk;hs.z+=(hip.position.z-hs.z)*kk;hs.y+=(hip.position.y-hs.y)*Math.min(1,kk*2)}hip.position.copy(hs);hip.updateWorldMatrix(false,true);
@@ -184,7 +184,7 @@ const KIND=Object.fromEntries(SCENE_KINDS.map(k=>[k.id,k]));
 
 class Stage{
   constructor(kind,seed,ground){this.kind=KIND[kind];this.seed=seed;this.group=new T.Group();this.group.name='life_'+kind;holdable(this.group);this.ground=ground||(()=>0);this.k=new Set3(this.ground,true);this.actors=[];this.fxs={};this.lamps=[];this.solids=[];this.ticks=[]}
-  person(o){const A=new Actor(this,o);this.actors.push(A);this.solids.push([o.x||0,o.z||0,.3]);return A}
+  person(o){const A=new Actor(this,o);this.actors.push(A);if(!o.move?.go)this.solids.push([o.x||0,o.z||0,.3]);return A}
   // a part that moves by itself; parent defaults to the scene, or give an actor's frame
   obj(fn,parent=this.group,x=0,y=0,z=0){const g=new T.Group(),fill=()=>{const k=new Set3();fn(k);g.add(...k.done().children)};if(this.k.lazy)this.k.lazy.push([this.k.X,fill]);else fill();g.position.set(x,y,z);parent.add(g);return g}
   in(A,fn){return this.k.on(A.o.x||0,A.o.z||0,A.o.ry||0,fn)}
@@ -457,11 +457,15 @@ const GATES=[[1209,1345,3.2946,15,7.8]];
 for(const[x,z,r,d,s]of GATES)PLACES.push([x+S1(r)*d+cos(r)*s,z+cos(r)*d-S1(r)*s,['joss'],r]);
 
 // measured floor area of each scene, people and props up to head height: [x0,x1,z0,z1] in its own frame
-const FOOT={kopitiam:[-2.15,2.4,-1.75,.3],kuetiau:[-1.05,1.35,-.95,1.2],dimsum:[-2.1,2.2,-1.75,0],taufufah:[-.8,1.75,-.8,1.2],satay:[-1.7,1.25,-.75,1.3],roti:[-1.05,1.05,-.95,1.2],market:[-2.55,2.25,-.9,1.3],chess:[-1.75,1,-1.85,1.05],taichi:[-2,3.25,-2.1,1.35],icecream:[-1,.95,-.85,1.25],trishaw:[-.6,.6,-1.45,1],joss:[-1.4,1.4,-1.7,1.35],garland:[-1.05,1.05,-1.25,1.15],bazaar:[-2.55,3.25,-.9,1.25],lion:[-2,2.65,-1.7,1.25],mural:[-2.5,2.4,-.7,2.55],shelter:[-2.2,2.2,-1.85,0],sweep:[-2.2,2.2,-1.85,0],buskers:[-2.5,2.5,-1.25,2.3]};
+export const FOOT={kopitiam:[-2.15,2.4,-1.75,.3],kuetiau:[-1.05,1.35,-.95,1.2],dimsum:[-2.1,2.2,-1.75,0],taufufah:[-.8,1.75,-.8,1.2],satay:[-1.7,1.25,-.75,1.3],roti:[-1.05,1.05,-.95,1.2],market:[-2.55,2.25,-.9,1.3],chess:[-1.75,1,-1.85,1.05],taichi:[-2,3.25,-2.1,1.35],icecream:[-1,.95,-.85,1.25],trishaw:[-.6,.6,-1.45,1],joss:[-1.4,1.4,-1.7,1.35],garland:[-1.05,1.05,-1.25,1.15],bazaar:[-2.55,3.25,-.9,1.25],lion:[-2,2.65,-1.7,1.25],mural:[-2.5,2.4,-.7,2.55],shelter:[-2.2,2.2,-1.85,0],sweep:[-2.2,2.2,-1.85,0],buskers:[-2.5,2.5,-1.25,2.3]};
+// other files bring their own scenes (js/more/fun.js): K = [{id,name,on,size,people,at,hours,foot:[x0,x1,z0,z1],zone:'old new home',build(S,k)}]; on 'prop:shelter' = at a real thing of the street; check: places that must be free
+export function addScenes(L,places=[]){for(const q of L){const K={people:1,size:[3,3],days:[0,1,2,3,4,5,6],line:'',auto:1,...q};K.place=K.on;if(KIND[K.id])continue;SCENE_KINDS.push(K);KIND[K.id]=K;BUILD[K.id]=K.build;FOOT[K.id]=K.foot||[-1,1,-1,1]}PLACES.push(...places)}
+// the pen, the hands and the ready-made parts of this file, for such scenes
+export const pen={c,once,drink,flat,lap,behind,lay,wield,mix3,words,stallCart,moped,paper,facing,lerp,clamp,ease,rnd,WOOD,DARKW,PALEW,STEEL,IRON,WHITE,CREAM,CANE,BRASS,BLACK,RED,GREEN,COFFEE,KOPIO,CLOTH,LEAF,GLASSY,mat};
 // reads the city from js/world.js; pass the module: new Life(scene,worldHooks(W))
-let LM=[];export function worldHooks(W){import('./landmarks.js').then(m=>LM=m.LANDMARKS.flatMap(l=>l.solid.filter(s=>s[2]*s[3]>30)),()=>{});return{H:W.H,G:W.groundY,road:(x,z,m=60)=>W.roadAt(x,z,m),
+let LM=[];export function worldHooks(W){import('./landmarks.js').then(m=>LM=m.LANDMARKS.flatMap(l=>l.solid.filter(s=>s[2]*s[3]>30)),()=>{});return{H:W.H,G:W.groundY,things:W.things,road:(x,z,m=60)=>W.roadAt(x,z,m),
   // r metres around x,z clear of walls, columns, landmarks and water, and off every carriageway (main roads are asked for apart, as they are wider than the nearest lane)
-  free(x,z,r,road=true){const o={x,z};if(W.collide(o,r)||W.isWater?.(x,z))return false;if(road)for(const w of[0,2.5,3.5,5]){const q=W.roadAt(x,z,14,e=>e.c<9&&e.w>w);if(!q)break;if(q.d<q.r.w+.1)return false}return true},
+  free(x,z,r,road=true){const o={x,z};if(W.collide(o,r)||W.isWater?.(x,z))return false;if(road)for(const w of[0,2.5,3.5,5]){const q=W.roadAt(x,z,14,e=>e.c<9&&e.w>w);if(!q)break;if(q.d<q.r.w+.1)return false}return!(road&&W.onRoads?.(x,z,-.1)[0])},
   // on or within r metres of the raised floor of a five-foot way, where only the arcade scenes belong
   arcade(x,z,r=0){for(const b of W.nearB(x,z,r)){if(!b.in)continue;if(W.pip(b.p,x,z))return true;if(r)for(let i=0;i<8;i++)if(W.pip(b.p,x+cos(i*PI/4)*r,z+S1(i*PI/4)*r))return true}
     // landmark models list their walls but not their porches and arcades: keep 3 m off
@@ -472,13 +476,15 @@ let LM=[];export function worldHooks(W){import('./landmarks.js').then(m=>LM=m.LA
 const active=(K,h,rain,day,fest)=>{const w=q=>q&&h>=q[0]&&h<q[1];if(!w(K.hours)&&!w(K.night))return false;if(!K.days.includes(day))return false;if(K.fest&&K.fest!=fest)return false;return K.rain?rain>.25:rain<.25||K.on=='front'};
 export class Life{
   // opts: H(x,z), free(x,z,r), fronts(x,z), road(x,z), places, day 0..6 (0 Sunday), fest ('ramadan' opens the bazaar), prepare(group) e.g. compileAsync
-  constructor(scene,o={}){Object.assign(this,{H:()=>0,free:()=>true,places:PLACES,day:6,fest:null,max:4,maxPeople:14,lift:.11,near:70,far:95,light:14},o);this.scene=scene;this.on=new Map();this.bad=new Map();this.t=0;this.next=0;this.busy=false;this.pl=[0,1].map(()=>{const l=new T.PointLight(0xffb469,0,9,1.8);scene.add(l);return l})}
-  get spots(){const a=[];for(const s of this.on.values())if(s.ok)a.push(...s.scene.spots);return a}
+  constructor(scene,o={}){Object.assign(this,{H:()=>0,free:()=>true,places:PLACES,day:6,fest:null,max:5,maxPeople:17,lift:.11,near:70,far:95,light:14},o);this.scene=scene;this.on=new Map();this.bad=new Map();this.t=0;this.next=0;this.busy=false;this.pl=[0,1].map(()=>{const l=new T.PointLight(0xffb469,0,9,1.8);scene.add(l);return l})}
+  get spots(){const a=[];for(const s of this.on.values())if(s.ok&&!s.hid)a.push(...s.scene.spots);return a}
   get people(){let n=0;for(const s of this.on.values())n+=KIND[s.kind].size&&KIND[s.kind].people;return n}
   // nearest person to talk to, or null
   talk(p,d=2.1){let b=null;for(const s of this.spots){const q=s.pos(a4),e=hypot(q.x-p.x,q.z-p.z);if(e<d){d=e;b=s}}return b}
+  // what the walkers of js/crowd.js must go round: [[x,z,r],...]
+  bodies(){const a=[];for(const s of this.on.values())if(s.ok&&!s.hid)a.push(...s.solid,...s.mv||[]);return a}
   // pushes {x,z} out of stalls, tables and people; true when touched
-  collide(o,r=.3){let hit=false;for(const s of this.on.values())if(s.ok)for(const[x,z,q]of s.solid){const dx=o.x-x,dz=o.z-z,d=hypot(dx,dz),m=r+q;if(d<m&&d>1e-4){o.x+=dx/d*(m-d);o.z+=dz/d*(m-d);hit=true}}return hit}
+  collide(o,r=.3){let hit=false;for(const s of this.on.values())if(s.ok&&!s.hid)for(const[x,z,q]of s.mv?s.solid.concat(s.mv):s.solid){const dx=o.x-x,dz=o.z-z,d=hypot(dx,dz),m=r+q;if(d<m&&d>1e-4){o.x+=dx/d*(m-d);o.z+=dz/d*(m-d);hit=true}}return hit}
   // where a kind can stand near x,z
   // true when the whole footprint, people included, is clear of walls, columns, landmarks, water and carriageways
   *fits(kind,X,Z,ry,ok){const[a,b,c,d]=FOOT[kind],C=cos(ry),s=S1(ry),front=KIND[kind].on=='front',r=front?.08:.25;if(ok&&!ok(X,Z))return false;const at=(u,v)=>{const x=X+u*C+v*s,z=Z-u*s+v*C;return this.free(x,z,r,true)&&(front||KIND[kind].on=='gate'||!this.arcade?.(x,z,.45))};if(!at((a+b)/2,(c+d)/2))return false;
@@ -486,7 +492,7 @@ export class Life{
   // where a kind can stand near x,z, or null
   spot(...a){const g=this.find(...a);let r;while(!(r=g.next()).done);return r.value}
   // the same search one try at a time, so that update() can spread it over frames
-  *find(kind,x,z,ry,ok){const K=KIND[kind],F=FOOT[kind];
+  *find(kind,x,z,ry,ok){const K=KIND[kind],F=FOOT[kind];if(K.on.startsWith('prop:')){for(const t of this.things?.(K.on.slice(5),x,z,30)||[]){const c=cos(t.ry),s=S1(t.ry);if(ok(t.x,t.z)&&(K.check||[]).every(([u,v])=>this.free(t.x+u*c+v*s,t.z-u*s+v*c,.2,!K.road)))return t;yield}return null}
     if(K.on=='front'){if(!this.fronts)return{x,z,ry:ry||0};for(const f of this.fronts(x,z)){if(yield*this.fits(kind,f.x,f.z,f.ry,ok))return f;yield}return null}
     if(K.on=='gate'||!this.road){for(let i=0;i<30;i++){const a=i*2.4,q=1.1*Math.sqrt(i),X=x+cos(a)*q,Z=z+S1(a)*q;if(yield*this.fits(kind,X,Z,ry||0,ok))return{x:X,z:Z,ry:ry||0};yield}return null}
     // facing the nearest road from open ground
@@ -497,17 +503,21 @@ export class Life{
     for(const more of[.15,.7,1.5,3])for(let q=0;q<20;q++){const al=t0+(q%2?1:-1)*Math.ceil(q/2)*2.4;if(al<0||al>L)continue;for(const s of[sd,-sd]){const off=n.r.w+more+F[3],X=p[2*i]+ex*al-ez*s*off,Z=p[2*i+1]+ez*al+ex*s*off,r=atan2(ez*s,-ex*s);if(yield*this.fits(kind,X,Z,r,ok))return{x:X,z:Z,ry:r};yield}}return yield*open()}
   update(p,hour,rain=0,dt=0){this.t+=dt;uTime.value=this.t;const n=clamp(hour>12?(hour-18.7)/.7:(7.1-hour)/.6,0,1);uNight.value=n;
     if(this.t>this.next){this.next=this.t+.6;this.choose(p,hour,rain)}this.seek(p);
-    const L=[];for(const s of this.on.values()){if(!s.ok)continue;const d=hypot(s.x-p.x,s.z-p.z);s.acc=(s.acc||0)+dt;s.skip=(s.skip||0)+1;if(d<22||s.skip%2==0&&d<45||s.skip%4==0){s.scene.update(Math.min(.1,s.acc),this.t);s.acc=0;s.scene.group.hold=false}else s.scene.group.hold=s.ok>1;s.ok=2;s.scene.lamps.forEach((l,i)=>{const v=(s.lv??=[])[i]??=new T.Vector3(...l).applyMatrix4(s.scene.group.matrixWorld);L.push([hypot(v.x-p.x,v.z-p.z)+(i?25:0),v])})}
+    const L=[];for(const s of this.on.values()){if(!s.ok)continue;if(!s.scene.group.visible){if(this.inView(s))continue;s.scene.group.visible=true;s.hid=false}const d=hypot(s.x-p.x,s.z-p.z);if(s.scene.actors.some(a=>a.o.move?.go))s.mv=s.scene.actors.filter(a=>a.o.move?.go).map(a=>{const e=a.P.root.matrixWorld.elements;return[e[12],e[14],.28]});s.acc=(s.acc||0)+dt;s.skip=(s.skip||0)+1;if(d<22||s.skip%2==0&&d<45||s.skip%4==0){s.scene.update(Math.min(.1,s.acc),this.t);s.acc=0;s.scene.group.hold=false}else s.scene.group.hold=s.ok>1;s.ok=2;s.scene.lamps.forEach((l,i)=>{const v=(s.lv??=[])[i]??=new T.Vector3(...l).applyMatrix4(s.scene.group.matrixWorld);L.push([hypot(v.x-p.x,v.z-p.z)+(i?25:0),v])})}
     // two warm lights only, moved to the nearest stalls, one each before any gets two
     L.sort((a,b)=>a[0]-b[0]);this.pl.forEach((l,i)=>{const q=L[i],on=q&&q[0]<65?this.light*n:0;if(q&&l.position.distanceToSquared(q[1])>.01){if(l.intensity>.4)l.intensity*=Math.max(0,1-dt*8);else l.position.copy(q[1])}else l.intensity=lerp(l.intensity,on,Math.min(1,dt*4))})}
-  choose(p,hour,rain){const want=[];let ppl=0;this.places.forEach((q,i)=>{const d=hypot(q[0]-p.x,q[1]-p.z);if(d>this.far+30)return;const s=this.on.get(i),now=s&&hypot(s.x-p.x,s.z-p.z);let L=q[2].filter(k=>active(KIND[k],hour,rain,this.day,this.fest));
+  // besides the fixed places: one possible place in most squares of 32 m, for the kinds that belong to that part of town
+  cells(p){const a0=Math.round(p.x/32),b0=Math.round(p.z/32),k0=a0+','+b0+','+SCENE_KINDS.length;if(this.ck==k0)return this.cl;this.ck=k0;const o=this.cl=[],Z=this.zone;if(!Z)return o;for(let a=a0-3;a<=a0+3;a++)for(let b=b0-3;b<=b0+3;b++){const h=rnd(a*7.3,b*3.1);if(h>.8)continue;const x=(a+(rnd(a,b*5.7)-.5)*.8)*32,z=(b+(rnd(b,a*4.9)-.5)*.8)*32,t=Z(x,z);o.push([1e5+(a+2000)*4096+b+2000,[x,z,SCENE_KINDS.filter(K=>K.auto&&(!K.zone||K.zone.includes(t))).map(K=>K.id),undefined,Math.floor(h*997)]])}return o}
+  choose(p,hour,rain){const want=[];let ppl=0;[...this.places.map((q,i)=>[i,q]),...this.cells(p)].forEach(([i,q])=>{const d=hypot(q[0]-p.x,q[1]-p.z);if(d>this.far+30)return;const s=this.on.get(i),now=s&&hypot(s.x-p.x,s.z-p.z);let L=q[2].filter(k=>active(KIND[k],hour,rain,this.day,this.fest));
       // a scene in view stays until the player walks away
-      if(s&&now<35)L=[s.kind];if(!L.length)return;const ks=s&&L.includes(s.kind)?[s.kind]:L.map((_,j)=>L[(this.day+i+j)%L.length]).filter(k=>!(this.bad.get(i+k)>this.t));if(ks.length&&(s?now:d)<(s?this.far:this.near+25))want.push([s?now-12:d,i,ks,q])});
-    want.sort((a,b)=>a[0]-b[0]);const keep=new Map();const used=new Set();for(const w of want){const k=w[2]=w[2].find(k=>!used.has(k))||w[2][0],n=KIND[k].people;if(keep.size<this.max&&ppl+n<=this.maxPeople){keep.set(w[1],w);ppl+=n;used.add(k)}}
-    for(const[i,s]of this.on)if(!keep.has(i)||keep.get(i)[2]!=s.kind)this.drop(i);if(this.busy)return;
+      if(s&&now<35)L=[s.kind];if(!L.length)return;const ks=s&&L.includes(s.kind)?[s.kind]:L.map((_,j)=>L[(this.day+(q[4]??i)+j+Math.floor(hour/2))%L.length]).filter(k=>!(this.bad.get(i+k)>this.t));if(ks.length&&(s?now:d)<(s?this.far:this.near+25))want.push([s?now-12:d,i,ks,q])});
+    want.sort((a,b)=>a[0]-b[0]);const keep=new Map(),used=[];/* the same scene twice only far apart */for(const w of want){const[X,Z]=w[3],k=w[2]=w[2].find(k=>!used.some(u=>u[0]==k&&hypot(u[1]-X,u[2]-Z)<75));if(!k)continue;const n=KIND[k].people;if(keep.size<this.max&&ppl+n<=this.maxPeople){keep.set(w[1],w);ppl+=n;used.push([k,X,Z])}}
+    for(const[i,s]of this.on)if((!keep.has(i)||keep.get(i)[2]!=s.kind)&&(!s.ok||s.hid||!this.inView(s,58)))this.drop(i);if(this.busy)return;
     if(this.look&&!keep.has(this.look.i))this.look=null;if(!this.look)for(const[i,[,,kind,q]]of keep)if(!this.on.has(i)){const clear=(X,Z)=>{for(const s of this.on.values())if(hypot(s.x-X,s.z-Z)<(Math.max(...KIND[s.kind].size)+Math.max(...KIND[kind].size))/2+.6)return false;return true};this.look={i,kind,g:this.find(kind,q[0],q[1],q[3],clear)};break}}
+  // nobody comes or goes while the camera looks at the place
+  inView(s,m=45){const c=this.eye,d=c?hypot(s.x-c.x,s.z-c.z):99;return d<m&&!this.dark&&[[0,0],[1.6,0],[-1.6,0],[0,1.6],[0,-1.6]].some(([a,b])=>this.seen?.(s.x+a,s.z+b))}
   // spends about a millisecond a frame on finding room for the next scene
   seek(p){const L=this.look;if(!L)return;const t=performance.now();for(;;){const r=L.g.next();if(r.done){this.look=null;const at=r.value;if(!at||hypot(at.x-p.x,at.z-p.z)>this.near)this.bad.set(L.i+L.kind,this.t+(at?3:25));else this.add(L.i,L.kind,at);return}if(performance.now()-t>1)return}}
-  async add(i,kind,at){this.busy=true;const e={kind,x:at.x,z:at.z,ok:false};this.on.set(i,e);try{const c=cos(at.ry),s=S1(at.ry),G=this.G||((x,z)=>this.H(x,z)+this.lift),y=G(at.x,at.z),sc=await makeScene(kind,i+1,{ground:(x,z)=>G(at.x+x*c+z*s,at.z-x*s+z*c)-y});sc.group.position.set(at.x,y,at.z);sc.group.rotation.y=at.ry;sc.group.updateMatrixWorld(true);await this.prepare?.(sc.group);if(this.on.get(i)!==e){sc.dispose();return}e.scene=sc;e.solid=sc.solids.map(([x,z,r])=>[at.x+x*c+z*s,at.z-x*s+z*c,r]);this.scene.add(sc.group);e.ok=true}catch(q){console.warn('life '+kind,q.message);this.on.delete(i);this.bad.set(i+kind,this.t+60)}finally{this.busy=false}}
+  async add(i,kind,at){this.busy=true;const e={kind,x:at.x,z:at.z,ok:false};this.on.set(i,e);try{const c=cos(at.ry),s=S1(at.ry),G=this.G||((x,z)=>this.H(x,z)+this.lift),y=G(at.x,at.z),sc=await makeScene(kind,i+1,{ground:(x,z)=>G(at.x+x*c+z*s,at.z-x*s+z*c)-y});sc.group.position.set(at.x,y,at.z);sc.group.rotation.y=at.ry;sc.group.updateMatrixWorld(true);await this.prepare?.(sc.group);if(this.on.get(i)!==e){sc.dispose();return}e.scene=sc;e.solid=sc.solids.map(([x,z,r])=>[at.x+x*c+z*s,at.z-x*s+z*c,r]);this.scene.add(sc.group);e.hid=sc.group.visible=false;e.ok=true}catch(q){console.warn('life '+kind,q.message);this.on.delete(i);this.bad.set(i+kind,this.t+60)}finally{this.busy=false}}
   drop(i){const s=this.on.get(i);this.on.delete(i);s?.scene?.dispose()}
   clear(){for(const i of[...this.on.keys()])this.drop(i);for(const l of this.pl)l.intensity=0}}

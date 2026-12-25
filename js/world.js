@@ -5,11 +5,12 @@
 // (near the player), so it is undefined before that; it is a new array each time a cell of the chunk is finished, so compare the array itself to see a change.
 import {LITE} from './lite.js';import * as T from 'three';
 import {uv,uniform,texture,attribute,array,select,If,float,int,vec2,vec3,mix,step,smoothstep,fract,floor,abs,min,max,sin,mod,cross,normalize,length,clamp,fwidth,dFdx,dFdy,positionWorld,cameraPosition,normalWorldGeometry} from 'three/tsl';
-import {LANDMARKS,buildLandmarks,updateLandmarks,landmarkDetail,covers,CLEAR} from './landmarks.js';
+import {LANDMARKS,buildLandmarks,updateLandmarks,landmarkDetail,covers,lmNear,CLEAR} from './landmarks.js';
 import {loadTrees,makeForest,plant,TRUNK} from './trees.js';
 import {loadStreet,streetSteps,updateStreet,_pool as POOL} from './street.js';
 import * as Gr from './ground.js';
 import {paintSign} from './shophouse.js';
+import {loadClear,bodies,streets,doors,paved} from './clear.js';
 import {loadReal,applyReal,fitReal,realFirst,realCol,look,spread,signNear,signCol,towerOf,canopy} from './real.js';
 import {ordWall,wallCol,accCol,flags} from './ordinary.js';
 import {nightFall,facadeMat,facade,Writer,lodAt,bays,CEIL,loadSurfaces,sideCol,surface,sampleSet,fb,fb2,h1,h2,paint} from './facade.js';
@@ -27,6 +28,7 @@ export function H(x,z){const{r,step,n,h}=terr;let a=(x+r)/step,b=(z+r)/step;a=Ma
   return u+v<1?h[k]+(h[k+1]-h[k])*u+(h[k+n]-h[k])*v:h[k+n+1]+(h[k+n]-h[k+n+1])*(1-u)+(h[k+1]-h[k+n+1])*(1-v)}
 
 // height of the drawn surface people, wheels and things stand on: road, pavement, kerb, five-foot way, landmark steps, or the land. y: where the walker stands now (optional)
+import * as low from './low.js';low.setup(H,POOL);export {low}; // crates, planters, benches ... stand in the way of people
 export const groundY=makeGround(H);
 
 // ------- materials: TSL nodes, so they run on WebGPU and on the WebGL2 backup -------
@@ -62,13 +64,16 @@ const buildingMat=()=>surface({roughness:.88},o=>{const F=attribute('aF','vec4')
 
 let forest;let karst=null,last=0,px=0,pz=0;
 // called once per frame with the camera: trees, hills, street life, water, and the landmark models near it. wind is 1 + 2 x rain
-export function growTrees(cam,time,wind=1){const dt=Math.min(.1,Math.max(0,time-last)),near=Math.hypot(px-cam.x,pz-cam.z)<60;last=time;Gr.time.value=time;Gr.wet.value=U.wet.value;Gr.rain.value=Math.max(0,Math.min(1,(wind-1)/2));
+export function growTrees(cam,time,wind=1,rain=(wind-1)/2){const dt=Math.min(.1,Math.max(0,time-last)),near=Math.hypot(px-cam.x,pz-cam.z)<60;last=time;Gr.time.value=time;Gr.wet.value=U.wet.value;Gr.rain.value=Math.max(0,Math.min(1,rain));
   updateLandmarks(cam,U.night.value);updateStreet(dt,near?{x:px,z:pz}:cam,U.night.value);try{karst?.updateKarst(cam,time,3)}catch(e){console.warn('karst hills stopped:',e.message);karst=null}clutterShadows(near?px:cam.x,near?pz:cam.z);lodStep(cam);if((swT-=dt)<=0||swT>1){swT=.5;sweep()}return forest?.update(cam,time,wind)}
 let M,scene,group,groundCv,gctx,tilesHave,tiles=new Map(),chunks=new Map(),far=new Map(),queue=[];
 export let quality=1; // 0 phones, 1 normal, 2 strong computers
-export function setQuality(q){quality=q;U.room.value=q?1:0;landmarkDetail(...[[170,45],[300,90],[420,110]][q])}
+export function setQuality(q){quality=q;U.room.value=q?1:0;lmDet()}
+const lmDet=()=>landmarkDetail(...slim?[120,20]:[[170,45],[300,90],[420,110]][quality]);
 // per quality: rings of near and far chunks, metres of detailed buildings, smallest face drawn per metre of distance, smallest face in the shadow, reach of small shadows, of kerbs, signs and pavements, share of the clutter range
-const Q=()=>[{R:2,FR:3,dr:60,k:.0032,sh:.18,ss:42,kerb:90,sign:150,walk:200,cl:.65},{R:3,FR:5,dr:115,k:.002,sh:.075,ss:44,kerb:150,sign:260,walk:320,cl:1},{R:3,FR:5,dr:130,k:.0014,sh:.05,ss:44,kerb:220,sign:400,walk:600,cl:1}][quality];
+const QS=[{R:2,FR:3,dr:60,k:.0032,sh:.18,ss:42,kerb:90,sign:150,walk:200,cl:.65},{R:3,FR:5,dr:115,k:.002,sh:.075,ss:44,kerb:150,sign:260,walk:320,cl:1},{R:3,FR:5,dr:130,k:.0014,sh:.05,ss:44,kerb:220,sign:400,walk:600,cl:1}],QT=QS.map(q=>({...q,FR:q.FR-1,dr:q.dr*.7,k:q.k*1.4,sign:q.sign*.7,walk:q.walk*.7,cl:q.cl*.75})),Q=()=>(slim?QT:QS)[quality];
+// for a device that cannot keep up (js/ease.js): 1 a nearer view, 2 also no shadows (the maps are drawn once, empty: no shader changes)
+let slim=0;export const thin=n=>{if(n!=slim){slim=n;lmDet();lodQ=-1;rest=0;swT=0}};
 // ------- who throws a shadow in which shadow map (js/sky.js: quality 0 has the near one, 1 near and middle, 2 all three; WebGL wants the unused ones drawn once, empty) -------
 // The near map draws layer 0 and layer 4, the middle one layer 5, the far one layer 6. The camera only sees layer 0, so a mesh that is on 4, 5 or 6 alone is a pure shadow thrower.
 export const SHADOW={near:4,mid:5,far:6};
@@ -77,7 +82,7 @@ const share=(g,idx)=>{const o=new T.BufferGeometry();for(const n in g.attributes
 const TALL=new Set(['lamp','epole','brolly','cart','shelter','psign','signal']);let swT=0,swQ=-1,lodP=new T.Vector3(1e9,0,0),lodQ=-1,streetG;
 // everything that is not a map chunk, street clutter, a person or a stall (cars, big trees, landmarks) also counts in the middle map; landmarks and hills in the far one too
 function sweep(){const big=new Set();for(const l of LANDMARKS){big.add(l.near);big.add(l.far)}for(const o of scene.children){if(o===group||o===streetG||o.isLight||(o.userData.range??99)<60)continue;if(o.name.startsWith('life_'))continue;const b=big.has(o)||o.name=='karst'?96:32;o.traverse(m=>{if(m.castShadow&&m.isMesh&&!m.isSkinnedMesh)m.layers.mask|=b})}
-  const S=scene.userData.sky?.sun?.shadow.shadowNode?.slices;S?.forEach((c,i)=>{c.shadow.camera.layers.mask=i>quality?1<<30:[17,32,64][i];if(i>quality&&swQ!==quality)c.shadow.needsUpdate=true});swQ=quality}
+  const S=scene.userData.sky?.sun?.shadow.shadowNode?.slices;S?.forEach((c,i)=>{c.shadow.camera.layers.mask=i>quality||slim>1?1<<30:[17,32,64][i];if((i>quality||slim>1)&&swQ!==quality+slim*4)c.shadow.needsUpdate=true});swQ=quality+slim*4}
 // street clutter is one mesh per kind for the whole neighbourhood; its shadow is a second mesh with only the items close by
 function clutterShadows(x,z){for(const k in POOL){const P=POOL[k];P.far0??=P.far;P.far=P.far0*Q().cl;if(!P.shadow||k=='bird'||k=='birdf')continue;const g=P.mesh.geometry,A=g.attributes.iA,B=g.attributes.iB,n=g.instanceCount,r=(TALL.has(k)?quality?100:55:Q().ss)**2;P.mesh.castShadow=false;if(P.sv===A&&P.sn===A.version&&P.sq===quality)continue;P.sv=A;P.sn=A.version;P.sq=quality;
     const L=[];for(let i=0;i<n;i++)if((A.array[4*i]-x)**2+(A.array[4*i+2]-z)**2<r)L.push(i);let m=P.sh;if(!m&&!L.length)continue;
@@ -96,7 +101,7 @@ export function mergeGeo(list){let nv=0,ni=0;for(const g of list){nv+=g.attribut
 export async function init(sc){scene=sc;group=new T.Group();scene.add(group);tilesHave=new Set((await fetch('data/tiles.json').then(r=>r.json())).map(t=>t.join()));
   groundCv=document.createElement('canvas');groundCv.width=groundCv.height=2048;gctx=groundCv.getContext('2d',{willReadFrequently:true});const gt=U.ground.value=new T.CanvasTexture(groundCv);gt.colorSpace=T.SRGBColorSpace;gt.premultiplyAlpha=false;gt.anisotropy=4;gt.flipY=true;
   // everything is fetched side by side; the hills are optional, the city runs without them
-  const[tr,st,k]=await Promise.all([loadTrees(),loadStreet(),import('./karst.js').catch(e=>(console.warn('no karst hills:',e.message),null)),Gr.loadGround(LITE?512:1024),loadSurfaces(),loadReal(plain)]);forest=makeForest(scene,tr);scene.add(st);streetG=st;
+  const[tr,st,k]=await Promise.all([loadTrees(),loadStreet(),import('./karst.js').catch(e=>(console.warn('no karst hills:',e.message),null)),Gr.loadGround(LITE?512:1024),loadSurfaces(),loadReal(plain),loadClear()]);forest=Object.assign(makeForest(scene,tr),{crown:k=>tr.kinds[k]?.radius||0});scene.add(st);streetG=st;
   try{k?.buildKarst(scene,H);karst=k}catch(e){console.warn('no karst hills:',e.message)}M={b:buildingMat(),f:facadeMat(),r:Gr.roadMat(),w:Gr.walkMat(),k:Gr.kerbMat()};
   const tm=Gr.groundMat({ground:U.ground,gc:U.gc}),n=terr.n,P=50,ix=[],lv=[];
   // one index for all pieces of ground: every step, then every second, then every fifth. The coarse ones have a skirt that hides the gap to a finer neighbour
@@ -129,12 +134,13 @@ export const plain=n=>{if(!n)return n;const t=n.toLowerCase().replace(/’/g,"'"
 async function loadTile(k){tiles.set(k,null);const j=await fetch(`data/t_${k.replace(',','_')}.json`).then(r=>r.json()).catch(()=>null);if(!j){tiles.delete(k);return}
   const[tu,tv]=k.split(',').map(Number),t={b:[],r:[],a:j.a.map(a=>({k:a[0],p:undelta(a[1])})),p:j.p.map(p=>({x:p[0]/10,z:p[1]/10,n:plain(p[2]),c:p[3]})),ch:new Map()};
   const cell=(x,z)=>{const q=Math.floor(x/CH)+','+Math.floor(z/CH);let c=t.ch.get(q);if(!c)t.ch.set(q,c={b:[],r:[],p:[],f:[]});return c};
-  for(const b of j.b){const p=undelta(b[4]);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,A=0;const n=p.length/2;for(let i=0;i<n;i++){const x=p[2*i],z=p[2*i+1],q=(i+1)%n;x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);A+=x*p[2*q+1]-p[2*q]*z}
+  const lms=lmNear((tu+.5)*TILE,(tv+.5)*TILE,TILE),nap=()=>new Promise(r=>setTimeout(r));let t0=performance.now(); // a few ms at a time: a whole map tile in one go stops a phone for a third of a second
+  for(const b of j.b){if(performance.now()-t0>7){await nap();t0=performance.now()}const p=undelta(b[4]);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,A=0;const n=p.length/2;for(let i=0;i<n;i++){const x=p[2*i],z=p[2*i+1],q=(i+1)%n;x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);A+=x*p[2*q+1]-p[2*q]*z}
     const o={k:b[0],fl:b[1],h:b[2]/10,n:plain(b[3]),p,pl:(b[5]||[]).map(q=>[plain(q[0]),...q.slice(1)]),x0,x1,z0,z1,A:Math.abs(A/2),cx:(x0+x1)/2,cz:(z0+z1)/2};if(A<0){const r=new Float32Array(p.length);for(let i=0;i<n;i++){r[2*i]=p[2*(n-1-i)];r[2*i+1]=p[2*(n-1-i)+1]}o.p=r}applyReal(o);
-    if(covers(o.cx,o.cz)||o.R?.skip)continue;o.seed=hash(o.cx,o.cz);t.b.push(o);cell(o.cx,o.cz).b.push(o);if(o.R?.up){const w=towerOf(o);t.b.push(w);cell(w.cx,w.cz).b.push(w)}}
-  for(const r of j.r){const p=undelta(r[3]);if(r[1]&2)continue;const o={c:r[0],f:r[1],n:r[2],p,w:HW[r[0]]*((r[1]&4)&&r[0]<5?.86:1)};t.r.push(o);if(r[0]<17)for(let i=0;i<p.length;i+=2){const q=vkey(p[i],p[i+1]);let l=graph.get(q);if(!l)graph.set(q,l=[]);l.push([o,i/2])}
+    if(covers(o.cx,o.cz,lms)||o.R?.skip)continue;for(const o1 of bodies(o)){const o=o1;o.seed=hash(o.cx,o.cz);t.b.push(o);cell(o.cx,o.cz).b.push(o);if(o.R?.up){const w=towerOf(o);t.b.push(w);cell(w.cx,w.cz).b.push(w)}}}
+  for(const r of streets(j.r,k)){if(performance.now()-t0>7){await nap();t0=performance.now()}const p=undelta(r[3]);if(r[1]&2)continue;const o={c:r[0],f:r[1],n:r[2],p,w:HW[r[0]]*((r[1]&4)&&r[0]<5?.86:1)};t.r.push(o);if(r[0]<17)for(let i=0;i<p.length;i+=2){const q=vkey(p[i],p[i+1]);let l=graph.get(q);if(!l)graph.set(q,l=[]);l.push([o,i/2])}
     let last='',cur;for(let i=0;i<p.length/2-1;i++){const c=Math.floor((p[2*i]+p[2*i+2])/2/CH)+','+Math.floor((p[2*i+1]+p[2*i+3])/2/CH);if(c!=last){const[a,b]=c.split(',');cur=cell(a*CH+1,b*CH+1);cur.r.push([o,i,i+1]);last=c}else cur.r[cur.r.length-1][2]=i+1}}
-  for(const p of t.p)cell(p.x,p.z).p.push(p);tiles.set(k,t);dirtyGround=true}
+  for(const p of t.p)cell(p.x,p.z).p.push(p);tiles.set(k,t);stamp++;dirtyGround=true}
 let dirtyGround=true,gcx=1e9,gcz=1e9;
 const AC=['#5b6a4e','#6f8c43','#5f9a52','#7d8f58','#33521f','#5c7a35','#a09a8a','#8f8c86'];
 function* paintGround(x,z){let nq=0;gcx=Math.round(x/200)*200;gcz=Math.round(z/200)*200;const c=gctx,S=2048/GM;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.fillStyle='#6d7a48';c.fillRect(0,0,2048,2048);c.setTransform(S,0,0,S,1024-gcx*S,1024-gcz*S);c.lineJoin='round';
@@ -142,6 +148,7 @@ function* paintGround(x,z){let nq=0;gcx=Math.round(x/200)*200;gcz=Math.round(z/2
   c.fillStyle='#77736a';c.beginPath();c.ellipse(1000,120,820,640,0,0,7);c.fill();
   for(const t of V)for(const a of t.a)if(a.k){c.fillStyle=AC[a.k];poly(a.p);c.fill();if(++nq%60==0)yield}
   c.fillStyle='#85817a';c.strokeStyle='#85817a';for(const t of V)for(const b of t.b)if(Math.abs(b.cx-gcx)<R&&Math.abs(b.cz-gcz)<R){c.lineWidth=b.k==4||b.k==5||b.k==6?14:b.k==0||b.k==1?4:7;poly(b.p);c.stroke();c.fill();if(++nq%150==0)yield}
+  for(const[x,z,L]of paved())if(Math.abs(x-gcx)<R+200&&Math.abs(z-gcz)<R+200)for(const p of L){c.lineWidth=16;poly(p);c.stroke();c.fill()}
   // old town is paved from the road to the shopfronts
   c.lineCap='round';for(const t of V)for(const r of t.r)if(r.c<11&&oldTown(r.p[0],r.p[1])){c.lineWidth=r.w*2+13;c.beginPath();c.moveTo(r.p[0],r.p[1]);for(let i=2;i<r.p.length;i+=2)c.lineTo(r.p[i],r.p[i+1]);c.stroke();if(++nq%100==0)yield}
   for(const t of V)for(const r of t.r)if(r.c<17&&Math.abs(r.p[0]-gcx)<R+500&&Math.abs(r.p[1]-gcz)<R+500){c.strokeStyle=r.c==13?'#7a6a50':'#4a4a4b';c.lineWidth=r.w*2;c.beginPath();c.moveTo(r.p[0],r.p[1]);for(let i=2;i<r.p.length;i+=2)c.lineTo(r.p[i],r.p[i+1]);c.stroke();if(++nq%100==0)yield}
@@ -237,6 +244,12 @@ function ribbon(O,r,i0,i1,w,lift,jset,near){const p=r.p;let acc=0;const P=[];for
 const rgeo=(O,q)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(O.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(O.n,3));g.setAttribute('aR',new T.Float32BufferAttribute(O.r,4));if(q)g.setAttribute('aQ',new T.Float32BufferAttribute(O.q,2));g.setIndex(O.p.length/3>65535?new T.Uint32BufferAttribute(O.i,1):new T.Uint16BufferAttribute(O.i,1));return g};
 const cellOf=(q)=>{const[a,b]=q.split(',').map(Number),t=tiles.get(Math.floor((a*CH+1)/TILE)+','+Math.floor((b*CH+1)/TILE));return t===undefined||t===null?t:t.ch.get(q)||{b:[],r:[],p:[]}};
 const around=(q,f)=>{const[a,b]=q.split(',').map(Number),o=[];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const c=cellOf((a+i)+','+(b+j));if(c)o.push(...c[f])}return o};
+// what stands or runs close by, kept per square of 16 m, so that the questions of a whole crowd stay cheap
+const circles=(u,x,z)=>{const L=u.trees;if(u.cn!==L.length){u.cn=L.length;const m=u.ci=new Map();for(const t of L){const q=t[2]+.6;for(let a=Math.floor((t[0]-q)/8);a<=Math.floor((t[0]+q)/8);a++)for(let b=Math.floor((t[1]-q)/8);b<=Math.floor((t[1]+q)/8);b++){const k=a*65536+b,l=m.get(k);l?l.push(t):m.set(k,[t])}}}return u.ci.get(Math.floor(x/8)*65536+Math.floor(z/8))||[]};
+const NB=new Map(),NR=new Map(),NL=new Map(),sq=(x,z)=>Math.floor(x/16)*65536+Math.floor(z/16);let stamp=0,now0=-1;const fresh16=()=>{if(now0!==stamp||NB.size+NR.size>6000){now0=stamp;NB.clear();NR.clear();NL.clear()}},
+  close=(x,z)=>{fresh16();const k=sq(x,z);let l=NB.get(k);if(!l){const a=Math.floor(x/16)*16,c=Math.floor(z/16)*16;NB.set(k,l=around(cellK(x,z),'b').filter(b=>b.x1>a-9&&b.x0<a+25&&b.z1>c-9&&b.z0<c+25))}return l},
+  closeLm=(x,z)=>{fresh16();const k=sq(x,z);let l=NL.get(k);if(!l){const a=Math.floor(x/16)*16+8,c=Math.floor(z/16)*16+8;NL.set(k,l=LANDMARKS.filter(l=>l.solid?.some(s=>Math.hypot(s[0]-a,s[1]-c)<Math.hypot(s[2],s[3])/2+16)))}return l},
+  closeR=(x,z)=>{fresh16();const k=sq(x,z);let l=NR.get(k);if(!l){const a=Math.floor(x/16)*16+8,c=Math.floor(z/16)*16+8;l=[];for(const[r,i0,i1]of around(cellK(x,z),'r'))for(let i=i0;i<i1;i++)if(segD(a,c,r.p[2*i],r.p[2*i+1],r.p[2*i+2],r.p[2*i+3])<28)l.push([r,i,i+1]);NR.set(k,l)}return l};
 // boards at night: light from a lamp above, fading down the board and toward its ends
 const signGlow=(t,n)=>{const q=uv();return texture(t,q).rgb.mul(vec3(1,.80,.55)).mul(fract(q.y.mul(uniform(n))).pow(1.4).mul(.75).add(.18)).mul(float(1.1).sub(abs(fract(q.x.mul(2)).sub(.5)))).mul(U.night)};
 function* signs(list,g){const N=Math.min(120,list.length);if(!N)return;const c=document.createElement('canvas');c.width=1024;c.height=Math.ceil(N/2)*64;const x=c.getContext('2d'),P=[],Nn=[],UV=[],I=[];
@@ -256,7 +269,7 @@ function* buildNear(q){const c=cellOf(q),g=new T.Group(),[ca,cb]=q.split(',').ma
   // cells with one or two houses join a close one that is as empty: each cell costs two draw calls
   const D=[...det.values()],few=d=>d.b.length<5&&d.b.every(b=>b.st);for(let i=0;i<D.length;i++){const a=D[i];if(a.b.length>2||!few(a))continue;let m=78,o=null;for(const e of D)if(e!==a&&few(e)&&e.b.length+a.b.length<6){const w=Math.max(a.x1,e.x1)-Math.min(a.x0,e.x0),h=Math.max(a.z1,e.z1)-Math.min(a.z0,e.z0),t=Math.max(w,h);if(t<m){m=t;o=e}}
     if(o){o.b.push(...a.b);o.x0=Math.min(o.x0,a.x0);o.x1=Math.max(o.x1,a.x1);o.z0=Math.min(o.z0,a.z0);o.z1=Math.max(o.z1,a.z1);o.far=Math.max(o.far,a.far);D.splice(i--,1)}}
-  g.userData.det=D;g.userData.blds=blds;yield;if(B.i.length){const m=new T.Mesh(B.geo(),M.b);m.castShadow=m.receiveShadow=true;g.add(m);g.userData.walls=m;g.add(thrower(share(m.geometry,m.geometry.index.clone()),M.b,5,6))}yield;F.n=0;F.fl=[];F.fm=1e9;
+  g.userData.det=D;g.userData.blds=blds;yield;doors(B,ca*CH,cb*CH,CH,H);if(B.i.length){const m=new T.Mesh(B.geo(),M.b);m.castShadow=m.receiveShadow=true;g.add(m);g.userData.walls=m;g.add(thrower(share(m.geometry,m.geometry.index.clone()),M.b,5,6))}yield;F.n=0;F.fl=[];F.fm=1e9;
   const js=[],seen=new Set();for(const[r,i0,i1]of c.r)for(let i=i0;i<=i1;i++){const k=vkey(r.p[2*i],r.p[2*i+1]);if(seen.has(k))continue;seen.add(k);const l=graph.get(k);if(l){let ends=0;for(const[o,j]of l)ends+=o.c<8?(j==0||j==o.p.length/2-1?1:2):0;if(ends>2)js.push([r.p[2*i],r.p[2*i+1]])}}
   const R={p:[],n:[],r:[],q:[],i:[]},W={p:[],n:[],r:[],q:[],i:[]};let nx1=6000;for(const[r,a,b]of c.r){ribbon(R,r,a,b,r.w,.10+(17-r.c)*.0035,js,near);if(R.p.length>nx1){nx1=R.p.length+6000;yield}if(r.c<9&&r.c!=0)ribbon(W,r,a,b,r.w+(r.c<5?2.1:r.c<7?1.3:.5),.055,js)}
   if(W.i.length){const m=new T.Mesh(rgeo(W),M.w);m.receiveShadow=true;m.renderOrder=6;g.add(g.userData.walk=m);yield;m.userData.floor=lay(m.geometry.attributes.position.array,m.geometry.index.array)}if(R.i.length){const m=new T.Mesh(rgeo(R,1),M.r);m.receiveShadow=true;m.renderOrder=5;g.add(m);yield;m.userData.floor=lay(m.geometry.attributes.position.array,m.geometry.index.array)}
@@ -270,58 +283,87 @@ function* buildNear(q){const c=cellOf(q),g=new T.Group(),[ca,cb]=q.split(',').ma
   const tl=tiles.get(Math.floor((ox+1)/TILE)+','+Math.floor((oz+1)/TILE)),ar=(tl?.a||[]).filter(a=>a.k&&a.k<7);const inA=(x,z)=>{for(const a of ar)if(pip(a.p,x,z))return a.k;return-1};
   yield;const free=(x,z,r)=>{for(let k=0;k<(r?9:1);k++){const u=Math.floor((x-ox+(k?Math.cos(k*.785)*r:0))/2),v=Math.floor((z-oz+(k?Math.sin(k*.785)*r:0))/2);if(u>=0&&v>=0&&u<G&&v<G&&occ[v*G+u])return false}return true};
   const TL=(yield*plant({x:ox,z:oz,size:CH,free,area:inA,H,water:(x,z)=>waterAt(tl,x,z),dens:c.b.length,roads:c.r,parks:ar,quality,built:(x,z)=>lms.some(l=>l.hide&&Math.hypot(l.x-x,l.z-z)<(l.clear||l.hide)+4)})).filter(t=>{const a=roadAt(t[1],t[3],8,r=>r.c<9||r.c==16);return!a||a.d>a.r.w+.3}); // nothing grows on the road
-  g.userData.trees=TL.filter(t=>TRUNK[t[0]]).map(t=>[t[1],t[3],TRUNK[t[0]]*t[5]]);
-  yield;// shop signs go on the wall nearest the mapped business
+  g.userData.trees=TL.filter(t=>TRUNK[t[0]]).map(t=>[t[1],t[3],TRUNK[t[0]]*t[5]]);g.userData.crowns=TL.map(t=>[t[1],t[3],forest.crown(t[0])*t[5]*.8]).filter(t=>t[2]>1.3);
+  g.add(g.userData.forest=forest.add(TL));
+  // houses, roads and trees stand now. Signs and street things follow in a second go, when the player is close: at 80 km/h the trees used to wait for the bollards
+  g.userData.rest=function*(){yield;// shop signs go on the wall nearest the mapped business
   const S=[];for(const b of realFirst(c.b)){if(b.pl.length==0&&!b.n)continue;for(const[j,q2,L,m,e,nm]of slots(b,near)){const a=b.p[2*j],z=b.p[2*j+1],d=(b.p[2*q2]-a)/L,f=(b.p[2*q2+1]-z)/L,t=(e+.5)*L/m,nx=f,nz=-d,off=b.st==0?.185:b.st==4?1.48:.16;if(b.st==0&&S.length<120){(b.sg??=new Map()).set(j+':'+e,Math.min(4.9,L/m*.9));(b.sn??=new Map()).set(j+':'+e,nm)}S.push({t:nm,g:signCol(b,nm),x:a+d*t+nx*off,z:z+f*t+nz*off,y:b.y+(b.R?.open?4.85:b.st==0?3.01:b.st==4?3.75:2.65),a:Math.atan2(-f,-d),nx,nz,w:Math.min(4.9,L/m*.9)})}}
-  yield*signs(S,g);g.add(g.userData.forest=forest.add(TL));yield;
+  yield*signs(S,g);yield;
   for(const b of blds)if(b.x1>ox-14&&b.x0<ox+CH+14&&b.z1>oz-14&&b.z0<oz+CH+14)prep(b,near);
-  const st=yield*streetSteps({ox,oz,size:CH,roads,buildings:blds,own:c.b,H,near,signsAt:S,avoid:g.userData.trees.concat(CLEAR),blocked:lms.length?covers:null,water:(x,z)=>waterAt(tl,x,z)});g.add(st);g.userData.trees.push(...st.userData.solid);return g}
+  const st=yield*streetSteps({ox,oz,size:CH,roads,buildings:blds,own:c.b,H,near,signsAt:S,avoid:g.userData.trees.concat(CLEAR),blocked:lms.length?(x,z)=>covers(x,z,lms):null,water:(x,z)=>waterAt(tl,x,z)});g.userData.items=st.userData.items;return st};return g}
 const waterAt=(t,x,z)=>{if(!t)return false;for(const a of t.a)if(!a.k&&pip(a.p,x,z))return true;return false};
 export function isWater(x,z){return waterAt(tiles.get(Math.floor(x/TILE)+','+Math.floor(z/TILE)),x,z)}
 export function pip(p,x,z){let c=false;for(let i=0,n=p.length/2,j=n-1;i<n;j=i++){const a=p[2*i],b=p[2*i+1],d=p[2*j],e=p[2*j+1];if(b>z!=e>z&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c}
 function* buildFar(q){const[a,b]=q.split(',').map(Number),B=new Buf();let nx1=4000;for(let i=0;i<2;i++)for(let j=0;j<2;j++){const c=cellOf((2*a+i)+','+(2*b+j));if(c)for(const o of c.b)if(o.A>40){building(B,o,c.r);if(B.i.length>nx1){nx1=B.i.length+4000;yield}}}
   if(!B.i.length)return new T.Group();const m=new T.Mesh(B.geo(),M.b);m.receiveShadow=false;return m}
 const free=o=>{group.remove(o);o.traverse(m=>lift(m.userData.floor));const f=o.userData.forest;if(f){forest.drop(f);o.remove(f)}o.traverse(m=>{if(m.isInstancedMesh)m.dispose();else m.geometry?.dispose()});o.userData.sign?.dispose();o.userData.tex?.dispose()};
-export let ready=0;
+export let ready=0,around400=99; // around400: what is still missing within some 400 m
 function* buildDet(d){const ctx={corner:(b,i,k,n)=>{const m=b.E.length;return k==0&&b.E[(i+1)%m].D>1||k==n-1&&b.E[(i+m-1)%m].D>1},inside:null,lit:[]};F.n=0;F.fl=[];F.fm=.9;for(const b of d.b){if(b.R?.open)continue;const nb=d.g.userData.blds.filter(o=>o!==b&&o.x0<b.x1+1&&o.x1>b.x0-1&&o.z0<b.z1+1&&o.z1>b.z0-1);ctx.inside=(x,z)=>nb.some(o=>(o.top??1e9)>b.top-4&&pip(o.p,x,z));ctx.near=b.st&&b.st<3?d.g.userData.blds.filter(o=>o!==b&&o.x0<b.x1+9&&o.x1>b.x0-9&&o.z0<b.z1+9&&o.z1>b.z0-9):nb;ctx.pip=pip;yield*facade(F,b,ctx)}
   d.lit=ctx.lit;d.g.userData.lit=d.g.userData.det.flatMap(q=>q.lit||[]);
   if(!F.n)return new T.Group();const fl=F.floors(),m=new T.Mesh(F.geo(true),M.f);m.userData.floor=lay(m.geometry.attributes.position.array,fl);m.receiveShadow=true;m.geometry.computeBoundingSphere();if(d.far==1)m.add(thrower(share(m.geometry,m.geometry.userData.sh),M.f,4));return m}
 // swaps the painted walls of a cell out of the chunk mesh (index ranges set to zero) or back in
 function lite(d,on){const w=d.g.userData.walls,ix=w.geometry.index;d.sv??=d.b.map(b=>ix.array.slice(b.ir[0],b.ir[1]));d.b.forEach((b,i)=>{if(on)ix.array.set(d.sv[i],b.ir[0]);else ix.array.fill(0,b.ir[0],b.ir[1]);if(b.ir[1]>b.ir[0])ix.addUpdateRange(b.ir[0],b.ir[1]-b.ir[0])});ix.needsUpdate=true}
 let job=null,ground=null;
-export function update(x,z,budget=9){px=x;pz=z;const{R,FR,dr}=Q(),ca=Math.floor(x/CH),cb=Math.floor(z/CH),fa=Math.floor(x/(2*CH)),fb=Math.floor(z/(2*CH));let miss=0;
-  const tr=(FR+1)*2*CH;for(let i=Math.floor((x-tr)/TILE);i<=Math.floor((x+tr)/TILE);i++)for(let j=Math.floor((z-tr)/TILE);j<=Math.floor((z+tr)/TILE);j++){const k=i+','+j;if(tilesHave.has(k)&&!tiles.has(k))loadTile(k);if(tilesHave.has(k)&&!tiles.get(k))miss++}
+// where the player is heading, metres a second, smoothed. A jump (taxi, door, story) is not driving
+let vx=0,vz=0,vt=0,lx0=0,lz0=0;
+function heading(x,z){const t=performance.now(),d=(t-vt)/1000;if(d<.03)return;const a=(x-lx0)/d,b=(z-lz0)/d,k=Math.min(1,d*2.5);vt=t;lx0=x;lz0=z;if(d>1||Math.hypot(a,b)>90){vx=vz=0;return}vx+=(a-vx)*k;vz+=(b-vz)*k}
+// the map tiles this square reads
+const has=(x0,z0,x1,z1)=>{for(let i=Math.floor(x0/TILE);i<=Math.floor(x1/TILE);i++)for(let j=Math.floor(z0/TILE);j<=Math.floor(z1/TILE);j++){const k=i+','+j;if(tilesHave.has(k)&&!tiles.get(k))return false}return true};
+let lastT=0,owe=0,rest=0,rx=1e9,rz=0,rq=-1; // nothing to do: look again only every few frames
+export function update(x,z,budget=9){px=x;pz=z;heading(x,z);if(rest>0&&budget<20&&!job&&!ground&&rq==quality&&!dirtyGround&&Math.abs(x-rx)+Math.abs(z-rz)<6){rest--;low.tick(x,z,chunks,LANDMARKS,quality?1.2:.8);return 0}const{R,FR,dr}=Q(),ca=Math.floor(x/CH),cb=Math.floor(z/CH),fa=Math.floor(x/(2*CH)),fb=Math.floor(z/(2*CH)),v=Math.hypot(vx,vz),fast=v>7,sx=vx*6,sz=vz*6,sl=sx*sx+sz*sz,t9=performance.now(),gap=t9-lastT;let miss=0;lastT=t9;if((fast||owe)&&budget<9)budget=Math.max(budget,Math.min(12,gap*.14)); // slow pictures: a seventh of the time goes to what is still missing
+  // squared distance, in chunks, from the way the player will go in the next 6 seconds; what lies behind counts double
+  const ahead=(X,Z)=>{const a=X-x,b=Z-z;if(!fast)return(a*a+b*b)/CH/CH;const u=a*sx+b*sz,t=Math.max(0,Math.min(1,u/sl)),e=a-sx*t,f=b-sz*t;return(e*e+f*f)/CH/CH*(u<0?4:1)+t*.3};
+  const tr=(FR+1)*2*CH,ts=[];for(let i=Math.floor((x-tr)/TILE);i<=Math.floor((x+tr)/TILE);i++)for(let j=Math.floor((z-tr)/TILE);j<=Math.floor((z+tr)/TILE);j++){const k=i+','+j;if(!tilesHave.has(k))continue;if(!tiles.has(k))ts.push([ahead(Math.max(i*TILE,Math.min(x+sx,(i+1)*TILE)),Math.max(j*TILE,Math.min(z+sz,(j+1)*TILE))),k]);if(!tiles.get(k))miss++}
+  if(ts.length)for(const[,k]of ts.sort((a,b)=>a[0]-b[0]))loadTile(k);
   for(const[k,t]of tiles){const[i,j]=k.split(',').map(Number);if(t&&(Math.abs((i+.5)*TILE-x)>7000||Math.abs((j+.5)*TILE-z)>7000)){tiles.delete(k);for(const r of t.r)for(let e=0;e<r.p.length;e+=2)graph.delete(vkey(r.p[e],r.p[e+1]))}}
   if(!miss&&(dirtyGround||Math.hypot(x-gcx,z-gcz)>500)){dirtyGround=false;gcx=Math.round(x/200)*200;gcz=Math.round(z/200)*200;ground=paintGround(x,z)}
-  // the 1 px read makes the browser rasterise what it has queued now, instead of in one 200 ms block later
-  if(ground&&!job){const t=performance.now();do{const r=ground.next();gctx.getImageData(0,0,1,1);if(r.done){ground=null;break}}while(performance.now()-t<budget*.5)}
   // behind a loading screen or a fade (large budget) the landmark models close by are built too, one a call, so they do not stall the walk
+  const t0=performance.now(),want=[];for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){const k=(ca+i)+','+(cb+j);if(!chunks.has(k)&&Math.hypot(i,j)<R+.6)want.push([ahead((ca+i+.5)*CH,(cb+j+.5)*CH),k,0])}
+  for(let i=-FR;i<=FR;i++)for(let j=-FR;j<=FR;j++){const k=(fa+i)+','+(fb+j);if(!far.has(k)&&Math.hypot(i,j)<FR+.5)want.push([6+4*ahead((fa+i+.5)*2*CH,(fb+j+.5)*2*CH)/4,k,1])}
+  let det=0;for(const[k,g]of chunks){if(g.userData.rest){const[i,j]=k.split(','),e=ahead((+i+.5)*CH,(+j+.5)*CH);if(!fast||e<1.3){det++;want.push([1.5+e*3,g,3])}}
+    for(const d of g.userData.det||[]){const e=Math.hypot(Math.max(d.x0-x,0,x-d.x1),Math.max(d.z0-z,0,z-d.z1));if(!d.m&&e<dr*d.far&&!g.userData.rest){det++;want.push([2.1+e/1000,d,2])}else if(d.m&&e>dr*d.far+30){d.g.remove(d.m);lift(d.m.userData.floor);d.m.traverse(o=>o.geometry?.dispose());d.m=null;lite(d,true)}}}
+  const nMiss=want.filter(w=>!w[2]).length+det;
+  // driving: houses, roads and trees of the next kilometre on the way come before anything at the sides
+  if(fast)for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const k=(ca+i)+','+(cb+j),a=(ca+i+.5)*CH-x,b=(cb+j+.5)*CH-z,l=Math.hypot(a,b);if(l>950||chunks.has(k)||Math.hypot(i,j)<R+.6||(a*vx+b*vz)/l/v<.86)continue;want.push([3+l/300,k,0])}
+  want.sort((a,b)=>a[0]-b[0]);
+  // the 1 px read makes the browser rasterise what it has queued now, instead of in one 200 ms block later. On the road the houses go first
+  if(ground&&!job&&!(fast&&want[0]?.[0]<1.5)){const t=performance.now();do{const r=ground.next();gctx.getImageData(0,0,1,1);if(r.done){ground=null;break}}while(performance.now()-t<budget*.5)}
   const more=budget>20&&!miss&&!ground&&updateLandmarks({x,z},U.night.value,1)?1:0;
-  const t0=performance.now(),want=[];for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){const k=(ca+i)+','+(cb+j);if(!chunks.has(k)&&Math.hypot(i,j)<R+.6)want.push([i*i+j*j,k,0])}for(let i=-FR;i<=FR;i++)for(let j=-FR;j<=FR;j++){const k=(fa+i)+','+(fb+j);if(!far.has(k)&&Math.hypot(i,j)<FR+.5)want.push([6+4*(i*i+j*j),k,1])}
-  let det=0;for(const g of chunks.values())for(const d of g.userData.det||[]){const e=Math.hypot(Math.max(d.x0-x,0,x-d.x1),Math.max(d.z0-z,0,z-d.z1));if(!d.m&&e<dr*d.far){det++;want.push([2.1+e/1000,d,2])}else if(d.m&&e>dr*d.far+30){d.g.remove(d.m);lift(d.m.userData.floor);d.m.traverse(o=>o.geometry?.dispose());d.m=null;lite(d,true)}}
-  want.sort((a,b)=>a[0]-b[0]);const nMiss=want.filter(w=>!w[2]).length+det;
-  // one job at a time, advanced in small steps until the frame budget is used
-  while(!miss&&performance.now()-t0<budget){if(!job){const w=want.shift();if(!w)break;job={k:w[1],f:w[2],ms:0,it:w[2]==2?buildDet(w[1]):w[2]?buildFar(w[1]):buildNear(w[1])}}
+  // one job at a time, advanced in small steps until the frame budget is used. A map tile that is still on its way holds up only the squares that need it
+  while(performance.now()-t0<budget){if(!job){const n=want.findIndex(w=>{if(w[2]>1)return true;const[i,j]=w[1].split(',').map(Number),s=w[2]?2*CH:CH,m=w[2]?0:CH+20;return!miss||has(i*s-m,j*s-m,(i+1)*s+m-.1,(j+1)*s+m-.1)});if(n<0)break;const w=want.splice(n,1)[0];job={k:w[1],f:w[2],far:w[0]>=2.7,ms:0,it:w[2]==3?w[1].userData.rest():w[2]==2?buildDet(w[1]):w[2]?buildFar(w[1]):buildNear(w[1])}}
     const a=performance.now(),r=job.it.next(),dt=performance.now()-a;job.ms+=dt;if(dt>perf.slice)perf.slice=dt;if(!r.done)continue;const{k,f,ms}=job;job=null;
-    if(f==2){if([...chunks.values()].includes(k.g)&&!k.m){k.m=r.value;k.g.add(k.m);lodQ=-1;lite(k,false);perf.det.push(ms)}else{lift(r.value.userData.floor);r.value.traverse(o=>o.geometry?.dispose())}}else{const m=f?far:chunks;if(m.has(k))free(r.value);else{group.add(r.value);m.set(k,r.value);if(!f)perf.near.push(ms)}}
-    const i=want.findIndex(w=>w[1]===k);if(i>=0)want.splice(i,1)}
-  for(const[k,o]of chunks){const[i,j]=k.split(',').map(Number);if(Math.hypot(i-ca,j-cb)>R+1.7){free(o);chunks.delete(k)}}
+    if(f==3){const st=r.value;if([...chunks.values()].includes(k)){k.userData.rest=null;k.add(st);k.userData.trees.push(...st.userData.solid);swT=0}else free(st)}
+    else if(f==2){if([...chunks.values()].includes(k.g)&&!k.m){k.m=r.value;k.g.add(k.m);lodQ=-1;lite(k,false);perf.det.push(ms)}else{lift(r.value.userData.floor);r.value.traverse(o=>o.geometry?.dispose())}}else{const m=f?far:chunks;if(m.has(k))free(r.value);else{group.add(r.value);m.set(k,r.value);if(!f)perf.near.push(ms)}}
+    const i=want.findIndex(w=>w[1]===k&&w[2]==f);if(i>=0)want.splice(i,1)}
+  if(!miss&&!job&&!ground&&!want.length&&!dirtyGround){rest=6;rx=x;rz=z;rq=quality}
+  for(const[k,o]of chunks){const[i,j]=k.split(',').map(Number);if(Math.hypot(i-ca,j-cb)>R+(fast?2.4:1.7)){free(o);chunks.delete(k)}}
   for(const[k,o]of far){const[i,j]=k.split(',').map(Number);if(Math.hypot(i-fa,j-fb)>FR+1.5){free(o);far.delete(k);continue}let all=true;for(let a=0;a<2;a++)for(let b=0;b<2;b++)if(!chunks.has((2*i+a)+','+(2*j+b)))all=false;o.visible=!all}
-  ready=miss?0:1-want.filter(w=>w[2]<2).length/110;return miss?99:nMiss+(ground?1:0)+more}
+  low.tick(x,z,chunks,LANDMARKS,budget>20?8:quality?1.2:.8);
+  owe=want.length;around400=miss||ground?99:want.filter(w=>w[0]<2.7).length+(job&&!job.far?1:0)+more;ready=miss?0:1-want.filter(w=>w[2]!=2).length/110;return miss?99:nMiss+(ground?1:0)+more}
 export function night(v,wet){U.night.value=v;U.wet.value=wet}
 // ------- queries -------
 const cellK=(x,z)=>Math.floor(x/CH)+','+Math.floor(z/CH);
 export const nearB=(x,z,r=0,all)=>around(cellK(x,z),'b').filter(b=>(all||!b.R?.open)&&x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r);
-export function collide(o,r){let hit=false;for(const b of around(cellK(o.x,o.z),'b')){if(b.fence&&o.x>b.x0-7&&o.x<b.x1+7&&o.z>b.z0-7&&o.z<b.z1+7)for(const[a,c,d,e]of b.fence){const u=d-a,v=e-c,t=Math.max(0,Math.min(1,((o.x-a)*u+(o.z-c)*v)/(u*u+v*v))),x=o.x-a-u*t,z=o.z-c-v*t,m=Math.hypot(x,z),k=r+.08;if(m<k&&m>1e-4){o.x+=x/m*(k-m);o.z+=z/m*(k-m);hit=true}}
+// is a tree crown overhead or between here and a high sun (s = direction to the sun)
+export function treeShade(x,z,s){const g=chunks.get(cellK(x,z));for(const t of g?.userData.crowns||[]){const h=t[2]*1.1+1.5,k=s&&s.y>.15?h/s.y:0,dx=x+(s?.x||0)*k-t[0],dz=z+(s?.z||0)*k-t[1];if(dx*dx+dz*dz<t[2]*t[2])return true}return false}
+// thin: a list that takes the posts and small things instead of being stopped by them (vehicles)
+export function collide(o,r,thin){let hit=false;for(const b of close(o.x,o.z)){if(b.fence&&o.x>b.x0-7&&o.x<b.x1+7&&o.z>b.z0-7&&o.z<b.z1+7)for(const[a,c,d,e]of b.fence){const u=d-a,v=e-c,t=Math.max(0,Math.min(1,((o.x-a)*u+(o.z-c)*v)/(u*u+v*v))),x=o.x-a-u*t,z=o.z-c-v*t,m=Math.hypot(x,z),k=r+.08;if(m<k&&m>1e-4){o.x+=x/m*(k-m);o.z+=z/m*(k-m);hit=true}}
     if(!(o.x>b.x0-r-.1&&o.x<b.x1+r+.1&&o.z>b.z0-r-.1&&o.z<b.z1+r+.1))continue;if(b.R?.open){for(const c of b.posts||[]){const dx=o.x-c[0],dz=o.z-c[1],d=Math.hypot(dx,dz),m=r+c[2];if(d<m&&d>1e-4){o.x+=dx/d*(m-d);o.z+=dz/d*(m-d);hit=true}}continue}const p=b.in||b.p,n=p.length/2;if(b.in)for(const c of b.cols){const dx=o.x-c[0],dz=o.z-c[1],d=Math.hypot(dx,dz),m=r+c[2];if(d<m&&d>1e-4){o.x+=dx/d*(m-d);o.z+=dz/d*(m-d);hit=true}}let m=1e9,mx,mz,ins=pip(p,o.x,o.z);for(let i=0;i<n;i++){const j=(i+1)%n,a=p[2*i],c=p[2*i+1],u=p[2*j]-a,v=p[2*j+1]-c,t=Math.max(0,Math.min(1,((o.x-a)*u+(o.z-c)*v)/(u*u+v*v+1e-9))),x=a+u*t,z=c+v*t,d=Math.hypot(o.x-x,o.z-z);if(d<m){m=d;mx=x;mz=z}}
     if(ins||m<r){hit=true;const d=m||.001,k=(ins?-(m+r):r-m)/d;o.x+=(o.x-mx)*k;o.z+=(o.z-mz)*k}}
-  for(const l of LANDMARKS)if(l.solid)for(const s of l.solid){const c=Math.cos(s[4]),q=Math.sin(s[4]),dx=o.x-s[0],dz=o.z-s[1];let u=dx*c+dz*q,v=-dx*q+dz*c;const a=s[2]/2+r-Math.abs(u),b=s[3]/2+r-Math.abs(v);if(a>0&&b>0){hit=true;if(a<b)u+=Math.sign(u||1)*a;else v+=Math.sign(v||1)*b;o.x=s[0]+u*c-v*q;o.z=s[1]+u*q+v*c}}
+  for(const l of closeLm(o.x,o.z))for(const s of l.solid){const c=Math.cos(s[4]),q=Math.sin(s[4]),dx=o.x-s[0],dz=o.z-s[1];let u=dx*c+dz*q,v=-dx*q+dz*c;const a=s[2]/2+r-Math.abs(u),b=s[3]/2+r-Math.abs(v);if(a>0&&b>0){hit=true;if(a<b)u+=Math.sign(u||1)*a;else v+=Math.sign(v||1)*b;o.x=s[0]+u*c-v*q;o.z=s[1]+u*q+v*c}}
   if(karst?.inKarst(o.x,o.z,r)&&!LANDMARKS.some(l=>Math.hypot(l.x-o.x,l.z-o.z)<(l.hide||40)+15))for(let d=.4;d<12;d*=1.6){let ok=false;for(let i=0;i<12&&!ok;i++){const x=o.x+Math.cos(i*.5236)*d,z=o.z+Math.sin(i*.5236)*d;if(!karst.inKarst(x,z,r)){o.x=x;o.z=z;ok=hit=true}}if(ok)break}
-  const g=chunks.get(cellK(o.x,o.z));if(g?.userData.trees)for(const t of g.userData.trees){const dx=o.x-t[0],dz=o.z-t[1],d=Math.hypot(dx,dz),m=r+t[2];if(d<m&&d>1e-4){o.x+=dx/d*(m-d);o.z+=dz/d*(m-d);hit=true}}return hit}
+  const g=chunks.get(cellK(o.x,o.z));if(g?.userData.trees)for(const t of r>.55?g.userData.trees:circles(g.userData,o.x,o.z)){const dx=o.x-t[0],dz=o.z-t[1],d=Math.hypot(dx,dz),m=r+t[2];if(d<m&&d>1e-4){if(thin&&t[2]<.35){thin.push(t);continue}o.x+=dx/d*(m-d);o.z+=dz/d*(m-d);hit=true}}
+  if(r<.5&&low.hit(o,r-.04))hit=true;return hit}
+// street furniture of one kind near x,z, nearest first: [{x,z,ry}]
+export const things=(k,x,z,m=40)=>{const o=[];for(const g of chunks.values())for(const[n,a]of g.userData?.items||[])if(n==k)for(let i=0;i<a.length;i+=8){const d=Math.hypot(a[i]-x,a[i+2]-z);if(d<m)o.push({x:a[i],z:a[i+2],ry:a[i+3],d})}return o.sort((a,b)=>a.d-b.d)};
+// posts and trunks round a place, [x,z,radius], for the camera
+export function posts(x,z,m,out=[]){for(const a of[-1,0,1])for(const b of[-1,0,1]){if((a||b)&&Math.floor((x+a*m)/CH)==Math.floor(x/CH)&&Math.floor((z+b*m)/CH)==Math.floor(z/CH))continue;const g=chunks.get(cellK(x+a*m,z+b*m));if(!g||out.includes(g))continue;out.push(g)}return out.flatMap(g=>(g.userData.trees||[]).filter(t=>Math.abs(t[0]-x)<m&&Math.abs(t[1]-z)<m))}
 export function doorNear(x,z,max=3.4){let best=null,m=max;for(const b of nearB(x,z,max,1)){if(b.st===undefined)continue;const p=b.p,n=p.length/2;if(b.in&&pip(p,x,z)){m=0;best=b;break}for(let i=0;i<n;i++){const j=(i+1)%n,d=segD(x,z,p[2*i],p[2*i+1],p[2*j],p[2*j+1]);if(d<m){m=d;best=b}}}
   for(const l of LANDMARKS)if(l.enter&&Math.hypot(l.enter[0]-x,l.enter[1]-z)<7)return{lm:l,n:l.name,pl:[[l.name,l.cat]],seed:hash(l.x),st:6,A:900};if(!best)return null;
   {const i=signNear(best,x,z);if(i>=0)return{...best,pi:i}}if(best.pl.length>1){const names=best.pl,n=best.p.length/2,i=best.front,j=(i+1)%n,a=best.p[2*i],c=best.p[2*i+1],u=best.p[2*j]-a,v=best.p[2*j+1]-c,L=Math.hypot(u,v),t=((x-a)*u+(z-c)*v)/(L*L);return{...best,pi:Math.max(0,Math.min(names.length-1,Math.floor(t*Math.min(names.length,best.st==0?bays(L):Math.max(1,Math.floor(L/5.6))))))}}return{...best,pi:0}}
-export function roadAt(x,z,max=60,ok=r=>r.c<9){let best=null,m=max;for(const[r,i0,i1]of around(cellK(x,z),'r')){if(!ok(r))continue;for(let i=i0;i<i1;i++){const d=segD(x,z,r.p[2*i],r.p[2*i+1],r.p[2*i+2],r.p[2*i+3]);if(d<m){m=d;best={r,i,d}}}}return best}
+export function roadAt(x,z,max=60,ok=r=>r.c<9){let best=null,m=max;for(const[r,i0,i1]of m<=16?closeR(x,z):around(cellK(x,z),'r')){if(!ok(r))continue;for(let i=i0;i<i1;i++){const d=segD(x,z,r.p[2*i],r.p[2*i+1],r.p[2*i+2],r.p[2*i+3]);if(d<m){m=d;best={r,i,d}}}}return best}
+// every carriageway that x,z lies on, e metres inside its edge: [[road,piece],...]. The nearest road is not enough: a wide road may lie under a nearer narrow one
+export function onRoads(x,z,e=.1){const o=[];for(const[r,i0,i1]of closeR(x,z)){if(r.c>7)continue;for(let i=i0;i<i1;i++)if(segD(x,z,r.p[2*i],r.p[2*i+1],r.p[2*i+2],r.p[2*i+3])<r.w-e){o.push([r,i]);break}}return o}
 export const nextRoads=(r,i)=>graph.get(vkey(r.p[2*i],r.p[2*i+1]))||[];
 export function findPlace(x,z,test,max=6000){let best=null,m=max;for(const t of tiles.values())if(t)for(const b of t.b)for(const p of b.pl)if(test(p,b)){const d=Math.hypot(b.cx-x,b.cz-z);if(d<m){m=d;best={b,name:p[0],cat:p[1],x:b.cx,z:b.cz}}}return best}
 export function frontOf(b,out=3){const n=b.p.length/2;let i=b.front;if(i===undefined){let m=1e9;for(let k=0;k<n;k++){const j=(k+1)%n,x=(b.p[2*k]+b.p[2*j])/2,z=(b.p[2*k+1]+b.p[2*j+1])/2,r=roadAt(x,z,80),d=(r?r.d:80);if(d<m){m=d;i=k}}}const j=(i+1)%n,a=b.p[2*i],c=b.p[2*i+1],d=b.p[2*j],e=b.p[2*j+1],L=Math.hypot(d-a,e-c);return[(a+d)/2+(e-c)/L*out,(c+e)/2-(d-a)/L*out]}
@@ -330,3 +372,6 @@ export function route(x0,z0,x1,z1){const near=(x,z)=>{let b=null,m=1e9;for(const
   const G=new Map([[vkey(...s),0]]),F=new Map(),pos=new Map([[vkey(...s),s]]),ek=vkey(...e),done=new Set(),hp=[[0,vkey(...s)]];const push=v=>{hp.push(v);let i=hp.length-1;while(i&&hp[(i-1)>>1][0]>hp[i][0]){[hp[i],hp[(i-1)>>1]]=[hp[(i-1)>>1],hp[i]];i=(i-1)>>1}},pop=()=>{const a=hp[0],b=hp.pop();if(hp.length){hp[0]=b;let i=0;for(;;){let c=2*i+1;if(c>=hp.length)break;if(c+1<hp.length&&hp[c+1][0]<hp[c][0])c++;if(hp[c][0]>=hp[i][0])break;[hp[c],hp[i]]=[hp[i],hp[c]];i=c}}return a};
   let it=0;while(hp.length&&it++<90000){const[,k]=pop();if(k==ek)break;if(done.has(k))continue;done.add(k);for(const[r,i]of graph.get(k)||[]){if(r.c>8&&r.c!=16)continue;for(const d of[-1,1]){const j=i+d;if(j<0||j>=r.p.length/2||d<0&&r.f&4)continue;const x=r.p[2*j],z=r.p[2*j+1],q=vkey(x,z),g=G.get(k)+Math.hypot(x-r.p[2*i],z-r.p[2*i+1])*(r.c>6?1.7:r.c<5?.8:1);if(g<(G.get(q)??1e12)){G.set(q,g);F.set(q,k);pos.set(q,[x,z]);push([g+.8*Math.hypot(x-e[0],z-e[1]),q])}}}}
   const o=[];let k=ek;if(!G.has(ek))return[];while(k!==undefined){o.push(pos.get(k));k=F.get(k)}return o.reverse()}
+// lit and unlit shopfronts of the loaded blocks: [{x,y,z,w,nx,nz,p}] (js/more/fun.js hangs its shutters there)
+export const shopFronts=()=>{const o=[];for(const g of chunks.values())if(g.userData?.lit)o.push(...g.userData.lit);return o};
+export const chunkGroups=()=>[...chunks.values()]; // for tests
