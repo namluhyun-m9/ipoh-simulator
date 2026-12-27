@@ -16,7 +16,7 @@ const KIND={cafe:{amb:[['fan',0,0,.75],['fan',2,-3,.35]]},home:{amb:[['fan',0,0,
 const PLACE=[[/bowl/,{room:'hall',amb:[['bowling',0,-6,.7]]}],[/arcade/,{room:'hall',amb:[['arcade',0,-2,.8]]}],[/\bp_ktv|karaoke/,{room:'dry',amb:[['ktv'],['aircon']]}],[/\bp_cinema|\bcinema\b/,{room:'big',amb:[['cinema'],['aircon']]}],[/cave|tokong/,{room:'cave',amb:[['cave']]}],[/badminton|shd_court/,{room:'hall',now:[['shuttle',3,2,-3,.7],['cheer',50,0,-4,.4]]}]];
 // a cinema, a cave and a court are entered as kind 'home' too: only a set for a house is a home
 const HOUSE=/^(terrace|small|semi|flat|big|low|hut|shop)$/,kd=r=>r.room=='coffee'?'coffee':r.kind!='home'?r.kind:r.b?.place||r.set&&!r.set.for?.some(f=>HOUSE.test(f))?(r.set?.for||[]).find(f=>f.startsWith('k:'))?.slice(2)||'place':'home';
-const kindOf=r=>r.set?.snd?r.set.snd:(PLACE.find(([q])=>q.test([r.b?.place,r.b?.lm,r.b?.set?.id].join(' ')))||[])[1]||KIND[kd(r)]||{};
+const kindOf=r=>r.set?.snd?r.set.snd:(PLACE.find(([q])=>q.test($j([r.b?.place,r.b?.lm,r.b?.set?.id],' ')))||[])[1]||KIND[kd(r)]||{};
 const openAir=r=>r?.set?.snd?.room=='open'||r?.set?.shell?.roof=='none';
 const roomOf=(r,k)=>k.room||(openAir(r)?'open':kd(r)=='home'?'dry':((r.W||6)*(r.D||8)>170||(r.H||3)>5?'hall':/tile|terr|kopi|cement/.test(r.set?.shell?.floor||'')||/cafe|coffee|clinic|shop/.test(kd(r))?'tile':'room'));
 function door(r,out){const k=kd(r),p=r.b?.place||'',v=out?.8:.6;if(openAir(r)||/worship|cafe|cave|market/.test(k)||/cave/.test(p))return;const n=k=='mall'||/cinema|bowl|arcade/.test(p)?'door_slide':/home/.test(k)?(out?'door_wood':'door_shut'):/shop|office|bank|clinic|coffee|restaurant|lobby|gym|bar/.test(k)?'door_glass':out?'door_wood':'door_shut';E.fx(n,{v});if(k=='coffee'||k=='shop'&&random()<.4)E.fx('bell_shop',{v:.6,wait:.15})}
@@ -31,7 +31,7 @@ function wall(x,z){const r=A.inside,o=A.P?.o;if(!o)return 0;const dx=x-o.x,dz=z-
 // ---------- outside: which town noise belongs here ----------
 const BIKE=/bike|kapcai|scooter|moto/;
 function look(){const W=A.W,o=A.P.o,h=A.hr(),x=o.x,z=o.z,B=W.nearB(x,z,70,1),old=hypot(x-505,z-90)<420,r=W.roadAt(x,z,90),big=r?(r.r.c<5?1:r.r.c<6?.7:.4)*cl(1.15-r.d/90):0;St={old,big,built:min(1,B.length/14),tin:9e9,market:null,water:null,shops:[],road:r?.d??99};
-  for(const b of B){const c=[(b.x0+b.x1)/2,(b.z0+b.z1)/2];if(b.R?.roof==2)St.tin=min(St.tin,max(0,hypot(max(b.x0-x,0,x-b.x1),max(b.z0-z,0,z-b.z1))));const p=(b.pl||[]).map(p=>p[0]+' '+(p[1]||'')).join(' ');if(/night market|pasar malam/i.test(p)?h>=19||h<.5:/\bmarket\b|\bpasar\b/i.test(p)&&!/super|mini|mart\b|lane|artisan|night|waffle/i.test(p)&&h>=5.5&&h<13.5&&!Near.MARKET(...c,9))St.market=[cl(x,b.x0,b.x1),cl(z,b.z0,b.z1)];if(b.in&&b.E&&St.shops.length<20)St.shops.push(b)}
+  for(const b of B){const c=[(b.x0+b.x1)/2,(b.z0+b.z1)/2];if(b.R?.roof==2)St.tin=min(St.tin,max(0,hypot(max(b.x0-x,0,x-b.x1),max(b.z0-z,0,z-b.z1))));const p=$j((b.pl||[]).map(p=>$c([0," ",1],p[0],p[1]||'')),' ');if(/night market|pasar malam/i.test(p)?h>=19||h<.5:/\bmarket\b|\bpasar\b/i.test(p)&&!/super|mini|mart\b|lane|artisan|night|waffle/i.test(p)&&h>=5.5&&h<13.5&&!Near.MARKET(...c,9))St.market=[cl(x,b.x0,b.x1),cl(z,b.z0,b.z1)];if(b.in&&b.E&&St.shops.length<20)St.shops.push(b)}
   if(W.isWater)out:for(const d of[6,16,30])for(let a=0;a<6.2;a+=.785)if(W.isWater(x+cos(a)*d,z+sin(a)*d)){St.water=[x+cos(a)*d,z+sin(a)*d];break out}}
 // front of a shop, for its shutter
 function front(b){const e=b.E[b.front]||b.E[0];return[e.x+e.L/2*e.nz,e.z-e.L/2*e.nx]}

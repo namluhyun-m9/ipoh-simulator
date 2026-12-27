@@ -19,7 +19,7 @@ export function liftFront(L,k,sh,I,solid){const h=top(k),first=L.ks[0]==k,open=k
   if(open){box(S.paint,k==6?0x9a8f82:0xb8b6b0,0,0,2.6,4.6,CE[k],.06);for(const s of[-1,1])box(S.paint,k==6?0x9a8f82:0xb8b6b0,s*2.2,0,1.42,.06,CE[k],2.42)}
   // call buttons, number of the floor
   at(0,1.05,-.0,PI,()=>{box(S.metal,0xc8cacc,0,0,.012,.15,.34,.02);for(const y of[.1,.22])tilt(0,y,.022,PI/2,0,0,()=>{cyl(S.metal,0xdfe2e4,0,0,0,.034,.012,.03,14);cyl(S.lamp,0xffb050,0,.012,0,.02,.002,.02,12)})});
-  at(0,CE[k]-.52,-.0,PI,()=>{const y=min(.2,CE[k]-3.1);face(picS(0,.5),0xffffff,-.5,-.18,.02,.4,.4,I.liftp);words(sh.text('LEVEL '+NAMES[k],'700'),0xf4f0e6,.42,.02,.02,.21,.6)})}
+  at(0,CE[k]-.52,-.0,PI,()=>{const y=min(.2,CE[k]-3.1);face(picS(0,.5),0xffffff,-.5,-.18,.02,.4,.4,I.liftp);words(sh.text($c(["LEVEL ",0],NAMES[k]),'700'),0xf4f0e6,.42,.02,.02,.21,.6)})}
 
 // ---------- one car, drawn round its own middle at floor height 0; the name board of its floors on the panel ----------
 function carShape(L,ci,sh,I){const c=CX[ci],zc=(CZ0+CZ1)/2,d=CZ1-CZ0,H=2.34,W=CW*2,rs=ci?1:-1;
@@ -32,7 +32,7 @@ function carShape(L,ci,sh,I){const c=CX[ci],zc=(CZ0+CZ1)/2,d=CZ1-CZ0,H=2.34,W=CW
   for(const s of[-1,1])box(S.metal,0xa8abad,c+s*(DW/2+CW)/2,0,CZ0-.0,CW-DW/2,H,.04,63);box(S.metal,0xa8abad,c,DH,CZ0,DW,H-DH,.04,63);box(S.metal,0x9a9d9f,c,H,zc,W+.06,.08,d+.06,63);box(S.lamp,0xfff4e0,c,H-.03,zc,W*.62,.02,d*.62,63);for(const s of[-1,1])box(S.cove,0xffe6c0,c+s*(W/2-.06),H-.02,zc,.05,.015,d-.1,63);
   // buttons, a poster in a frame
   face_(c+rs*(DW/2+CW)/2,CZ0+.024,0,()=>{box(S.metal,0xd8dadc,0,.86,0,.2,.8,.01,63);box(S.gloss,0x101113,0,1.5,.006,.17,.12,.006,63);L.ks.forEach((k,i)=>{const y=.95+i*.085;box(S.lamp,0xffd9a0,-.04,y,.008,.045,.045,.004,63);words(sh.text(NAMES[k],'700'),0x1c1c1c,-.04,y+.022,.0135,.03,.0,.04);words(sh.text(NAMES[k],'700'),0x2a2a2a,.045,y+.022,.0105,.04,0,.06)})});
-  face_(c-rs*(CW-.006),zc+.1,rs*PI/2,()=>{box(S.metal,0x2a2826,0,1.12,0,.56,.88,.02,63);face(picS(0,.55),0xffffff,0,1.15,.012,.5,.82,I['post'+(ci?2:3)])})}
+  face_(c-rs*(CW-.006),zc+.1,rs*PI/2,()=>{box(S.metal,0x2a2826,0,1.12,0,.56,.88,.02,63);face(picS(0,.55),0xffffff,0,1.15,.012,.5,.82,I[$c(["post",0],ci?2:3)])})}
 const face_=(x,z,r,f)=>at(x,0,z,r,f);
 
 // the shape of one leaf of a door, in the frame of the lift: steel edge, glass
@@ -115,7 +115,7 @@ export function makeTrips(env){const{WAY,onWay,ESC,lifts,seats}=env,B=LV.map(()=
   function*build(){for(const e of ESC){yield;const up=e.up>0,k=up?e.k0:e.k1,to=up?e.k1:e.k0;if(!WAY[k]||!WAY[to]||k==5||to==5)continue;const h=landOf(e)+.3,QUE=[h,h+.7,h+1.4],at=(foot,d)=>pt(e,foot?-d:e.run+d);let i=null,o=null,n=0,m=0;
     for(n=QUE.length;n>0&&!i;n--)if(QUE.slice(0,n).every(d=>free(k,...at(up,d),.22)))i=join(k,at(up,QUE[n-1]),.24);n++;for(const d of[h+.4,h+.05])if(!o&&free(to,...at(!up,d),.22)){o=join(to,at(!up,d),.24);m=d}
     if(i&&o)B[k].push({t:'esc',k,to,e,s:i.s,in:i.pts,a:at(up,QUE[n-1]),b:at(!up,m),m,que:QUE.slice(0,n).map(d=>at(up,d)),q:[],s1:o.s,out:o.pts.slice().reverse()});else lost.push([e.name,k,to,!!i,!!o])}
-  for(const g of lifts.G)for(const k of g.ks){yield;if(k==5)continue;const p=lifts.toW(g,0,-1.75),i=join(k,p);if(i){(g.J??={})[k]=i;B[k].push({t:'lift',k,g,s:i.s,in:i.pts,a:p})}else lost.push(['lift '+g.id,k])}
+  for(const g of lifts.G)for(const k of g.ks){yield;if(k==5)continue;const p=lifts.toW(g,0,-1.75),i=join(k,p);if(i){(g.J??={})[k]=i;B[k].push({t:'lift',k,g,s:i.s,in:i.pts,a:p})}else lost.push([$c(["lift ",0],g.id),k])}
   for(const[k,L]of seats.entries())if(WAY[k]&&k!=5)for(const c of L){yield;const f=[c.x+sin(c.ry)*.62,c.z+cos(c.ry)*.62],i=join(k,f,.2);c.f=f;if(i){c.j=i;B[k].push({t:'sit',k,c,s:i.s,in:i.pts,a:f})}else lost.push(['seat',k,+c.x.toFixed(1),+c.z.toFixed(1)])}yield*shops()}
   // ----- shops: a counter where one stands in line and is served, a shelf one looks at. Every way was walked once while building: free floor from the round to the thing
   const inS=f=>{free=env.wide;try{return f()}finally{free=env.free}},near22=(i,a)=>{if(!i)return null;let d=0,p=i.pts[0];for(const q of[...i.pts.slice(1),a]){d+=hypot(q[0]-p[0],q[1]-p[1]);p=q}return d<24?i:null},/* nobody walks round half the mall for one shelf */FOOD=/^(food|cafe|foodcourt|bakery|bubbletea)$/,GOODS=/^(fashion|shoes|sports|jewellery|optical|beauty|pharmacy|home|books|toys|electronics|phones|department|bags|diy)$/;

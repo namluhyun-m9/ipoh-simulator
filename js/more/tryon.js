@@ -12,7 +12,7 @@ export async function shop({n,kind='clothes',tier=1,seed}){if(A.busy||!A.openWea
 export async function wearPiece(i,quiet){const S=A.S,p=piece(i.id),f=fitNow();if(!p||!made(p,f)){if(!quiet)A.toast(p?.s=='all'||p?.s=='head'?'It does not go with what you have on your head. You keep it.':'It is not cut for you. Somebody will be happy with it.');return false}
   S.closet0??=clothesOf(f);own(S,i);S.look=lookOf(dressUp(f,[i]),S.look.e);if(!quiet)await A.dress();return true}
 export const pieceOf=(n,c)=>fromName(n,c);
-function ask(a){const k=a.k,n=A.inside?.place?.n||A.inside?.name||A.inside?.n||{shoes:'KEDAI KASUT',fabric:'KEDAI KAIN'}[k]||'BUTIK';A.panel('fit',`<h2>${k=='shoes'?'Shoes':'Clothes'}</h2><p>Try things on in front of the mirror, or buy something from the counter for somebody else.</p><div class="row"><button class="go" id="ty">Try things on</button><button id="tn">The counter</button></div>`);A.$('ty').onclick=()=>{A.closePanel();shop({n:String(n),kind:k,seed:'s'+(A.inside?.seed??n)})};A.$('tn').onclick=()=>{A.closePanel();pass=1;try{A.act(a)}finally{pass=0}}}
+function ask(a){const k=a.k,n=A.inside?.place?.n||A.inside?.name||A.inside?.n||{shoes:'KEDAI KASUT',fabric:'KEDAI KAIN'}[k]||'BUTIK';A.panel('fit', $t`<h2>${k=='shoes'?'Shoes':'Clothes'}</h2><p>Try things on in front of the mirror, or buy something from the counter for somebody else.</p><div class="row"><button class="go" id="ty">Try things on</button><button id="tn">The counter</button></div>`);A.$('ty').onclick=()=>{A.closePanel();shop({n:String(n),kind:k,seed:'s'+(A.inside?.seed??n)})};A.$('tn').onclick=()=>{A.closePanel();pass=1;try{A.act(a)}finally{pass=0}}}
 let pass=0;
 export default{name:'tryon',
   init(a){A=a;a.more.shopFit=shop;a.more.wearPiece=wearPiece;const S=a.S;

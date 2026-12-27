@@ -4,7 +4,7 @@ import {CHAT,now} from '../culture.js';import {calm} from '../calm.js';import * 
 let A=null,t=0,far=0,wheel=0,late=0,last=null,own=0;const S=()=>A.S,m=()=>{const M=S().more.memo??={};if(M.d!==S().day){M.y=M.d===S().day-1?M.now||{}:{};M.now={};M.d=S().day;far=wheel=0}return M};
 export const day=()=>{const M=m();return{now:M.now,y:M.y}};
 const ctx=()=>({S:S(),h:A.hr(),rain:A.sky.st.rain,cal:S().cal||{},me:day(),night:A.hr()>19.3||A.hr()<6.5});
-const ate=()=>{const b=A.inside?.b,q=(b?.n||'')+' '+(A.inside?.kind||'');return b?.fam||b?.n=='Your home'?'home':/kopi|kedai/i.test(q)?'kopi':/mamak|nasi kandar/i.test(q)?'mamak':/cafe|café/i.test(q)?'cafe':/rest/i.test(q)?'rest':'stall'};
+const ate=()=>{const b=A.inside?.b,q=$c([0," "],b?.n||'')+(A.inside?.kind||'');return b?.fam||b?.n=='Your home'?'home':/kopi|kedai/i.test(q)?'kopi':/mamak|nasi kandar/i.test(q)?'mamak':/cafe|café/i.test(q)?'cafe':/rest/i.test(q)?'rest':'stall'};
 export default{name:'memo',
  init(api){A=api;calm.bind(()=>S().calm??={},{now:()=>A.abs(),day:()=>S().day,held:()=>!!(A.car||A.ride||A.busy||A.more.any('onduty'))});if(!own){own=1;CHAT.push(...TT.STREET);Object.defineProperties(now,{S:{get:S},H:{get:()=>A.said.H}});const n=TT.STREET.length;/* the stories in pieces, when the game already runs */import('./yarns_town.js').then(()=>CHAT.push(...TT.STREET.slice(n))).catch(e=>console.warn('yarns',e.message));import('./yarns_phone.js').catch(e=>console.warn('yarns',e.message))}now.me=day()},
  bought(it){if(!A||it.stolen)return;const M=m();if(it.fx?.hunger||it.x?.[2])M.now.ate=ate();else M.now.bought=String(it.n||'').toLowerCase()||'something'},
@@ -16,4 +16,4 @@ export default{name:'memo',
  // ---------- for the others ----------
  day,ctx,hush:()=>calm.hush(), // hush: "Not yet" to the main story
  table:()=>TT.table(A.said.H,ctx()),boss:j=>TT.boss(A.said.H,{...ctx(),j}),
- again(k,L){const M=m(),q=(M.nb??={})[k]??={};return A.said.H.pick(L,{m:q,wait:200})||A.said.H.pick(TT.neigh(ctx()),{m:q,wait:60})||'Eaten already?'}};
+ again(k,L){const M=m(),q=(M.nb??={})[k]??={};return A.said.H.pick(L,{m:q,wait:200})||A.said.H.pick(TT.neigh(ctx()),{m:q,wait:60})||'Have you eaten?'}};

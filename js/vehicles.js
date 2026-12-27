@@ -81,7 +81,7 @@ let plateMat; const PL = 24;
 const HOME = i => i < PL ? 'A' : 'WB'[i - PL], cell = i => uvBox(512 + i % 2 * 256, 872 + (i >> 1) * 56, 256, 55); // plates 0 to 23 are from Perak, 24 and 25 have come home from Kuala Lumpur and Selangor
 const hire = i => ['HAO 4071', 'HAI 1186'][i % 2], hireUV = i => cell(2 + i % 2); // taxis: H for hire, A for Perak, black on white
 function signs(x) { // own lettering only: taxi, lorry weights, road tax disc, food truck
-  const f = (px, w = 'bold') => { x.font = `${w} ${px}px "Arial Narrow",Arial,Helvetica,sans-serif`; }, box = (c, a, b, w, h) => { x.fillStyle = c; x.fillRect(a, b, w, h); }, say = (c, t, a, b, w) => { x.fillStyle = c; x.fillText(t, a, b, w); };
+  const f = (px, w = 'bold') => { x.font =  $t`${w} ${px}px "Arial Narrow",Arial,Helvetica,sans-serif`; }, box = (c, a, b, w, h) => { x.fillStyle = c; x.fillRect(a, b, w, h); }, say = (c, t, a, b, w) => { x.fillStyle = c; x.fillText(t, a, b, w); };
   box('#f2c21c', 0, 512, 256, 72); f(60); say('#101010', 'TEKSI', 128, 550); f(44); say('#f4f4ef', 'TEKSI BERMETER', 384, 534, 250); f(26); say('#f4f4ef', 'IPOH, PERAK', 384, 568);
   f(30); say('#1b2a44', 'BTM  4 990 KG', 640, 530); say('#1b2a44', 'BDM  2 480 KG', 640, 564);
   x.fillStyle = '#e8eef2'; x.beginPath(); x.arc(808, 548, 34, 0, 7); x.fill(); x.strokeStyle = '#2b6b9b'; x.lineWidth = 7; x.stroke(); f(26); say('#17415f', '12 27', 808, 549); x.beginPath(); x.fillStyle = '#d6452f'; x.arc(890, 548, 32, 0, 7); x.fill(); f(20); say('#fff', 'IPOH', 890, 549);
@@ -92,8 +92,8 @@ function signs(x) { // own lettering only: taxi, lorry weights, road tax disc, f
 function plates() {
   if (plateMat) return plateMat; const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const x = c.getContext('2d'); x.fillStyle = '#070708'; x.fillRect(0, 0, 1024, 512); x.strokeStyle = '#4b4c4e'; x.lineWidth = 2.5; for (let i = 0; i < PL; i++) x.strokeRect((i % 4) * 256 + 3, (i >> 2) * 56 + 3, 250, 51); for (let i = 0; i < 8; i++) x.strokeRect(i * 128 + 3, 342, 122, 88); x.fillStyle = '#f4f4ef'; x.textAlign = 'center'; x.textBaseline = 'middle';
   const A = 'ABCDEFGHJKLMNPQRSTUVWXY', r = i => W.hash(i, 7.3), L = i => A[r(i) * A.length | 0], num = i => 100 + (r(i + 50) * 9800 | 0); x.font = 'bold 50px "Arial Narrow",Arial,Helvetica,sans-serif';
-  for (let i = 0; i < PL; i++) x.fillText(`A${i & 1 ? 'I' : 'O'}${L(i)} ${num(i)}`, (i % 4) * 256 + 128, (i >> 2) * 56 + 30, 236);
-  x.font = 'bold 44px "Arial Narrow",Arial,Helvetica,sans-serif'; for (let i = 0; i < 8; i++) { x.fillText(`A${i & 1 ? 'I' : 'O'}${L(i + 90)}`, i * 128 + 64, 364); x.fillText(num(i + 70), i * 128 + 64, 408, 116); }
+  for (let i = 0; i < PL; i++) x.fillText( $t`A${i & 1 ? 'I' : 'O'}${L(i)} ${num(i)}`, (i % 4) * 256 + 128, (i >> 2) * 56 + 30, 236);
+  x.font = 'bold 44px "Arial Narrow",Arial,Helvetica,sans-serif'; for (let i = 0; i < 8; i++) { x.fillText( $t`A${i & 1 ? 'I' : 'O'}${L(i + 90)}`, i * 128 + 64, 364); x.fillText(num(i + 70), i * 128 + 64, 408, 116); }
   x.fillStyle = '#ffa226'; x.font = 'bold 52px Arial,Helvetica,sans-serif'; x.fillText('T34   MEDAN KIDD - IPOH', 512, 472); signs(x); const t = still(new T.CanvasTexture(c)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
   return plateMat = new T.MeshStandardMaterial({map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .06, roughness: .45, alphaTest: .5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1});
 }
@@ -145,7 +145,7 @@ function make(k, color) {
 export function makeCar(k = 'hatch', color = 0xc23a2c) { return make(SPEC[k] ? k : 'hatch', color); }
 export function makeBike(color = 0x1f5f8a, k = 'kapcai') { return make(TWO[k] ? k : 'kapcai', color); }
 // what is written on the number plate; with i the car gets plate i, so that your own car keeps its number for good
-export function plate(c, i) { const s = c.sh, m = s.g.userData.plate, tx = c.kind == 'taxi', A = 'ABCDEFGHJKLMNPQRSTUVWXY', r = i => W.hash(i, 7.3), L = i => A[r(i) * A.length | 0], num = i => 100 + (r(i + 50) * 9800 | 0); if (i != null && m) { const [a, b, x, y] = tx ? hireUV(i) : longUV(i), u = m.geometry.attributes.uv; for (let k = 0; k < 8; k++) u.setXY(k, k % 4 == 1 || k % 4 == 2 ? x : a, 1 - (k % 4 < 2 ? y : b)); u.needsUpdate = true; s.i = i; } const t = c.k == 'bike' ? s.i % 8 : s.i; return tx ? hire(t) : c.k == 'bike' ? `A${t & 1 ? 'I' : 'O'}${L(t + 90)} ${num(t + 70)}` : `${HOME(t)}${t & 1 ? 'I' : 'O'}${L(t)} ${num(t)}`; }
+export function plate(c, i) { const s = c.sh, m = s.g.userData.plate, tx = c.kind == 'taxi', A = 'ABCDEFGHJKLMNPQRSTUVWXY', r = i => W.hash(i, 7.3), L = i => A[r(i) * A.length | 0], num = i => 100 + (r(i + 50) * 9800 | 0); if (i != null && m) { const [a, b, x, y] = tx ? hireUV(i) : longUV(i), u = m.geometry.attributes.uv; for (let k = 0; k < 8; k++) u.setXY(k, k % 4 == 1 || k % 4 == 2 ? x : a, 1 - (k % 4 < 2 ? y : b)); u.needsUpdate = true; s.i = i; } const t = c.k == 'bike' ? s.i % 8 : s.i; return tx ? hire(t) : c.k == 'bike' ?  $t`A${t & 1 ? 'I' : 'O'}${L(t + 90)} ${num(t + 70)}` :  $t`${HOME(t)}${t & 1 ? 'I' : 'O'}${L(t)} ${num(t)}`; }
 const plateText = i => plate({sh: {i, g: {userData: {}}}});
 export const KINDS = {cars: Object.keys(SPEC), bikes: Object.keys(TWO)};
 const lamps = (c, on, brake, side = 0) => { c.sh.v.tint.w = (on ? 1 : 0) + (brake ? 2 : 0) + (side == 2 ? 12 : side > 0 ? 4 : side < 0 ? 8 : 0); }; // side: 1 left, -1 right, 2 both
@@ -159,7 +159,7 @@ export const nightCars = (n, rain = 0) => { NIGHT.value = n; RAIN.value = smooth
 
 function farMesh(kind, n) { // all distant vehicles of one kind, one draw
   const q = model(kind, 1).geo, g = new T.InstancedBufferGeometry(); for (const k in q.attributes) g.setAttribute(k, q.attributes[k]); g.setIndex(q.index); const own = new T.InstancedInterleavedBuffer(new Float32Array(13 * n), 13, 1).setUsage(T.DynamicDrawUsage); /* one buffer for all four: WebGPU takes 8 buffers at most */ ['iA', 'iB', 'iP', 'iR'].forEach((k, i) => g.setAttribute(k, new T.InterleavedBufferAttribute(own, i == 3 ? 1 : 4, i * 4))); g.instanceCount = 0;
-  const m = new T.Mesh(g, FAR); m.name = 'far_' + kind; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.visible = false; return m;
+  const m = new T.Mesh(g, FAR); m.name = $c(["far_",0],kind); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.visible = false; return m;
 }
 const farPut = (m, c, i) => { const A = m.geometry.attributes, v = c.sh.v, p = c.g.position; A.iA.setXYZW(i, v.tint.x, v.tint.y, v.tint.z, v.tint.w); A.iB.setXYZW(i, v.wear.x, v.wear.y, c.spin, c.g.rotation.x); A.iP.setXYZW(i, p.x, p.y, p.z, c.yaw); A.iR.setX(i, c.g.rotation.z); };
 // ---------- standing on the road ----------

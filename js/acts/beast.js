@@ -57,5 +57,5 @@ const THING={ // lying on the ground, middle at 0
   joss:()=>join([-1,0,1].flatMap(i=>{const c=new T.CylinderGeometry(.0013,.0013,.33,5,8).translate(0,.10,0).rotateZ(i*.045).rotateX(i==0?.03:-.02);return[paint(c,(x,y)=>y<.02?0xb5281f:0x6f5138)]})),
   tips:()=>join([-1,0,1].map(i=>{const g=new T.SphereGeometry(.0024,6,5).translate(0,.266,0).rotateZ(i*.045).rotateX(i==0?.03:-.02);return paint(g,()=>0xff7a2a)}))};
 const TG={};export const LITTER={cup:'a plastic cup',packet:'a snack packet',bottle:'a plastic bottle',box:'a food box',can:'an empty can'};
-export const thing=n=>{const m=new T.Mesh(TG[n]??=THING[n](),n=='tips'?new T.MeshBasicMaterial({color:0xff8a3a}):plain());m.castShadow=n!='tips';m.receiveShadow=true;m.name='act_'+n;return m};
+export const thing=n=>{const m=new T.Mesh(TG[n]??=THING[n](),n=='tips'?new T.MeshBasicMaterial({color:0xff8a3a}):plain());m.castShadow=n!='tips';m.receiveShadow=true;m.name=$c(["act_",0],n);return m};
 export {hs,noise};

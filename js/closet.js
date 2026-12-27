@@ -25,7 +25,7 @@ export const SLOT={top:'Tops',all:'Dresses and sets',low:'Trousers and skirts',s
 // can this person wear it? A tudung goes with the baju kurung here, other heads have no scarf
 export const made=(p,f)=>{const w=f.g=='f',t=f.head.startsWith('f_m');if(!p[w?'f':'m'])return false;if(t)return p.s=='shoe'||p.s=='eye'||p.id=='tudung'||p.s=='all'&&p.f=='f_m1';return p.id!='tudung'};
 // how a piece is named in the bag and in the diary
-export const nameOf=it=>{const p=by[it.id];if(!p)return it.n||'Clothes';return p.c.length>1?p.n+', '+colourName(it.c):p.n};
+export const nameOf=it=>{const p=by[it.id];if(!p)return it.n||'Clothes';return p.c.length>1?$c([0,", ",1],p.n,colourName(it.c)):p.n};
 // not every scan has a neck for every collar: then the nearest cut is taken
 const NEXT={f_c7:'f_c5',f_b1:'f_c5',f_c1:'f_c5',f_c3:'f_c5',m_c2:'m_b6',m_c4:'m_b1',m_c3:'m_i4',m_i1:'m_c1',m_m3:'m_m1'};
 // put a piece on: a new fit. fix(f) is mend() of js/wardrobe.js, which keeps head and body matching

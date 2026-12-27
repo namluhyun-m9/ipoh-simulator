@@ -4,7 +4,7 @@
 const RED=0xc23c18,GOLD=0xc9a24a,CREAM=0xead9b4,DARK=0x2b1a13,PI=Math.PI;
 const grad=(c,x0,y0,x1,y1,...s)=>{const g=c.createLinearGradient(x0,y0,x1,y1);s.forEach((q,i)=>g.addColorStop(i/(s.length-1),q));return g},rad=(c,x,y,r,...s)=>{const g=c.createRadialGradient(x,y,0,x,y,r);s.forEach((q,i)=>g.addColorStop(i/(s.length-1),q));return g};
 const rn=(i,k=1)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
-const txt=(c,s,x,y,size,col,o={})=>{c.save();c.translate(x,y);if(o.r)c.rotate(o.r);c.textAlign=o.a||'center';c.textBaseline='middle';let f=size;do{c.font=`${o.w||900} ${f}px ${o.f||'Arial'},"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif`;f-=1}while(o.max&&c.measureText(s).width>o.max&&f>6);if(o.edge){c.lineWidth=size*.16;c.lineJoin='round';c.strokeStyle=o.edge;c.strokeText(s,0,0)}c.fillStyle=col;c.fillText(s,0,0);c.restore()};
+const txt=(c,s,x,y,size,col,o={})=>{c.save();c.translate(x,y);if(o.r)c.rotate(o.r);c.textAlign=o.a||'center';c.textBaseline='middle';let f=size;do{c.font= $t`${o.w||900} ${f}px ${o.f||'Arial'},"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif`;f-=1}while(o.max&&c.measureText(s).width>o.max&&f>6);if(o.edge){c.lineWidth=size*.16;c.lineJoin='round';c.strokeStyle=o.edge;c.strokeText(s,0,0)}c.fillStyle=col;c.fillText(s,0,0);c.restore()};
 const hills=(c,w,h,y,a,col,s)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,h);for(let i=0;i<=60;i++){const x=i/60;c.lineTo(x*w,h*(y-a*Math.pow(Math.abs(Math.sin(x*(3.2+s)+s*2.3)),.55)*(.75+.25*Math.sin(x*13+s))-.012*rn(i,s)))}c.lineTo(w,h);c.fill()};
 // ---------- five posters, drawn for w by h of any size ----------
 const POSTERS={
@@ -95,14 +95,14 @@ export default [
   // ---- wall of posters, back of it the corridor to the halls
   part(6.2,1.2,PI/2,15.6,[[5.05,0,2.7,2.75]],{c:CREAM,c2:0x4a1318,f:DARK,h:H,t:.22});
   FILMS.forEach((f,i)=>at(6.07,1.72,7.75-i*1.62,-PI/2,()=>{bx('gloss',0x17110e,0,-.93,-.02,1.36,1.88,.05,0,.01);for(const s of[-1,1]){bx('shine',GOLD,s*.665,-.93,.0,.05,1.88,.07);bx('shine',GOLD,0,s>0?.9:-.93,0,1.36,.05,.07)}sign(1.24,1.74,0,0,.03,0,POSTERS[f.id],1.12,190);bx('lamp',[2.6,2,1.2],0,.99,.09,.9,.03,.04);bx('shine',GOLD,0,1.02,.05,.96,.03,.12)}));
-  FILMS.forEach((f,i)=>act(5.2,7.75-i*1.62,1.05,'cin_poster','Look at the poster: '+f.n,{film:f.id}));
+  FILMS.forEach((f,i)=>act(5.2,7.75-i*1.62,1.05,'cin_poster',$c(["Look at the poster: ",0],f.n),{film:f.id}));
   // usher's rope at the corridor
   at(5.2,0,-3.85,0,()=>{});for(const z of[-2.35,-5.3])at(5.5,0,z,0,()=>post(k));act(5.1,-3.85,1.7,'cin_rope','Show your ticket');
   sign(2.3,.4,6.06,3.05,-3.85,-PI/2,words('HALLS 1 2 3   DEWAN','#17110e','#ffcf6a',{edge:0,size:.7}),1.5);
   // corridor: patterned red carpet, dark walls, numbered doors
   at(8.15,0,0,0,()=>{tilt(0,.006,0,-PI/2,0,0,()=>add('cloth',0x6e1620,panel(-1.85,-9,1.85,9)));for(let i=0;i<17;i++)for(const s of[-1,0,1])at(s*1.15+(i%2?.57:0)-.28,.008,-8.4+i*1.05,PI/4,()=>tilt(0,0,0,-PI/2,0,0,()=>{add('cloth',0xb98a3a,panel(-.17,-.17,.17,.17));add('cloth',0x3a0c14,panel(-.12,-.12,.12,.12,.001))}));
     bx('plain',0x2a1418,0,3.05,0,3.7,.06,17.9);bx('paint',0x4a1318,1.82,0,0,.04,3.05,17.9);bx('paint',0x4a1318,0,0,-8.97,3.7,3.05,.04);bx('paint',0x4a1318,0,0,8.95,3.7,3.05,.04);for(const s of[-1,1])bx('lamp',[1.8,.9,.35],s*1.8,2.98,0,.03,.03,17.7,0,.004)});
-  for(const[n,z]of[[1,3.2],[2,-1.8],[3,-6.8]])at(X-.24,0,z,-PI/2,()=>{bx('wood',0x1c1210,0,0,.02,2.2,2.5,.06);for(const s of[-1,1]){bx('cloth',0x6b1420,s*.52,.06,.06,.98,2.32,.05,0,.02);bx('shine',GOLD,s*.1,1.0,.1,.03,.34,.04);for(let i=0;i<4;i++)for(let j=0;j<8;j++)ball('shine',GOLD,s*.52-.33+i*.22,.32+j*.26,.086,.012,.012,.006);k.la('gloss',0x101418,s*.52,1.6,.08,[[0,0],[.12,0],[.12,.01],[0,.012]],20)}sign(.62,.62,0,2.78,.05,0,(c,w,h)=>{c.fillStyle='#17110e';c.fillRect(0,0,w,h);c.fillStyle='#ffcf6a';c.beginPath();c.arc(w/2,h/2,w*.45,0,7);c.fill();txt(c,''+n,w/2,h*.54,h*.75,'#4a1318')},1.6);k.act(X-1.1,z,1.35,'cin_hall','Hall '+n,{hall:n});return 0});
+  for(const[n,z]of[[1,3.2],[2,-1.8],[3,-6.8]])at(X-.24,0,z,-PI/2,()=>{bx('wood',0x1c1210,0,0,.02,2.2,2.5,.06);for(const s of[-1,1]){bx('cloth',0x6b1420,s*.52,.06,.06,.98,2.32,.05,0,.02);bx('shine',GOLD,s*.1,1.0,.1,.03,.34,.04);for(let i=0;i<4;i++)for(let j=0;j<8;j++)ball('shine',GOLD,s*.52-.33+i*.22,.32+j*.26,.086,.012,.012,.006);k.la('gloss',0x101418,s*.52,1.6,.08,[[0,0],[.12,0],[.12,.01],[0,.012]],20)}sign(.62,.62,0,2.78,.05,0,(c,w,h)=>{c.fillStyle='#17110e';c.fillRect(0,0,w,h);c.fillStyle='#ffcf6a';c.beginPath();c.arc(w/2,h/2,w*.45,0,7);c.fill();txt(c,''+n,w/2,h*.54,h*.75,'#4a1318')},1.6);k.act(X-1.1,z,1.35,'cin_hall',$c(["Hall ",0],n),{hall:n});return 0});
   // the small posters again between the doors (same drawings, so no room on the sheet of signs)
   for(const[z,f]of[[.7,'love'],[-4.3,'kungfu'],[5.9,'ghost']])k.framed(.8,1.12,X-.2,1.7,z,-PI/2,POSTERS[f],GOLD,.05);
   // ---- middle of the foyer: a round settee, bins, plants, a weighing machine that tells fortunes

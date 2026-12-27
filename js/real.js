@@ -13,7 +13,7 @@ export async function loadReal(plain){try{const j=await fetch('data/real.json').
 // six bits a channel, so the same colour fits in one vertex number and comes out equal near and far
 // The colours were read off photos, which already hold sun and film contrast; the game adds its own, so they go in with less colour (else yellow walls lose all their blue).
 const rgb=v=>{const c=[v>>16&255,v>>8&255,v&255].map(x=>x/255),l=c[0]*.3+c[1]*.59+c[2]*.11;return c.map(x=>Math.round((.04+.96*(l+(x-l)*.78))*63)/63)},pack=c=>c?2+Math.round(c[0]*63)*4096+Math.round(c[1]*63)*64+Math.round(c[2]*63):1;
-const hex=v=>'#'+v.toString(16).padStart(6,'0'),shade=v=>{const c=[v>>16&255,v>>8&255,v&255],d=c[0]*.3+c[1]*.6+c[2]*.1>150;return`rgb(${c.map(x=>d?x*.78|0:x*.4|0)})`};
+const hex=v=>'#'+v.toString(16).padStart(6,'0'),shade=v=>{const c=[v>>16&255,v>>8&255,v&255],d=c[0]*.3+c[1]*.6+c[2]*.1>150;return $t`rgb(${c.map(x=>d?x*.78|0:x*.4|0)})`};
 const read=(e,R)=>{for(const[k,n]of[['p','per'],['m','mod'],['i','win'],['d','dead'],['o','door'],['y','fin']])if(e[k]!==undefined)R[n]=e[k];for(const[k,n]of[['w','wall'],['t','trim'],['c','shut'],['a','aw']])if(e[k]!==undefined)R[n]=k=='a'&&e.a<0?1:rgb(e[k]);if(R.wall||R.shut||R.trim)R.cc=[pack(R.wall),pack(R.shut),pack(R.trim)];return R};
 // Everything a building needs is worked out once at the start, so that a tile only has to look it up. plain turns a chain into its trade word
 const make=(e,plain)=>{const R=read(e,{st:e.s,roof:e.r}),q={R,e,n:e.n===undefined?undefined:plain(e.n)};if(e.f)R.f=e.f;if(e.h)R.h=1;if(e.q!==undefined)R.rc=[pack(rgb(e.q)),1,1];

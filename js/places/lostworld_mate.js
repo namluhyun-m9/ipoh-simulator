@@ -7,9 +7,9 @@ const SAY={in:['You carry the bag, I carry the enthusiasm.','I brought a towel. 
  spring:['Five more minutes. I say this now so that nobody is surprised.','My shoulders used to be up here. Look where they are.','It smells of eggs. Nice eggs.'],
  dry:['I had lunch. It wants to talk to me.','Never again. When does it go next?','I held on to your sleeve. That was the wind.']};
 export async function come(v,f,{api,flowAt,lie,chair,put}){
-  const g=v.g,n=f.m?.name||f.rec.n,me=()=>api.P,o0=me().o,p=await put(f.p.who||f.rec.look,o0.x+1.1,o0.z+.7,PI,'idle',{t:'chat',label:'Talk to '+n}),a=v.room.acts.find(a=>a.person==p),R=p.root,o=p.o={x:R.position.x,z:R.position.z};
+  const g=v.g,n=f.m?.name||f.rec.n,me=()=>api.P,o0=me().o,p=await put(f.p.who||f.rec.look,o0.x+1.1,o0.z+.7,PI,'idle',{t:'chat',label:$c(["Talk to ",0],n)}),a=v.room.acts.find(a=>a.person==p),R=p.root,o=p.o={x:R.position.x,z:R.position.z};
   p.lw=1;p.rec=f.rec;f.body=p;f.in=v.room;if(a)a.r=1.4;const at=new T.Vector3,t=new T.Vector3,U=new T.Vector3,m=new T.Matrix4,ring=new T.Mesh(new T.TorusGeometry(.42,.155,8,20).rotateX(PI/2),new T.MeshStandardMaterial({color:0xe85a8a,roughness:.3}));ring.visible=false;v.S.add(ring);v.own.push(()=>{ring.geometry.dispose();ring.material.dispose()});
-  let h=g.ground(o.x,o.z),was='',run=null,lost=0,last='',near=0;const say=k=>{const l=one(SAY[k].filter(l=>l!=last));last=l;api.toast(`${n}: “${l}”`,3.8)};
+  let h=g.ground(o.x,o.z),was='',run=null,lost=0,last='',near=0;const say=k=>{const l=one(SAY[k].filter(l=>l!=last));last=l;api.toast( $t`${n}: “${l}”`,3.8)};
   const face=(y,dt,k=7)=>{R.rotation.set(0,R.rotation.y+wrap(y-R.rotation.y)*min(1,dt*k),0)};
   // to a place, at most sp metres a second; gives the way that is left
   const to=(x,z,sp,dt)=>{const dx=x-o.x,dz=z-o.z,d=hypot(dx,dz),k=min(d,sp*dt);if(d>1e-3){o.x+=dx/d*k;o.z+=dz/d*k}return d-k};

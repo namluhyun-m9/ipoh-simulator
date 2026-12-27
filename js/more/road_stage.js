@@ -109,7 +109,7 @@ export function settle(e,q,n){const g=plan(e),L=needs(e,n);return g.roof&&roofed
 const nameOf=(s,n)=>s.list.find(p=>{const k=Object.keys(s.men).find(k=>s.men[k]===p);return CAST[k]?.n(A.S)==n});
 export function wrap_(api){A=api;hooks??=worldHooks(W);import('./deeds.js').then(m=>along=m.along,()=>{});const on=()=>cur&&cur.told&&!A.inside?cur:null,X=Object.create(api),def=o=>{for(const k in o)Object.defineProperty(X,k,{value:o[k],writable:true,configurable:true})},walk={o:{x:1e9,z:1e9},tick};
  def({face(p,k){if(cur&&!A.inside&&p===cur.man&&cur.many){cur.begin();if(!cur.void){cur.pair=p;api.face(p,true)}return}return api.face(p,k)},
-  async say(n,t,nar,sp){const s=on();if(!s)return api.say(n,t,nar,sp);let p=nar?null:sp===A.P?sp:nameOf(s,n)||null;/* who belongs to the scene is still on the way here: wait for him, he is not on the phone */if(!p&&!nar&&s.ready&&s.who?.some?.(k=>CAST[k]?.n(A.S)==n)){await Promise.race([s.ready,A.wait?.(4e3)??s.ready]);p=nameOf(s,n)||null}s.line(p,t);return api.say(nar||p?n:n+', on the phone',t,nar,p)},
+  async say(n,t,nar,sp){const s=on();if(!s)return api.say(n,t,nar,sp);let p=nar?null:sp===A.P?sp:nameOf(s,n)||null;/* who belongs to the scene is still on the way here: wait for him, he is not on the phone */if(!p&&!nar&&s.ready&&s.who?.some?.(k=>CAST[k]?.n(A.S)==n)){await Promise.race([s.ready,A.wait?.(4e3)??s.ready]);p=nameOf(s,n)||null}s.line(p,t);return api.say(nar||p?n:$c([0,", on the phone"],n),t,nar,p)},
   ask(C){const s=on();if(s){if(s.list.length)s.line(A.P,'');else s.shot(null)}return api.ask(C)},
   shot(q){if(cur)cur.other=!!q;return api.shot(q)},
   close_(){if(cur?.mine){cur.mine=0;api.shot(null)}if(cur)cur.other=0;return api.close_()}});

@@ -58,7 +58,7 @@ const hedge=(k,x,z,l)=>{const n=Math.round(l/.95);for(let i=0;i<n;i++)bush(k,x-l
 const NOTE={'KAUNTER PERTANYAAN':[0,1040,1100,'#2f6690'],'PINTU MASUK UTAMA':[0,1160,1200,'#2f6690'],'LALUAN KE WAD':[0,1280,720,'#1d5b8c'],'BILIK JANAKUASA':[740,1280,780,'#8c2b20'],'STOR':[1540,1280,400,'#1d5b8c'],'ZON DILARANG MEROKOK':[0,1400,560,'#a32a22'],'PINTU UTAMA  >':[580,1400,560,'#1d5b8c'],'PAPAN KENYATAAN':[1160,1400,700,'#2c5a44']};
 const art=()=>own.art??=(()=>{const p=paint(),m=new T.MeshStandardNodeMaterial({map:p.map,roughness:.6,transparent:true,alphaTest:.5,side:T.DoubleSide});m.emissiveNode=texture(p.map).rgb.mul(night).mul(.75);return m})();
 const paint=()=>mat.picture('hrpb',2048,2048,(c,w,h)=>{c.clearRect(0,0,w,h);c.textAlign='center';c.textBaseline='middle';
-  const t=(s,y,f,z,W=2020)=>{c.fillStyle=f;c.font='bold '+z+'px Arial, Helvetica, sans-serif';c.fillText(s,1024,y,W)};
+  const t=(s,y,f,z,W=2020)=>{c.fillStyle=f;c.font=$c(["bold ",0,"px Arial, Helvetica, sans-serif"],z);c.fillText(s,1024,y,W)};
   c.fillStyle='#f4f4f0';c.fillRect(0,0,2048,127);c.fillRect(0,257,2048,126);
   t('HOSPITAL RAJA PERMAISURI BAINUN',64,'#1d4a78',112);t('HOSPITAL RAJA PERMAISURI BAINUN',192,'#ffffff',112);t('KOMPLEKS WANITA, KANAK-KANAK DAN KARDIOLOGI',320,'#1d4a78',84);t('IPOH, PERAK',448,'#ffffff',96);
   for(let i=0;i<14;i++){c.fillStyle=i%2?'#ffffff':'#c8102e';c.fillRect(0,600+i*24,640,24.5)}c.fillStyle='#10246b';c.fillRect(0,600,330,192);c.fillStyle='#ffcc00';c.beginPath();c.arc(130,696,70,0,7);c.fill();c.fillStyle='#10246b';c.beginPath();c.arc(158,696,60,0,7);c.fill();

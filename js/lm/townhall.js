@@ -99,7 +99,7 @@ const globes=(k,x,y,z,ry=0)=>pre(k,'g3',x,y,z,ry,q=>{const t=TR(),g=AU();q.lathe
 const banner=(k,x,y,z,s)=>k.at(x,y,z,0,()=>{const t=TR();k.cyl(t,0,0,0,.11,1.1,.09,10);k.cyl(t,0,1.1,0,.07,6.6,.05,10);for(const h of[.5,1.1,5.6])k.cyl(AU(),0,h,0,.12,.08,.12,10);k.add(t,new T.TorusGeometry(.5,.04,6,14,PI),-s*.5,7.7,0);k.lathe(IR(),-s,7.25,0,[[.34,0],[.3,.14],[.08,.34],[.04,.48]],14);k.lathe(mat.lamp(0xcfc4ae),-s,7.05,0,[[.02,0],[.2,.05],[.3,.2]],14);const m=mat.picture('thpk',96,256,(c,w,h)=>['#f2f0e8','#eebf1d','#15151a'].forEach((q,i)=>{c.fillStyle=q;c.fillRect(i*w/3,0,w/3+1,h)}));for(const f of[0,PI])k.add(m,new T.PlaneGeometry(.75,2.1),s*.5,4.3,0,f);for(const h of[3.25,5.36])k.cyl(IR(),s*.45,h,0,.015,.01,.015,4),k.box(IR(),s*.45,h,0,.9,.025,.025)});
 // clay ridge and hip caps
 function caps(k,x,y,z,w,d,h,over,ry){const m=mat.stone(0x7a4232);w+=2*over;d+=2*over;const a=w/2,b=d/2,q=a-b;k.at(x,y,z,ry,()=>{k.add(m,new T.CylinderGeometry(.17,.17,2*q,8),0,h+.03,0,0,0,PI/2);for(const i of[-1,1])for(const j of[-1,1])k.add(m,new T.TubeGeometry(new T.LineCurve3(new T.Vector3(i*a,.03,j*b),new T.Vector3(i*q,h+.03,0)),1,.16,7))})}
-const pipe=(k,x,y,z,h)=>pre(k,'pp'+h,x,y,z,0,q=>{q.cyl(TR(),0,0,0,.055,h,.055,8);q.box(TR(),0,h-.3,0,.26,.3,.2);for(let i=.6;i<h;i+=1.8)q.box(TR(),0,i,0,.18,.06,.16)});
+const pipe=(k,x,y,z,h)=>pre(k,$c(["pp",0],h),x,y,z,0,q=>{q.cyl(TR(),0,0,0,.055,h,.055,8);q.box(TR(),0,h-.3,0,.26,.3,.2);for(let i=.6;i<h;i+=1.8)q.box(TR(),0,i,0,.18,.06,.16)});
 export function build(){const k=new Kit();k.X.setPosition(0,LIFT,0);const w=W(),wr=WR(),t=TR(),fl=mat.flat(0x8d8a82,.95),h=U-G-.36;
   k.at(X,0,0,0,()=>{
     k.at(0,0,50.5,0,()=>porch(k));

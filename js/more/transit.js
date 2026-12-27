@@ -9,6 +9,6 @@ export default {name:'transit',init(a){A=a},
     if(!asked.taxi&&RANKS.some(r=>D(r,o)<160)){asked.taxi=1;get(()=>import('./transit_taxi.js'),m=>taxi=m)}if(!asked.rail&&(D(STN,o)<260||D(FAR,o)<600)){asked.rail=1;get(()=>import('./transit_train.js'),m=>rail=m)}
     taxi?.tick(dt,o);rail?.tick(dt,o)},
   near(o){if(!bus||A.ride)return null;if(A.inside)return rail?.near(o)||null;if(!ok())return null;return bus.near(o)||taxi?.near(o)||rail?.near(o)||null},
-  places:()=>k?bus.points().concat(RANKS.map(([x,z],i)=>({n:'Taxi stand, '+['Railway Station','Medan Kidd','Ipoh Parade','General Hospital'][i],k:'Taxi',x,z}))):[],
+  places:()=>k?bus.points().concat(RANKS.map(([x,z],i)=>({n:$c(["Taxi stand, ",0],['Railway Station','Medan Kidd','Ipoh Parade','General Hospital'][i]),k:'Taxi',x,z}))):[],
   byBus:(o,to)=>bus?.byBus(o,to)||null, // for the phone
   act(a){return rail?.act?.(a)},entered(r){rail?.entered?.(r)},left(){bus?.leave();rail?.left?.()},state:()=>({bus,taxi,rail,k})};

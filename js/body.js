@@ -39,7 +39,7 @@ function prep(P,c){if(c.move)c.q=Float32Array.from(c.q);const n=N_*4,s=c.q;for(l
     for(let i=0;i<n;i++){const p=L[i],e=L[i+1],v=k=>abs((e.o[k][2]-p.o[k][2])/(c.dur/n)+c.move/c.dur);const down=k=>p.o[k][1]<lo[k]+(fast?.055:.034)&&v(k)<c.move/c.dur*(fast?.72:.45);p.on=down(0)||down(1)?1:0}
     // one stretch on the ground, one in the air: fill single gaps
     for(let r=0;r<2;r++)for(let i=0;i<n;i++)if(!L[i].on&&L[(i+n-1)%n].on&&(L[(i+1)%n].on||L[(i+2)%n].on))L[i].on=1;
-    for(let i=0;i<n;i++){let k=0;while(!L[(i+k)%n].on&&k<n)k++;L[i].left=k;if(L[i].on&&!L[(i+n-1)%n].on)c['land'+f]=i/n}L[n]=L[0]}
+    for(let i=0;i<n;i++){let k=0;while(!L[(i+k)%n].on&&k<n)k++;L[i].left=k;if(L[i].on&&!L[(i+n-1)%n].on)c[$c(["land",0],f)]=i/n}L[n]=L[0]}
   return c.ok=1}
 // ---------- ways to walk: st stride, lean forward, sway of the trunk, twist of the shoulders against the hips, arm swing, knees, stoop ----------
 const NEAR={sip:.35,eat:.5,sing:.5,photo:.2}; // the face stays with the thing in the hand
@@ -119,7 +119,7 @@ export function grip(P,w,m=new T.Matrix4){P.root.updateWorldMatrix(true,false);c
 const GR=new WeakMap(),FT=[.85,.78,.7];export const PEN={at:[11.4,4.5,1.7],d:[.80,.46,-.38]};
 // a flat phone across the hand: index finger behind it, the others round its far edge, the thumb over the near one. a: its long side turned from the fingers to the thumb
 export const PHONE={at:[8.6,2,.6],a:.66};const FLAT=[0,[.08,.16,.14],[.14,.52,.55],[.26,1.02,.75],[.32,1.12,.85]];
-export function clasp(P,s,G){let M=GR.get(P);if(!M)GR.set(P,M={});const key=s+G;if(M[key])return M[key];const out=new Float64Array(60),sd=s=='R'?1:-1,at=P.B?.at,f0=FIN[s],v=(i,j,k)=>at?at[(f0+i*3+j)*3+k]*100:P.N[`Bip01_${s}_Finger${i}${j||''}`].position.getComponent(k),flat=G=='phone',pen=G=='pen'||flat,[r,cx,cy]=pen?[.35,PEN.at[0],PEN.at[1]]:G;
+export function clasp(P,s,G){let M=GR.get(P);if(!M)GR.set(P,M={});const key=s+G;if(M[key])return M[key];const out=new Float64Array(60),sd=s=='R'?1:-1,at=P.B?.at,f0=FIN[s],v=(i,j,k)=>at?at[(f0+i*3+j)*3+k]*100:P.N[ $t`Bip01_${s}_Finger${i}${j||''}`].position.getComponent(k),flat=G=='phone',pen=G=='pen'||flat,[r,cx,cy]=pen?[.35,PEN.at[0],PEN.at[1]]:G;
   const seg=(ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,t=cl(((cx-ax)*dx+(cy-ay)*dy)/(dx*dx+dy*dy),0,1);return hypot(ax+dx*t-cx,ay+dy*t-cy)},caps=[];
   for(let i=1;i<5;i++){let x=v(i,0,0),y=v(i,0,1),a=0;const z=v(i,0,2)*sd,len=[v(i,1,0),v(i,2,0),i==4?1.7:2.2],mx=flat?FLAT[i]:pen?i==1?[.62,.72,.45]:i==2?[.80,.80,.5]:[1.15,1.4,.9]:[1.35,1.6,1.05],mn=pen?mx:[.12,.1,.05];
     for(let j=0;j<3;j++){let w=mn[j],nx,ny;for(;;w+=.03){nx=x+cos(a+w)*len[j];ny=y+sin(a+w)*len[j];if(w>=mx[j]||pen)break;/* the next step would go into the thing: stop here */const m=a+w+.03;if(seg(x,y,x+cos(m)*len[j],y+sin(m)*len[j])<r+FT[j])break}
@@ -164,7 +164,7 @@ export function move(P,dt,speed=0){const B=P.B?.at?P.B:mk(P),{bones,mv,root:Rt}=
   // somebody set to face another way from one picture to the next (a talk begins, a seat is taken): hips and trunk come round in their own time, the feet step after them
   if(cut||nap||P.feet===0||P.pose=='drive'||P.pose=='ride'||P.pose=='skate')B.tw=B.tw0=0;else{const j=wrap(yaw0-yaw);if(dt>0&&abs(j)>.3&&abs(j)>dt*12){B.tw0=wrap((B.tw||0)+j);B.tt=0;B.td=.26+.15*abs(B.tw0)}if(B.tw0){B.tt+=dt;B.tw=B.tw0*(1-ease(B.tt/B.td));if(B.tt>=B.td)B.tw=B.tw0=0}}
   // the clip, and a soft change to it: the difference to the last picture melts away
-  const set_=pick(P,s),key=(P.g=='m'?'m_':'f_')+set_[P.v%set_.length],c=mv.clips[key];if(!c.ok)prep(P,c);const sit=P.pose=='sit',free=P.pose=='drive'||P.pose=='ride'||P.pose=='skate'||nap||P.feet===0;let melt=false;
+  const set_=pick(P,s),key=(P.g=='m'?'m_':'f_')+set_[(P.v|0)%set_.length],c=mv.clips[key];if(!c.ok)prep(P,c);const sit=P.pose=='sit',free=P.pose=='drive'||P.pose=='ride'||P.pose=='skate'||nap||P.feet===0;let melt=false;
   if(P.key!=key){const o=P.key&&mv.clips[P.key];if(P.key){melt=true;P.fade=0;P.ct=c.move&&o.move?(P.ct/o.dur-(o.landL||0)+(c.landL||0)+2)%1*c.dur:c.move?((c.landL||0)+((B.L.x-B.R.x)*sin(yaw)+(B.L.z-B.R.z)*cos(yaw)<-.03?.77:.27))%1*c.dur:random()*c.dur;B.fadeT=getup?1.15:sitdown?1.05+.12*abs(B.tw||0):nap?1.4:c.move?.3:o.move?.42:P.pose=='crouch'?.7:.5}else P.fade=1;P.key=key}
   if(getup){B.fwd=hypot(mx,mz)>.2?0:.40;B.up=1}else if(sitdown){B.fwd=0;B.up=-1}else if(changed)B.up=0;if(c.move&&B.fwd)B.fwd=max(0,B.fwd-dt*max(.4,s)*.45);B.pose=P.pose;if(cut){P.fade=1;melt=false}
   const gt=gaitOf(P,s),load=(P.load??CARRY[P.over]??0),v0=c.move?c.move/c.dur*P.scale:1;let k=1;

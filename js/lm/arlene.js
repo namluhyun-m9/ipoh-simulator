@@ -9,7 +9,7 @@ const TC=()=>mat.plaster(0xb58f70,.3),BR=()=>mat.plaster(0x7c5341,.4),SH=()=>sla
 const half=(r,n=12)=>new T.CircleGeometry(r,n,0,Math.PI);
 const ring=(k,m,x,y,z,r,t,d=.1)=>{const s=new T.Shape();s.absarc(0,0,r+t,0,Math.PI,false);s.absarc(0,0,r,Math.PI,0,true);k.add(m,new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:9}),x,y,z)};
 const LINES=[['KAPITAN CHUNG THYE PHIN BUILDING',.6],['ARLENE HOUSE',.8],['RESTORAN',.8]];
-const text=(k,i,x,y,z,w,h)=>{const g=new T.PlaneGeometry(w,h),u=g.attributes.uv;for(let j=0;j<4;j++)u.setY(j,1-(i+.96-u.getY(j)*.92)/3);k.add(mat.picture('arlene',1024,384,(c,a)=>LINES.forEach(([s,f],n)=>{c.fillStyle=n==2?'#f1efe8':'#ece3cf';c.fillRect(0,n*128,a,128);c.fillStyle='#3a2a22';c.font=`bold ${128*f|0}px Georgia,serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(s,a/2,n*128+68,a*.96)})),g,x,y,z)};
+const text=(k,i,x,y,z,w,h)=>{const g=new T.PlaneGeometry(w,h),u=g.attributes.uv;for(let j=0;j<4;j++)u.setY(j,1-(i+.96-u.getY(j)*.92)/3);k.add(mat.picture('arlene',1024,384,(c,a)=>LINES.forEach(([s,f],n)=>{c.fillStyle=n==2?'#f1efe8':'#ece3cf';c.fillRect(0,n*128,a,128);c.fillStyle='#3a2a22';c.font= $t`bold ${128*f|0}px Georgia,serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(s,a/2,n*128+68,a*.96)})),g,x,y,z)};
 // rusticated pier: brown blocks between pale edges
 const pier=(k,x,w=.72)=>{const a=A(),b=BR();k.box(a,x,0,-.24,w,2.75,.52).box(SB(),x,0,-.24,w+.1,.32,.62).box(W(),x,2.75,-.24,w+.18,.16,.66);for(let i=0;i<6;i++)k.box(b,x,.36+i*.4,.03,w-.1,.36,.08)};
 // tall round-headed window with drawn louvres, a slim window each side

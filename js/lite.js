@@ -22,7 +22,7 @@ let want=null;try{want=localStorage.getItem('ipoh-want')}catch{}
 const [own,why]=q?[q=='tiny'?0:q!='0'?1:2,'asked']:want!=null&&want in[0,1,2]?[+want,'chosen']:(navigator.webdriver||!globalThis.screen)&&!Q.has('auto')?[sg.coarse?1:2,'test']:judge(sg);
 export const LEVEL=q?own:Math.min(own,run.cap),LITE=LEVEL<2,TINY=LEVEL<1,PAD=isPad(sg),NATIVE=sg.coarse||PAD;
 export let TOUCH=NATIVE;export const hands=v=>{TOUCH=v}; // a computer with a touch screen changes over when it is touched (js/comfort.js)
-run.lv=LEVEL;run.why=LEVEL<own?'last start: '+run.capWhy:why;run.s=sg;run.start?.(); // closed too often: the page asks first (run.hold, js/main.js). No await in this file: many files import it, and files that import each other in a circle would then wait for each other for ever in a packed copy and in some Safaris
+run.lv=LEVEL;run.why=LEVEL<own?$c(["last start: ",0],run.capWhy):why;run.s=sg;run.start?.(); // closed too often: the page asks first (run.hold, js/main.js). No await in this file: many files import it, and files that import each other in a circle would then wait for each other for ever in a packed copy and in some Safaris
 // ---------- the picture engine stopped, or never started ----------
 let lost=false;
 // Comes back by itself, one level lighter, in the saved game. A page in the background loses the engine without any fault: same level again.
@@ -31,7 +31,7 @@ export function engineLost(save){if(lost)return;lost=true;try{save?.()}catch{}co
 // true once, right after such a return: go straight back into the game
 export const cameBack=()=>{try{const b=sessionStorage.getItem('ipoh-back');sessionStorage.removeItem('ipoh-back');return b=='1'}catch{return false}};
 const SMALL=new Set('art/wall art/food art/film art/ads art/lobby art/lake art/town art/dawn art/city art/mine art/stars art/fields art/eve art/feed art/kin art/row art/tv art/beach art/post art/palms art/smash art/road art/hoard art/bill art/scene art/ad art/view art/mural art/neon art/heads art/ward art/studio concrete_c concrete_n goods/c goods/m goods/n ground/g inside/boards inside/boards_n inside/cement inside/cement_n inside/green inside/kopi inside/kopi_n inside/street inside/terrazzo inside/wall inside/wall_n inside/wood inside/wood_n mall/food mall/tech mall/wear plaster_c plaster_n shop/goods shop/relief sky/dawn sky/day sky/dusk sky/gold sky/rain street/kit0_c street/kit0_m street/kit0_n street/kit1_c street/kit1_m street/kit1_n trees/far trees/far_n trees/frond trees/leaf'.split(' '));
-export const pic=u=>LITE?u.replace(/(^|\/)tex\/([\w/]+)\.webp$/,(a,b,n)=>SMALL.has(n)?b+'tex_s/'+n+'.webp':a):u;
+export const pic=u=>LITE?u.replace(/(^|\/)tex\/([\w/]+)\.webp$/,(a,b,n)=>SMALL.has(n)?$c([0,"tex_s/",1],b,n)+'.webp':a):u;
 if(LITE)DefaultLoadingManager.setURLModifier(pic);
 
 // Drawn sheets (signs, posters) and people's skins go to the graphics card at half size. The big drawing stays with whoever drew it: when they draw again, the small one follows.

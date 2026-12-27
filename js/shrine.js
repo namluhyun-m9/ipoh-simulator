@@ -4,7 +4,7 @@
 // Facts: the floor tablet of Malaysia reads 五方五土龍神 (right) and 唐番地主財神 (left): en.wikipedia.org/wiki/Dizhu_shen. Order in the house, main god above, earth below, forebears beside: en.wikipedia.org/wiki/Shenism_in_Southeast_Asia.
 const SER='"Noto Serif CJK SC","Songti SC","Microsoft YaHei",SimSun,serif',{min,PI,cos,sin}=Math;
 // words above each other in a column: x the middle, y0 to y1 its height, all in parts of the board
-const col=(c,w,h,t,x,y0,y1,q,f)=>{const L=[...t],s=(y1-y0)*h/L.length;c.fillStyle=f;c.textAlign='center';c.textBaseline='middle';c.font=`900 ${min(s*.94,w*q)}px ${SER}`;L.forEach((a,i)=>c.fillText(a,x*w,y0*h+s*(i+.5)))};
+const col=(c,w,h,t,x,y0,y1,q,f)=>{const L=[...t],s=(y1-y0)*h/L.length;c.fillStyle=f;c.textAlign='center';c.textBaseline='middle';c.font= $t`900 ${min(s*.94,w*q)}px ${SER}`;L.forEach((a,i)=>c.fillText(a,x*w,y0*h+s*(i+.5)))};
 // kind: [middle column, right line, left line, words across the top]; the right line is read first
 const T={kwun:['南海觀世音菩薩','紫竹林中觀自在','白蓮座上現如來'],kwan:['關聖帝君','志在春秋功在漢','心同日月義同天'],pek:['福德正神','福而有德千家敬','正則為神萬世尊'],stove:['定福灶君','上天言好事','下地降吉祥'],land:['','五方五土龍神','唐番地主財神']};
 const fore=n=>[n+'門堂上歷代祖先','祖功宗德流芳遠','子孝孫賢世澤長'];

@@ -32,10 +32,10 @@ function dial(){if(box)return box;const s=document.createElement('style');s.text
 const put=(t,k=t.length,em)=>{const p=dial().querySelector('p');p.firstChild.textContent=t.slice(0,k);p.lastChild.textContent=t.slice(k);p.style.color=em?'#d9a566':''};
 const show=(v,q)=>{if(!box&&!v)return;const b=dial();if(b.hidden==!!v){b.hidden=!v;document.body.classList.toggle('rad',!!v)}b.classList.toggle('q',!!q);if(!v)return;const st=document.body.style;
   // a phone held upright: under the street plate (--sb, game.css). On its side: beside the small map, wherever the goal text has pushed it, and left of the speed. A ride has buttons at the bottom: sit on top of them, however many rows they need
-  if(A.touch){const y=innerWidth<=600?'':(A.$('corner')?.offsetTop||150)+'px';if(b.style.top!=y)b.style.top=y;b.classList.toggle('car',!!A.car)}else{const r=here?.k=='taxi'&&(A.$('trbar')||A.$('phride')),y=r?Math.round(innerHeight-r.getBoundingClientRect().top+8)+'px':'';if(st.getPropertyValue('--rb')!=y)y?st.setProperty('--rb',y):st.removeProperty('--rb')}};
+  if(A.touch){const y=innerWidth<=600?'':$c([0,"px"],A.$('corner')?.offsetTop||150);if(b.style.top!=y)b.style.top=y;b.classList.toggle('car',!!A.car)}else{const r=here?.k=='taxi'&&(A.$('trbar')||A.$('phride')),y=r?$c([0,"px"],Math.round(innerHeight-r.getBoundingClientRect().top+8)):'';if(st.getPropertyValue('--rb')!=y)y?st.setProperty('--rb',y):st.removeProperty('--rb')}};
 // bad reception eats letters, always the same ones in one line
 const eaten=t=>sig>=.65?t:t.replace(/[^ ]/g,(c,i)=>((i*7919+t.length*31)%97)/97<(.65-sig)*2.1?'·':c);
-function heard(who,t){const e=A.$('heard');if(!e)return;e.classList.remove('on','own');void e.offsetWidth;e.textContent='';const b=document.createElement('b');b.textContent=who;e.append(b,' “'+t+'”');e.classList.add('on')}
+function heard(who,t){const e=A.$('heard');if(!e)return;e.classList.remove('on','own');void e.offsetWidth;e.textContent='';const b=document.createElement('b');b.textContent=who;e.append(b,$c([" “",0,"”"],t));e.classList.add('on')}
 function toggle(){off=!off;try{localStorage.setItem('ipoh-radio',off?'0':'1')}catch{}if(off){hush();cur=null;show(0);calm();if(here?.k=='food')heard('At the counter','Too loud? Okay, okay.');else if(here?.k=='taxi')tell('Can, can. My wife also says that.')}else{gap=1.2;tip=0;note(660,.25,.08)}return true}
 // ---------- one item, line by line ----------
 const drop=()=>{hush();cur=null;gap=6;calm();if(box)put('')};
@@ -56,7 +56,7 @@ let rd={},jamT=0,dry=0,own={},fastT=0;const road=o=>{if(!(rd.t>A.tt)){const r=A.
 function watch(dt){const c=A.car,S=A.S;if(c&&!A.ride){if(c.cool>3&&road(c)){fact('crash',{road:rd.n})}const v=Math.abs(c.v)*3.6;fastT=v>95&&c.k!='bike'?fastT+dt:0;if(fastT>1.5&&road(c)){fact('fast',{road:rd.n,v:Math.round(v)});fastT=-20}if(c!==A.myCar&&own.c!==c&&road(c)){own.c=c;fact('took',{road:rd.n})}own.left=null}
   if(!c&&!A.inside&&A.P){const o=A.P.o;if(A.S.min>90&&A.S.min<290&&road(o))fact('late',{road:rd.n});if((A.more.MORE.weather?.soaked?.()||0)>.8)fact('wet')}
   const m=A.myCar;if(m&&m!==c){const k=floor(m.x)+','+floor(m.z);if(R.car?.k!=k)R.car={k,t:A.abs()};else if(A.abs()-R.car.t>1440&&!R.car.said){R.car.said=1;const r=A.W.roadAt(m.x,m.z,12,r=>r.n&&r.c<9);if(r)fact('left',{road:r.r.n})}}
-  if(S.shifts>(R.sh||0)){R.sh=S.shifts;if(S.shifts==1||S.shifts==4){const j=A.job();fact('shift',{at:j.at,n:S.shifts==1?'One shift':S.shifts+' shifts'})}}}
+  if(S.shifts>(R.sh||0)){R.sh=S.shifts;if(S.shifts==1||S.shifts==4){const j=A.job();fact('shift',{at:j.at,n:S.shifts==1?'One shift':$c([0," shifts"],S.shifts)})}}}
 function jam(){const c=A.car;if(!c||Math.abs(c.v)>2.5)return null;const L=(A.traffic?.c||[]).filter(q=>hypot(q.x-c.x,q.z-c.z)<70),n=L.filter(q=>Math.abs(q.v)<1.5).length;return n>=5&&road(c)?{n:rd.n,c:n+1}:null}
 const ctx=()=>{const S=A.S,w=A.more.MORE.weather,D=A.more.MORE.deeds;return{day:S.day,min:S.min,abs:A.abs(),cal:S.cal||{m:1,w:0},rain:A.sky.st.rain,wx:w?.now&&w,music:A.Snd.music&&A.Snd.on,sound:A.Snd.on,rnd:random,H:A.said?.H,jam:jam(),gossip:D?.gossip&&(()=>D.gossip(S))}};
 // where a set plays now: k, v loudness, at its place in metres

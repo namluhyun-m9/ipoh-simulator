@@ -4,7 +4,7 @@
 import {mat,night,T} from './kit.js';import {lime} from './old.js';import {fb,fb2} from '../noise.js';
 import {positionLocal,positionWorld,vec2,vec3,float,fract,abs,step,smoothstep,mix,color} from 'three/tsl';
 const SIGN={dock:[0,0,512,96],out:[0,96,256,96],m3:[256,96,128,96],smoke:[0,192,256,128],park:[256,192,256,128],n0:[0,320,128,128],n1:[128,320,128,128],n2:[256,320,128,128],fire:[384,320,128,64],slow:[384,384,128,64],p0:[0,448,192,252],p1:[192,448,192,252]};
-const sheet=()=>mat.picture('paradeYard',512,704,x=>{x.textAlign='center';x.textBaseline='middle';const t=(k,bg,fg,l,s)=>{const[a,b,w,h]=SIGN[k];x.fillStyle=bg;x.fillRect(a,b,w,h);x.fillStyle=fg;l.forEach((v,i)=>{x.font=`800 ${s}px Arial,Helvetica,sans-serif`;x.fillText(v,a+w/2,b+h*(i+1)/(l.length+1)+(l.length>1?(i-.5)*s*.18:2),w-16)})};
+const sheet=()=>mat.picture('paradeYard',512,704,x=>{x.textAlign='center';x.textBaseline='middle';const t=(k,bg,fg,l,s)=>{const[a,b,w,h]=SIGN[k];x.fillStyle=bg;x.fillRect(a,b,w,h);x.fillStyle=fg;l.forEach((v,i)=>{x.font= $t`800 ${s}px Arial,Helvetica,sans-serif`;x.fillText(v,a+w/2,b+h*(i+1)/(l.length+1)+(l.length>1?(i-.5)*s*.18:2),w-16)})};
   t('dock','#23306e','#f1efe8',['PUNGGAH BARANG  ·  LOADING'],44);t('out','#2c6b3f','#f1efe8',['KELUAR'],60);t('m3','#efc52f','#1c1c1c',['3.0 m'],42);t('smoke','#e9e6dd','#a52a22',['DILARANG','MEROKOK'],36);t('park','#e9e6dd','#23262a',['JANGAN LETAK','KERETA DI SINI'],30);
   for(let i=0;i<3;i++)t('n'+i,'#d9d5ca','#23262a',[''+(i+1)],110);t('p0','#b8322a','#f6e3b0',['JUALAN','GILA-GILA','70%'],38);t('p1','#1f5a66','#f1efe8',['PARKIR','RM2','SEHARI'],44);
   x.fillStyle='#f6e3b0';x.beginPath();x.arc(96,672,14,0,7);x.arc(130,672,14,0,7);x.arc(62,672,14,0,7);x.fill();x.fillStyle='#e9b949';x.fillRect(212,664,152,14);

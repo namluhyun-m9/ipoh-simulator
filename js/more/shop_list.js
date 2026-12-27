@@ -44,10 +44,10 @@ export const GOODS={
 export const FROM={ipoh:['Ipoh, today or tomorrow',4],kl:['KL, 1 to 2 days',6],far:['far away, 4 to 6 days',3],lorry:['Ipoh, by lorry to your room',60]};
 // what came instead. k: how it is wrong, m: another model, sc: size
 export const WRONG=[
- {k:'mini',if:g=>'fr'.includes(g.at)||['lamp','guitar','mirror','kettle','cooker','micro'].includes(g.m),sc:.17,n:g=>g.n.split(',')[0]+', for a doll’s house',t:'Twelve centimetres. The picture had no ruler in it.'},
+ {k:'mini',if:g=>'fr'.includes(g.at)||['lamp','guitar','mirror','kettle','cooker','micro'].includes(g.m),sc:.17,n:g=>$c([0,", for a doll’s house"],g.n.split(',')[0]),t:'Twelve centimetres. The picture had no ruler in it.'},
  {k:'year',if:g=>g.at=='h',n:g=>'Shirt “Ipoh 2072”',t:'The year on the front is 2072. You are early.'},
  {k:'ties',m:'tiesbig',sc:1,n:()=>'Cable ties, 1 kg',t:'One kilogram of cable ties. About eight hundred.'},
- {k:'big',if:g=>['teddy','duck','cactus','mug'].some(i=>GOODS[i]===g),sc:3.2,n:g=>g.n.split(',')[0]+', giant',t:'It is as tall as the table. It needs its own chair.'},
+ {k:'big',if:g=>['teddy','duck','cactus','mug'].some(i=>GOODS[i]===g),sc:3.2,n:g=>$c([0,", giant"],g.n.split(',')[0]),t:'It is as tall as the table. It needs its own chair.'},
  {k:'goat',m:'goat',sc:1,n:()=>'Sign: BEWARE OF GOAT',t:'A metal sign. Somewhere, somebody with a goat has your order.'},
  {k:'shoe',m:'shoe',sc:1,n:()=>'One left shoe',t:'One shoe. Left. Size 47.'}];
 // food: n, rm, u (one piece is), d days it keeps in the fridge, cold 1 must be cold, dry 1 cupboard, m model, leaf 1: dear after rain, alt: what the picker takes instead, eat: [makan, energy, mood] raw

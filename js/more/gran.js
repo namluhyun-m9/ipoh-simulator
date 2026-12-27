@@ -6,7 +6,7 @@ const {sin,cos,PI,min,max,hypot,atan2}=Math,wrap=a=>atan2(sin(a),cos(a)),V=(x=0,
 let A,X=null,B=null,sat=null,busy=0,tick2=0;const S=()=>A.S,M=()=>A.more.MORE,P=()=>A.P,nm=()=>A.CAST.gran.n(S()),mem=()=>S().more.gran??={},at=()=>granAt(S()),D=(a,b)=>hypot(a.x-b.x,a.z-b.z);
 const ctx=()=>({h:A.hr(),rain:A.sky.st.rain>.1,d:S().day,w:S().cal?.w??0,has:has(S()),back:at()=='back',stick:S().day>9});
 const pick=L=>{const c=ctx(),q=L.filter(l=>typeof l=='string'||l[0](c)).map(l=>typeof l=='string'?l:l[1]);return A.said.H.pick(q,{any:1})};
-const voice=t=>{const e=A.$('heard');if(!e)return;e.classList.remove('on','own');void e.offsetWidth;e.innerHTML=`<b>${A.esc(nm())}</b> `+A.esc(t);e.classList.add('on')};
+const voice=t=>{const e=A.$('heard');if(!e)return;e.classList.remove('on','own');void e.offsetWidth;e.innerHTML= $t`<b>${A.esc(nm())}</b> `+A.esc(t);e.classList.add('on')};
 // ---------- the stick ----------
 // a bent handle, a dark shaft, a rubber foot; the top follows the hand, the foot stands still on the ground until the next step
 const canes=[],LEN=.80;
@@ -19,7 +19,7 @@ function walkCanes(dt){for(const c of[...canes]){const p=c.p,R=p.root,par=R.pare
   const gy=par===A.scene?A.W.groundY(c.x,c.z,q.y):q.y,h=c.k<1?sin(c.k*PI)*.05:0;A.grip(p,'R',m4);hp.setFromMatrixPosition(m4);par.worldToLocal?.(hp);c.g.position.set(c.x,gy+h,c.z);dv.copy(hp).sub(c.g.position);p.cy=LEN*.985;p.cz=.20;const l=dv.length();if(l<.4)continue;c.g.quaternion.setFromUnitVectors(up,dv.divideScalar(l)).multiply(new T.Quaternion().setFromAxisAngle(up,y));c.g.scale.y=max(.88,min(1.12,l/LEN))}}
 // ---------- a few words ----------
 export async function talk(p){if(A.busy||busy)return;busy=1;A.busy=true;let go=0;const was=p.pose,b=at()=='back';try{A.open_();A.face(p);p.speak=true;await A.say(nm(),pick(b?W.BACK:W.TALK),false,p);
-  const c=await A.ask([{t:'“Have you eaten?”',m:'warm',k:1},{t:'Stay a minute.',m:'quiet',k:2},{t:'“I have to go.”',m:'practical',k:3},...may()?[{t:'“Come, we’ll walk a little.”',m:'playful',k:4}]:[]]);if(c.k==4){go=1;return}await A.say('',pick(c.k==1?W.EATEN:c.k==2?(b?W.BACKMIN:W.MINUTE):W.GO),true);
+  const c=await A.ask([{t:'“Have you eaten?”',m:'warm',k:1},{t:'Stay with her a minute.',m:'quiet',k:2},{t:'“I have to go.”',m:'practical',k:3},...may()?[{t:'“Come, let’s walk a little.”',m:'playful',k:4}]:[]]);if(c.k==4){go=1;return}await A.say('',pick(c.k==1?W.EATEN:c.k==2?(b?W.BACKMIN:W.MINUTE):W.GO),true);
   const m=mem(),n=m.talk!=S().day;m.talk=S().day;A.apply({social:n?8:3,mood:n?5:1});if(n)S().rel.gran=min(100,S().rel.gran+1);if(c.k==2){A.pass(12);habit(S(),'sat_gran_n')}else A.pass(4)}
   finally{p.speak=false;p.pose=was;A.close_();A.busy=false;busy=0;if(go)void start()}}
 // ---------- she got up again: a chair in front of the counter ----------
@@ -48,7 +48,7 @@ const bowls=h=>h?.bowlOf,day1=k=>{const m=mem(),q=m.v??={};if(q.d!=S().day){m.v=
 // one visit: she says something, you do what you like, up to four things, then you go. say(name,text,narrator), look('wide'|'her'|'both')
 async function sitWith({say,look,ask,she,bowl,news,nap}){const w=at()=='away'?'hosp':at(),me=P();let n=0,ate=0,read=0,held=0;
   look('wide');await say('',nap?pick(W.HELLO.nap):pick(W.HELLO[w]||W.HELLO.above),true);
-  for(;n<4;n++){const L=[];if(!nap&&!ate&&day1Free('meal'))L.push({t:w=='up'?'Bring her the porridge.':'Feed her the porridge.',m:'warm',k:'meal'});if(!nap&&!read)L.push({t:'Read her the newspaper.',m:'playful',k:'read'});if(w=='up'&&!L.up&&day1Free('steps'))L.push({t:'“Ten steps. To the window.”',m:'bold',k:'steps'});if(!held)L.push({t:'Take her hand.',m:'quiet',k:'hand'});L.push({t:n?'Go, quietly.':'Only look in, and go.',m:'practical',k:'go'});
+  for(;n<4;n++){const L=[];if(!nap&&!ate&&day1Free('meal'))L.push({t:w=='up'?'Bring her the porridge.':'Feed her the porridge.',m:'warm',k:'meal'});if(!nap&&!read)L.push({t:'Read her the newspaper.',m:'playful',k:'read'});if(w=='up'&&!L.up&&day1Free('steps'))L.push({t:'“Let’s walk ten steps, to the window.”',m:'bold',k:'steps'});if(!held)L.push({t:'Hold her hand.',m:'quiet',k:'hand'});L.push({t:n?'Leave quietly.':'Just look in, then go.',m:'practical',k:'go'});
     const c=await ask(L.slice(0,5));if(c.k=='go')break;day1(c.k);
     if(c.k=='meal'){ate=1;if(ctx().h<21){const un=bowl();look('both');await say(nm(),pick(w=='up'?W.MEAL.up:W.MEAL.a));if(w!='up'){A.gesture(me,'give');await A.wait(900);await say(nm(),pick(W.MEAL.b));A.gesture(me,'give');await A.wait(700)}await say('',pick(W.MEAL.z),true);un();S().rel.gran=min(100,S().rel.gran+1);A.apply({mood:3})}A.pass(20)}
     else if(c.k=='read'){read=1;const un=news();look('both');await say('',pick(W.READ),true);un();A.pass(12)}
@@ -62,7 +62,7 @@ const tools=(sc,me)=>({bowl(){const h=M().health,b=h&&bowls(h);if(!b||!B)return(
   news(){const g=paper(),y=me.root.rotation.y,q=me.root.position,was=me.over;g.position.set(q.x+sin(y)*.47,q.y+(me.seat||.45)+.34,q.z+cos(y)*.47);g.rotation.set(-.55,y+PI,0,'YXZ');sc.add(g);me.over='carry';me.wide=.5;return()=>{sc.remove(g);me.over=was;me.wide=undefined}}});
 async function visit(){if(busy||A.busy)return;busy=1;const w=at(),ward=w=='hosp'||w=='away',sitting=w=='up',b=ward?WARD:BED,H=A.hr(),nap=!sitting&&(H>=13&&H<14.5||H>=20.5);
   try{await A.Tales.setFor(b.in);const st=sitting?{me:[-.02,-1.45,-PI/2,'sit'],gran:[-1.02,-1.45,PI/2,'sit']}:b.stage;
-    const n={...b,mode:b.mode,t:nap?'She’s asleep':'A chair at her bed',stage:st,cam:sitting?{wide:[[.95,1.55,.35],[-.75,.85,-1.5],46],her:[[-.10,1.32,-.75],[-1.0,1.02,-1.5],38],both:[[.55,1.45,-.35],[-.65,.85,-1.5],46]}:b.cam,first:'wide',l:()=>[],c:[],
+    const n={...b,mode:b.mode,t:nap?'She’s asleep':'A chair by her bed',stage:st,cam:sitting?{wide:[[.95,1.55,.35],[-.75,.85,-1.5],46],her:[[-.10,1.32,-.75],[-1.0,1.02,-1.5],38],both:[[.55,1.45,-.35],[-.65,.85,-1.5],46]}:b.cam,first:'wide',l:()=>[],c:[],
       prep:c=>{const g=c.A.gran;if(sitting){g.seat=.58;g.now=1;/* her stick hangs over the end of the bed: js/sets/chapters.js */g.eye=c.P;const m=c.P.root.position;c.make(k=>k.stool(0x2a5a9a),m.x,0,m.z)}else ward?lying(-4.4,.62,.4,PI/2,0x6a9aa8,nap)(c):lying(-1.4,.58,-1.75,0,0xb9c9c2,nap)(c)},
       game:async c=>{const g=c.A.gran;await sitWith({she:g,nap,ask:L=>A.ask(L),look:k=>c.view(k),say:(who,t,nar)=>A.say(who,t,nar,null),...tools(c.room.scene,P())})}};
     await A.Tales.play({id:'gran',main:1,t:{n:nm()},n,r:{}})}finally{busy=0;const h=M().health,q=h&&bowls(h);if(q)q.p=null}}
@@ -88,7 +88,7 @@ export default {name:'gran',init(api){A=api;if(window.__g)window.__g.gran=this;i
   tick(dt){if(!A.P)return;if(X){try{walk(dt)}catch(e){console.warn('gran walk',e);end()}}if(canes.length)walkCanes(dt)},
   key(c){if(c!='KeyG'||busy||A.busy)return false;const r=this.near(A.P.o);if(!r)return false;r[2]();return true},
   near(o){if(busy||A.car||S().end)return null;const I=A.inside,w=at();
-    if(I){if(sat&&I.b?.fam&&D(sat.root.position,o)<1.9)return['G',`Talk to ${nm()}`,()=>talk(sat),{first:1}];if(I.b?.fam&&may())return['G',`Walk a little with ${nm()}`,start];if(here()&&hypot(R0.p.root.position.x-o.x,R0.p.root.position.z-o.z)<2.1)return['G',`Sit with ${nm()}`,homeVisit,{first:1}];return null}
+    if(I){if(sat&&I.b?.fam&&D(sat.root.position,o)<1.9)return['G', $t`Talk to ${nm()}`,()=>talk(sat),{first:1}];if(I.b?.fam&&may())return['G', $t`Walk a little with ${nm()}`,start];if(here()&&hypot(R0.p.root.position.x-o.x,R0.p.root.position.z-o.z)<2.1)return['G', $t`Sit with ${nm()}`,homeVisit,{first:1}];return null}
     if(X)return null;const s=A.SP.shop,c=A.SP.clinic;
-    if(hypot(s.x-o.x,s.z-o.z)<4.5){if(may())return['G',`Walk a little with ${nm()}`,start];if((w=='above'||w=='up')&&hours())return['G',`Go up and sit with ${nm()}`,visit]}
-    if((w=='hosp'||w=='away')&&c&&hypot(c.x-o.x,c.z-o.z)<6&&hours())return['G',`Go up to the ward, and sit with ${nm()}`,visit];return null}};
+    if(hypot(s.x-o.x,s.z-o.z)<4.5){if(may())return['G', $t`Walk a little with ${nm()}`,start];if((w=='above'||w=='up')&&hours())return['G', $t`Go up and sit with ${nm()}`,visit]}
+    if((w=='hosp'||w=='away')&&c&&hypot(c.x-o.x,c.z-o.z)<6&&hours())return['G', $t`Go up to the ward, and sit with ${nm()}`,visit];return null}};

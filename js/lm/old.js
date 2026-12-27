@@ -4,7 +4,7 @@ import * as T from 'three';import {mat,night} from './kit.js';
 import {positionLocal,normalLocal,transformNormalToView,texture,vec3,vec2,color,mix,smoothstep,float,normalize,fract,floor,abs,step,fwidth,min,max,sin} from 'three/tsl';
 import {ns,fb,fb2} from '../noise.js';
 const M={},node=(k,f)=>M[k]??=f(),P=positionLocal,N=normalLocal,near=(v,c)=>smoothstep(.9,.25,fwidth(v).div(c));
-const tex=(f,srgb)=>{const t=new T.Texture();t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;new T.ImageLoader().load('./tex/'+f,i=>{t.image=i;t.needsUpdate=true});return t};
+const tex=(f,srgb)=>{const t=new T.Texture();t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;new T.ImageLoader().load($c(["./tex/",0],f),i=>{t.image=i;t.needsUpdate=true});return t};
 let PC,PN;const load=()=>{PC??=tex('plaster_c.webp',1);PN??=tex('plaster_n.webp')};
 const side=()=>{const a=abs(N).pow(4);return a.div(a.x.add(a.y).add(a.z))};
 // metres along the wall, for walls in every direction

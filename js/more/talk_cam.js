@@ -24,9 +24,9 @@ export class Shots{
   // N: {say:'M'|'P'|'' who speaks, line: counts lines, g gesture, left seconds of the line, hush, calm, few (phones), len}
   want(N){const n=this.n,s=N.say||'P',o=s=='M'?'P':'M';
     if(N.hush)return['wide','two','hand','overP'];if(!n)return['two','overP','overM','faceP'];
-    if(/^(give|take|show|hand)$/.test(N.g||''))return['hand','two','over'+s];if(N.g=='point')return['thing','overP','two'];
-    if(N.calm)return n%3==2?['two','over'+s]:['over'+s,'two'];if(STRONG.test(N.g||'')||N.deep)return['face'+s,'over'+s,'two'];
-    if(n%6==5)return['two','over'+s,'face'+s];if(n%4==3)return['face'+s,'over'+s,'two'];return['over'+s,'face'+s,'two','over'+o]}
+    if(/^(give|take|show|hand)$/.test(N.g||''))return['hand','two',$c(["over",0],s)];if(N.g=='point')return['thing','overP','two'];
+    if(N.calm)return n%3==2?['two',$c(["over",0],s)]:[$c(["over",0],s),'two'];if(STRONG.test(N.g||'')||N.deep)return[$c(["face",0],s),$c(["over",0],s),'two'];
+    if(n%6==5)return['two',$c(["over",0],s),$c(["face",0],s)];if(n%4==3)return[$c(["face",0],s),$c(["over",0],s),'two'];return[$c(["over",0],s),$c(["face",0],s),'two',$c(["over",0],o)]}
   // one frame; gives {c,at,f} or null when only the player's own camera is possible
   step(dt,W,N){this.t+=dt;const hold=N.calm?6:N.few?3.8:2.1;let go=!this.n;
     // a new angle on every second or third line, not on every one; at once only when hands do something, when it goes quiet, or when one line is very long

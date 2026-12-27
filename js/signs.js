@@ -20,7 +20,7 @@ const CELL={v110:[0,0],v90:[152,0],v60:[304,0],v50:[456,0],v40:[608,0],v30:[760,
   up1:[700,470,84,84],up0:[700,560,84,84],A:[0,820,80,200],AL:[90,820,110,200],L:[210,820,110,200],BAS:[330,820,200,200],W:[560,830,180,180]};
 TO.forEach((t,i)=>CELL['t'+i]=[i%2*340+(i%2?0:0),470+(i>>1)*86,336,84]);
 function sheet(){const K=globalThis.matchMedia?.('(pointer:coarse)').matches?.5:1,c=document.createElement('canvas');c.width=c.height=1024*K;const x=c.getContext('2d');x.scale(K,K);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
-  const RED='#c4161c',BL='#0b4ea2',YE='#f7b500',WH='#f6f4ec',INK='#111',tx=(t,X,Y,s,col,w,b=700)=>{x.fillStyle=col;x.font=`${b} ${s}px "Noto Sans",Arial,sans-serif`;x.fillText(t,X,Y,w)},at=(k,bg,f)=>{const[X,Y,w=150,h=150]=CELL[k];x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();x.translate(X,Y);if(bg){x.fillStyle=bg;x.fillRect(0,0,w,h)}f(w,h);x.restore()},
+  const RED='#c4161c',BL='#0b4ea2',YE='#f7b500',WH='#f6f4ec',INK='#111',tx=(t,X,Y,s,col,w,b=700)=>{x.fillStyle=col;x.font= $t`${b} ${s}px "Noto Sans",Arial,sans-serif`;x.fillText(t,X,Y,w)},at=(k,bg,f)=>{const[X,Y,w=150,h=150]=CELL[k];x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();x.translate(X,Y);if(bg){x.fillStyle=bg;x.fillRect(0,0,w,h)}f(w,h);x.restore()},
     disc=(r,c)=>{x.fillStyle=c;x.beginPath();x.arc(75,75,r,0,7);x.fill()},fil=(c,P)=>{x.fillStyle=c;x.beginPath();P.forEach(([a,b])=>x.lineTo(a,b));x.closePath();x.fill()},
     dia=f=>{fil(YE,[[75,9],[141,75],[75,141],[9,75]]);x.fillStyle=x.strokeStyle=INK;f()};
   // speed: red ring, black figures, km/j under them
@@ -39,12 +39,12 @@ function sheet(){const K=globalThis.matchMedia?.('(pointer:coarse)').matches?.5:
   at('sch',YE,(w,h)=>{x.strokeStyle=INK;x.lineWidth=5;x.strokeRect(6,6,w-12,h-12);tx('KAWASAN',w/2,32,30,INK,220);tx('SEKOLAH',w/2,65,32,INK,220)});
   at('grey','#8b8e90',()=>{});
   TO.forEach(([t,b],i)=>at('t'+i,b?BL:'#6a3a1c',(w,h)=>{x.textAlign='left';let X=16;if(!i){x.fillStyle='#fff';x.fillRect(14,16,52,52);tx('H',25,44,46,RED,40);X=82}tx(t,X,44,40,'#fff',w-X-10);x.textAlign='center'}));
-  for(const b of[1,0])at('up'+b,b?BL:'#6a3a1c',()=>fil('#fff',[[42,10],[70,42],[51,42],[51,76],[33,76],[33,42],[14,42]]));
+  for(const b of[1,0])at($c(["up",0],b),b?BL:'#6a3a1c',()=>fil('#fff',[[42,10],[70,42],[51,42],[51,76],[33,76],[33,42],[14,42]]));
   // paint on the road, seen from above by the one who drives up the picture. Bare gaps where tyres ran
   const ar=(P,k)=>at(k,0,()=>{for(const q of P)fil('#fff',q)}),up=X=>[[X,4],[X+24,78],[X+9,78],[X+9,196],[X-9,196],[X-9,78],[X-24,78]];
   ar([up(40)],'A');ar([up(80),[[72,150],[72,128],[40,96],[40,118],[4,86],[40,30],[40,62],[72,104]]],'AL');ar([[[90,196],[72,196],[72,112],[40,92],[40,124],[4,76],[40,26],[40,60],[90,92]]],'L');
   at('BAS',0,()=>{x.save();x.scale(1,2.1);tx('BAS',100,50,84,'#fff',190,800);x.restore()});at('W','#fff',()=>{});
-  x.globalCompositeOperation='destination-out';for(let i=0;i<900;i++){const a=hs(i,1),b=hs(i,2),r=hs(i,3);x.fillStyle=`rgba(0,0,0,${.15+.6*hs(i,4)})`;x.beginPath();x.ellipse(a*760,832+b*180,1+r*r*7,1+r*3,a*6,0,7);x.fill()}x.globalCompositeOperation='source-over';
+  x.globalCompositeOperation='destination-out';for(let i=0;i<900;i++){const a=hs(i,1),b=hs(i,2),r=hs(i,3);x.fillStyle= $t`rgba(0,0,0,${.15+.6*hs(i,4)})`;x.beginPath();x.ellipse(a*760,832+b*180,1+r*r*7,1+r*3,a*6,0,7);x.fill()}x.globalCompositeOperation='source-over';
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 
 // ---------- geometry ----------
@@ -137,5 +137,5 @@ export function*signSteps(st,o){if(!root)return;const{ox,oz,size:C,H,near}=o,P=n
   for(const[x,z,deg,...rows]of WAY){if(!inC(x,z))continue;const h=deg*PI/180,hx=sin(h),hz=cos(h);let w=3,m=6;for(const r of roads)for(let i=0;i<r.p.length/2-1;i++){const e=sd(x,z,r.p[2*i],r.p[2*i+1],r.p[2*i+2],r.p[2*i+3]);if(e<m){m=e;w=r.w}}
     const N=rows.length,top=2.3+N*.31;let ok=false;for(const s of[0,-5,5,-10,-15,9,-20,14]){if(ok)break;for(const e of[.5,.85,1.25]){const X=x+hx*s+hz*(w+e),Z=z+hz*s-hx*(w+e),ed=near(X,Z,4);if(ed>1.6)continue;
       // the board reaches away from the road, over the heads of those who walk
-      if(ok=stand('way',X,Z,atan2(-hx,-hz),q=>rows.forEach((c,i)=>{const t=c>>2,a=c&3,v=top-.155-i*.31,f=a==1;q(f?-1.37:.22,v,.15,.15,'box','up'+TO[t][1],a);q(f?-.52:-.63,v,.7,.15,'box','t'+t)}),top,.045,1.75))break}}}
+      if(ok=stand('way',X,Z,atan2(-hx,-hz),q=>rows.forEach((c,i)=>{const t=c>>2,a=c&3,v=top-.155-i*.31,f=a==1;q(f?-1.37:.22,v,.15,.15,'box',$c(["up",0],TO[t][1]),a);q(f?-.52:-.63,v,.7,.15,'box','t'+t)}),top,.045,1.75))break}}}
   if(!L.length&&!S.i.length)return;const g=new T.BufferGeometry(),hold=new T.Mesh(g);hold.visible=false;hold.name='signhold';st.add(hold);live.set(g,{P,S,L,D});g.addEventListener('dispose',()=>{live.delete(g);later()});later()}

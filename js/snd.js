@@ -95,7 +95,7 @@ const ROOM={dry:[.16,.10,.002],room:[.38,.16,.004],tile:[.85,.24,.006],five:[.45
 function ir(k){return irs[k]??=(()=>{const N=A.sampleRate/* an echo must have the speed of the player's own device, or the browser refuses it */,[s,,d]=ROOM[k],n=max(64,s*1.15*N|0),b=A.createBuffer(2,n,N);for(let c=0;c<2;c++){const x=b.getChannelData(c);let e=0,l=0;for(let i=d*N|0;i<n;i++){const u=i/(s*N),a=.25+.75*exp(-3*u);l+=((random()*2-1)-l)*a;x[i]=l*exp(-6.9*u);e+=x[i]*x[i]}for(let i=0;i<5;i++){const o=(d+rnd(0,.02+.02*s))*N|0;if(o<n){x[o]+=.05;e+=.0025}}const g=1/Math.sqrt(e||1);for(let i=0;i<n;i++)x[i]*=g}return b})()}
 export function echo(k,g=1){if(!A)return;k=ROOM[k]?k:'room';if(k!=space){space=k;const t=A.currentTime;rvG.gain.cancelScheduledValues(t);rvG.gain.setTargetAtTime(0,t,.03);if(ROOM[k][1]){const b=ir(k);setTimeout(()=>{if(space!=k)return;rv.buffer=b;rvG.gain.setTargetAtTime(ROOM[k][1]*g,A.currentTime,.1)},150)}}}
 // what comes in from the street: how much, and up to which pitch
-let ow='';export function street(g,f){const k=g+' '+f;if(!A||k==ow)return;ow=k;oG.gain.setTargetAtTime(g,A.currentTime,.25);oF.frequency.setTargetAtTime(f,A.currentTime,.25)}
+let ow='';export function street(g,f){const k=$c([0," ",1],g,f);if(!A||k==ow)return;ow=k;oG.gain.setTargetAtTime(g,A.currentTime,.25);oF.frequency.setTargetAtTime(f,A.currentTime,.25)}
 export const ears=(x,z,yaw,inside)=>{ear.x=x;ear.z=z;ear.yaw=yaw;ear.in=inside},walls=f=>{wall=f},duck=v=>{if(A&&v!=quiet){quiet=v;bus.gain.setTargetAtTime(v,A.currentTime,.25)}};
 // packs: decoded at 24 kHz, half the memory; on a small phone those not used for three minutes are let go
 const mono=b=>{if(b.numberOfChannels<2)return b;const o=A.createBuffer(1,b.length,b.sampleRate),x=o.getChannelData(0),l=b.getChannelData(0),r=b.getChannelData(1);for(let i=0;i<x.length;i++)x[i]=(l[i]+r[i])*.62;return o};
@@ -160,7 +160,7 @@ export const quietAll=f=>{for(const h of[...ambs])if(!f||f(h))h.end()};
 let slow=0;
 export function tick(){if(!A)return;const k=T0=A.currentTime,go=k>slow;if(go){slow=k+.12;if(self.__small&&k>30)for(const p in B)if(B[p]&&used[p]<k-180)delete B[p]}
   for(const h of ambs){if(!h.L){if(h.v<=.004)continue;h.g=G(0);h.f=F('lowpass',16000,.3);h.p=A.createStereoPanner?A.createStereoPanner():G(1);h.g.connect(h.f).connect(h.p).connect((h.out??!ear.in)?OUT:IN);h.out??=!ear.in;h.L=AMB[h.n].map(d=>new Layer(d,h.g))}
-    if(go){let g=1,p=0,f=16000;if(h.x!==undefined)[g,p,f]=hear(h.x,h.z,h.far);if(!Number.isFinite(g+p+f+h.v)){if(!warned['nan'+h.n]){warned['nan'+h.n]=1;console.warn('sound without a number',h.n,h.x,h.z,h.v,ear.x,ear.z,ear.yaw)}h.lv=0;continue}h.lv=g*h.v;h.g.gain.setTargetAtTime(h.lv,k,h.tc||.5);h.f.frequency.setTargetAtTime(f,k,.2);h.p.pan?.setTargetAtTime(p,k,.15)}
+    if(go){let g=1,p=0,f=16000;if(h.x!==undefined)[g,p,f]=hear(h.x,h.z,h.far);if(!Number.isFinite(g+p+f+h.v)){if(!warned[$c(["nan",0],h.n)]){warned[$c(["nan",0],h.n)]=1;console.warn('sound without a number',h.n,h.x,h.z,h.v,ear.x,ear.z,ear.yaw)}h.lv=0;continue}h.lv=g*h.v;h.g.gain.setTargetAtTime(h.lv,k,h.tc||.5);h.f.frequency.setTargetAtTime(f,k,.2);h.p.pan?.setTargetAtTime(p,k,.15)}
     if(h.lv<.003&&h.v<.003){h.still??=k;if(k-h.still>4&&h.L){for(const l of h.L)l.stop(k);h.p.disconnect();h.L=null;h.still=undefined}}else{h.still=undefined;for(const l of h.L)l.tick(k,h.lv,h)}}}
 
 // ================= strings =================
@@ -172,8 +172,8 @@ export function pluck(to,f,d,v,t){if(!A)return null;const k=Math.round(12*Math.l
 // on: pave tile wood soil grass carpet · shoe: bare slip snk lth heel
 const SHOE={slipper:'slip',sneaker:'snk',leather:'lth',barefoot:'bare'};let foot={on:'pave',shoe:'snk',wet:0,v:1};
 export const ground=o=>{Object.assign(foot,o)};
-export function walk({at,on='pave',shoe='snk',run=0,wet=0,v=1,out}={}){if(!A)return;shoe=SHOE[shoe]||shoe;const o={at,out,far:5},p=v*(run?1.25:.8),g=(n,k,x)=>fx(n,{...o,...x,v:k*p});if(on=='carpet')g('carpet',1);else if(on=='grass'){g('grass',.8);g('soil_snk',.5)}else if(on=='soil')g(/lth|heel/.test(shoe)?'soil_lth':'soil_snk',1);else g(`${on}_${shoe}`,1);
-  if(shoe=='slip'&&/pave|tile|wood/.test(on))g(on+'_slip',.4,{wait:run?.055:.1,rate:1.35}); // the sole claps against the heel
+export function walk({at,on='pave',shoe='snk',run=0,wet=0,v=1,out}={}){if(!A)return;shoe=SHOE[shoe]||shoe;const o={at,out,far:5},p=v*(run?1.25:.8),g=(n,k,x)=>fx(n,{...o,...x,v:k*p});if(on=='carpet')g('carpet',1);else if(on=='grass'){g('grass',.8);g('soil_snk',.5)}else if(on=='soil')g(/lth|heel/.test(shoe)?'soil_lth':'soil_snk',1);else g( $t`${on}_${shoe}`,1);
+  if(shoe=='slip'&&/pave|tile|wood/.test(on))g($c([0,"_slip"],on),.4,{wait:run?.055:.1,rate:1.35}); // the sole claps against the heel
   if(wet>.25&&/pave|soil|grass/.test(on)){g('wet',.55*wet);if(wet>.7&&random()<.35)g('step_splash',.45*wet)}}
 export const step=r=>walk({...foot,run:r,v:foot.v*(r?.75:.55)});
 

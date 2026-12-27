@@ -19,4 +19,4 @@ export class Calm{
 }
 export const calm=new Calm;
 // what a "no" looks like among the quick answers of a message
-export const isNo=t=>/^\W*(sorry|not today|not tonight|not now|not this|no\b|never\b|tomorrow, okay|see how|too busy|next sunday|half asleep|not a football|can.t now|i can.t)/i.test(t||'');
+export const isNo=t=>/^\W*(sorry|not today|not tonight|not now|not this|no\b|never\b|tomorrow, okay|see how|too busy|next sunday|half asleep|not a football|can.t now|i can.t|i.m too busy|maybe next|another time|i.m going to sleep|i don.t (watch|want|feel like))|\bnext time\W*$/i.test(t||'');

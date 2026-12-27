@@ -11,7 +11,7 @@ const ofList=(L,...k)=>L[Math.floor(dice(...k)*L.length)%L.length],from=(L,k,o)=
 export const one=(L,...k)=>typeof L[0]=='string'&&A?.said?.H?from(L,k,{any:1,wait:75}):ofList(L,...k);
 // the same for what nobody has to say: '' when all of it was heard
 export const bit=(L,...k)=>L?.length?typeof L[0]=='string'&&A?.said?.H?from(L,k,{wait:75})||'':ofList(L,...k):'';
-export const fill=(t,o)=>t.replace(/{(\w+)}/g,(m,k)=>o[k]??m);
+export const fill=(t,o)=>$r(t,'replace',/{(\w+)}/g,(m,k)=>o[k]??m);
 export const clock=t=>A.clock12(t%1440).replace(':00','');
 export function setup(api,st,kit){A=api;W=api.W;F=st;K=kit}
 export const trust=id=>A.more.MORE.talk?.mem?.(id)?.trust??PD()?.note?.(id)?.tr??0;
@@ -19,7 +19,7 @@ export const trust=id=>A.more.MORE.talk?.mem?.(id)?.trust??PD()?.note?.(id)?.tr?
 export function same(id){const t=A.more.MORE.talk,n=PD()?.note?.(id);if(!t?.change||!n)return null;let m=t.mem(id);if(!m){m=t.change(id,{trust:(n.tr||0)>8?n.tr-8:0});m.met=n.met?1:0}if(n.friend&&!m.num&&by(id)){m.num=1;m.name=1;m.n=by(id).n}return m}
 export const warm=(id,n,why)=>{same(id);PD()?.did?.(id,n,why)};
 // how often you two sat or walked together, wherever it was: the phone, a bench, a table (js/more/talk.js and js/road.js count into the same number)
-export const times=id=>A.S.road?.n?.['with_'+id+'_n']||0;
+export const times=id=>A.S.road?.n?.[$c(["with_",0,"_n"],id)]||0;
 const words=Y.words,beside=id=>A.more.MORE.talk?.friend?.()?.rec?.id==id;
 export const touch=id=>{(F.p[id]??={}).last=A.S.day};
 // ---------- the plan of somebody, read forward ----------
@@ -54,14 +54,14 @@ export function ask(ids,what,t,{pl,mine}={}){const now=A.abs(),n=++F.n,soon=t-no
 // what you promised stands in the diary of the day, quietly. Whether you go there is yours
 export const promise=m=>K.note?.(m);
 // ---------- where: the table of the nearest shop with food, or two steps from you ----------
-export function table(o,far=75){let b=null,m=far;for(const[k,p]of Object.entries(PLACES))if(p.set=='table'&&!/^m\d|^f_rf/.test(k)){const d=hypot(p.at[0]-o.x,p.at[1]-o.z);if(d<m){m=d;b={at:[p.at[0]+3,p.at[1]+2],n:p.n}}}const q=W.findPlace(o.x,o.z,p=>/cafe|coffee|kopitiam|restaurant|eatery|food_court/.test(p[1]||''),m);const f=q&&W.frontOf(q.b,3.2);if(f&&hypot(f[0]-o.x,f[1]-o.z)<far){b={at:[f[0],f[1]],n:'the table outside '+q.name}}return b}
+export function table(o,far=75){let b=null,m=far;for(const[k,p]of Object.entries(PLACES))if(p.set=='table'&&!/^m\d|^f_rf/.test(k)){const d=hypot(p.at[0]-o.x,p.at[1]-o.z);if(d<m){m=d;b={at:[p.at[0]+3,p.at[1]+2],n:p.n}}}const q=W.findPlace(o.x,o.z,p=>/cafe|coffee|kopitiam|restaurant|eatery|food_court/.test(p[1]||''),m);const f=q&&W.frontOf(q.b,3.2);if(f&&hypot(f[0]-o.x,f[1]-o.z)<far){b={at:[f[0],f[1]],n:$c(["the table outside ",0],q.name)}}return b}
 export const street=o=>W.roadAt(o.x,o.z,60,r=>r.n)?.r.n||'the road';
 // not on top of another table
 const crowded=(k,c)=>Object.entries(PLACES).some(([j,p])=>{if(j==k||!p.set&&!p.kit||hypot(p.at[0]-c.x,p.at[1]-c.z)>14)return false;const q=PD().center(j);return q&&!q.none&&hypot(q.x-c.x,q.z-c.z)<2.6});
 let mk=0;function site(m){const o=m.at&&!m.here?{x:m.at[0],z:m.at[1]}:out(),set=m.what=='supper'?'table':undefined,L=[];
   // a table that stands here anyway and is free for the next hour comes first: beside it there is often no room for a second one
   if(set){let b=null,v=m.at&&!m.here?8:45;const t=A.abs();for(const[k,p]of Object.entries(PLACES)){const d=p.set=='table'&&!/^m\d|^f_rf/.test(k)?hypot(p.at[0]-o.x,p.at[1]-o.z):99;if(d<v&&![0,30,60].some(u=>PERSONS.some(r=>slotAt(r,t+u)?.p==k))){const c=PD().center(k);if(c&&!c.none&&!off(m,k,[c.x,c.z])){b=[k,p,c];v=d}}}if(b){Object.assign(m,{k:b[0],n:b[1].n,set,at:[b[2].x,b[2].z]});return true}}
-  if(m.at&&!m.here)L.push([m.at,m.n]);else if(set){const t=table(o);if(t)L.push([t.at,t.n]);L.push([[o.x,o.z],'a table on '+street(o)])}else{const y=A.inside?A.outPos.r:A.P.root.rotation.y;L.push([[o.x+sin(y)*2.4,o.z+cos(y)*2.4],street(o)])}
+  if(m.at&&!m.here)L.push([m.at,m.n]);else if(set){const t=table(o);if(t)L.push([t.at,t.n]);L.push([[o.x,o.z],$c(["a table on ",0],street(o))])}else{const y=A.inside?A.outPos.r:A.P.root.rotation.y;L.push([[o.x+sin(y)*2.4,o.z+cos(y)*2.4],street(o)])}
   const nm=L.at(-1)[1],r=W.roadAt(o.x,o.z,60);if(r)L.push([[r.r.p[2*r.i],r.r.p[2*r.i+1]],nm]);const f=L[0][0];for(const d of[4,10])for(const a of[0,1.6,3.1,4.7])L.push([[f[0]+sin(a)*d,f[1]+cos(a)*d],nm]);
   for(const s of set?['table',undefined]:[undefined])for(const[at,n]of L){const k='m'+m.id+'_'+(++mk);PLACES[k]={n,at,set:s};const c=PD().center(k);if(c?.none||c&&(crowded(k,c)||off(m,k,[c.x,c.z]))||!c&&off(m,k,at)){delete PLACES[k];continue}Object.assign(m,{k,n,set:s,at:c?[c.x,c.z]:at});return true}return false}
 const off=(m,k,at)=>m.here&&hypot(at[0]-out().x,at[1]-out().z)>70; // a table that found its room streets away is not beside you
@@ -73,7 +73,7 @@ export function mount(m,g){const r=by(g.id);if(!r||!PD())return false;if(!m.k||!
 export function drop(id){const s=slots.get(id),r=by(id);if(s){const i=r.day.indexOf(s);if(i>=0)r.day.splice(i,1);slots.delete(id)}if(r){delete r.own;delete r.lab}}
 export const active=id=>F.M.find(m=>!m.over&&m.g.some(g=>g.id==id&&g.set&&g.st!='no'));
 const say=(id,x)=>K.msg(id,x,null,{re:1}),who=g=>by(g.id)?.n||'Somebody',here=m=>m.g.filter(g=>g.st=='here');
-export function leave(m,why){m.over=why;if(m.on)for(const g of here(m))if(!/^rf/.test(g.id)&&times(g.id)<=(m.w0?.[g.id]??1e9))habit(A.S,'with_'+g.id+'_n');for(const g of m.g){if(g.w)unfollow(g);if(g.set)drop(g.id);g.gone=1}F.M=F.M.filter(q=>q!==m);for(const k in PLACES)if(k.startsWith('m'+m.id+'_'))setTimeout(()=>{if(!F.M.some(q=>q.k==k))delete PLACES[k]},6e4);/* the made spot is free for the next meeting */F.done.unshift({what:m.what,day:A.S.day,min:A.S.min|0,at:m.n,who:here(m).map(g=>g.id),why});F.done.length=min(F.done.length,14);if(cur===m)cur=null;if(F.go?.m==m.id)F.go=null}
+export function leave(m,why){m.over=why;if(m.on)for(const g of here(m))if(!/^rf/.test(g.id)&&times(g.id)<=(m.w0?.[g.id]??1e9))habit(A.S,$c(["with_",0,"_n"],g.id));for(const g of m.g){if(g.w)unfollow(g);if(g.set)drop(g.id);g.gone=1}F.M=F.M.filter(q=>q!==m);for(const k in PLACES)if(k.startsWith('m'+m.id+'_'))setTimeout(()=>{if(!F.M.some(q=>q.k==k))delete PLACES[k]},6e4);/* the made spot is free for the next meeting */F.done.unshift({what:m.what,day:A.S.day,min:A.S.min|0,at:m.n,who:here(m).map(g=>g.id),why});F.done.length=min(F.done.length,14);if(cur===m)cur=null;if(F.go?.m==m.id)F.go=null}
 // what he says when he stands before you
 function up(m,g){const r=by(g.id),d=g.arr-g.say,k=g.with?null:d>9?'late':d<2.1?'on':'mid',b=m.g.find(x=>x.with==g.id&&x.st=='here');return A.sky.st.rain>.4&&dice('u',m.id,g.id)<.6?bit(Y.UP.wet,m.id,g.id):b?fill(bit(Y.UP.bring,m.id),{who:who(b)}):k&&bit([...(Y.UPV[g.id]?.[k]||[]),...Y.UP[k]],m.id,g.id,'u')}
 // one step of the plan, about twice a second; also when you are far away or inside, and after loading
@@ -99,8 +99,8 @@ export function tick(dt){const now=A.abs(),o=out(),open=!A.inside;for(const m of
 // not coming is an answer. They mind a little, once; who was only told of a plan and never said yes owes nothing (m.pr = 0)
 function gone(m){if(m.pr===0)return;for(const g of here(m)){(F.p[g.id]??={}).stood=A.S.day;warm(g.id,-3)}}
 // ---------- together ----------
-export let cur=null;const names=m=>here(m).map(who).join(' and ');
-export const label=(m,r)=>!here(m).some(g=>g.id==r.id)?`Say hello to ${r.n}`:m.set?`Sit down with ${names(m)}`:m.what=='rally'&&!m.on?`Play with ${r.n}`:m.on?`Talk to ${r.n}`:`Go with ${names(m)}`;
+export let cur=null;const names=m=>$j(here(m).map(who),' and ');
+export const label=(m,r)=>!here(m).some(g=>g.id==r.id)? $t`Say hello to ${r.n}`:m.set? $t`Sit down with ${names(m)}`:m.what=='rally'&&!m.on? $t`Play with ${r.n}`:m.on? $t`Talk to ${r.n}`: $t`Go with ${names(m)}`;
 async function meet(m,p){if(A.busy)return;A.more.MORE.deeds?.hold?.(120);for(const q of m.g){const b=body(q.id);if(q.st=='way')if(b&&(b===p||D(b.o,p.o)<12)){q.st='here';q.arr=A.abs()}else q.st='no';touch(q.id)}
   if(m.on)return together(m,p);m.on=1;cur=m;m.w0=Object.fromEntries(m.g.map(g=>[g.id,times(g.id)]));K.met(m);if(F.go?.m==m.id||m.g.some(g=>g.id==F.go?.id))F.go=null;if(m.set)return supper(m);if(m.what=='rally')return K.rally(m,p,()=>{m.what='walk';go(m)});go(m)}
 // seat number i of a table, as people_day.js counts them
@@ -114,16 +114,16 @@ export function evening(m,L){if(m.date)return K.date(m,L[0]);const o=[],ids=L.ma
 export const remember=(id,how)=>K.remember?.(id,how)||'';
 async function supper(m){const L=here(m).filter(g=>body(g.id)),B=Object.fromEntries(L.map(g=>[g.id,body(g.id)])),R=L.map(g=>by(g.id)),P=A.P,c=PD().center(m.k),S=A.S,first=B[L[0]?.id];if(!first||!c){m.on=0;return}A.busy=true;for(const p of Object.values(B))p.hush=1;
   try{const s=place(c,min(2,L.length));await A.fade(async()=>{P.o.x=s.x;P.o.z=s.z;A.settleOn(P);P.root.rotation.y=s.ry;P.pose='sit';P.now=1;for(const g of L){const p=B[g.id];if(p.path&&p.q){p.path=null;p.o.x=p.q.x;p.o.z=p.q.z;p.root.rotation.y=p.q.ry;p.now=1}p.pose=p.q?.sit?'sit':'idle';p.over='sip'}A.open_();A.face(first,1);P.pose='sit'});
-    const speak=(id,t)=>A.say(by(id)?.n||'',t,false,B[id]||first),dish=Y.MENU(A.hr()).filter(d=>d[1]*(L.length+1)<=max(S.money,8));A.cutTo(null);const f=await A.ask((dish.length?dish:[['Plain water. It’s free here',0]]).map(d=>({t:d[0]+'. '+(d[1]?A.rm(d[1]):''),d})));A.apply({hunger:18+f.d[1]*3});P.pose='sit';
+    const speak=(id,t)=>A.say(by(id)?.n||'',t,false,B[id]||first),dish=Y.MENU(A.hr()).filter(d=>d[1]*(L.length+1)<=max(S.money,8));A.cutTo(null);const f=await A.ask((dish.length?dish:[['Plain water. It’s free here',0]]).map(d=>({t:$c([0,". ",1],d[0],d[1]?A.rm(d[1]):''),d})));A.apply({hunger:18+f.d[1]*3});P.pose='sit';
     for(const q of evening(m,R)){if(q[0]=='?'){const Q=q[1];await speak(q[2],Q.t);const a=await A.ask(Q.a);if(Q.id)for(const r of R){const p=F.p[r.id]??={};(p.mem??={})[Q.id]=a.v;p.memDay=(p.memD??={})[Q.id]=S.day}await speak(q[2],a.r)}else await speak(...q)}
     const all=Math.round(f.d[1]*(L.length+1)*2)/2,r=R[0],p=F.p[r.id]??={};
     if(!all);else if(!p.owe&&(r.tr?.thrift||50)<62&&trust(r.id)>24&&dice('bill',m.id)<.5){p.owe=1;await speak(r.id,one(Y.BILL.mine,m.id))}
-    else{const a=await A.ask([{t:`Pay for everybody. ${A.rm(all)}`,k:'me',c:all},{t:`Split. ${A.rm(f.d[1])}`,k:'split',c:f.d[1]},...(p.owe&&S.money>=f.d[1]?[]:[{t:`Let ${r.n} pay`,k:'he',c:0}])].map(a=>a.c?{...a,fx:{money:-a.c}}:a));if(a.c){A.apply({money:-a.c});K.pay(a.c,'The table with '+names(m))}if(a.k!='split')for(const r of R)(F.p[r.id]??={}).pay=[a.k,S.day];if(a.k=='me'){p.owe=0;for(const r of R)warm(r.id,3);await speak(r.id,one(Y.BILL.yours,m.id))}else if(a.k=='split')await speak(r.id,one(Y.BILL.split,m.id));else{p.owe=1;warm(r.id,-1);await speak(r.id,one(Y.PAYS,m.id))}}
+    else{const a=await A.ask([{t: $t`Pay for everybody. ${A.rm(all)}`,k:'me',c:all},{t: $t`Everybody pays their own. ${A.rm(f.d[1])}`,k:'split',c:f.d[1]},...(p.owe&&S.money>=f.d[1]?[]:[{t: $t`Let ${r.n} pay`,k:'he',c:0}])].map(a=>a.c?{...a,fx:{money:-a.c}}:a));if(a.c){A.apply({money:-a.c});K.pay(a.c,$c(["A meal with ",0],names(m)))}if(a.k!='split')for(const r of R)(F.p[r.id]??={}).pay=[a.k,S.day];if(a.k=='me'){p.owe=0;for(const r of R)warm(r.id,3);await speak(r.id,one(Y.BILL.yours,m.id))}else if(a.k=='split')await speak(r.id,one(Y.BILL.split,m.id));else{p.owe=1;warm(r.id,-1);await speak(r.id,one(Y.PAYS,m.id))}}
     A.apply({social:26,mood:14,energy:4})}
   finally{const x=c.x+sin(c.ry+PI)*2,z=c.z+cos(c.ry+PI)*2;for(const p of Object.values(B)){p.hush=0;p.over=null}A.close_();A.busy=false;P.o.x=x;P.o.z=z;W.collide(P.o,.4);A.pass(45)}
   L.forEach((g,i)=>{warm(g.id,6);const q=same(g.id);if(q){q.food=S.day;q.rem=[...(q.rem||[]).filter(x=>x.k!='ate'),{k:'ate',v:'',d:S.day}].slice(-4)}K.murmur(B[g.id],bit(words(by(g.id),'bye'),m.id),i*5)});if(L.length>1)F.three=(F.three||0)+1;leave(m,'good');A.save()}
 // ---------- walking with you ----------
-export function go(m){m.on=1;cur=m;m.end=A.abs()+170;for(const g of here(m))if(body(g.id))follow(m,g);const g=here(m).find(g=>body(g.id)),r=g&&by(g.id);if(g)K.murmur(body(g.id),m.what=='hills'?'Where’s the car?':remember(g.id,'on the way')||bit(words(r,'small'),m.id));if(m.what=='hills'&&!m.saw&&!m.pd){m.pd=1;K.note({...m,t:A.abs()+60,at:PLACES.lang.at,n:PLACES.lang.n})}A.save()}
+export function go(m){m.on=1;cur=m;m.end=A.abs()+170;for(const g of here(m))if(body(g.id))follow(m,g);const g=here(m).find(g=>body(g.id)),r=g&&by(g.id);if(g)K.murmur(body(g.id),m.what=='hills'?'Where did you park the car?':remember(g.id,'on the way')||bit(words(r,'small'),m.id));if(m.what=='hills'&&!m.saw&&!m.pd){m.pd=1;K.note({...m,t:A.abs()+60,at:PLACES.lang.at,n:PLACES.lang.n})}A.save()}
 function follow(m,g){const p=body(g.id);if(!p||p.w)return;p.hush=1;p.w={old:p.tick,m,g};g.w=1;p.over=null;p.pose='idle';p.path=null;p.tick=dt=>step(p,min(dt,.1))}
 function unfollow(g){const p=body(g.id);g.w=0;if(!p?.w)return;p.tick=p.w.old;p.w=null;p.hush=0;p.root.visible=true;p.want=null;p.q=p.q||{x:p.o.x,z:p.o.z,ry:p.root.rotation.y};A.lookAt?.(p,null)}
 const SIDE=[[.95,-.2],[-.95,-.25],[0,-1.25]];
@@ -135,14 +135,14 @@ function step(p,dt){const{m,g}=p.w,P=A.P,o=p.o,r=p.root,car=A.car;if(p.talking){
   const v=hypot(o.x-x0,o.z-z0)/max(dt,1e-3);p.go=(p.go??v)+(v-(p.go??v))*min(1,dt*8);A.settleOn(p,dt);if(!p.over)p.pose='idle';A.animate(p,dt,p.go<.05?0:p.go);A.lookAt?.(p,(P.sp||0)<.3?P:null)}
 let talkT=9,still=0;function walkTick(dt){const m=cur;if(!m||m.over||!m.on||m.set||A.mode!='play'||A.busy)return;const G=here(m),P=A.P,now=A.abs();if(A.inside){for(const g of G)g.w=0;return}
   for(const g of G)if(!g.w&&!A.car)follow(m,g);const L=G.map(g=>body(g.id)).filter(p=>p?.w);if(!L.length){if(now>m.end)leave(m,'good');return}if(!A.car&&L.every(p=>D(p.o,P.o)>75)){say(G[0].id,one(Y.LOST,m.id));return leave(m,'lost')}
-  m.at=[L[0].o.x,L[0].o.z];for(const p of L){const s=slots.get(p.rec.id);if(s){s.at=[p.o.x,p.o.z];s.n='with you, '+street(p.o)}}
+  m.at=[L[0].o.x,L[0].o.z];for(const p of L){const s=slots.get(p.rec.id);if(s){s.at=[p.o.x,p.o.z];s.n=$c(["with you, ",0],street(p.o))}}
   still=(P.sp||0)<.2?still+dt:0;talkT-=dt;const p=L[Math.floor(dice('w',m.id,now|0)*L.length)];
   if(m.what=='hills'&&!m.saw&&!A.car&&hypot(P.o.x-PLACES.lang.at[0],P.o.z-PLACES.lang.at[1])<70){m.saw=1;if(F.go?.m==m.id)F.go=null;return void hills(m,L)}
   if(talkT<0){talkT=(A.car?13:15)+dice('t',now|0)*9;const x=(A.car?Y.CAR:K.road(still)).filter(t=>!(m.x??=[]).includes(t));if(x.length){const t=bit(x,m.id,now|0);if(t){m.x.push(t);K.murmur(p,t)}}}
-  const b=!A.car&&busy(p.rec,now+5,10);if(b||now>m.end&&!A.car){for(const q of L)warm(q.rec.id,5);K.murmur(p,b?bit(['I have to go to work. Don’t walk without me tomorrow. Okay, do.','I have to go to work. My feet want to stay, but they aren’t paid.','Work calls.','I have to run, my shift doesn’t start without me. It does, but badly.'],m.id):bit(words(p.rec,'bye'),m.id));A.apply({social:18,mood:10});leave(m,'good');A.save()}}
+  const b=!A.car&&busy(p.rec,now+5,10);if(b||now>m.end&&!A.car){for(const q of L)warm(q.rec.id,5);K.murmur(p,b?bit(['I have to go to work. Don’t go walking without me tomorrow. Okay, you can.','I have to go to work. I’d like to stay, but I need the money.','I have to go to work.','I have to run, my shift is starting.'],m.id):bit(words(p.rec,'bye'),m.id));A.apply({social:18,mood:10});leave(m,'good');A.save()}}
 async function hills(m,L){const p=L[0],r=p.rec;A.busy=true;A.open_();A.face(p);try{const again=!A.said.H.never(Y.HILLS[0][1]);if(again)for(let i=0;i<2;i++){const t=(!i&&remember(r.id,'at the hills'))||bit(Y.HILLS2,m.id,i);if(t)await A.say(r.n,t,false,p)}else for(const q of Y.HILLS)if(q[0]=='ask'){const a=await A.ask(q[1]);await A.say(r.n,a.r,false,p)}else await A.say(r.n,A.said.H.mark(q[1]),false,p);if(Y.VIEW[r.id]&&A.said.H.never(Y.VIEW[r.id])&&A.said.H.mark(Y.VIEW[r.id]))await A.say(r.n,Y.VIEW[r.id],false,p);A.apply({mood:16,social:16})}finally{A.close_();A.busy=false}for(const q of L)warm(q.rec.id,6,'drove {me} out to see the hills');F.hills=(F.hills||0)+1}
 // a word in between: where to, eat, or goodbye
-async function together(m,p){const r=p.rec,n=m.id+'.'+(m.c=(m.c||0)+1);let k='';A.busy=true;p.talking=true;A.open_();A.face(p);try{await A.say(r.n,bit(words(r,m.c%2?'small':'friend'),n)||bit(words(r,'small'),n)||'Hm?',false,p);k=(await A.ask([{t:'“What’s new in town?”',k:'news'},{t:'“Let’s sit somewhere and eat.”',k:'eat'},{t:'“Walk a bit more.”',k:'on'},{t:'“I have to go.”',k:'bye'}])).k;if(k=='news')for(const t of[...K.truth(m.g.map(g=>g.id)).slice(0,1),bit(r.gossip||[],n)||'Nothing new.'])await A.say(r.n,t,false,p);if(k=='bye')await A.say(r.n,bit(words(r,'bye'),n)||'Okay, bye.',false,p)}finally{A.close_();A.busy=false;p.talking=false}
+async function together(m,p){const r=p.rec,n=m.id+'.'+(m.c=(m.c||0)+1);let k='';A.busy=true;p.talking=true;A.open_();A.face(p);try{await A.say(r.n,bit(words(r,m.c%2?'small':'friend'),n)||bit(words(r,'small'),n)||'Hm?',false,p);k=(await A.ask([{t:'“What’s new in town?”',k:'news'},{t:'“Let’s sit down somewhere and eat.”',k:'eat'},{t:'“Let’s walk a bit more.”',k:'on'},{t:'“I have to go.”',k:'bye'}])).k;if(k=='news')for(const t of[...K.truth(m.g.map(g=>g.id)).slice(0,1),bit(r.gossip||[],n)||'Nothing new.'])await A.say(r.n,t,false,p);if(k=='bye')await A.say(r.n,bit(words(r,'bye'),n)||'Okay, bye.',false,p)}finally{A.close_();A.busy=false;p.talking=false}
   touch(r.id);if(k=='bye'){for(const g of here(m))warm(g.id,5);A.apply({social:18,mood:10});leave(m,'good')}
-  else if(k=='eat'){const G=here(m);for(const g of G)if(g.w)unfollow(g);cur=null;Object.assign(m,{what:'supper',here:1,on:0,k:null,t:A.abs()+1,t0:null,near:0});for(const g of G.slice(0,2)){g.st='way';g.eta=A.abs()+20;g.say=g.eta;g.said=1;mount(m,g)}K.toast(`${names({g:G.map(g=>({...g,st:'here'}))})} will find ${m.n}.`)}}
+  else if(k=='eat'){const G=here(m);for(const g of G)if(g.w)unfollow(g);cur=null;Object.assign(m,{what:'supper',here:1,on:0,k:null,t:A.abs()+1,t0:null,near:0});for(const g of G.slice(0,2)){g.st='way';g.eta=A.abs()+20;g.say=g.eta;g.said=1;mount(m,g)}K.toast( $t`${names({g:G.map(g=>({...g,st:'here'}))})} will be waiting at ${m.n}.`)}}
 export function left(){const m=cur;if(m&&m.on&&!m.set){m.k=null;m.here=1;const w=m.what;m.what='walk';for(const g of here(m)){g.eta=A.abs();mount(m,g)}m.what=w}}

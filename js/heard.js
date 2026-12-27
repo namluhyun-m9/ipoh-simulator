@@ -3,8 +3,8 @@
 const WAIT=21,FULL=700;
 const code=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>13;h=Math.imul(h,0x5bd1e995);return((h^h>>>15)>>>0).toString(36).padStart(7,'0').slice(-5)};
 // its long sentences; a line made only of short ones ("Wah. So fast. Like a bus.") counts as a whole from five words on
-export const parts=t=>{const L=cut(t),l=L.filter(long),a=L.join(' ');return l.length?l:a.split(' ').length>4?[a]:[]};
-const cut=t=>String(t).toLowerCase().split(/(?<=[.!?…。？！]["”’)]*)\s*/u).map(s=>s.replace(/[’'"“”]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()).filter(Boolean),long=s=>s.split(' ').length>3||/[\u3400-\u9fff]{4}/.test(s),codes=t=>parts(t).map(code);
+export const parts=t=>{const L=cut(t),l=L.filter(long),a=$j(L,' ');return l.length?l:a.split(' ').length>4?[a]:[]};
+const cut=t=>String(t).toLowerCase().split(/(?<=[.!?…。？！]["”’)]*)\s*/u).map(s=>$r(s.replace(/[’'"“”]/g,''),'replace',/[^\p{L}\p{N}]+/gu,' ').trim()).filter(Boolean),long=s=>s.split(' ').length>3||/[\u3400-\u9fff]{4}/.test(s),codes=t=>parts(t).map(code);
 const MAPS=new WeakMap;
 export class Heard{
   // get(): S.heard from the save; day(): today

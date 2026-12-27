@@ -78,12 +78,12 @@ function splay(q,w,sill,z0,z1,ri=RI){const P=(r,t,z)=>[r*Math.cos(t),SP+r*Math.s
 
 const board=()=>mat.picture('clockboard',512,560,(c,W,H)=>{c.fillStyle='#121314';c.fillRect(0,0,W,H);c.strokeStyle='#8d7436';c.lineWidth=5;c.strokeRect(14,14,W-28,H-28);c.fillStyle='#cfae5c';c.textAlign='center';c.font='bold 40px Georgia,serif';c.fillText('BIRCH MEMORIAL',W/2,150);c.fillText('CLOCK TOWER',W/2,204);c.font='30px Georgia,serif';c.fillText('IPOH',W/2,300);c.fillText('1909',W/2,350)},{rough:.25});
 const paving=()=>mat.picture('clockpave2',1024,1024,(q,w)=>{const r=rng(5),u=w/10,R=(c,x,y,a,b)=>{q.fillStyle=c;q.fillRect(x*u,y*u,a*u,b*u)};R('#8c8b86',0,0,10,10);
-  for(let a=0;a<10;a++)for(let b=0;b<10;b++){const v=(r()-.5)*16;R(`rgb(${178+v},${178+v},${173+v})`,a+.02,b+.02,.96,.96)}
+  for(let a=0;a<10;a++)for(let b=0;b<10;b++){const v=(r()-.5)*16;R( $t`rgb(${178+v},${178+v},${173+v})`,a+.02,b+.02,.96,.96)}
   // red-brown block bands
-  for(let i=0;i<50;i++)for(let j=0;j<4;j++){const v=(r()-.5)*26,c=`rgb(${128+v},${98+v*.8},${88+v*.8})`,p=i*.2+(j%2)*.1;R('#4d433c',p,j*.25,.2,.25);R(c,p+.01,j*.25+.01,.18,.23);R('#4d433c',j*.25,p,.25,.2);R(c,j*.25+.01,p+.01,.23,.18)}
+  for(let i=0;i<50;i++)for(let j=0;j<4;j++){const v=(r()-.5)*26,c= $t`rgb(${128+v},${98+v*.8},${88+v*.8})`,p=i*.2+(j%2)*.1;R('#4d433c',p,j*.25,.2,.25);R(c,p+.01,j*.25+.01,.18,.23);R('#4d433c',j*.25,p,.25,.2);R(c,j*.25+.01,p+.01,.23,.18)}
   // grass strips between the slabs
   for(const[x,y,a,b]of[[2.6,3,6.2,.55],[2.6,8,6.2,.55],[5.2,3,.55,5.5]]){R('#566b38',x,y,a,b);for(let i=0;i<a*b*420;i++){q.fillStyle=r()>.5?'#6c8442':'#43582c';q.fillRect((x+r()*a)*u,(y+r()*b)*u,2,5)}}
-  for(let i=0;i<240;i++){q.fillStyle=`rgba(40,38,30,${r()*.09})`;q.beginPath();q.ellipse(r()*w,r()*w,r()*60,r()*30,r()*3,0,7);q.fill()}},{repeat:true,rough:.9});
+  for(let i=0;i<240;i++){q.fillStyle= $t`rgba(40,38,30,${r()*.09})`;q.beginPath();q.ellipse(r()*w,r()*w,r()*60,r()*30,r()*3,0,7);q.fill()}},{repeat:true,rough:.9});
 const stallPic=()=>mat.picture('clockstalls',1024,1024,(c,W)=>{const t=['NASI CAMPUR','MEE REBUS','ROTI CANAI','TEH TARIK','NASI KANDAR','ROJAK','SUP TULANG','AIR TEBU'],b=['#a3241c','#1f5a35','#d8a21c','#1d4f80','#7a1f4a','#c5571d','#28655f','#8a6a12'];t.forEach((s,i)=>{c.fillStyle=b[i];c.fillRect(0,i*128,W,128);c.fillStyle='#fff6df';c.font='bold 82px Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(s,W/2,i*128+68,W*.9)})});
 
 let im,pm;const inner=()=>im??=(()=>{const m=mat.stone(0x4d4e49);m.emissiveNode=m.colorNode.mul(color(0xffdcae)).mul(night).mul(1.5);return m})();

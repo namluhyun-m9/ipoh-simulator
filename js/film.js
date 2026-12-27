@@ -50,8 +50,8 @@ export async function run(api,m){const{cam,sky,W,H,Snd,extras,R,wait}=api,D=docu
   if(api.P)api.P.root.visible=false;m.full();m.film(true);
   // the black and the words lie on a canvas of their own, so that the video gets them too
   let black=1,words=0,rec=null,cur=null,clock=0,on=false,go=null,stop=null,ambs=[];const rock={o:{x:1e9,z:1e9},tick(){}},font=getComputedStyle(D.querySelector('#start h1')||D.body).fontFamily;
-  const paint=()=>{const w=R.domElement.width,h=R.domElement.height;if(top.width!=w||top.height!=h){top.width=w;top.height=h}x.clearRect(0,0,w,h);if(black>0){x.fillStyle=`rgba(0,0,0,${black})`;x.fillRect(0,0,w,h)}
-    if(words>0){const s=min(h*.13,w*.1);x.globalAlpha=words;x.textAlign='center';x.fillStyle='#f7ecd6';x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=s*.35;x.font=`700 ${s}px ${font}`;x.fillText('Ipoh Simulator',w/2,h*.5);x.font=`400 ${s*.32}px ${font}`;x.fillText('You left. The hills didn’t. Come home for a while.',w/2,h*.5+s*.75);x.globalAlpha=1;x.shadowBlur=0}
+  const paint=()=>{const w=R.domElement.width,h=R.domElement.height;if(top.width!=w||top.height!=h){top.width=w;top.height=h}x.clearRect(0,0,w,h);if(black>0){x.fillStyle= $t`rgba(0,0,0,${black})`;x.fillRect(0,0,w,h)}
+    if(words>0){const s=min(h*.13,w*.1);x.globalAlpha=words;x.textAlign='center';x.fillStyle='#f7ecd6';x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=s*.35;x.font= $t`700 ${s}px ${font}`;x.fillText('Ipoh Simulator',w/2,h*.5);x.font= $t`400 ${s*.32}px ${font}`;x.fillText('You left. The hills didn’t. Come home for a while.',w/2,h*.5+s*.75);x.globalAlpha=1;x.shadowBlur=0}
     rec?.draw()};
   let last=performance.now();(function tick(now){if(stop===0)return;requestAnimationFrame(tick);const dt=min(.1,max(0,(now||last)-last)/1e3);last=now||last;
     if(on&&cur){clock+=dt;const t=clock,s=cur.sec;black=max(1-ease(cl(t/IN)),ease(cl((t-s+OUT)/OUT)));words=cur.title?ease(cl((t-s+4.6)/1.4)):0}paint()})();
@@ -66,12 +66,12 @@ export async function run(api,m){const{cam,sky,W,H,Snd,extras,R,wait}=api,D=docu
   const loud=(v,s)=>{const g=Snd.graph?.();if(g?.m&&Snd.on)g.m.gain.setTargetAtTime(v,g.A.currentTime,s)};
   async function show(save){Snd.start();stop=false;box.hidden=true;D.body.classList.add('rolling');if(save)rec=recorder(R.domElement,top,Snd);const song=window.__snd?.().song;try{if(song)song.currentTime=0}catch{}
     for(const[i,r]of RIDES.entries()){if(stop)break;if(i||cur!=r)await set(r);if(stop)break;if(i==RIDES.length-1)setTimeout(()=>stop===false&&loud(0,.8),(r.sec-2)*1e3);await play(r)}
-    const off=stop,file=rec&&await rec.end(!off);rec=null;D.body.classList.remove('rolling');setTimeout(()=>loud(.7,.3),900);black=1;words=0;ready(off?'Stopped.':file?`The video is saved as ${file}. It is on this device only.`:'One day in Ipoh, sixty seconds.')}
+    const off=stop,file=rec&&await rec.end(!off);rec=null;D.body.classList.remove('rolling');setTimeout(()=>loud(.7,.3),900);black=1;words=0;ready(off?'Stopped.':file? $t`The video is saved as ${file}. It is on this device only.`:'One day in Ipoh, sixty seconds.')}
   const ready=async t=>{tell('Ipoh Simulator','Getting the first picture ready…');await set(RIDES[0]);const b=[['Watch the film',()=>show()]];if(canSave())b.push(['Save as a video',()=>show(true)]);b.push(['Play the game',()=>{location.search=location.search.replace(/[?&]film(=[^&]*)?/,'').replace(/^&/,'?')}]);
-    tell('Ipoh Simulator',t+' Esc stops it.',...b)};
+    tell('Ipoh Simulator',$c([0," Esc stops it."],t),...b)};
   addEventListener('keydown',e=>{if(e.code=='Escape'&&D.body.classList.contains('rolling')){stop=true;black=1}});
   // once round behind the black: houses, people and shaders of every place
-  for(const[i,r]of RIDES.entries()){tell('Ipoh Simulator',`Getting the film ready: place ${i+1} of ${RIDES.length}.`);await set(r);for(const k of[.05,.5,.95]){clock=k*r.sec;await drawn(4)}}
+  for(const[i,r]of RIDES.entries()){tell('Ipoh Simulator', $t`Getting the film ready: place ${i+1} of ${RIDES.length}.`);await set(r);for(const k of[.05,.5,.95]){clock=k*r.sec;await drawn(4)}}
   await ready('One day in Ipoh, sixty seconds.');return{RIDES,set,at:k=>{clock=k*cur.sec;black=0},show}}
 
 // ---------- the same minute as a file: picture and sound are taken together, and both wait between two rides ----------
@@ -80,4 +80,4 @@ function recorder(view,top,Snd){const c=document.createElement('canvas'),x=c.get
   const M=new MediaRecorder(S,{mimeType:kind,videoBitsPerSecond:min(4e7,max(8e6,c.width*c.height*10)),audioBitsPerSecond:192e3}),song=()=>window.__snd?.().song;M.ondataavailable=e=>e.data.size&&parts.push(e.data);
   return{draw(){x.drawImage(view,0,0,c.width,c.height);x.drawImage(top,0,0,c.width,c.height)},
     roll(v){if(v){if(M.state=='inactive')M.start(1000);else M.resume();if(Snd.on&&Snd.music)song()?.play().catch(()=>{})}else if(M.state=='recording'){M.pause();song()?.pause()}},
-    async end(keep){if(M.state!='inactive')await new Promise(r=>{M.onstop=r;M.stop()});if(ear)g.out.disconnect(ear);for(const t of S.getTracks())t.stop();if(Snd.on&&Snd.music)song()?.play().catch(()=>{});if(!keep||!parts.length)return'';const n='ipoh-film.'+(/mp4/.test(kind)?'mp4':'webm'),u=URL.createObjectURL(new Blob(parts,{type:kind.split(';')[0]})),a=document.createElement('a');a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);return n}}}
+    async end(keep){if(M.state!='inactive')await new Promise(r=>{M.onstop=r;M.stop()});if(ear)g.out.disconnect(ear);for(const t of S.getTracks())t.stop();if(Snd.on&&Snd.music)song()?.play().catch(()=>{});if(!keep||!parts.length)return'';const n=$c(["ipoh-film.",0],/mp4/.test(kind)?'mp4':'webm'),u=URL.createObjectURL(new Blob(parts,{type:kind.split(';')[0]})),a=document.createElement('a');a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);return n}}}

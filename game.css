@@ -179,3 +179,10 @@ body.touch #hud:has(#prompt span) #heard{bottom:calc(116px * var(--z) + 18px + v
  body.touch #hud:has(#prompt span) #heard{bottom:calc(178px + (88px + var(--base))*var(--z))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01ms!important;animation-delay:0s!important}#heard.on,#place.on{animation-name:quiet!important;animation-duration:5s!important}}
+
+/* the Chinese version: letters stay Red Hat, Chinese comes from the device; a little more air between the lines */
+:root[lang^=zh]{--ui:'Red Hat Display','PingFang SC','HarmonyOS Sans SC','MiSans','Noto Sans SC','Noto Sans CJK SC','Source Han Sans SC','Microsoft YaHei',system-ui,sans-serif}
+:root[lang^=zh] :is(#line,#goaltx,.card p,#heard,#toast){line-height:1.6;line-break:strict;word-break:normal;overflow-wrap:anywhere}
+:root[lang^=zh] #start h1{letter-spacing:.02em}
+:root[lang^=zh] :is(#mission p,.card p){text-wrap:balance}
+@media(max-width:1159px){.touch #comp{display:none}} /* the mission card needs the room */

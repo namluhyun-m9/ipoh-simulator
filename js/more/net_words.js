@@ -2,333 +2,89 @@
 // Same drawers as net_voice.js (c f r l p w a), and new: d = you wrote what you did, back = you were away and came back. Strangers also: s stall, v seen by very many, bad honest ad true cold sad, sour = somebody in a bad mood.
 const P=t=>Object.fromEntries(t.trim().split('\n').map(l=>{const i=l.indexOf('=');return[l.slice(0,i).trim(),l.slice(i+1).split('|').map(s=>s.trim())]}));
 export const MORE={
-yoon:P(`c=I asked my own cat about this. He left the room.
-f=The bowl has a chip at nine o’clock. Good bowl, still.
-l=In 1974 a pigeon stopped the traffic there. One pigeon.|I walked past there with a gearbox under my arm. Nobody asked.
-a=My granddaughter says I must write “nice”. Nice.|Where does the picture go when I close it?
-d=Good. Now oil it.|I also did something today. I found the small screwdriver.
-back=You were in the drawer? Many good things are in the drawer.`),
-latif:P(`c=It crossed at 4.12, looked left, and left. More than some drivers do. Latif.
-f=Eaten standing. I will not comment. Latif.
-r=I have closed two windows. Please close yours. Latif.
-l=The flag shows wind from the hills. Expect rain before Asar. Latif.
-a=I have shown this to the station cat. No delay. Latif.
-d=Noted. Well done. Latif.
-back=You are late. Welcome. Latif.`),
-foong:P(`c=That one has eaten already. Don’t believe the face.
-l=I delivered there, with a pole on the shoulder. Nineteen eighty-something.
-f=Four dollars in my time. I am not finished with that sentence.
-d=And who washed up?|Sit down when you write such things.
-back=You I haven’t seen. Eat first.`),
-ani:P(`c=He crossed my road this morning like he pays tax.
-f=If the egg is running, you run also.
-w=I know that wall. Water came up to the second brick.
-a=I look at this while the rice is steaming. Eleven minutes I have.
-d=Alhamdulillah. Now sleep, dik.|My son should read this. He is asleep.
-back=I kept you a packet every day. Okay, two days. Then I ate it.`),
-mi:P(`c=he looked at my helmet and said no
-l=parked there once for four minutes. RM 30. beautiful place
-w=I have leaned on this wall. eight out of ten
-r=my shoes are still wet from the last one you posted
-d=respect. I did 31 drops and one swim, not on purpose|same but with a flat tyre
-back=BRO. I thought you were in KL. nobody comes back from KL`),
-vani:P(`c=He walked through my flowers. He chose the expensive ones.
-f=I smelled this. Don’t tell me I didn’t.
-l=My mother pointed at that and said, home. I was four, I looked at her finger.
-a=I looked at this between two knots, kanna.
-d=Put your feet up, higher than your head. Tell me after.
-back=I had one string ready for you. It dried. I made another one.`),
-kugan:P(`c=my flat in KL allows no pets. I have a fern. it died
-r=opened the window here. nothing. just a car park being dry
-w=this is the exact colour of being ten years old
-a=showed my manager. he asked if it’s a render
-d=and I moved a button four pixels to the left today
-back=refreshed your page on Tuesday. and on the other Tuesday`),
-manjit:P(`c=The semicolon of the animal kingdom: rests in the middle.
-f=“Eaten” is the participle. “Finished” is the fact.
-l=I took thirty-four children there in 1996 and brought back thirty-five.
-w=A wall with nothing written on it. What a relief.
-d=Past tense, active voice, nobody else blamed. Nine out of ten.
-back=“I was away” is a complete sentence. You owe us no other.`),
-bal:P(`c=That’s a split step! Look at the feet!
-l=Stairs on the left side. Forty-one. Three rounds!
-w=Good wall. You can practise four hundred backhands on that wall.
-f=Finish the greens and we are friends!
-d=THAT is training!|Drink water! Then boast!
-back=Match continues! Same score as before!`),
-liwen:P(`c=he has the face of a man who sold his shares too early
-f=I drew the steam. the steam was the hard part
-w=finally a post about my inner life
-p=he stands like a question somebody else asked
-d=can I have this as a caption. for a skeleton
-back=you were a ghost for a while. good outfit`),
-fen:P(`c=He came in, looked at everything, bought nothing. A tourist.
-f=I sell the biscuit that goes with this. I’m not saying it loud.
-l=On a Tuesday you can hear your own shoes there.
-r=Leave the shutter half down when it does this. Best hour of the week.
-d=You worked and you didn’t buy anything. I like people like you.
-back=It was quiet without you. I don’t mean that as a complaint.`),
-arif:P(`r=Watch where it runs off the ledge. That ledge did its job since 1920-something.
-f=The marble of that table came from Italy as ballast. Some of it. People say.
-l=Look above the signboard. Always look above the signboard.
-a=I stopped the car for this. Then I drove on. The lorry behind me wrote a different comment.
-d=I carried forty tiles upstairs. Thirty-nine are still tiles.
-back=The wall asked. I told it: patience.`),
-zai:P(`c=That cat moved in with the widow in the corner house. I approve.
-f=She uses pandan from my fence. I count the leaves.
-r=Eight houses, seven have taken in the washing. I’m waiting.
-w=On the other side of this wall lives a man who sings.
-a=I was going to say something. Call me instead.
-d=And in which shoes?|Good. My niece also works. In a bank. I only mention it.
-back=I told everybody you were ill. Now I have to tell them you’re not. So much work.`),
-jaya:P(`c=Pulse of the cat: better than mine.
-f=I’ll have this at 7 am, that’s my dinner.
-r=Two fell off motorbikes before the first thunder. Slow down, please.
-w=I looked at the wall for a whole minute. Nobody needed anything. Lovely.
-d=Did you drink water? I ask everybody.
-back=You look rested. In the writing, I mean.`),
-sarina:P(`c=he knows which step is warm
-l=from my window you see the back of this
-w=there’s a small plant in the crack. I know that one, it’s for coughs
-d=I read this twice
-back=oh good`),
-gerry:P(`c=HE LANDED ON THE TWO AND THE FOUR
-f=SOMEBODY IS SCRAPING A WOK IN THREE-FOUR TIME. FIND HIM
-w=PUT YOUR EAR ON IT. YES, IN PUBLIC
-d=TAKE FIVE. AS THE MAN SAID
-back=THE BAND STARTED WITHOUT YOU. WE PLAYED BADLY`),
-musa:P(`c=He may stay.
-l=I see it from the lorry, at five.
-p=He eats slowly. Good.
-d=Good. Eat.
-back=Your bowl is here.`),
-kader:P(`c=Boss, table four is his. We don’t argue.
-l=The best light there is my signboard, at 4 am. I don’t charge.
-w=Boss… is the wall okay?
-d=Come and tell me the long version. Teh tarik, first one free. Second one also, but don’t count.
-back=BOSS! Nobody sat at your table! Okay, eleven people sat at your table!`),
-dil:P(`c=He has inspected my torch. It is in order. Dil
-f=At home we eat this with the hand and look at a mountain. Dil
-w=A good wall for a small rest at 3 am. Dil
-d=You did well today. I say it also to the lift. Dil
-back=I looked up at your window. Light. I was happy. Dil`),
-rashid:P(`c=He sits where the milk is. Engineer
-l=I have twelve photos of this. My mother has them all on her fridge
-w=Behind it, that is my kitchen. You are photographing my kitchen from outside
-a=Boss looked over my shoulder. He said hm. That is a lot
-d=I made 212 cups. We both sit now
-back=I said your order every morning anyway. To nobody. The boss looked at me`),
-yuni:P(`c=I can do this cat. Popo says I do it better than the cat
-f=Popo took the phone, held it to her nose, and gave it back
-w=Popo says she delivered twins behind it. The other side. Not the wall
-d=Popo says: “And? You want a medal?” Then she saved you a papaya
-back=Popo asked every day. Now she says she never asked`),
-lan:P(`l=I WENT IN THERE ON A BICYCLE. IN A STORM. WITH SCISSORS. (Yuni types)
-f=TOO SMALL PORTION. (Yuni types)
-r=EVERY BABY IN THIS TOWN COMES IN SUCH WEATHER. (Yuni types)
-d=WHEN I WAS EIGHTY I ALSO WORKED LIKE THAT. (Yuni types)
-back=I AM EIGHTY-FIVE. DON’T DO THAT AGAIN. (Yuni types)`),
-hock:P(`c=He crossed in front of me. No signal. Same as everybody
-f=I waited there twenty minutes for a passenger. Meter running. Best twenty minutes
-w=Turned round at this wall yesterday. Wrong address. Nice wall
-l=Tourists say “stop here!” in the middle of the roundabout. For this. I understand them
-d=I drove to Lumut and back with a man who said one word. The word was “Lumut”
-back=Drove past your road. Slowed down. Then the light was green`),
-wani:P(`c=four beats and he sits. drummer
-f=wrote half a chorus about this and ate the other half
-w=a verse with no chorus. I respect it
-d=that’s a song. don’t explain it any more
-back=the corner had one gap in the front row. now it hasn’t`),
-kelvin:P(`c=He sat on a box worth RM 340. I waited.
-f=A dice just rolled under the fridge. Unrelated. I’m not okay.
-w=Texture reference. Thank you. Seriously. For the car park scene.
-l=I need the number of windows on the left side. For no reason. For a very small reason.
-d=I sold one eraser. It was a Tuesday kind of day.
-back=I kept your seat at the table. The dice kept rolling ones.`),
-muni:P(`c=He listened to the whole frying. Didn’t buy.
-l=From there to my van: one hundred and forty steps. I count, my doctor likes it.
-w=I parked against this wall for six years. My van misses it.
-f=After this, something salty. I know a man.
-d=Good hands do something every day. Even yours.
-back=I fried too much every evening. Just in case. I ate the case.`),
-latha:P(`c=Eleven kilos of trouble in a four-kilo cat.|Ears clean, tail up. No bill.
-f=Chicken bones in the bin with a lid, please. I had a long night about a chicken bone.
-w=Paw prints, lower left. Medium dog, in a hurry.
-d=I held a hamster today. That was the whole case.
-back=The three from the box have homes. You missed it. I’m telling you now.`),
-fizu:P(`c=He’s sitting on a grating. Smart. Air from below
-r=Sixty millimetres since lunch. I’m not saying a number so that you worry. Fifty-eight
-w=See the line on it? That’s how high it was. The line is above my knee
-f=And the oil? In a tin, yes? Say yes
-d=We pulled out a mattress. Single. Now I sleep on my back and think of it
-back=The drain by your place is clean. I did it Wednesday. You weren’t there to not notice`),
-anchali:P(`c=he ate a CHILLI and looked at me like I am the problem
-l=I passed here on the back of a motorbike with thirty eggs. no photo. thirty eggs!!
-w=paint it orange!! everything is better orange
-d=good!! now eat something that hurts a little
-back=YOU!!! I thought it was my prawns!!`)};
-MORE.kiew=P(`c=HE HAS GOOD PAPER UNDER HIM. TELL HIM TO MOVE
-l=FRONT DOOR FOR YOU, BACK DOOR FOR ME. BACK DOOR IS BETTER
-r=COVER THE BOXES. SOMEBODY COVER THE BOXES
-d=I WAS UP AT FOUR. CONTINUE
-back=I LOOKED IN YOUR BIN. YOU ARE EATING WELL`);
+yoon:P(`c=I showed this to my own cat. He walked away.\nf=The bowl has a small chip. Still a good bowl.\nl=In 1974 a pigeon stood in the middle of the road there. All the cars had to stop.|I once walked past there carrying a gearbox. Nobody asked me why.\na=My granddaughter says I must write “nice”. Nice.|Where does the picture go when I close it?\nd=Good. Now have a rest.|I also did something today. I found my small screwdriver.\nback=Where have you been? I haven’t seen you for a long time.`),
+latif:P(`c=It crossed the road at 4.12 and looked left and right first. Better than some drivers. Latif.\nf=You ate this standing up, right? Please sit down to eat. Latif.\nr=I have closed my windows. Please close yours. Latif.\nl=The flag shows the wind is from the hills. It will rain before Asar. Latif.\na=I have shown this to the station cat. Latif.\nd=Noted. Well done. Latif.\nback=You are late. But welcome back. Latif.`),
+foong:P(`c=He already ate. Don’t believe that hungry face.\nl=I made deliveries there in the eighties, carrying everything on a pole.\nf=Four dollars in my time. Now look at the price.\nd=And who washed the dishes?|You did a lot. Sit down and rest.\nback=I haven’t seen you for so long. Eat first, then talk.`),
+ani:P(`c=This morning he crossed my road so slowly, all the cars waited for him.\nf=The egg is running. Eat fast!\nw=I know that wall. During the flood the water came up to the second brick.\na=I look at this while the rice is steaming. I have eleven minutes.\nd=Alhamdulillah. Now go to sleep, dik.|My son should read this. He is still asleep.\nback=I kept you a packet every day. Okay, for two days. Then I ate it myself.`),
+mi:P(`c=I wanted to play with him. he looked at me and walked away\nl=parked there for four minutes and got a RM 30 fine. beautiful place though\nw=I leaned on this wall to rest once. very comfortable\nr=my shoes are still wet from the last rain\nd=respect. I did 31 deliveries today and fell in the water once|same, but I also had a flat tyre\nback=BRO! I thought you moved to KL and weren’t coming back`),
+vani:P(`c=He walked on my flowers. The expensive ones.\nf=I can almost smell this.\nl=When I was four, my mother pointed there and told me, that is home.\na=I look at this while I make garlands, kanna.\nd=Lie down and put your feet up high. Tomorrow they won’t hurt.\nback=I kept a garland for you but you didn’t come, so it dried up. I’ll make a new one.`),
+kugan:P(`c=no pets in my flat in KL. I bought a plant instead. it died\nr=I opened my window to look. no rain here in KL\nw=my primary school was this colour\na=showed my manager. he thought it was made on a computer\nd=all I did today was move a button four pixels\nback=I checked your page every Tuesday for something new`),
+manjit:P(`c=He sits there like a comma. I have to stop.\nf=Did you finish it? Don’t waste food.\nl=In 1996 I took thirty-four children there. I came back with thirty-five. One was not mine.\nw=At last, a wall with no spelling mistakes.\nd=Clear, no mistakes, and you didn’t blame anybody. Nine out of ten.\nback=You’re back, that’s enough. No need to explain.`),
+bal:P(`c=Look at his feet! That’s how you move in badminton!\nl=Stairs on the left side! Forty-one steps! Run them three times!\nw=Good wall! You can practise four hundred backhands on it!\nf=Finish your vegetables!\nd=THAT is exercise!|Drink water first, then post!\nback=You’re back! Training tomorrow!`),
+liwen:P(`c=he looks like a man who just lost a lot of money\nf=I tried to draw the steam. so difficult\nw=this wall looks as bored as me\np=he looks like he forgot where he was going\nd=can I use this sentence in my comic?\nback=you were gone so long, I thought you turned into a ghost`),
+fen:P(`c=He came into my shop, looked at everything and bought nothing. Same as the tourists.\nf=My biscuits go very well with this. But please don’t all come at once.\nl=Go on a Tuesday. There is nobody there.\nr=Rain like this, I pull the shutter half down. No customers. So peaceful.\nd=You worked, and you didn’t waste money. Good.\nback=It was quiet without you. But it’s okay that you’re back.`),
+arif:P(`r=See how the ledge keeps the water off the wall. It’s a hundred years old and still works.\nf=Look at the table! That marble came from Italy by ship. So people say.\nl=Look above the signboard. The best part of an old building is upstairs.\na=I stopped my car to look at this. The lorry behind me was not happy.\nd=I carried forty tiles upstairs today. I broke one.\nback=Haven’t seen you for a while. We finished repairing one more old house.`),
+zai:P(`c=That cat now lives with the widow in the corner house. Good, she has company.\nf=She cooks this with pandan leaves from my fence. I know.\nr=Eight houses. Seven have taken in the washing. One hasn’t!\nw=The man who lives behind this wall sings every night.\na=I have something to tell you, but not here. Call me.\nd=And what shoes did you wear?|Good. My niece also works, in a bank. She’s not married. I’m just telling you.\nback=I told everybody you were ill. Now I have to tell them all that you’re not.`),
+jaya:P(`c=This cat looks healthier than me.\nf=I’ll eat this at 7 am after work. That’s my dinner.\nr=It just started raining and two people already fell off their motorbikes. Please ride slowly.\nw=I looked at this wall for one minute and nobody called me. So nice.\nd=Did you drink water? I ask everybody.\nback=You sound well rested.`),
+sarina:P(`c=he knows which step is warm\nl=I can see the back of this from my window\nw=the small plant in the crack is good for coughs. my grandmother taught me\nd=I read this twice\nback=you’re back. I’m glad`),
+gerry:P(`c=HE LANDED RIGHT ON THE BEAT\nf=SOMEBODY IS FRYING AT THE BACK. IT SOUNDS LIKE DRUMS\nw=PUT YOUR EAR ON IT AND LISTEN. YES, IN PUBLIC\nd=WELL DONE. NOW REST FIVE MINUTES\nback=WE PLAYED WITHOUT YOU. WE PLAYED BADLY`),
+musa:P(`c=He can stay.\nl=I see it at five in the morning, from my lorry.\np=He eats slowly. Good.\nd=Good. Come and eat.\nback=I kept your bowl for you.`),
+kader:P(`c=Boss, table four is his. Nobody dares to sit there.\nl=At 4 am my signboard is the brightest thing here. Come and take a picture, free of charge.\nw=Boss… why a wall? Are you okay?\nd=Come and tell me the whole story. First teh tarik is free. Second one also.\nback=BOSS! I kept your table for you, nobody sat there! Okay, eleven people sat there!`),
+dil:P(`c=He came to smell my torch, then he went away. Dil\nf=At home we eat this with our hands and we can see the snow mountains. Dil\nw=At 3 am I lean on this wall and rest a bit. Dil\nd=You did well today. Dil\nback=I saw the light in your window again. I was happy. Dil`),
+rashid:P(`c=He sits right where the milk is. Clever\nl=I sent my mother twelve photos of this. She put them all on her fridge\nw=My kitchen is right behind this wall\na=Boss looked at it too. He said “hm”. From him that’s a big compliment\nd=I made 212 cups today. Now we can both sit down\nback=I still shouted your order every morning when you were away. Boss thought I was crazy`),
+yuni:P(`c=I can walk like this cat. Popo says I do it better than the cat\nf=Popo took the phone to smell it. No smell, so she gave it back\nw=Popo says she delivered twins in the house behind this wall\nd=Popo says: “So? You want a medal?” But she kept a papaya for you\nback=Popo asked about you every day. Now she says she never asked`),
+lan:P(`l=I WENT IN THERE TO DELIVER A BABY. ON A BICYCLE, IN A STORM, WITH MY SCISSORS. (Yuni types)\nf=THE PORTION IS TOO SMALL. (Yuni types)\nr=BABIES ALWAYS COME IN THIS WEATHER. (Yuni types)\nd=AT EIGHTY I STILL WORKED LIKE THAT. (Yuni types)\nback=I AM EIGHTY-FIVE. DON’T SCARE ME LIKE THAT AGAIN. (Yuni types)`),
+hock:P(`c=He walked right in front of my car. Same as the drivers here\nf=I waited twenty minutes there for a passenger, so I ate this. Worth it\nw=I took a wrong turn yesterday and turned round at this wall\nl=Tourists see this and ask me to stop in the middle of the roundabout. I understand them\nd=Drove a man to Lumut and back today. He said only one word: “Lumut”\nback=I passed your road yesterday and drove slowly to see if you were there`),
+wani:P(`c=four steps and he sits down. good rhythm\nf=I started a song about this, then I got hungry and went to eat\nw=simple picture. I like it\nd=you could make a song out of this. really\nback=I looked for you in the front row every time I sang. good that you’re back`),
+kelvin:P(`c=He sat on a toy box worth RM 340. I didn’t dare to chase him. I waited.\nf=I was looking at this and my dice rolled under the fridge. Now I can’t get it out.\nw=Good wall. I’ll use this for my car park model. Thank you!\nl=How many windows are there on the left side? I’m building a model of it.\nd=I sold one eraser today. That’s all.\nback=I kept your seat at our game table.`),
+muni:P(`c=He sat and watched me fry everything. Then he bought nothing.\nl=From there to my van is one hundred and forty steps. My doctor tells me to walk more.\nw=I parked my van beside this wall for six years.\nf=After this, come and buy some peanuts from me.\nd=Good work today. Continue tomorrow.\nback=I fried extra for you every evening. You didn’t come, so I ate it myself.`),
+latha:P(`c=Only four kilos, but so naughty.|Clean ears, tail up. Very healthy. No charge.\nf=Please put chicken bones in a bin with a lid. Last night a dog swallowed one and I worked until midnight.\nw=Paw prints in the lower left corner. A medium dog, running fast.\nd=I had one patient today. A hamster.\nback=The three from the box all found homes! You were away, so I’m telling you now.`),
+fizu:P(`c=He sits on the drain cover because cool air comes up. Smart\nr=Sixty millimetres since lunch. Don’t worry yet, the drains are okay\nw=See the line on the wall? The flood came up to there. Higher than my knee\nf=Please put the used oil in a tin, not in the drain\nd=We pulled a mattress out of the drain today. A single\nback=I cleaned the drain beside your place on Wednesday`),
+anchali:P(`c=he ate my CHILLI and then looked at me like it was my fault\nl=I passed here on a motorbike with thirty eggs in my hands. so no photo\nw=paint it orange!! orange is the best\nd=good!! now come and eat something spicy to celebrate\nback=YOU’RE BACK!!! I thought you didn’t like my prawns!!`)};
+MORE.kiew=P(`c=HE IS SITTING ON GOOD CARDBOARD. TELL HIM TO MOVE\nl=YOU ALL USE THE FRONT DOOR. I USE THE BACK DOOR. MORE BOXES THERE\nr=IT’S RAINING. SOMEBODY PLEASE COVER MY BOXES\nd=I GOT UP AT FOUR TODAY. YOU KEEP GOING TOO\nback=I LOOKED IN YOUR BIN. YOU ARE EATING WELL`);
 // what the thirty and a few others write on their own: one on most days, each once. [when] = cny, fast, raya, thai (a feast or its season), w0 to w6 (0 is Monday)
-export const TOWN=`yoon=I opened a radio from 1971. Inside was a cinema ticket. The film was bad, I remember it.
-yoon=The newspaper is thinner. I read the crossword of yesterday to compare.
-yoon=[w6] Dim sum. Four baskets. My son said three.
-yoon=Somebody has asked for a USB in a 1962 radio. I said there is an E, a B and a U.
-latif=[w0] 6.40 to the north: two minutes early. This is also wrong. Latif.
-latif=A boy waved to the driver. The driver waved. That is how it begins. Latif.
-latif=The bench on platform 1 has been repaired by a person who understands benches. Latif.
-latif=[raya] The trains are full of cakes. I counted eleven tins in one coach. Latif.
-foong=Somebody returned a plate from 2019. Washed.
-foong=Chilli day. Don’t come near.
-foong=[cny] New year, new price? No. Same price. Now go and visit your mother.
-ani=A man bought one packet and paid for two. The second one was for “whoever comes”. A cat came.
-ani=[fast] Kuih from four o’clock. By five there is no kuih. This is not a threat, it is arithmetic.
-ani=The black cloud went to Tambun. Sorry, Tambun.
-mi=customer wrote “blue gate”. the whole road is blue gates
-mi=found a shortcut. it was a wedding. they gave me rice
-mi=[fast] delivering food at 5 pm in the fasting month is a sport. I am the sport
-mi=knee says rain. app says sun. knee 1, app 0
-vani=[thai] Four hundred limes, nine metres of marigold. My fingers are orange until March.
-vani=A small boy bought one flower for his teacher and wanted a receipt.
-vani=[w4] Friday garlands are longer. I don’t know why. Friday people have more to ask for.
-kugan=meeting could have been an email. email could have been a hill
-kugan=[w4] seat 14A. if you’re in 14A, I will be very polite and you will feel terrible
-kugan=my mother sent a photo of a jackfruit with no words. I’m coming home
-manjit=A shop on Hugh Low Street sells “antic furniture”. I imagine it dancing.
-manjit=One pupil from 1988 came for lunch at the kitchen. He is a judge. He asked permission to get more dal.
-manjit=“Please do not disturb the fish’s.” I had a pen with me. The fish are now fine.
-bal=[w5] Eleven under-tens, one ball boy, zero balls found. Shuttles! We play with shuttles!
-bal=Restrung nine rackets. My thumbs have left the team.
-bal=[cny] Holiday training: carry your aunty’s oranges. Both arms!
-liwen=a man asked for “sweet but not sweet, salty but not salty”. I gave him an empty box. he tipped
-liwen=episode twelve: the ghost learns to use the escalator
-liwen=today the hills had a cloud exactly where a hat goes
-fen=Somebody asked if the lane is “still authentic”. I said, until five.
-fen=[cny] Everyone wants a tin of biscuits in a red bag. I have tins. I have bags. I have no hands.
-fen=Sold a cup with a crack to a man who wanted the crack.
-arif=We took down a ceiling. Above it was a better ceiling.
-arif=Nobody should be this happy about a hinge.
-arif=Client: can it look old but new? Me: that’s called looking after it.
-zai=[raya] The tailor says “ready tomorrow”. I am the tailor. God forgive me.
-zai=Three people asked me not to tell. So I’m only telling you that there is something.
-zai=The new neighbour hangs shirts by colour. Something happened to that man.
-jaya=A man brought us nurses forty curry puffs. Discharged with honours.
-jaya=Quietest night since June. I’m not writing this until I’m in the car. I’m in the car.
-sarina=learned to find a vein today. the vein was very nice about it
-sarina=grandmother sent leaves by bus. the driver watered them
-gerry=TUNED A PIANO IN A SCHOOL. FOUND A SANDWICH. THE F SHARP IS BETTER NOW
-gerry=[w5] IF YOU HEAR A TRUMPET NEAR THE LAKE IT IS NOT ME. I WISH IT WERE
-musa=Closed Friday noon, open after.
-musa=[raya] Beef is finished. Come and sit anyway.
-kader=[fast] Open for sahur! Four in the morning, boss, full house, nobody speaks!
-kader=A student paid his bill from 2021. With interest. The interest was a cake.
-kader=One television is football, one is cooking. At table six they cheered for an onion.
-dil=Tonight 2.10: one owl, one resident without key. Both are home. Dil
-dil=A child in block A has drawn me with a cape. It is on the guard house now. Dil
-rashid=A lady said thank you and looked at me when she said it. Full stop. Good day.
-rashid=Learned a new order today: “kopi o kosong peng kaw”. That is five words and no milk
-yuni=Popo has fired me twice today. Record is four
-yuni=[cny] Popo gave the postman an ang pow. The postman was born in her hands. In 1981
-lan=THE NEW DOCTOR IS TWELVE YEARS OLD. HE IS GOOD. (Yuni types)
-hock=Airport, 5 am. Passenger cried until Simpang Pulai, then asked for the radio. I gave him the good station
-hock=Red light at the hospital: 94 seconds. I know every tree there by now
-wani=played for nine people. one of them was the bin man. he knew the second verse
-wani=[raya] going home to Meru. the bus is full and somebody has brought a goat-sized cake
-kelvin=A grown man bought a tiny car and said it’s for his son. The son is me in this story. I saw his face.
-kelvin=Sorted 2,000 cards. Found the one I was looking for in 2009.
-muni=[w3] New flavour: garlic. The van next to me has moved.
-muni=A girl from our street came to help. She shook the pan once. ONCE. I said nothing and went outside.
-latha=[cny] Fireworks: put the dog in the bathroom, radio on, sit beside him. You also need it.
-latha=Weighed a tortoise. He is older than the clinic, the building and me.
-fizu=[fast] We break fast on the bridge today. Come and look at the water with us. Bring dates
-fizu=Someone put a net over the drain on our road by himself. I don’t know who. I love you
-anchali=a man said my tomyam is “not spicy”. he is still sitting there. he can’t speak
-anchali=[w2] wednesday special: whatever my son didn’t finish peeling!!
-kiew=SOMEBODY LEFT A FAN BESIDE THE BIN WITH A NOTE “WORKS”. IT WORKS. GOOD PERSON
-kiew=[cny] SO MANY BOXES. SO MANY. HAPPY NEW YEAR
-gran=The fish man showed me how to write here. Is it on?
-gran=I have cooked. This is not a message for one special person.
-gran=Somebody has eaten the last papaya. I know who. It was me.`.split('\n').map(l=>{const m=/^(\w+)=(?:\[(\w+)\] )?(.*)$/.exec(l);return{id:m[1],on:m[2]||'',x:m[3]}});
+export const TOWN=`yoon=I repaired a radio from 1971 and found a cinema ticket inside. It was a bad film. I still remember.\nyoon=The newspaper gets thinner every year.\nyoon=[w6] Dim sum today, four baskets. My son said three is enough. He was wrong.\nyoon=Somebody wants a USB port in his 1962 radio. I told him, in 1962 there was no USB.\nlatif=[w0] The 6.40 to the north was two minutes early. Early is also not on time. Latif.\nlatif=A boy waved to the train driver and the driver waved back. That is how I started to love trains. Latif.\nlatif=Somebody repaired the bench on platform 1. Good work. Latif.\nlatif=[raya] Everybody on the train has Raya cookies. I counted eleven tins in one coach. Latif.\nfoong=Somebody borrowed my plate in 2019. Today it came back. Washed.\nfoong=I’m cooking chilli today. It hurts the eyes. Don’t come near.\nfoong=[cny] New year, new price? No. Same price. Now go and visit your mother.\nani=A man bought one packet and paid for two. The second was for the next person who came. The next one was a cat.\nani=[fast] Kuih from four o’clock. By five it’s all sold out. Please come early.\nani=The black cloud went to Tambun. Sorry, Tambun.\nmi=customer wrote “blue gate”. every gate on that road is blue\nmi=I found a shortcut and ended up in a wedding. they gave me rice\nmi=[fast] delivering food at 5 pm in the fasting month is like running a race\nmi=the app said no rain. my knee said rain. it rained\nvani=[thai] Four hundred limes and nine metres of marigold. My fingers will be orange until March.\nvani=A small boy bought one flower for his teacher and asked for a receipt.\nvani=[w4] On Fridays I make longer garlands. More people go to the temple.\nkugan=that whole meeting today could have been an email\nkugan=[w4] on the train home. who is in my seat, 14A? I will ask you very politely to move\nkugan=my mother sent me a photo of a jackfruit. no words. okay, I’m coming home\nmanjit=A shop on Hugh Low Street sells “antic furniture”. They mean “antique”.\nmanjit=A boy I taught in 1988 came to eat at our kitchen. He is a judge now. He still asked me if he can have more dal.\nmanjit=A sign said “Please do not disturb the fish’s”. I had a pen with me, so I corrected it.\nbal=[w5] Eleven children in training today. One kept asking where the ball is. Shuttle! We play with a shuttle!\nbal=I put new strings on nine rackets today. My fingers are finished.\nbal=[cny] Holiday training: carry your aunty’s oranges! Both arms!\nliwen=a man wanted popcorn that is “sweet but not sweet, salty but not salty”. I gave him an empty box. he gave me a tip\nliwen=my comic, episode twelve: the ghost learns to use the escalator\nliwen=there was a cloud right on top of the hill today. it looked like a hat\nfen=Somebody asked if this lane is “still authentic”. I said yes, until we close at five.\nfen=[cny] Everybody wants biscuits in a red bag. I have biscuits and I have bags. I only have two hands.\nfen=A man wanted to buy the cup with a crack in it. So I sold it to him.\narif=We took down an old ceiling. There was a more beautiful one above it.\narif=I repaired an old door hinge today and I was happy the whole day.\narif=Client: can it look old but also new? Me: yes, just look after it well.\nzai=[raya] I told the customer her dress is “ready tomorrow”. I haven’t started. God forgive me.\nzai=Three people told me not to tell. So I won’t. But something happened.\nzai=The new neighbour hangs his washing by colour. Strange man.\njaya=A patient went home today and brought us nurses forty curry puffs. Best patient ever.\njaya=Tonight was very quiet at work. I didn’t dare say it inside. I’m in the car now.\nsarina=learned to take blood today. I found the vein the first time\nsarina=my grandmother sent me herbs by bus. the driver watered them for her\ngerry=I TUNED A SCHOOL PIANO TODAY. THERE WAS A SANDWICH INSIDE. IT SOUNDS MUCH BETTER NOW\ngerry=[w5] IF YOU HEAR A TRUMPET NEAR THE LAKE, IT’S NOT ME. HE PLAYS BETTER\nmusa=Closed Friday noon, open again after that.\nmusa=[raya] Beef is finished. Come and sit anyway.\nkader=[fast] We are open for sahur! Four in the morning, boss, full house, and nobody is talking!\nkader=A student came to pay his bill from 2021. He also gave me a cake.\nkader=One television shows football, the other one cooking. Table six was clapping for the cooking.\ndil=Tonight at 2.10: one owl, and one resident who forgot his key. Both are home now. Dil\ndil=A child in block A drew me with a cape, like Superman. I put it up in the guard house. Dil\nrashid=A lady said thank you today, and she looked at me when she said it. I was so happy\nrashid=I learned a new order today: “kopi o kosong peng kaw”. Strong black coffee with ice, no sugar\nyuni=Popo fired me twice today. Her record is four times in one day\nyuni=[cny] Popo gave the postman an ang pow. She delivered him herself, in 1981\nlan=THE NEW DOCTOR LOOKS TWELVE YEARS OLD. BUT HE IS GOOD. (Yuni types)\nhock=Airport run, 5 am. The passenger cried until Simpang Pulai, then he asked for the radio. I let him choose the station\nhock=The red light at the hospital takes 94 seconds. I counted all the trees there\nwani=I sang for nine people tonight. one was the man who collects the rubbish. he sang along\nwani=[raya] going home to Meru. the bus is full and somebody brought a huge cake\nkelvin=A grown man bought a toy car and said it’s for his son. I think it’s for himself.\nkelvin=I sorted 2,000 cards today. I found the one I lost in 2009!\nmuni=[w3] New flavour: garlic. The van next to me moved away at once.\nmuni=A girl from our street came to help me fry peanuts. She was so good at it. I had to go outside for a minute.\nlatha=[cny] When there are fireworks, put the dog in the bathroom, turn on the radio and sit with him.\nlatha=I weighed a tortoise today. He is older than me.\nfizu=[fast] We break fast on the bridge today. Everybody come. Bring dates\nfizu=Somebody put a net over the drain on our road, with his own money. I don’t know who. Thank you!\nanchali=a man said my tomyam is “not spicy”. he is still sitting there. he can’t speak\nanchali=[w2] wednesday special: all the prawns my son didn’t finish peeling, cheap cheap!!\nkiew=SOMEBODY LEFT A FAN BESIDE THE BIN WITH A NOTE, “STILL WORKS”. IT REALLY WORKS. GOOD PERSON\nkiew=[cny] SO MANY BOXES. SO MANY. HAPPY NEW YEAR\ngran=The fish man showed me how to write here. Is it working?\ngran=I have cooked. I’m not calling anybody. Whoever is hungry can come.\ngran=Somebody has eaten the last papaya. I know who. It was me.`.split('\n').map(l=>{const m=/^(\w+)=(?:\[(\w+)\] )?(.*)$/.exec(l);return{id:m[1],on:m[2]||'',x:m[3]}});
 // strangers
-export const O2=P(`c=I showed him to my cat. Now there’s a problem at home|Is he for rent|He’s going to a meeting and the meeting is about you|I work in a bank and this is the only good number today: 1 cat|my toddler said “uncle” to this|tell him he’s doing fine|There were two of them at that corner last year. Good to see one|he’s not lost, he’s in management|four legs and a pension|screenshot, printed, on the fridge in Taiping
-cr=dry paws, wet world|somebody build him a small porch please|he checked the forecast and we didn’t
-f=ordered delivery after this. it’s not the same. it’s never the same|how much? just asking. how much?|My wife came back from work and I’m eating rice with this open in front of me|I can hear the plate|no lime?? NO LIME?|in Auckland they do it with cream. pray for me|I’m a vegetarian and I had to sit down|two hours’ drive. I’m putting on my shoes|That blue on the plate. My aunt had that plate. We all had that plate|what time do they run out|my dentist follows me, so: disgusting, never eat this|same table as my first date. she had seconds, I married her
-s=Is that the one that was next to the locksmith?|do they still give you the small bowl of soup without asking|She served my father. Same ladle, I think|cash only I hope. some things should be cash only|Queue starts where?|please say it’s open during school holidays
-r=I turned the sound up and my plants looked happier|Drove home in this. Wipers on three, prayers on five|the smell after it. that’s all. that’s my comment|ten minutes later: sun, and everybody pretends|Slippers in the hand, trousers up, that’s how you know a local|cancelled badminton. so we went to eat, same people|who else stood under the wrong tree today
-l=We got our wedding photos there. The marriage was short, the photos are great|that’s where I learned to reverse|I pointed it out to my kids on the map. They said “it’s small”. It’s not small|there used to be a man selling balloons on that corner, blue shirt. anybody?|I pass it at 8.10 with my head full. Thanks for looking for me|Second visit, first time I looked up|My late dad painted the railings. Green then|It was on the biscuit tin at my grandparents’|saw it from the plane once. I told the stranger next to me. He was from Penang, he said nothing|You can see the exact place where I dropped an ice cream in 1987
-p=what a walk. I want that walk|nice, but did you ask him?|he looks like the uncle who taught me to ride a bike. it can’t be. can it|This is why I sit outside|the shirt!! where is the shirt from|you can tell she has somewhere better to be|his slippers don’t match and neither does my life|half of my town in one picture and I only know the dog
-w=is there something behind it|I had a bad day and then: wall. thank you|zoomed in. it’s wall all the way|bold|my contractor charges for this look|I’d like to order one in blue|There’s a face in it, upper right. Now nobody can unsee it|okay but which wall. asking as a collector|this got more likes than my graduation
-a=saw it, liked it, burned the onions|I don’t know you but good evening|sending this to somebody who won’t answer|you post like a person. keep it|my bus was late and this helped|I’ll never go there and now I’ve been|saved for a Monday
-d=you too? okay. good. me too|finally someone who says it without a picture|I read this in the lift. fourth floor. nice floor to finish on|no photo and I still saw it|sit down. shoes off. that’s the whole advice|My mother writes like this on the calendar|okay but what did you EAT|congratulations on a normal day, they’re rare|same. except I also lost an umbrella|liked it, then I did the dishes. you did that
-back=who’s this. oh! OH|we kept your place warm. it’s a car seat now, long story|I noticed on day four. I want you to know that|you missed one drama and two storms, both small|good. the app was mostly curtains
-v=I’m comment number eight hundred and I just want to say hi|my boss sent me this. MY BOSS|on the bus three people had it on, not together|someone translate the uncle please|this was in my group for old classmates and nobody has fought since
-bad=he cooks alone, you know that, right?|same food, other day, I was happy|you could have told them instead of us|I read “cold” and I thought, was there a power cut? there was, no?|okay noted. still going
-honest=going on a Wednesday then. on foot|this is the first post that told me when NOT to go|I’ll bring exact change|people who talk like this get my trust and my parking spot
-ad=“refreshing”. blink twice if you’re okay|my nephew wants one now. I’m sending you my nephew|and the cat? was the cat also paid?|I scrolled so fast I hurt my thumb
-true=I nearly ordered it. thank you, my floor also says thank you|the honesty is free and it’s the expensive kind|sending this to my sister, she collects bad ideas
-cold=somebody said there’s a longer one. is there?|I’m not angry, I’m just going to look at cats for a while|my grandfather looks like him. that’s all
-sad=I made tea for two just now, by mistake. have the other one|same sky here, if it helps. grey|no advice. just: read it
-sour=nobody asked|this used to be a nice town for people without phones|you people film everything and see nothing|ok and?|I did this in 2016, better|everything looks good when you don’t live there|filter|get a hobby. oh wait
-photo=who took this one? nice hands|the edge of a thumb, lower left. I like the thumb`);
+export const O2=P(`c=I showed him to my cat. Now my cat is angry|Can I borrow him for a few days?|He walks like he’s late for a meeting|I work in a bank and this is the only good thing today|my baby looked at him and said “uncle”|tell him he’s doing great|There were two of them at that corner last year. Good that this one is still there|he’s not lost, he’s on patrol|he looks retired. so lucky|printed it, it’s on my fridge in Taiping now\ncr=so much rain and his paws are dry|somebody please build him a small roof|he found shelter and we forgot our umbrellas\nf=ordered delivery after this. it was not the same|how much? just asking|My wife came home and saw me eating plain rice while I looked at this|now I’m hungry|no lime?? how can you have NO LIME?|I’m in Auckland. here they put cream in it. help me|I’m a vegetarian and even I’m hungry now|It’s two hours’ drive. I’m going now|My aunt had that plate with the blue edge. Everybody had that plate|what time do they sell out?|my dentist follows me, so: this is terrible, never eat it|we sat at this table on our first date. she ate two plates, so I married her\ns=Is that the one next to the locksmith?|do they still give you a small bowl of soup?|My father bought from her too. She’s still there!|is it cash only?|Where does the queue start?|please say it’s open during the school holidays\nr=I played this loud for my plants. I think they grew|Just drove home in this. I couldn’t see the road. So scary|I love the smell after rain|in ten minutes the sun will be out. that’s Ipoh|Slippers in the hand, trousers rolled up. That’s how you know a local|rain, so no badminton. we all went to eat instead|who else stood under the wrong tree today and got wet?\nl=We took our wedding photos there. We’re divorced now, but the photos are still nice|that’s where I learned to reverse the car|I showed my kids on the map. They said “it’s so small”. It’s not small!|there was a man selling balloons on that corner, in a blue shirt. does anybody remember him?|I pass it every day at 8.10 and never have time to look. Thanks for showing me|Second visit, but the first time I looked up|My late dad painted those railings. They were green then|My grandparents had a biscuit tin with this picture on it|saw it from the plane once and told the man next to me. He’s from Penang, he didn’t care|I dropped my ice cream right there in 1987\np=what a cool walk. I want to walk like that|nice, but did you ask him?|he looks like the uncle who taught me to ride a bicycle. is it him?|This is why I like to sit outside. You can watch people|nice shirt!! where can I buy it?|she looks like she’s in a hurry|his slippers don’t match, haha. I did that once too|so many people in this picture and I only know the dog\nw=is there something behind it?|I had a bad day. this wall made me feel better. thank you|zoomed in. it’s really just a wall|brave, posting a wall|people pay a contractor a lot of money for this look|do you have it in blue? I want one|There’s a face in the upper right corner! Do you all see it?|where is this wall? I collect wall pictures|this wall got more likes than my graduation photo\na=I was looking at this and burned my onions|I don’t know you but good evening|sending this to somebody. he probably won’t answer|I like how you write. don’t stop|my bus was late. good thing I had this to read|I’ve never been there, but now I feel like I have|saving this for Monday\nd=you too? okay. me too|finally somebody who writes and doesn’t post a photo|I read this in the lift and finished just at the fourth floor|no photo but I can imagine it|sit down, shoes off, rest|My mother writes like this too, on the calendar|okay but what did you EAT?|a normal day with no problems. congratulations|same here, and I also lost an umbrella|I read this and then I washed the dishes. thanks to you\nback=who’s this? oh! it’s YOU!|you’re back! we were waiting for you|I noticed on the fourth day that you were gone|you missed one quarrel and two storms. nothing big|good that you’re back. without you there were only curtain ads\nv=I’m comment number eight hundred. I just want to say hi|my boss sent me this. MY BOSS!|three people on my bus were watching this. they didn’t know each other|can somebody translate what the uncle says?|somebody posted this in my old classmates’ group. for once nobody is fighting\nbad=he cooks alone, you know that, right?|I went on another day and it was good|you could have told them. no need to put it on the internet|cold? maybe there was a power cut that day?|okay. I’m still going\nhonest=then I’ll go on a Wednesday. on foot|first time somebody tells me when NOT to go|I’ll bring exact change|I trust people who talk like this\nad=“refreshing”? did somebody force you to say that?|now my nephew wants one. thanks a lot|and the cat? did they pay the cat too?|I scrolled past this very fast\ntrue=I nearly bought it. thank you|telling the truth is free. thank you for doing it|sending this to my sister. she always buys this kind of thing\ncold=somebody said there’s a longer video. is it true?|I’m not angry. I’m just going to look at cats for a while|he looks like my grandfather. it made me sad\nsad=I just made two cups of tea by mistake. one is for you|it’s grey here too. you’re not alone|I have no advice, but I read what you wrote\nsour=nobody asked you|this town was nicer before everybody had a phone|you people film everything but you never really look|so what?|I did this in 2016, and better|of course everything looks nice when you don’t live there|that’s a filter|get a hobby. oh wait, this is your hobby\nphoto=who took this one? very steady hands|I can see a thumb in the corner, lower left. haha, cute`);
 // a live evening has its own talk
-export const LIVE=P(`c=he walked out. he has seen enough|what’s his name. he looks like a Kevin|slower, slower, don’t scare him|CLOSER|my dog is barking at my phone now
-f=steam!! STEAM|ask what’s in the pot|now I’m at the fridge. it’s a sad fridge|what’s the uncle’s secret|somebody go and buy me one, I’ll pay you Friday
-l=stop. there. my old school bus stopped there|is that new paint?|a bit to the left, there was a barber|I’m watching with my mum, she’s correcting you|it’s 4 pm here and grey. more please
-p=that aunty has noticed you|everybody walks so slowly. I forgot that|he’s going to look at the camera in three, two|hello to the man with the plastic bag
-w=what are we looking at|I’m not complaining, it’s peaceful|is it frozen or is it Ipoh|cooking with this on. carry on
-first=signal okay, sound okay, hair no|am I the only one here? then I’ll whisper|put the light on. oh. that’s the sun|good evening from a car park in Shah Alam
-crew=there are more people behind you than in my family|the small one is making a face. don’t turn round|do they know what they’re waiting for
-fast=I’m going to be sick on a good sofa|stand still, the town won’t run away|was that a road? did you cross a ROAD`);
-export const SHORT=['hello','wah','where is this','haha','hi from Klang','so nice','louder','again','yes yes'];
+export const LIVE=P(`c=he walked out. he’s bored of us|what’s his name?|slower, slower, don’t scare him|GO CLOSER|my dog is barking at my phone now\nf=I see steam! it’s still hot!|ask what’s in the pot|I just opened my fridge. nothing inside|ask the uncle for his secret|somebody buy me one, I’ll pay you back on Friday\nl=stop. right there. my school bus used to stop there|is that new paint?|a bit to the left, there was a barber there|I’m watching with my mum. she says you’re wrong|it’s 4 pm here and grey. show us more please\np=that aunty has seen you|everybody walks so slowly. I forgot that about Ipoh|he’s going to look at the camera in three, two, one|say hi to the man with the plastic bag\nw=what are we looking at?|it’s okay, it’s very peaceful|is the video stuck, or is Ipoh just this slow?|I’m cooking while I watch. carry on\nfirst=picture okay, sound okay, hair not okay haha|am I the only one here? then I’ll be quiet|put the light on. oh, that’s the sun|good evening from a car park in Shah Alam\ncrew=so many people behind you. more than in my family|the small one is making a face behind you. don’t turn round|do they know what they’re waiting for?\nfast=stop shaking, I’m going to be sick|stand still and film slowly|did you just cross a ROAD? please look where you’re going`);
+export const SHORT=['hello','wah','where is this?','haha','hi from Klang','so nice','louder','again','yes yes'];
 // with something out of what you showed before. {old} the one before, {now} this one, {road} the road. Each once; it needs what stands in front: a = again the same, o = another one before, g = days of silence before it, m = many on one day, h = late at night, r = the road again
 export const MIND=[
- ['a','yoon','I have seen this one. Is my telephone repeating?'],['a','fen','Again {now}. It hasn’t changed. I sell postcards with that idea.'],['a','mi','bro you were here already. are you okay. is it a job'],['a','mr_tambun','Same thing, new day. At least you’re loyal.'],['a','liwen','part two!! the plot: it is still there'],['a','third_floor_no_lift','The same place. Good. I had only finished the left half.'],['a','kugan','the reboot is better than the original'],
- ['o','arif','First {old}, now {now}. You walk like a surveyor.'],['o','aunty_in_klang','Yesterday {old}, today {now}. When do you do your washing?'],['o','manjit','From {old} to {now} without a transition. See me.'],['o','bean.sprout.88','I made a list. {old}, tick. {now}, tick. I need a second page'],['o','hock','{old} to {now}: twelve ringgit, fifteen with stories'],['o','sleepy_in_simee','I looked at {old} until I slept. now {now}. thank you, better than sheep'],['o','jaya','I liked {old} more. I’m saying it kindly. I’m off at seven.'],
- ['g','latecomer_lee','You were quiet for some days. I only noticed today, sorry, I’m like this.'],['g','ani','So long nothing! I asked at the clinic.'],['g','aunty_in_klang','Alive! Good. Don’t explain. Eat.'],['g','bal','Long time-out! Back on court!'],['g','two_lights_less','I kept checking. then I stopped. then I checked'],
- ['m','fen','Third one today. My thumb is on piece rate.'],['m','zai','So many today. Did somebody leave you?'],['m','third_floor_no_lift','You’re walking too fast for me today. I’ll keep the rest for the evening.'],['m','mr_tambun','Give the phone a rest. It’s warm, I can tell from here.'],['m','manjit','An edition is not improved by its length.'],
- ['h','sleepy_in_simee','up too? the town is ours. mostly mine'],['h','dil','I saw your light, and then I saw this. Good night. Dil'],['h','jaya','Go to bed. This is a medical comment.'],['h','kader','Come down, boss! Kitchen is hot, chairs are cold!'],
- ['r','hock','{road} again. You should pay road tax there'],['r','fizu','{road}. Good road. Good fall, two per cent'],['r','left_in_1998','{road}. I still give that as my address when I’m tired.'],['r','rashid','You are on {road} and you didn’t wave']];
+ ['a','yoon','I have seen this one before. Is my phone broken?'],['a','fen','{now} again? It looks the same. Never mind, my postcards are also all the same.'],['a','mi','bro you were here already. do you work here?'],['a','mr_tambun','Same place again. At least you’re loyal.'],['a','liwen','part two!! the story: it’s still there, haha'],['a','third_floor_no_lift','This place again. Good. Last time I didn’t finish looking.'],['a','kugan','this one is better than the first one'],
+ ['o','arif','Last time {old}, now {now}. You walk a lot.'],['o','aunty_in_klang','Yesterday {old}, today {now}. When do you wash your clothes?'],['o','manjit','First {old}, then suddenly {now}. In an essay I would mark that.'],['o','bean.sprout.88','I made a list. {old}, tick. {now}, tick. I want to go to all of them'],['o','hock','{old} to {now}: twelve ringgit. With stories, fifteen'],['o','sleepy_in_simee','last night I looked at {old} until I fell asleep. tonight {now}. thank you, better than counting sheep'],['o','jaya','I liked {old} more. Don’t be angry, I just finished my night shift.'],
+ ['g','latecomer_lee','You were quiet for some days. I only noticed today, sorry.'],['g','ani','So long, no news! I even asked at the clinic about you.'],['g','aunty_in_klang','You’re okay! Good. No need to explain. Go and eat.'],['g','bal','Long break! Now back to training!'],['g','two_lights_less','I kept checking for your new posts. then I stopped. then I checked again'],
+ ['m','fen','The third one today. My thumb is tired from pressing like.'],['m','zai','So many today. Did somebody break up with you?'],['m','third_floor_no_lift','You post too fast for me today. I’ll look at the rest tonight.'],['m','mr_tambun','Put the phone down for a while. It must be very hot already.'],['m','manjit','More posts doesn’t mean better posts.'],
+ ['h','sleepy_in_simee','you’re awake too? feels like it’s only the two of us in the whole of Ipoh'],['h','dil','I saw your light on, and then I saw this post. Sleep soon. Good night. Dil'],['h','jaya','Go to bed. I say this as a nurse.'],['h','kader','Can’t sleep? Come down, boss! My shop is open and the food is hot!'],
+ ['r','hock','{road} again. You should pay the road tax there'],['r','fizu','{road} is a good road. The water runs off well when it rains'],['r','left_in_1998','{road}. When I’m tired, I still write that as my address.'],['r','rashid','You were on {road} and you didn’t wave at me']];
 // what you did today, in your own words. key -> [tone, words]; only what is true today is offered. The names of the keys come from js/more/memo.js
 export const DID={
- worked:[['plain','Worked today. My feet know it.'],['joke','Paid for a day. The day got the better deal.'],['warm','Finished work, and the light was still there.'],['plain','Clocked out. Forgot what I was going to do with the evening.'],['sad','Long shift. Nobody’s fault.']],
- walked:[['plain','Walked today, all the way, no reason.'],['warm','You see more at walking speed. I counted four people I know.'],['joke','Walked so far that the shoes want to talk.'],['plain','Took the long way. It was longer than I remembered.']],
- drove:[['plain','Drove around with the window down.'],['joke','Found a parking space today. That’s the post.'],['warm','Drove towards the hills until the radio got better.']],
- wet:[['joke','Got rained on. Properly. Socks included.'],['plain','Rain. No umbrella. My own fault.'],['warm','Stood under somebody’s awning for half an hour. Nobody minded.']],
- late:[['plain','Slept too late, woke up too early.'],['joke','Was up till four. Ask me nothing about it.'],['warm','At three in the morning the town hums. I’m serious.']],
- home:[['warm','Ate at home. Second plate, not asked, given.'],['plain','Cooked. It was food.']],
- kopi:[['plain','Kopi, a table, half a newspaper that wasn’t mine.'],['warm','Somebody moved a bag so that I could sit. Good morning.']],
- mamak:[['plain','Supper. It was meant to be one roti.'],['joke','Two televisions, one roti, no idea who won.']],
- cafe:[['plain','Sat in a café and looked busy.'],['joke','The coffee had a drawing on it. I drank the drawing.']],
- stall:[['plain','Ate at a stall. Plastic stool, real food.'],['warm','She remembered what I had last time. I didn’t.']],
- rest:[['plain','Ate out today. With a tablecloth.']],
- bought:[['joke','Bought something today. I had a reason in the shop.'],['plain','Came home with one thing more than I went out with.']],
- with:[['warm','Wasn’t alone today. That was the good part.'],['plain','Sat with somebody. We solved nothing.'],['joke','We agreed on everything except who pays.']],
- deed:[['plain','Helped somebody today. It took four minutes.'],['warm','Somebody said thank you as if I had done something big. I hadn’t.'],['joke','Did a good thing and then told everybody. So now it’s even.']],
- rain:[['warm','It’s raining and I’ve got nowhere to be.'],['plain','Rain again. The gutter is doing the talking.']],
- day:[['plain','Nothing to report. It was nice.'],['warm','Quiet day. I’m keeping it.'],['sad','One of those days. It’s nearly over.'],['joke','Today I had a plan. Anyway.'],['plain','Heard three languages in one queue and understood the sighing.'],['warm','The hills were there this morning. I checked.'],['joke','Looked for my phone for ten minutes with the light of my phone.'],['sad','Rang somebody. They were busy. It’s all right.']]};
+ worked:[['plain','Worked today. My feet hurt.'],['joke','Worked the whole day. Not much money, but very tired.'],['warm','Finished work and it’s still light outside. So nice.'],['plain','Finished work. I forgot what I wanted to do tonight.'],['sad','Long day at work. So tired. Nobody’s fault.']],
+ walked:[['plain','Walked everywhere today. No reason, I just wanted to.'],['warm','You see more when you walk. I met four people I know.'],['joke','Walked so much today that my shoes are falling apart.'],['plain','Took the long way home. It was longer than I remembered.']],
+ drove:[['plain','Drove around today with the window down.'],['joke','I found a parking space today! That’s the whole post.'],['warm','Drove towards the hills and the radio played a song I like.']],
+ wet:[['joke','Got caught in the rain today. Everything is wet, even my socks.'],['plain','It rained and I had no umbrella. My own fault.'],['warm','Stood in front of somebody’s shop for half an hour because of the rain. Nobody minded.']],
+ late:[['plain','Slept too late, woke up too early.'],['joke','Didn’t sleep until four. Don’t ask me why.'],['warm','At three in the morning Ipoh is so quiet, you can hear every small sound.']],
+ home:[['warm','Ate at home today. I didn’t ask for a second plate, but I got one.'],['plain','I cooked today. It was okay to eat.']],
+ kopi:[['plain','Had kopi and read a newspaper somebody left on the table.'],['warm','The kopitiam was full. Somebody moved a bag so that I could sit. Good morning.']],
+ mamak:[['plain','Supper. I only wanted one roti. I had more.'],['joke','Two televisions with two matches at the mamak. I don’t know who won.']],
+ cafe:[['plain','Sat in a café and pretended to be busy.'],['joke','My coffee had a drawing on it. So pretty. I drank it anyway.']],
+ stall:[['plain','Ate at a stall today. Plastic stool, very good food.'],['warm','The stall aunty remembered what I ordered last time. I didn’t.']],
+ rest:[['plain','Ate at a restaurant today. A real one, with a tablecloth.']],
+ bought:[['joke','Bought something today. In the shop I was sure I needed it.'],['plain','I didn’t plan to buy anything. I bought something.']],
+ with:[['warm','Somebody kept me company today. It was nice.'],['plain','Sat and talked with a friend. We didn’t solve anything, but it was good.'],['joke','My friend and I agreed on everything today. Then we fought over who pays the bill.']],
+ deed:[['plain','Helped somebody today. It only took four minutes.'],['warm','Somebody thanked me so much today. It was only a small thing.'],['joke','I did a good thing today and now I’m telling everybody, haha.']],
+ rain:[['warm','It’s raining and I don’t have to go anywhere. So nice.'],['plain','Rain again. I’m listening to the water in the gutter.']],
+ day:[['plain','Nothing special happened today. It was nice.'],['warm','A quiet day today. I like it.'],['sad','Today was a bad day. At least it’s almost over.'],['joke','I had a plan for today. Never mind.'],['plain','I heard three languages in one queue today. Everybody was complaining about the same thing.'],['warm','The hills looked beautiful this morning.'],['joke','I looked for my phone for ten minutes. I was using the light of my phone.'],['sad','I called somebody today. They were busy. It’s okay.']]};
 // what people who pass say about you when Lorong knows your face
-export const PASS=['“That’s {k}.”','“Isn’t that {k}?” “Taller on the phone.”','“Ask for a picture.” “YOU ask.”','“I know that face. From the bank?” “From the phone.”','“Walk normally. Walk normally!”','“My sister follows that one.” “Where to?”','“So that’s {k}.” “Carries the shopping like everybody.”','“Say something!” “What?” “Say you like the hills!”','“No camera today.” “Maybe a day off.”','“In real life there’s no music.”'],
- PASSCOLD=['That’s the one who laughed at the old man.','“Is it?” “It is. Same shoes.”','Don’t look. Look now.','“I saw it eleven times.” “The long one also?” “There’s a long one?”','Somebody turns his chair the other way.'];
+export const PASS=['“That’s {k}.”','“Isn’t that {k}?” “Looks taller on the phone.”','“Ask for a picture.” “YOU ask.”','“I know that face. From the bank?” “No, from the phone.”','“Act normal. Just walk normally!”','“My sister follows that person.” “Follows where?” “On the phone lah!”','“So {k} also carries the shopping.” “Of course. Same as us.”','“Say something!” “Say what?” “Say you like the hills too!”','“Not filming today.” “Maybe it’s a day off.”','“In real life there’s no background music, haha.”'],
+ PASSCOLD=['That’s the one who laughed at the old man.','“Is that the one?” “Yes. Same shoes.”','Don’t look. Okay, now look.','“I watched that video eleven times.” “The long one also?” “There’s a long one?”','Somebody sees you and turns his chair the other way.'];
 // words under a picture that you can choose. group -> [tone,words]; {n} what it is, {N} the same with a capital, {rd} the road. What you have used once is not offered again; at the end only place and hour are left (always true)
 export const CAPS={
- stall:[['praise','{N}. I have no words, only a second plate.'],['praise','I walked here for this. I’d walk again.'],['praise','She asked if it was enough. It was, and I still had more.'],['plain','{N}, {rd}. That is all you need to know.'],['plain','{N}, today.'],['bad','Waited, paid, and it was cold. Not again.'],['bad','Not my day here. Or not theirs.'],['bad','Too much salt, too little hello.'],['joke','I came for a photo and I left with sauce on my shirt.'],['joke','I said “a little chilli”. We have different dictionaries.'],['joke','One for me, one for the picture. I ate both.'],['honest','Good, and slow, because it’s one person. Bring time.'],['honest','Nice place. Please bring the plate back to the counter, nobody else does it.']],
- known:[['honest','It is good. It is also one person and two hands. Come late, or on a weekday, and bring the plate back.'],['honest','Still good. Still two hands. If you see a line, go for a walk first.'],['praise','Worth every minute of the queue.'],['plain','{N}, with everybody.'],['joke','I would like to apologise to the first person in this line. It was me.']],
- beast:[['warm','Somebody owns this street, and it is not us.'],['warm','We looked at each other. I looked away first.'],['warm','I sat down too. We had nothing planned.'],['warm','Same place as yesterday. One of us is reliable.'],['joke','Landlord. Rent is due in fish.'],['joke','Asked for directions. Was ignored.'],['joke','Head of security, off duty.'],['joke','He has read my messages and he isn’t impressed.'],['sad','Does anybody know where this one sleeps?'],['sad','No collar. Good manners.'],['plain','Met on {rd}.']],
- wetbeast:[['warm','Warm bonnet, cold rain. Somebody has made a decision.'],['warm','We waited for the rain together. Different sides of the pillar.'],['joke','Checked the weather by looking at him.']],
- food:[['praise','Eat this once and you will be rude about all the others.'],['praise','I stopped talking. That’s my review.'],['praise','Whoever cooked this has a grandmother.'],['plain','{N}, with a view.'],['plain','Lunch: {n}.'],['joke','Dinner. My phone ate first.'],['joke','This picture was taken at great personal sacrifice. It got cold.'],['joke','I ordered the small one. This is the small one.'],['bad','It looks better than it tastes.'],['bad','Two bites and a glass of water.'],['warm','A table, a fan, {n}.'],['warm','Tastes the way a school holiday was.'],['sad','Table for one. The other chair holds my bag.']],
- place:[['warm','I had to go away to see this.'],['warm','I’ve passed it a thousand times. Today I stopped.'],['warm','Nobody was in a hurry here, so I wasn’t.'],['joke','They said get a view. I got a view.'],['joke','Been here longer than the parking meter. Looks better, too.'],['joke','I held the phone straight. The rest was done by other people.'],['sad','Everybody I want to show this to lives somewhere else.'],['sad','Somebody once waited for me here.'],['plain','{N}, {rd}.'],['plain','{N}, from where I stood.']],
- people:[['warm','The town is mostly this.'],['warm','I like how they stand when they think nobody is looking. Now I’ve looked.'],['joke','Nobody here knows they are in a film.'],['joke','Four opinions, one umbrella.'],['bad','And then people ask why I walk on the other side.'],['plain','{rd}, just now.'],['plain','Some of us were here today.'],['sad','Everybody was going somewhere.']],
- other:[['warm','Nothing happened here today. It was nice.'],['warm','I liked the colour. That’s the whole story.'],['joke','Looking at this so that you don’t have to.'],['joke','My best side is behind this.'],['joke','I meant to photograph something else.'],['sad','Quiet.'],['sad','I walked until I didn’t think about it.'],['plain','Here.'],['plain','{N}, {rd}.']]};
+ stall:[['praise','{N}. So good, I ordered a second plate.'],['praise','I walked here just to eat this. I’d do it again.'],['praise','She asked if it was enough. It was, but she gave me more anyway.'],['plain','{N}, {rd}. Just go and eat.'],['plain','{N}, today.'],['bad','I waited long, I paid, and the food was cold. Not coming back.'],['bad','It wasn’t good today. Maybe I came at a bad time.'],['bad','Too salty, and not friendly.'],['joke','I came to take a photo and got sauce on my shirt.'],['joke','I asked for “a little chilli”. It was not a little.'],['joke','I ordered two. One for me, one for the picture. I ate both.'],['honest','It’s good, but slow, because one person does everything. Don’t come in a hurry.'],['honest','Nice place. Please bring your plate back to the counter. They are very busy.']],
+ known:[['honest','It’s good. But one person does everything there. Please come late or on a weekday, and bring your plate back.'],['honest','Still good, and still only one person cooking. If the queue is long, go for a walk first.'],['praise','Worth the long queue.'],['plain','{N}, together with everybody.'],['joke','Sorry about the long queue, everybody. It’s because of my video.']],
+ beast:[['warm','This street belongs to him, not to us.'],['warm','We stared at each other. I lost.'],['warm','I sat down too. We both had nothing to do.'],['warm','Same place as yesterday. He is here every day.'],['joke','This is my landlord. I pay the rent in fish.'],['joke','I asked him for directions. He ignored me.'],['joke','The head of security, on his break.'],['joke','He looked at my phone and walked away.'],['sad','Does anybody know where this one sleeps at night?'],['sad','No collar, but so well behaved. I think nobody owns him.'],['plain','I met him on {rd}.']],
+ wetbeast:[['warm','It’s raining, so he sleeps on a warm car bonnet. Clever.'],['warm','We waited together for the rain to stop.'],['joke','He is wet. So that’s how I know it’s raining.']],
+ food:[['praise','After this one, you won’t want any other.'],['praise','So good, I stopped talking.'],['praise','Tastes like grandmother’s cooking.'],['plain','{N}, with a nice view.'],['plain','Lunch: {n}.'],['joke','Dinner. The phone eats first.'],['joke','I took so long with this picture, the food got cold.'],['joke','I ordered the small one. This is small?'],['bad','It looks better than it tastes.'],['bad','I ate two bites and stopped.'],['warm','A table, a fan and {n}. That’s all I need.'],['warm','Tastes like the school holidays when I was small.'],['sad','Eating alone. My bag has the other chair.']],
+ place:[['warm','I had to leave Ipoh to see how beautiful this is.'],['warm','I’ve passed this a thousand times. Today I stopped to look.'],['warm','Nobody here is in a hurry. So I’m not either.'],['joke','They told me to go out and see the view. So here it is.'],['joke','Older than the parking meter, and better looking.'],['joke','I only held the phone. The place did the rest.'],['sad','The people I want to show this to don’t live here any more.'],['sad','Somebody used to wait for me here.'],['plain','{N}, {rd}.'],['plain','{N}, from where I stood.']],
+ people:[['warm','These people are Ipoh.'],['warm','I like how people look when they don’t see the camera.'],['joke','Nobody here knows I’m filming.'],['joke','Four people, one umbrella, four different opinions.'],['bad','This is why I walk on the other side.'],['plain','{rd}, just now.'],['plain','The people who were here today.'],['sad','Everybody had somewhere to go. I didn’t.']],
+ other:[['warm','Nothing special happened here today. It was nice.'],['warm','I liked the colour. That’s all.'],['joke','I looked at it so you don’t have to. It’s nothing.'],['joke','I look better than this. Believe me.'],['joke','I wanted to take a picture of something else.'],['sad','Quiet here.'],['sad','I walked until I stopped thinking about it.'],['plain','Here.'],['plain','{N}, {rd}.']]};
 // answers that come more than once in a life
 export const SAY={
- take:['Thank you. That was quick.','Gone. Thank you. I can comb my hair in peace now.','I looked, it isn’t there any more. Kind of you.','Thank you. I was ready for a fight and now I have nothing to do.'],
- blur:['Now I am a cloud. Okay. A cloud is okay.','My mother still knows me by the slippers. But okay.','Better. I look mysterious.'],
- pub:['Public street. Okay. My face is not a street.','I see. Then I know now who you are.','The street is public. I was only on it.'],
- adno:['Okay dear! The next creator already said yes!','No problem dear! We will ask again under another name!','Dear, you are the first this week. We are a little bit impressed.','Okay. (The three hearts are gone from the message.)'],
- pay:['Thank you for your time. We mean that, it was your time.','It is a little less than last week, or a little more. We don’t explain.','Buy yourself something. Then film it.','That is about one coffee for each evening.','Your best hour was the one in which you slept.','We round down.','A cat earned more.','Please don’t compare. (The others got more.)','Same time next Monday.'],
- down:['That is me in your film. I was only buying vegetables. Can you take it out?','You put me on the phone. I didn’t comb my hair. Please.','I’m the one behind, in the green shirt. I told my wife I was at work.','My daughter found me on your page. I’d like her to find me at home. Can you take it away?','I’m not cross. I just don’t want to be somewhere I didn’t go. Please take me out.','It’s a nice film. I’m not nice in it. Can you?'],
- again:['It is still there. My sister in Penang has seen it. She asks why I’m so thin.','Still there. The boy at the petrol station said my name today. I had never told him.','I asked you once. This is the second time, there isn’t a third.'],
- wants:['Excuse me. You put a film on Lorong. I’m in it. Behind, on the left. I was having a bad day.','You’re the one with the phone. I’m in your film for two seconds. They’re my two seconds.','Sorry to stop you. My boss follows you. On that day I was ill, if you understand.']};
+ take:['Thank you. That was fast.','It’s gone. Thank you. Now I can relax.','I checked, it isn’t there any more. That’s kind of you.','Thank you. I thought I would have to fight with you about it.'],
+ blur:['Now my face is a cloud. Okay, a cloud is fine.','My mother still knows it’s me because of the slippers. But okay.','That’s better. I look mysterious.'],
+ pub:['The street is public. My face is not.','I see. Now I know what kind of person you are.','Yes, it’s a public street. But I was only walking there. I didn’t ask to be filmed.'],
+ adno:['Okay dear! Another creator already said yes!','No problem dear! We will ask you again under another name!','Dear, you are the first this week to say no. We are a bit impressed.','Okay. (They deleted the three hearts from their message.)'],
+ pay:['Thank you for all the time you spent here.','It may be more than last week, or less. We don’t tell you why.','Buy yourself something nice. Then film it for us.','That is about one coffee for each evening you worked.','Most people watched you while you were asleep.','We always round down.','A cat earned more than you.','Please don’t compare with others. (The others got more.)','The next money comes on Monday.'],
+ down:['The person in your video is me. I was only buying vegetables. Can you take it out?','You put me on the internet and I didn’t even comb my hair. Please take it down.','The man behind in the green shirt is me. I told my wife I was at work. Please help me.','My daughter saw me on your page. I don’t like that. Can you take it down?','I’m not angry. I just don’t want to be on the internet. Please take me out.','It’s a nice video, but I look bad in it. Can you take it down?'],
+ again:['The video is still there. Even my sister in Penang has seen it. She asks why I’m so thin.','It’s still there. Today the boy at the petrol station called me by my name. I never told him my name.','I asked you once. This is the second time. I won’t ask a third time.'],
+ wants:['Excuse me. I’m in the video you put on Lorong. Behind, on the left. I was having a very bad day.','You’re the one who makes videos, right? I’m in one for two seconds. I don’t want people to see me.','Sorry to disturb you. My boss follows you. On that day I told him I was sick. You understand.']};

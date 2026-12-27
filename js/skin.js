@@ -8,7 +8,7 @@ const V=(x,y,z)=>vec3(x,y,z);
 // heads whose fringe stayed as it was photographed (a dark patch in the blue hair), and shaved sides whose hair is only a shade on the skin
 const FRINGE=new Set(['f_c1','f_c3','f_co','f_c6','f_c8','f_i3','f_i1']),SHAVED=new Set(['m_i4','m_i5']);
 const CAP=new Set(['f_c4','m_i1','m_i2','m_m2']),HAIR0={m_co:[.15,.135,.12],m_mo:[.16,.148,.138],m_co2:[.030,.026,.023],f_io:[.18,.17,.16],m_io:[.034,.029,.025]};
-export function unpack(g,id){const j=g.parser.json,X=j.asset.extras;if(X?.v!=2)throw Error('people/'+id+'.glb is an old file: copy chars_new/people/* to people/');
+export function unpack(g,id){const j=g.parser.json,X=j.asset.extras;if(X?.v!=2)throw Error($c(["people/",0],id)+'.glb is an old file: copy chars_new/people/* to people/');
   X.hair0=HAIR0[id]||(X.hair||[.01,.007,.005]).map((v,i)=>Math.max(v*1.6,[.0105,.0078,.0062][i]));const s=g.scene,parts={};s.traverse(o=>{if(!o.isMesh)return;const G=o.geometry,A=G.attributes,n=A._nq,w=A.skinWeight,u=A.uv,x=A._aux,N=new Float32Array(n.count*3),W=new Float32Array(w.count*4),U=new Float32Array(u.count*2);
     for(let i=0;i<n.count;i++){for(let k=0;k<3;k++)N[i*3+k]=n.array[i*4+k]/127;for(let k=0;k<4;k++)W[i*4+k]=w.array[i*4+k]/255;U[i*2]=u.array[i*2]/65535*X.uvs;U[i*2+1]=u.array[i*2+1]/65535*X.uvs}
     G.setAttribute('normal',new T.BufferAttribute(N,3));G.setAttribute('skinWeight',new T.BufferAttribute(W,4));G.setAttribute('uv',new T.BufferAttribute(U,2));G.setAttribute('aux',new T.BufferAttribute(new Uint8Array(x.array),4,true));G.deleteAttribute('_nq');G.deleteAttribute('_aux');

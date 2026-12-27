@@ -25,7 +25,7 @@ function food(){
   for(const it of wait.splice(0))if(!it.later&&!it.stolen)eaten(it.n);
   const h=A.more.hands?.me?.();if(!h)return;for(const c of[h.R,h.L])if(c?.it?.n&&!hand.has(c.it)&&(c.it.left??1)>.02&&dish(c.it.n))hand.set(c.it,1);
   for(const it of hand.keys()){if((it.left??1)<=.02){hand.delete(it);eaten(it.n)}else if(hand.size>6)hand.delete(it)}}
-function line(){if(!say.length||since<5||A.busy||A.car||A.ride)return;const m=mem(),ph=A.more.MORE.phone,L=say.splice(0);if(ph?.quiet?.()||ph?.box)return;const w=L.slice(0,2).map(nameOf).join(L.length>2?', ':' and ')+(L.length>2?` and ${L.length-2} more`:'');A.toast(m.told?`Stamp: ${w}.`:`A stamp for your book: ${w}. The book is in your phone.`);m.told=1}
+function line(){if(!say.length||since<5||A.busy||A.car||A.ride)return;const m=mem(),ph=A.more.MORE.phone,L=say.splice(0);if(ph?.quiet?.()||ph?.box)return;const w=L.slice(0,2).map(nameOf).join(L.length>2?', ':' and ')+(L.length>2? $t` and ${L.length-2} more`:'');A.toast(m.told? $t`Stamp: ${w}.`: $t`A stamp for your book: ${w}. The book is in your phone.`);m.told=1}
 const me={name:'stamps',
   init(a){A=a;const m=mem(),s=A.S.seen||{};/* a life from before the book: what was seen then is in it, without a date */if(!m.v){m.v=1;for(const k in OLD)if(s['s_'+k])m.g[OLD[k]]??=[0,0,'',1]}},
   tick(dt){if(!A||A.mode!='play'||(since+=dt,(t+=dt)<.5))return;t=0;food();line();if(A.inside){if(A.inside.kind=='mall')stamp('parade','');return}

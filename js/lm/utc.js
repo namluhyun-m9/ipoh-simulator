@@ -15,7 +15,7 @@ const WORD=['SAYUR SEGAR','BUAH-BUAHAN','KEDAI RUNCIT','IKAN & UDANG','KEDAI BUN
 let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const PAL=['#b3402f','#cf7d33','#d9b64a','#7a9c4b','#34613a','#5f3d5c','#6b4a30','#efece2','#39618c','#c4808f','#e2cf9f','#9fb0b6','#23221f','#2c7f80','#8c2420','#c09a62'];
 const atlas=()=>mat.picture('utc',2048,2048,(g)=>{const W=1024;g.scale(2,2);let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;g.fillStyle='#888';g.fillRect(0,0,W,W);g.textAlign='center';g.textBaseline='middle';
-  WORD.forEach((t,i)=>{const x=i%2*512,y=(i>>1)*64;g.fillStyle=COL[i];g.fillRect(x,y,512,64);const pale=/^#[ef]/.test(COL[i]);g.strokeStyle=g.fillStyle=pale?'#1d3f6b':'#fdf6e2';g.lineWidth=3;g.strokeRect(x+5,y+5,502,54);g.font='bold '+(t.length>18?28:38)+'px Arial, sans-serif';g.fillText(t,x+256,y+34,470)});
+  WORD.forEach((t,i)=>{const x=i%2*512,y=(i>>1)*64;g.fillStyle=COL[i];g.fillRect(x,y,512,64);const pale=/^#[ef]/.test(COL[i]);g.strokeStyle=g.fillStyle=pale?'#1d3f6b':'#fdf6e2';g.lineWidth=3;g.strokeRect(x+5,y+5,502,54);g.font=$c(["bold ",0,"px Arial, sans-serif"],t.length>18?28:38);g.fillText(t,x+256,y+34,470)});
   PAL.forEach((c,i)=>{g.fillStyle=c;g.fillRect(i*64,512,64,64)});
   g.fillStyle='#b5281f';g.fillRect(0,576,1024,96);g.fillStyle='#f6d24a';g.fillRect(0,576,1024,7);g.fillRect(0,665,1024,7);g.fillStyle='#fffbe9';g.font='bold 48px Arial, sans-serif';g.fillText('SELAMAT DATANG KE PASAR BESAR IPOH',512,626,980);
   ['PINTU MASUK','KELUAR','TANDAS','LIF & TANGGA'].forEach((t,i)=>{g.fillStyle=i==1?'#1f7a45':'#1d4f86';g.fillRect(i*256,672,256,96);g.strokeStyle=g.fillStyle='#fff';g.lineWidth=3;g.strokeRect(i*256+6,678,244,84);g.font='bold 32px Arial, sans-serif';g.fillText(t,i*256+128,722,228)});

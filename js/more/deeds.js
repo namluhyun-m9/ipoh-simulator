@@ -73,7 +73,7 @@ class Live{
   leave(p,sp=1.2,dir){if(!p||this.in&&this.in.kind!='mall'&&!this.exit)return;p.base='idle';p.over=null;p.see=null;p.fix=0;if(this.in){const e=this.exit||[p.o.x+sin(p.turn)*14,p.o.z+cos(p.turn)*14];this.go(p,e,sp);return}const o=p.o,b=dir??atan2(o.x-a.P.o.x,o.z-a.P.o.z);const w=along(o.x,o.z,b,70);if(w.length)this.go(p,w,sp);else this.go(p,[o.x+sin(b)*30,o.z+cos(b)*30],sp)}
   // ---------- words ----------
   say(who,t,sec){const p=who&&who!='me'&&who.root?who:null;sec??=clamp(1.3+t.length*.052,1.9,6.5);if(p){p.sayT=sec;const d=m(p.o,a.P.o);if(d>(p.loud||24)){this.sayEnd=this.t+min(sec,2);return sec}}
-    let n=who=='me'?a.S.name||'You':p?p.n:typeof who=='string'?who:'';if(p){const w=wrap(atan2(p.o.x-a.P.o.x,p.o.z-a.P.o.z)-a.yaw-PI);if(abs(w)>.95)n+=abs(w)>2.4?' (behind you)':w>0?' (on your left)':' (on your right)'}
+    let n=who=='me'?a.S.name||'You':p?p.n:typeof who=='string'?who:'';if(p){const w=wrap(atan2(p.o.x-a.P.o.x,p.o.z-a.P.o.z)-a.yaw-PI);if(abs(w)>.95)n=$c([0,1],n,abs(w)>2.4?' (behind you)':w>0?' (on your left)':' (on your right)')}
     show(n,t,sec,!who);this.sayEnd=this.t+sec;return sec}
   *tell(who,t,sec){const s=this.say(who,t,sec);yield*this.wait(s+.15)}
   *talk(L){for(const[w,t,x]of L){if(x)x(this);yield*this.tell(w=='me'||!w?w:this.ac[w]||w,t)}}
@@ -133,11 +133,11 @@ class Live{
 }
 const free=g=>{g.parent?.remove(g);g.traverse(o=>{if(o.userData.own)o.geometry.dispose()})};
 // ---------- words on the screen: the line where the town is overheard ----------
-let line=null;function show(n,t,sec,own){const e=$('heard');if(!e)return;line={n,t,own,end:performance.now()+sec*1000,html:(n?`<b>${a.esc(n)}</b> `:'')+a.esc(t)};put()}
+let line=null;function show(n,t,sec,own){const e=$('heard');if(!e)return;line={n,t,own,end:performance.now()+sec*1000,html:(n? $t`<b>${a.esc(n)}</b> `:'')+a.esc(t)};put()}
 function put(){const e=$('heard');e.classList.remove('on');e.innerHTML=line.html;line.is=e.innerHTML;e.classList.toggle('own',!!line.own);e.style.animation='none';e.style.opacity=1}
 function lines(){if(!line)return;const e=$('heard');if(performance.now()>line.end){e.style.opacity='';e.style.animation='';e.classList.remove('on');line=null}else if(e.innerHTML!=line.is)put()}
 // the other things one can do, as buttons beside the prompt
-let html='';function chips(){let h='';const D=cur;if(D&&a.mode=='play'&&!a.car&&!talking()){if(D.mark){const[q,t]=D.mark,p=q.o||q,w=wrap(atan2(p.x-a.P.o.x,p.z-a.P.o.z)-a.yaw-PI);h+=`<span class="ddb">${a.esc(t)}, ${Math.max(1,Math.round(m(p,a.P.o)/3)*3)} m, ${abs(w)<.45?'straight on':abs(w)>2.5?'behind you':w>0?'to the left':'to the right'}</span>`}if(D.bar)h+=`<span class="ddb"><i style="transform:scaleX(${D.bar[1].toFixed(2)})"></i>${a.esc(D.bar[0])}</span>`;const L=D.list();if(!D.bar)h+=rest(L).map((q,i)=>`<button data-i="${i}"><kbd>${i+1}</kbd>${a.esc(q.t)}</button>`).join('')}
+let html='';function chips(){let h='';const D=cur;if(D&&a.mode=='play'&&!a.car&&!talking()){if(D.mark){const[q,t]=D.mark,p=q.o||q,w=wrap(atan2(p.x-a.P.o.x,p.z-a.P.o.z)-a.yaw-PI);h+= $t`<span class="ddb">${a.esc(t)}, ${Math.max(1,Math.round(m(p,a.P.o)/3)*3)} m, ${abs(w)<.45?'straight on':abs(w)>2.5?'behind you':w>0?'to the left':'to the right'}</span>`}if(D.bar)h+= $t`<span class="ddb"><i style="transform:scaleX(${D.bar[1].toFixed(2)})"></i>${a.esc(D.bar[0])}</span>`;const L=D.list();if(!D.bar)h+=rest(L).map((q,i)=> $t`<button data-i="${i}"><kbd>${i+1}</kbd>${a.esc(q.t)}</button>`).join('')}
   if(!box){box=document.createElement('div');box.id='deed';$('low')?.append(box);const s=document.createElement('style');s.textContent='@media(max-width:1200px){body:not(.touch) #heard{bottom:74px;width:min(620px,38vw)}}#deed{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}#deed:empty{margin:0}#deed button,#deed span{pointer-events:auto;position:relative;overflow:hidden;background:var(--glass);color:inherit;border:1px solid var(--line);box-shadow:var(--thick);border-radius:14px;padding:7px 14px 7px 8px;font:inherit;font-size:15.5px;text-align:left;min-height:42px}#deed .ddb{padding:8px 16px}#deed .ddb i{position:absolute;inset:0;background:rgba(255,190,80,.30);transform-origin:0 50%}@media(max-width:760px){#deed{gap:6px}#deed button,#deed span{font-size:14.5px}}';document.head.append(s);
     box.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();choose(+b.dataset.i)})}
   if(h!=html){html=h;box.innerHTML=h}}
@@ -146,12 +146,12 @@ const eOf=L=>L.find(q=>q.e||!q.cost&&!q.q&&q.at!='any'),rest=L=>{const e=eOf(L);
 const choose=i=>{const q=cur&&rest(cur.list())[i];if(!q)return false;a.Snd.ui();cur.pick=q;chips();return true};
 // ---------- the record, and what comes back ----------
 export function done(id,how,o={}){const r=rec(),S=a.S,D=o.D,w=D?.main?.n||o.who||'';const saw=o.seen??(o.g?1:0);
-  r.done.push({id,how,s:o.s||0,day:S.day,min:S.min|0,at:o.at||placeName(),x:D?.x|0||a.P?.o.x|0,z:D?.z|0||a.P?.o.z|0,who:o.who??w,...(o.g&&{g:o.g}),seen:saw,told:0});if(r.done.length>80)r.done.splice(0,r.done.length-80);S.flags['d_'+id]=how;const L=LIST.find(d=>d.id==id)?.abc?.[how];S.flags[`d_${id}_${L||(how=='ignored'?'n':how)}`]=1;
+  r.done.push({id,how,s:o.s||0,day:S.day,min:S.min|0,at:o.at||placeName(),x:D?.x|0||a.P?.o.x|0,z:D?.z|0||a.P?.o.z|0,who:o.who??w,...(o.g&&{g:o.g}),seen:saw,told:0});if(r.done.length>80)r.done.splice(0,r.done.length-80);S.flags['d_'+id]=how;const L=LIST.find(d=>d.id==id)?.abc?.[how];S.flags[ $t`d_${id}_${L||(how=='ignored'?'n':how)}`]=1;
   if(o.fx)a.apply(o.fx);if(o.tr)for(const k in o.tr)S.tr[k]=clamp(S.tr[k]+o.tr[k],0,100);
   if(o.like&&D)for(const[k,v]of Object.entries(o.like)){const p=D.ac[k];if(!p)continue;const q=r.ppl[id+'_'+k]??={n:p.n,l:p.look0,like:0};q.like=clamp(q.like+v,-50,50);q.last=S.day;a.more.MORE.talk?.change?.(p.rec?.id||id+'_'+k,{trust:v})}
   for(const q of o.due||[]){const p=q.k=='meet'&&!q.l&&D?.ac[q.who?.slice(id.length+1)];if(p){q.l=p.look0;q.n??=p.n}}for(const q of o.due||[])r.due.push({...q,...(q.here&&D?.F&&!D.in&&{f:keepF(D.F)}),at:a.abs()+(q.h||24)*60,re:id});if(o.post)a.more.MORE.phone?.deed?.(o.post[0],{at:placeName(),x:o.post[1]});S.log.length<400&&o.log&&S.log.push([S.day,...o.log]);a.save()}
 const placeName=()=>{const o=a.inside?a.outPos:a.P.o;return o&&W.roadAt(o.x,o.z,60,r=>r.n)?.r.n||'town'};
-const msg=(from,t,re)=>{const r=rec(),ph=a.more.MORE.phone;r.msgs.push({day:a.S.day,min:a.S.min|0,from,t,re,new:1});if(r.msgs.length>40)r.msgs.shift();a.Snd.fx?a.Snd.fx('buzz'):a.Snd.good();if(ph?.msg)ph.msg(from,t);else a.toast(`Message from ${from}: ${t}`)};
+const msg=(from,t,re)=>{const r=rec(),ph=a.more.MORE.phone;r.msgs.push({day:a.S.day,min:a.S.min|0,from,t,re,new:1});if(r.msgs.length>40)r.msgs.shift();a.Snd.fx?a.Snd.fx('buzz'):a.Snd.good();if(ph?.msg)ph.msg(from,t);else a.toast( $t`Message from ${from}: ${t}`)};
 // things that need no meeting: a message, a price, a line from a passer-by, a bill
 function comeBack(q){const r=rec();if(q.k=='msg'){msg(q.from,q.t,q.re);if(q.fx)a.apply(q.fx);return true}if(q.k=='price'){r.price={off:q.off,until:a.abs()+(q.days||4)*1440,n:q.n||'the stall',t:q.t};if(q.msg)msg(...q.msg,q.re);return true}if(q.k=='fine'){a.apply(q.fx);a.toast(q.t);return true}if(q.k=='job'){a.S.rep=clamp(a.S.rep+(q.rep||5),0,100);msg(q.from||a.job()?.boss||'Work',q.t,q.re);return true}
   if(q.k=='gossip'){if(a.inside||a.car)return false;const p=a.peds.filter(p=>m(p.o,a.P.o)<9&&!(p.stop>4)&&seen(p.o.x,p.root.position.y,p.o.z)).sort((x,y)=>m(x.o,a.P.o)-m(y.o,a.P.o))[0];if(!p)return false;p.stop=5;p.pose='talk';p.root.rotation.y=atan2(a.P.o.x-p.o.x,a.P.o.z-p.o.z);show('A passer-by',q.t,clamp(1.5+q.t.length*.055,2.5,7));return true}return null}
@@ -175,14 +175,14 @@ const F={name:'deeds',
   tick,onduty:()=>!!cur&&!!cur.met&&!cur.over,near(){if(!cur||a.car||cur.bar||talking())return null;const q=eOf(cur.list());return q?['E',q.t,()=>{cur&&(cur.pick=q)},{first:true}]:null},
   key(c){if(!cur||a.car||talking())return false;const k=/^Digit([1-4])$/.exec(c);return k?choose(k[1]-1):false},
   entered(){indoor=0;if(wait<40&&random()<.6)wait=random()*8;else wait=max(wait,35)},left(){indoor=0;wait=max(wait,25)},
-  bought(it){const r=rec(),S=a.S;if(r.price&&a.abs()>r.price.until)r.price=null;if(r.price&&it.rm>0&&/cafe|restaurant|food|shop|coffee/.test(it.kind||'')){const v=Math.max(.5,Math.round(it.rm*r.price.off*2)/2);setTimeout(()=>{a.apply({money:v});a.toast(r.price?.t||`${a.rm(v)} comes back over the counter. “For you, this price.”`)},900)}
+  bought(it){const r=rec(),S=a.S;if(r.price&&a.abs()>r.price.until)r.price=null;if(r.price&&it.rm>0&&/cafe|restaurant|food|shop|coffee/.test(it.kind||'')){const v=Math.max(.5,Math.round(it.rm*r.price.off*2)/2);setTimeout(()=>{a.apply({money:v});a.toast(r.price?.t|| $t`${a.rm(v)} comes back over the counter. “For you, this price.”`)},900)}
     const last=r.done.filter(q=>q.id=='change').pop();if(it.rm>0&&a.inside&&a.inside.kind!='mall'&&!cur&&(!last||S.day-last.day>6)&&(force?.[0]=='change'||S.shifts+r.done.length>0&&random()<.3)){force=null;setTimeout(()=>{if(!cur&&a.inside&&a.mode=='play')begin({...BACK.change},{it})},1500)}},
   get live(){return cur&&cur.state=='run'&&!cur.over?{id:cur.id,x:cur.x,z:cur.z}:null},
   hold(s){paused=max(paused,s)},add(o){done(o.id,o.how||'done',o)},
   probe(d){const g=findSpot(d);let r;do r=g.next();while(!r.done);return!!r.value},force(id,o){force=[id,o];wait=0},get cur(){return cur},get olds(){return olds},LIST,BACK,begin,
-  gossip(S=a.S){const L=rec(S).done.filter(q=>q.g&&q.seen&&q.told<2&&(S.day*1440+S.min)-(q.day*1440+q.min)>90),q=L[L.length-1-(random()*min(3,L.length)|0)];if(!q)return null;q.told++;return{t:'I heard '+q.g,id:q.id,s:q.s}},
+  gossip(S=a.S){const L=rec(S).done.filter(q=>q.g&&q.seen&&q.told<2&&(S.day*1440+S.min)-(q.day*1440+q.min)>90),q=L[L.length-1-(random()*min(3,L.length)|0)];if(!q)return null;q.told++;return{t:$c(["I heard ",0],q.g),id:q.id,s:q.s}},
   repute(S=a.S){const L=rec(S).done.filter(q=>q.seen).slice(-12);if(L.length<2)return'unknown';const s=L.reduce((n,q)=>n+q.s,0)/L.length;return s>.8?'kind':s>.2?'fair':s<-.8?'trouble':s<-.25?'careless':'unknown'},
   last:(S=a.S,n=1)=>rec(S).done.slice(-n),did:(S,id)=>rec(S).done.filter(q=>q.id==id).pop()||null,msgs:(S=a.S)=>rec(S).msgs,read(i){const q=rec().msgs[i];if(q)q.new=0},
-  phone(){const r=rec(),L=r.msgs.slice(-6).reverse();for(const q of L)q.new=0;return L.length?`<h3>From people you met</h3><div class="list">${L.map(q=>`<div><b>${a.esc(q.from)}</b><span>Day ${q.day}</span><p>${a.esc(q.t)}</p></div>`).join('')}</div>`:''}
+  phone(){const r=rec(),L=r.msgs.slice(-6).reverse();for(const q of L)q.new=0;return L.length? $t`<h3>From people you met</h3><div class="list">${L.map(q=> $t`<div><b>${a.esc(q.from)}</b><span>Day ${q.day}</span><p>${a.esc(q.t)}</p></div>`).join('')}</div>`:''}
 };
 export default F;export{makeDog,place,along};

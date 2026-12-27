@@ -7,12 +7,12 @@ export const SIDES=['bold','lively','friendly','greedy','noisy'];
 export function nature(seed){const n={};SIDES.forEach((k,i)=>{const v=H(seed*.731+3.17,i*7.77+1.3)*2-1;n[k]=Math.sign(v)*Math.pow(abs(v),.7)});return n}
 const SAY={bold:['Nothing frightens {him}. {He} walks up to the vacuum cleaner.','Shy. {He} looks from the back first. Give {him} a week, don’t grab.'],lively:['Lively. Tired is something other animals are.','Lazy, I won’t lie to you. {He} has one speed, and it is lying down.'],friendly:['{He} loves people. Sits on your foot and stays there.','Careful with people. {He} likes you in the same room, not in the same chair.'],greedy:['Eats everything, and then yours. Close the biscuit tin.','Picky with food. {He} smells it, and looks at you like you cooked it.'],noisy:['Talks all day. If your neighbour works nights, think first.','You will hardly hear {him}.']};
 export const WORD={bold:['bold','shy'],lively:['lively','lazy'],friendly:['friendly','wary'],greedy:['greedy','picky'],noisy:['noisy','quiet']};
-const he=(t,f)=>t.replace(/\{(\w+)\}/g,(m,w)=>f?{He:'She',he:'she',him:'her',his:'her'}[w]:w);
+const he=(t,f)=>$r(t,'replace',/\{(\w+)\}/g,(m,w)=>f?{He:'She',he:'she',him:'her',his:'her'}[w]:w);
 export const female=seed=>H(seed,55)>.5;
 // what an honest owner says, the strongest sides first; and three words for a card
 export const strongest=n=>[...SIDES].sort((a,b)=>abs(n[b])-abs(n[a]));
 export const honest=(seed,k=3)=>{const n=nature(seed);return strongest(n).slice(0,k).map(s=>he(SAY[s][n[s]>0?0:1],female(seed)))};
-export const words=(seed,k=3)=>{const n=nature(seed);return strongest(n).slice(0,k).map(s=>WORD[s][n[s]>0?0:1]).join(', ')};
+export const words=(seed,k=3)=>{const n=nature(seed);return $j(strongest(n).slice(0,k).map(s=>WORD[s][n[s]>0?0:1]),', ')};
 export const pron=(seed,w)=>he('{'+w+'}',female(seed));
 // how near it lets a stranger come, metres; and how long it looks before it moves, seconds
 export const keeps=(n,kind='cat')=>cl((kind=='cat'?1.5:1.25)-.85*n.bold-.55*n.friendly,.15,3.4);

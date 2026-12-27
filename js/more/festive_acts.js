@@ -9,7 +9,7 @@ export const ACTS={
  // ---- Ponggal
  kolam:{k:'ponggal',on:'home',any:1/* a shop front will do as well */,who:'i',d:[11,12],h:[6,19.5],n:8,sec:1.6,pose:'crouch',ppl:[['f_io',-1.75,.7,1.4,'crouch'],['f_i3',1.9,1.3,-1.9,'look']],
   at:(i,c)=>{const p=c.me;let b=[0,1.35],m=9;for(let k=0;k<8;k++){const a=k*PI/4,q=[cos(a)*1.3,.3+sin(a)*1.3],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<m){m=d;b=q}}return b},face:[0,.3],
-  label:(i,c)=>'Fill the petals here '+CN[side(c)],make:c=>{c.s.f??=Array(24).fill(0);c.sheet(512,x=>kolam(x,0,0,512,8,CH,0,c.s.f),2.1,0,.018,.3)},
+  label:(i,c)=>$c(["Fill the petals here ",0],CN[side(c)]),make:c=>{c.s.f??=Array(24).fill(0);c.sheet(512,x=>kolam(x,0,0,512,8,CH,0,c.s.f),2.1,0,.018,.3)},
   fx(i,c){const a=(Math.atan2(c.me[1]-.3,c.me[0])/(2*PI)*8+8.5)%8|0;let n=0;for(const r of[2,1,0])for(const o of[0,1,7,2,6,3,5,4]){const id=r*8+(a+o)%8;if(!c.s.f[id]&&n<3){c.s.f[id]=CH[side(c)];n++}}c.redraw()},
   tick:(dt,c)=>{if((c.tm=(c.tm||9)-dt)<0&&c.s.f.some(q=>!q)&&!c.busy){c.tm=13;c.s.f[c.s.f.lastIndexOf(0)]=CH[c.t%3|0];c.redraw()}},
   draw:c=>{for(const k of G3){const a=k*2*PI/3+.5;c.put('powder',cos(a)*1.6,.02,.3+sin(a)*1.6,0,1,[0xe0307a,0xf2b51a,0x2f9a4a][k])}for(let k=0;k<4;k++){const a=k*PI/2+PI/4,x=cos(a)*1.22,z=.3+sin(a)*1.22;c.put('diya',x,.02,z);c.put('fire',x,.055,z)}},

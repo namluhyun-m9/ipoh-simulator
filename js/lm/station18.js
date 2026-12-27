@@ -10,8 +10,8 @@ export const info={id:'station18',name:'Station 18 Mall',cat:'mall',x:OX,z:OZ,ry
 // ---- signs and posters: one picture, 4 x 4 cells
 let _art;const art=()=>{if(_art)return _art;const c=document.createElement('canvas');c.width=1024;c.height=2048;const g=c.getContext('2d');
   const cell=(i,f)=>{g.save();g.translate(i%4*256,(i>>2)*256);g.beginPath();g.rect(0,0,256,256);g.clip();f();g.restore()},F=(q,x,y,w,h)=>{g.fillStyle=q;g.fillRect(x,y,w,h)},Ci=(q,x,y,r)=>{g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
-  const tx=(s,x,y,z,q,a='center')=>{g.fillStyle=q;g.font='700 '+z+'px Arial,Helvetica,sans-serif';g.textAlign=a;g.textBaseline='middle';g.fillText(s,x,y)};
-  cell(0,()=>{const l=g.createLinearGradient(0,0,0,256);l.addColorStop(0,'#e8b98a');l.addColorStop(1,'#a4552f');F(l,0,0,256,256);for(let i=0;i<9;i++)Ci('rgba(255,255,255,'+(.12+i%3*.1)+')',30+i*67%230,40+i*91%200,14+i*17%42);tx('SALE',128,128,74,'#fff')});
+  const tx=(s,x,y,z,q,a='center')=>{g.fillStyle=q;g.font=$c(["700 ",0,"px Arial,Helvetica,sans-serif"],z);g.textAlign=a;g.textBaseline='middle';g.fillText(s,x,y)};
+  cell(0,()=>{const l=g.createLinearGradient(0,0,0,256);l.addColorStop(0,'#e8b98a');l.addColorStop(1,'#a4552f');F(l,0,0,256,256);for(let i=0;i<9;i++)Ci($c(["rgba(255,255,255,",0,")"],.12+i%3*.1),30+i*67%230,40+i*91%200,14+i*17%42);tx('SALE',128,128,74,'#fff')});
   cell(1,()=>{F('#f4b63d',0,0,256,256);for(let i=0;i<4;i++)Ci(['#e9552d','#f7e3a1','#6f9d3c','#e98a2d'][i],60+i*46,96+i%2*30,34);tx('FOOD HALL',128,206,36,'#5a2a12')});
   cell(2,()=>{F('#2d7f9d',0,0,256,256);for(let i=0;i<5;i++){g.fillStyle=['#9ed3d9','#58a9b9','#cfe9e4','#3f94a9','#e9f4ee'][i];g.beginPath();g.moveTo(0,256);g.quadraticCurveTo(128,40+i*40,256,150+i*24);g.lineTo(256,256);g.fill()}tx('NEW SEASON',128,42,32,'#fff')});
   cell(3,()=>{F('#6b4a94',0,0,256,256);for(let i=0;i<14;i++){g.fillStyle=['#f2c84b','#e4588d','#7fd0c6'][i%3];g.save();g.translate(24+i*73%220,30+i*47%130);g.rotate(i);g.fillRect(-9,-9,18,18);g.restore()}tx('PLAY',128,206,60,'#fff')});

@@ -19,7 +19,7 @@ export class Sheet{
   slot(s,w,h,soft){if(soft&&s.y+(s.x+w+6>this.w?s.r:0)+h+6>s.end)return null;if(s.x+w+6>this.w){s.x=4;s.y+=s.r;s.r=0}if(s.y+h+6>s.end){if(!s.full)console.warn('mall sheet full');s.full=1;s.y=s.end-h-6}const o=[s.x,s.y];s.x+=w+6;s.r=mx(s.r,h+6);return o}
   uv(x,y,w,h,asp){return{u0:(x+.5)/this.w,v0:(y+h-.5)/this.h,u1:(x+w-.5)/this.w,v1:(y+.5)/this.h,asp:asp??w/h}}
   // words in one line; asp = width over height of the written area
-  text(t,font='800',fam='Arial,Helvetica,sans-serif',px=41,sp=0,soft){const k='t'+t+font+fam+px+sp;let r=this.m.get(k);if(r)return r;const x=this.x;x.save();x.font=`${font} ${px}px ${fam}`;if(sp)x.letterSpacing=sp+'px';const w=mn(1000,Math.ceil(x.measureText(t).width)+12),h=Math.ceil(px*1.24);
+  text(t,font='800',fam='Arial,Helvetica,sans-serif',px=41,sp=0,soft){const k='t'+t+font+fam+px+sp;let r=this.m.get(k);if(r)return r;const x=this.x;x.save();x.font= $t`${font} ${px}px ${fam}`;if(sp)x.letterSpacing=$c([0,"px"],sp);const w=mn(1000,Math.ceil(x.measureText(t).width)+12),h=Math.ceil(px*1.24);
     // words are only masks, so red, green and blue each hold their own page of them
     let ch=soft?2:0,S_=null;for(;ch<3&&!S_;ch++)S_=this.slot(this.a[ch],w,h,soft||ch<2);if(!S_){x.restore();return null}ch--;const[X,Y]=S_;x.globalCompositeOperation='lighter';draw(x,t,X,Y,w,h,['#f00','#0f0','#00f'][ch]);x.restore();r=this.uv(X,Y,w,h);r.ch=ch;this.m.set(k,r);return r}
   pic(k,w,h,f){let r=this.m.get('p'+k);if(r)return r;const[X,Y]=this.slot(this.b,w,h),x=this.x;x.save();x.translate(X,Y);x.beginPath();x.rect(-1,-1,w+2,h+2);x.clip();f(x,w,h);x.restore();r=this.uv(X,Y,w,h);this.m.set('p'+k,r);return r}
@@ -44,7 +44,7 @@ export function patterns(){if(PAT)return PAT;const d=new Uint8Array(SZ*SZ*4*NL).
   const c=document.createElement('canvas');c.width=c.height=SZ;const x=c.getContext('2d',{willReadFrequently:true});
   // turn a drawing into factors around its own mean; k = how strong
   const RELIEF=[.05,.10,0,.14,.10,.25,.02,.14,.05,.10,.20,.22,.6,.55];const keep=(l,k=1)=>{const s=x.getImageData(0,0,SZ,SZ).data,m=[0,0,0];for(let i=0;i<s.length;i+=4)for(let j=0;j<3;j++)m[j]+=s[i+j];for(let j=0;j<3;j++)m[j]/=SZ*SZ;const o=l*SZ*SZ*4;for(let i=0;i<s.length;i+=4){for(let j=0;j<3;j++)d[o+i+j]=mx(0,mn(255,128*(1+(s[i+j]/m[j]-1)*k)));const v=(s[i]+s[i+1]+s[i+2])/(m[0]+m[1]+m[2])-1;d[o+i+3]=mx(0,mn(255,128+255*RELIEF[l]*mx(-1,mn(1,v*1.2))))}};
-  const g=(v,a=1)=>`rgba(${v},${v},${v},${a})`,base=(v=128)=>{x.fillStyle=g(v);x.fillRect(0,0,SZ,SZ)},speck=(n,a,s=1.5)=>{for(let i=0;i<n;i++){x.fillStyle=g(hash(i,3)<.5?0:255,a*hash(i,5));x.fillRect(hash(i,1)*SZ,hash(i,2)*SZ,s,s)}};
+  const g=(v,a=1)=> $t`rgba(${v},${v},${v},${a})`,base=(v=128)=>{x.fillStyle=g(v);x.fillRect(0,0,SZ,SZ)},speck=(n,a,s=1.5)=>{for(let i=0;i<n;i++){x.fillStyle=g(hash(i,3)<.5?0:255,a*hash(i,5));x.fillRect(hash(i,1)*SZ,hash(i,2)*SZ,s,s)}};
   // painted plaster: hardly to be seen, but no wall is ever quite even
   base(200);for(let i=0;i<60;i++){const q=x.createRadialGradient(0,0,0,0,0,1),v=hash(i,41)<.5?120:255,X=hash(i,42)*SZ,Y=hash(i,43)*SZ,r=40+hash(i,44)*90;q.addColorStop(0,g(v,.07));q.addColorStop(1,g(v,0));for(const a of[-SZ,0,SZ])for(const b of[-SZ,0,SZ]){x.save();x.translate(X+a,Y+b);x.scale(r,r);x.fillStyle=q;x.fillRect(-1,-1,2,2);x.restore()}}speck(24000,.05,2);keep(0,1);
   // polished porcelain, four tiles, faint clouds
@@ -55,7 +55,7 @@ export function patterns(){if(PAT)return PAT;const d=new Uint8Array(SZ*SZ*4*NL).
   base(215);for(let i=0;i<2;i++)for(let j=0;j<4;j++){const v=hash(i,j)*16-8;x.fillStyle=g(v<0?0:255,Math.abs(v)/200);x.fillRect(i*256+3,j*128+3,250,122)}x.fillStyle='rgba(120,116,108,.8)';for(let i=0;i<2;i++)x.fillRect(i*256,0,3,SZ);for(let j=0;j<4;j++)x.fillRect(0,j*128,SZ,3);keep(10); // wall tile
   base(214);speck(14000,.22,2);x.fillStyle='rgba(120,120,118,.55)';for(const q of[0,256]){x.fillRect(q,0,5,SZ);x.fillRect(0,q,SZ,5)}x.fillStyle=g(255,.7);for(const q of[5,261]){x.fillRect(q,0,2,SZ);x.fillRect(0,q,SZ,2)}keep(11); // hung ceiling
   base(200);for(let j=0;j<8;j++){x.fillStyle=g(20,.55);x.fillRect(0,j*64,SZ,9);x.fillStyle=g(255,.4);x.fillRect(0,j*64+9,SZ,3)}keep(12); // slatted shop wall
-  base(150);for(let j=0;j<16;j++)for(let i=-1;i<8;i++){const v=hash(i&7,j)*70;x.fillStyle=`rgb(${110+v},${95+v*.8},${85+v*.7})`;x.fillRect(i*64+(j%2)*32+2,j*32+2,60,28)}speck(9000,.15,2);keep(13,.8);
+  base(150);for(let j=0;j<16;j++)for(let i=-1;i<8;i++){const v=hash(i&7,j)*70;x.fillStyle= $t`rgb(${110+v},${95+v*.8},${85+v*.7})`;x.fillRect(i*64+(j%2)*32+2,j*32+2,60,28)}speck(9000,.15,2);keep(13,.8);
   const L=new T.ImageLoader();PAT={t,ready:Promise.all(Object.entries(FILE).map(([n,l])=>L.loadAsync(`tex/inside/${n}.webp`).then(i=>{x.drawImage(i,0,0,SZ,SZ);keep(l,n=='wall'?.6:1)}).catch(()=>{}))).then(()=>{t.needsUpdate=true})};return PAT}
 
 // ---------- maps of light ----------
@@ -202,7 +202,7 @@ export const S={paint:{l:0,g:.42},matte:{l:0,g:.08},gloss:{l:0,g:.86},plastic:{l
   lamp:{l:0,g:0,e:.95},soft:{l:0,g:0,e:.55},dim:{l:0,g:.2,e:.3},glow:{l:0,g:0,e:.44},cove:{l:0,g:0,e:.72},screen:{l:0,g:.7,e:.42}};
 const fin=s=>{s.p=[s.l,(s.g||0)*255,(s.e||0)*255,(s.m||0)*255];s.s=1/(metres[s.l]||1);return s};for(const k in S)fin(S[k]);
 // picture of sheet i, glowing by lit 0..1
-export const picS=(i,lit=0)=>{const q=Math.round(mn(1,+lit)*10);return S['pic'+i+'_'+q]??=fin({l:200+i,g:.32,e:Math.sqrt(q/10)*.5})};
+export const picS=(i,lit=0)=>{const q=Math.round(mn(1,+lit)*10);return S[$c(["pic",0,"_",1],i,q)]??=fin({l:200+i,g:.32,e:Math.sqrt(q/10)*.5})};
 
 export let R=null,G=null; // where shapes go now: solid things, see-through things
 export const into=(o,g,f)=>{const a=R,b=G;R=o;G=g;try{f()}finally{R=a;G=b}};

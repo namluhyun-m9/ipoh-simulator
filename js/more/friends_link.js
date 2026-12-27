@@ -3,12 +3,12 @@
 import {FACE,TOP,mend} from '../wardrobe.js';import {CAST_LIST} from '../people.js';
 export const LIM={code:1200,name:18,line:80,text:4000};
 // what somebody did, as a number of this list: the words are ours, never theirs
-export const DID=[['came','came back to Ipoh',()=>1],['walk','walked {n} km through this town',s=>s.km|0],['cats','made friends with {n} cats',s=>s.cats|0],['help','helped {n} strangers, and told nobody',s=>s.help|0],['work','worked {n} shifts and still likes coffee',s=>s.work|0],['call','carried a phone through the rain so that somebody could hear it',s=>s.rain|0],['table','sat at {n} tables with friends',s=>s.meet|0],['dance','danced the cha-cha by the river with a man of 71',s=>s.dance|0]];
-export const did=(i,n)=>DID[i][1].replace('{n}',n);
+export const DID=[['came','came back to Ipoh',()=>1],['walk','walked {n} km around Ipoh',s=>s.km|0],['cats','made friends with {n} cats',s=>s.cats|0],['help','helped {n} strangers, and told nobody',s=>s.help|0],['work','worked {n} shifts and still likes coffee',s=>s.work|0],['call','held a phone out in the rain, so that a cousin far away could hear it',s=>s.rain|0],['table','sat down to eat with friends {n} times',s=>s.meet|0],['dance','danced the cha-cha by the river with a 71-year-old man',s=>s.dance|0]];
+export const did=(i,n)=>$r(DID[i][1],'replace','{n}',n);
 const cut=(t,n)=>[...t].slice(0,n).join('');
 // letters, marks, spaces and the signs that names have; never more than two marks on one letter
-export const name=t=>typeof t=='string'?cut(cut(t,200).replace(/[^\p{L}\p{M}'’. -]/gu,'').normalize('NFC').replace(/(\p{M}{2})\p{M}+/gu,'$1').replace(/\s+/g,' ').replace(/^[\s\p{M}'’.-]+|\s+$/gu,''),LIM.name).trim():'';
-export const line=t=>typeof t=='string'?cut(cut(t,600).normalize('NFC').replace(/\p{C}/gu,c=>c=='\u200d'?c:' ').replace(/(\p{M}{2})\p{M}+/gu,'$1').replace(/\s+/g,' ').trim(),LIM.line).trim():'';
+export const name=t=>typeof t=='string'?cut($r($r($r(cut(t,200),'replace',/[^\p{L}\p{M}'’. -]/gu,'').normalize('NFC'),'replace',/(\p{M}{2})\p{M}+/gu,'$1').replace(/\s+/g,' '),'replace',/^[\s\p{M}'’.-]+|\s+$/gu,''),LIM.name).trim():'';
+export const line=t=>typeof t=='string'?cut($r($r(cut(t,600).normalize('NFC'),'replace',/\p{C}/gu,c=>c=='\u200d'?c:' '),'replace',/(\p{M}{2})\p{M}+/gu,'$1').replace(/\s+/g,' ').trim(),LIM.line).trim():'';
 const num=(v,a,b,d)=>typeof v=='number'&&v>=a&&v<=b?v:d,col=(v,d=null)=>Number.isInteger(v)&&v>=0&&v<=0xffffff?v:d,bit=v=>v===1||v===true?1:0,of=(v,l,d)=>l.includes(v)?v:d;
 const OUT=['tee','shirt','kurung','office','dress','jacket','stripe','polo','suit'],KIND=[9,4,1,2,0,3,5];
 // the look as a list, in this order; everything not known falls back to something plain
@@ -22,4 +22,4 @@ export function decode(t){try{if(typeof t!='string'||!t||t.length>LIM.text)retur
   if(!Array.isArray(a)||a[0]!==1||a.length<6||a.length>12)return null;const n=name(a[1]);return{n:n||'A friend',x:line(a[2]),did:Number.isInteger(a[3])&&DID[a[3]]?a[3]:0,v:num(a[4],0,999,0)|0,l:look(a[5]),re:a[6]===1?1:0}}catch{return null}}
 // the address of this page, or only the code when the page is shown inside another one and has no address of its own to give
 export const base=()=>{try{return/^https?:$/.test(location.protocol)&&self.top===self?location.origin+location.pathname:''}catch{return''}};
-export const linkOf=o=>base()+'#ipoh='+encode(o);
+export const linkOf=o=>$c([0,"#ipoh=",1],base(),encode(o));

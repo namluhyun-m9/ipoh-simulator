@@ -61,8 +61,8 @@ function other(A,c,dt,hear){const q=m,p=q.p;if(!p)return;q.t+=dt;q.o.v=0;q.o.sho
   if(d>.15){q.sp=min(1.4,.4+d*2);p.o.x+=dx/d*q.sp*dt;p.o.z+=dz/d*q.sp*dt;p.root.rotation.y+=wrap(atan2(dx,dz)-p.root.rotation.y)*min(1,dt*8)}else{q.sp=0;if(back)return gone(A);p.root.rotation.y+=wrap(atan2(c.x-p.o.x,c.z-p.o.z)-p.root.rotation.y)*min(1,dt*6);if(!q.st){q.st=1;q.t=0;p.pose='talk';hear?.('The other driver',HI[q.n])}}A.settleOn(p,dt);
   if(q.st&&q.st<3&&q.t>14||hypot(c.x-q.o.x,c.z-q.o.z)>18||q.t>40){if(hypot(c.x-q.o.x,c.z-q.o.z)>70)return gone(A);q.st=3;p.pose='idle'}}
 // what the player can do about it, for the list of keys on the screen
-export function near(A,hear){const q=m;if(!q?.p||q.st<1||q.st>2)return null;if(q.st==2)return['E',`Give RM ${q.rm} for the polish`,()=>{q.st=3;q.p.pose='idle';if(A.S.money>=q.rm){A.apply({money:-q.rm,mood:2});hear('The other driver','“Very kind. It was half rust already.”')}}];
-  return['E','Say sorry',()=>{A.apply({mood:2});if(Math.random()<.3&&A.S.money>120){q.st=2;q.t=0;q.rm=10*(1+(Math.random()*3|0));hear('The other driver',`“Never mind. RM ${q.rm} for the polish, if you like. If not, also can.”`)}else{q.st=3;q.p.pose='idle';hear('The other driver',BYE[Math.random()*3|0])}}]}
+export function near(A,hear){const q=m;if(!q?.p||q.st<1||q.st>2)return null;if(q.st==2)return['E', $t`Give RM ${q.rm} for the polish`,()=>{q.st=3;q.p.pose='idle';if(A.S.money>=q.rm){A.apply({money:-q.rm,mood:2});hear('The other driver','“Very kind. It was half rust already.”')}}];
+  return['E','Say sorry',()=>{A.apply({mood:2});if(Math.random()<.3&&A.S.money>120){q.st=2;q.t=0;q.rm=10*(1+(Math.random()*3|0));hear('The other driver', $t`“Never mind. RM ${q.rm} for the polish, if you like. If not, also can.”`)}else{q.st=3;q.p.pose='idle';hear('The other driver',BYE[Math.random()*3|0])}}]}
 
 // ---------- back onto the road ----------
 // the nearest free piece of lane, looking the way the car looks, nobody within a car's length

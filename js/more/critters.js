@@ -184,7 +184,7 @@ export default{name:'critters',
     if(/cafe|restaurant|coffee/.test(r.kind)&&hs(a.S.day*24+floor(a.hr()/2),r.W)<.5)patch([0,.8,0],min(7,r.W/2),P=>{for(let i=0;i<60;i++){const X=(random()-.5)*r.W*.8,Z=(random()-.5)*r.D*.8,t=tops(P,X,1.05,Z,.05,3,.45).filter(q=>q.n[1]>.98&&q.p[1]>.66&&q.p[1]<.82);if(t.length>2){const q=larder.drop(t[0].p[0],t[0].p[1],t[0].p[2],'kopi',1,now(),{room:rkey,h:.7});for(let k=0;k<45*random();k++)L.antStep(q,airNow(),2,R);return}}},{h:1})},
   left(){for(const q of larder.L)if(q.room==rkey)q.seen=now();save();clearAll();EAT.clear();larder.L=larder.L.filter(q=>!q.meal);room=null;rkey='';root.removeFromParent();a.scene.add(root);TT0=TT},
   bought({n='',kind=''}={}){if(room&&random()<.4)drip(/teh|kopi|milo|sirap|cham|juice|tea|coffee|bandung|drink|drip/i.test(n+kind)?'kopi':/cake|kuih|kaya|toast|tart|bun|pau/i.test(n)?'kuih':'crumb')},
-  near(o){const t=target(o);if(!t)return null;const id=t.q?t.q.id:t.k;if(t.q&&!t.q.meal&&looked[id])return['E','Wipe it up',()=>{wipe(t.q.x,t.q.z,.3);save();a.apply?.({mood:1})}];return['E','Look closer: '+(LOOK[t.k][0]).toLowerCase(),()=>closer(t)]},
+  near(o){const t=target(o);if(!t)return null;const id=t.q?t.q.id:t.k;if(t.q&&!t.q.meal&&looked[id])return['E','Wipe it up',()=>{wipe(t.q.x,t.q.z,.3);save();a.apply?.({mood:1})}];return['E',$c(["Look closer: ",0],(LOOK[t.k][0]).toLowerCase()),()=>closer(t)]},
   // for others
   scare(x,z,r=6){let n=0;for(const b of B)if(b.st!='fly'&&hypot(b.x-x,b.z-z)<r){flush(b,{x,z},1,0);n++}return n},birds:()=>B.filter(b=>b.st=='ground'),moths:()=>[...LA.values()].filter(l=>l.w).flatMap(l=>l.M?.filter(m=>m.on&&m.p).map(m=>m.p)||[]),
   switch(v){on=v;if(!v){for(const k in HD)HD[k].mesh.visible=false;for(const k in BD)BD[k].mesh.visible=false}},

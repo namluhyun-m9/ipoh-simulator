@@ -135,7 +135,7 @@ function*bakeCanopy(n=512){const h=new Float32Array(n*n),c=new Float32Array(n*n)
   for(let j=0;j<n;j++){for(let i=0;i<n;i++){const k=j*n+i,dx=h[j*n+(i+1)%n]-h[j*n+(i+n-1)%n],dy=h[(j+1)%n*n+i]-h[(j+n-1)%n*n+i];a[4*k]=127.5-Math.max(-1,Math.min(1,dx*2.6))*127;a[4*k+1]=127.5-Math.max(-1,Math.min(1,dy*2.6))*127;a[4*k+2]=Math.min(255,h[k]*165);a[4*k+3]=255*c[k]}if(j%60==59)yield}return data(a,n)}
 // two curtains of creepers side by side
 function*bakeVine(n=512){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true});let s=3;const r=()=>(s=s*16807%2147483647)/2147483647;
-  for(let half=0;half<2;half++)for(let q=0;q<19;q++){const m=n/2,t=r(),x0=half*m+m*(.12+.76*t),len=n*(.25+.72*r()*r());let x=x0,y=n*(.01+.16*r()*r()+.12*Math.abs(t-.5));while(y<len){const f=y/len;x+=(r()-.5)*7+(x0-x)*.05;const w=(1-f*.8)*(11-half*3)*(.6+.6*Math.sin(y*.05+q)),L=34+r()*32-f*8,H_=82+r()*26,S=34+r()*22;for(let l=0;l<3;l++){const a=x+(r()-.5)*w*2.3,b=y+(r()-.5)*9,z=2.6+r()*3.8*(1-f*.4);if(a<half*m+6||a>half*m+m-6)continue;g.fillStyle=`hsl(${H_} ${S}% ${L*(.26+.34*r())}%)`;g.beginPath();g.ellipse(a,b,z*.62,z*1.25,(r()-.5)*1.3,0,7);g.fill()}y+=4.2}yield}
+  for(let half=0;half<2;half++)for(let q=0;q<19;q++){const m=n/2,t=r(),x0=half*m+m*(.12+.76*t),len=n*(.25+.72*r()*r());let x=x0,y=n*(.01+.16*r()*r()+.12*Math.abs(t-.5));while(y<len){const f=y/len;x+=(r()-.5)*7+(x0-x)*.05;const w=(1-f*.8)*(11-half*3)*(.6+.6*Math.sin(y*.05+q)),L=34+r()*32-f*8,H_=82+r()*26,S=34+r()*22;for(let l=0;l<3;l++){const a=x+(r()-.5)*w*2.3,b=y+(r()-.5)*9,z=2.6+r()*3.8*(1-f*.4);if(a<half*m+6||a>half*m+m-6)continue;g.fillStyle= $t`hsl(${H_} ${S}% ${L*(.26+.34*r())}%)`;g.beginPath();g.ellipse(a,b,z*.62,z*1.25,(r()-.5)*1.3,0,7);g.fill()}y+=4.2}yield}
   yield;const d=g.getImageData(0,0,n,n).data,o=new Uint8Array(d.length);yield;for(let i=0;i<d.length;i+=4){const a=d[i+3];if(a<8){o[i]=44;o[i+1]=62;o[i+2]=22;o[i+3]=0}else{o[i]=d[i];o[i+1]=d[i+1];o[i+2]=d[i+2];o[i+3]=a}}const t=data(o,n,1);t.wrapS=t.wrapT=T.ClampToEdgeWrapping;return t}
 
 // ---------- materials ----------
@@ -197,7 +197,7 @@ function fill(m,lists){const A=m.geometry.attributes.iA,B=m.geometry.attributes.
   m.geometry.instanceCount=n;m.visible=n>0;for(const t of[A,B]){t.clearUpdateRanges();t.addUpdateRange(0,Math.max(4,n*4));t.needsUpdate=true}}
 function plants(){const t=[],v=[],r=[];for(const c of nears.values())if(c.mesh){t.push([c.S,1],[c.trees,1]);v.push([c.V,1]);r.push([c.R,1])}for(const[k,m]of mids)if(m.trees)for(const[s,l]of m.trees)if(!nears.get(s)?.mesh)t.push([l,1,1.2]);fill(trees,t);fill(vines,v);fill(drips,r)}
 const kids=(k)=>{const[i,j]=k.split(',').map(Number),o=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)o.push([i*3+a,j*3+b]);return o},dad=k=>k.split(',').map(v=>Math.floor(v/3)).join();
-const LOAD=(k)=>'./tex/'+k+'.webp';
+const LOAD=(k)=>$c(["./tex/",0],k)+'.webp';
 function*first(){yield*survey();M.vine=yield*bakeVine();const rt=yield*bakeRock(),ct=yield*bakeCanopy(),cc=load(LOAD('concrete_c'));M.rock=rockMat(rt,ct,cc);const pl=new T.PlaneGeometry(2,2);trees=cards(60000,pl,treeMat(load(LOAD('trees/far'),1,false,false),load(LOAD('trees/far_n'),0,false,false),ct));
   vines=cards(9000,new T.PlaneGeometry(1,1,2,4).translate(0,-.5,0),vineMat(M.vine));drips=cards(2600,new T.ConeGeometry(1,1,6,1,true).rotateX(Math.PI).translate(0,-.5,0),dripMat());yield;
   const rg=new T.Mesh(yield*range(),rangeMat());rg.frustumCulled=false;rg.name='titiwangsa';group.add(rg);yield;

@@ -11,24 +11,24 @@ const DISH=[
  [['Chicken chop, black pepper',14.9,38,'Kampung style western. The chop has never been to the west.'],['Nasi goreng with egg',10.9,36,'Kampung style, from a western stall. Don’t tell the chop.'],['Toast with half-boiled eggs',6.9,20,'Breakfast the whole day. Life is short, eggs are quick.']]];export {DISH};
 const GREET=[['Order, order! Eat here ah?','Leng zai leng lui, noodle or hor fun?'],['Ayam? Roasted, steamed, both?','Come, come, still hot.'],['Just point, dear. I scoop.','Rice already there. You only need courage.'],['Hot or cold? Cold, right. Look at your face.','Drink what, boss?'],['Western today? Good, I also bored of rice.','Chop, fish, spaghetti. Fast one.']];
 const TASTE=[['You eat this yourself?','“Every day. That is why I bring bread from home.”'],['Which one would you give your mother?','“My mother cooks better than all this. But that one.”'],['What is good today?','“Everything is good. That one is more good.”']];
-const D1=['kosong','satu','dua','tiga','empat','lima','enam','tujuh','lapan','sembilan'],ms=n=>(n>9?(n/10|0)==1?(n%10==0?'sepuluh':n==11?'sebelas':D1[n%10]+' belas'):D1[n/10|0]+' puluh'+(n%10?' '+D1[n%10]:''):D1[n]);
+const D1=['kosong','satu','dua','tiga','empat','lima','enam','tujuh','lapan','sembilan'],ms=n=>(n>9?(n/10|0)==1?(n%10==0?'sepuluh':n==11?'sebelas':$c([0," belas"],D1[n%10])):$c([0," puluh",1],D1[n/10|0],n%10?$c([" ",0],D1[n%10]):''):D1[n]);
 // ---------- state ----------
 export const F={n:0,o:null};let unit=null,rack=null;
 const kindOf=a=>{const t=a.label||'';return/Hor Fun/.test(t)?0:/Ayam/.test(t)?1:/Campur/.test(t)?2:/Minuman/.test(t)?3:4},stall=a=>(a.label||'').replace('Order: ','').replace(/ [^\x00-\x7f]+$/,'');
 const staffAt=a=>{let b=null,m=4.2;for(const P of K.m.people){if(P.own||!P.duty||!P.root.visible||P.k!=a.k)continue;const d=hypot(P.root.position.x-a.x,P.root.position.z-a.z);if(d<m){m=d;b=P}}return b};
 export function setup(){const m=K.m;unit=m.units.find(u=>u.kind=='foodcourt'&&u.w*u.d>110);F.o=null;if(!unit)return;const u=unit,lx=-u.w/2+4.6,lz=1.6,s=sin(u.ry),c=cos(u.ry);rack={k:u.k,x:u.x+lx*c+lz*s,z:u.z-lx*s+lz*c}}
 const inHall=()=>unit&&K.api.P.o.k==unit.k&&hypot(K.api.P.o.x-unit.cx,K.api.P.o.z-unit.cz)<max(unit.w,unit.d)/2+3;
-const call=(o,n)=>dist(o.a.x,o.a.z,o.a.k)<28&&line_(o.nm,`${n}! Nombor ${ms(n)}!`,1.9,staffAt(o.a)||undefined);
+const call=(o,n)=>dist(o.a.x,o.a.z,o.a.k)<28&&line_(o.nm, $t`${n}! Nombor ${ms(n)}!`,1.9,staffAt(o.a)||undefined);
 // ---------- the order ----------
 export async function order(a){const k=kindOf(a),P=staffAt(a),nm=P?.g=='m'?'Uncle at the stall':'Auntie at the stall',S=K.api.S,L=eat()?.lab,r=L?.R0;if(P)P.n=nm;const T=t=>P?tell(P,t):K.api.say(nm,t);
   if(r&&!r.up){line_(nm,F.o?.a==a?pick(['Coming, coming. The wok has only two hands.','Your number not yet. I also want it to be ready.','Sit first! I shout, whole mall can hear.']):'You already ordered over there, no? One stomach only.',0,P);return}
-  let d=null,hot=1;await scene(P,async()=>{const L=DISH[k];await T(pick(GREET[k]));let asked=0,c;for(;;){c=await ask([...L.map(x=>[`${x[0]}, ${K.api.rm(x[1])}`,x,{m:'practical'}]),...(asked?[]:[[TASTE[(S.day+k)%3][0],'?',{m:'playful'}]]),['Not yet, I look around first.',null,{m:'quiet'}]]);if(c!='?')break;asked=1;await T(TASTE[(S.day+k)%3][1].replace(/[“”]/g,''))}
+  let d=null,hot=1;await scene(P,async()=>{const L=DISH[k];await T(pick(GREET[k]));let asked=0,c;for(;;){c=await ask([...L.map(x=>[ $t`${x[0]}, ${K.api.rm(x[1])}`,x,{m:'practical'}]),...(asked?[]:[[TASTE[(S.day+k)%3][0],'?',{m:'playful'}]]),['Not yet, I look around first.',null,{m:'quiet'}]]);if(c!='?')break;asked=1;await T(TASTE[(S.day+k)%3][1].replace(/[“”]/g,''))}
     if(!c){await T(pick(['Look, look. Looking is free, the smell also.','Everybody walks one round. Everybody comes back.']));return}
     if(S.money<c[1]){await T('Aiya, short a bit? The one next door is also not cheaper, I tell you.');return}
     if(k<3){hot=await ask([['Chilli, normal.',1,{m:'practical'}],['Extra chilli. I am from here.',2,{m:'bold'}],['No chilli, please.',0,{m:'quiet'}]]);await T(hot==2?'Okay ah. Later you cry, I give tissue.':hot==1?'Can.':'No chilli. You are breaking somebody’s heart, but can.')}else await T(c[3]);d=c});
   if(!d)return;K.api.apply({money:-d[1]});fx('till');const it={n:d[0],rm:d[1],kind:'foodcourt',fx:{hunger:d[2],energy:4,mood:hot==2?7:5},x:{say:hot==2?'All gone. Your eyes are wet. This is between you and the chilli.':pick(['The plate is clean. Nobody saw that.','All gone. You could sit a little longer.','Finished. Your belt knows it.'])}};
   const up=L?.R0?.up;K.api.more.each('order',it);K.api.more.each('bought',it);const q=L?.R0;if(!q||!it.later){K.api.apply(it.fx);return}
-  if(up){line_(nm,'On the tray with it. Balance, balance.',0,P);return}if(!q.no){return}const n=q.no;q.t=rnd(13,24);F.o={q,a,nm,n,now:n-1-(q.t/9|0),t:rnd(4,6)};line_(nm,`${K.api.rm(d[1])}. Your number is ${n}. Listen for it.`,0,P);note(n,'now serving '+F.o.now);K.api.save()}
+  if(up){line_(nm,'On the tray with it. Balance, balance.',0,P);return}if(!q.no){return}const n=q.no;q.t=rnd(13,24);F.o={q,a,nm,n,now:n-1-(q.t/9|0),t:rnd(4,6)};line_(nm, $t`${K.api.rm(d[1])}. Your number is ${n}. Listen for it.`,0,P);note(n,$c(["now serving ",0],F.o.now));K.api.save()}
 // ---------- sharing the table ----------
 const SHARE=[
  {id:'bee',n:'Auntie with a red bag',look:{id:'f_co'},hi:'This one got people sitting or not?',yes:'Good, good. My leg already talking to me.',lie:'Friend, ah. Same friend everybody has, when I ask.',
@@ -66,8 +66,8 @@ function giveBack(){const P=K.api.P,g=drop(P,true)||T0.g;T0=null;P.root.rotation
 export function nearRow(o){if(!unit||o.k!=unit.k)return null;const b={first:1};if(T0)return dist(rack.x,rack.z,rack.k)<2.1?['E','Put the tray in the rack',giveBack,b]:null;const g=mine();return g?['E','Take the tray back',()=>lift(g),b]:null}
 export const where=()=>rack;
 let ct=0;export function tick(dt){const E=eat();if(!E||!unit)return;const P=K.api.P,o=F.o,r=E.lab.R0;
-  if(o&&K.api.mode=='play'){if(r!==o.q||r.up){F.o=null;note()}else if(r.t>0){if((o.t-=dt)<0){o.t=rnd(7,10);if(o.now<o.n-1){o.now++;call(o,o.now);note(o.n,'now serving '+o.now)}}}
-    else if(!o.up){o.up=1;o.t=32;call(o,o.n);note(o.n,'ready at '+stall(o.a))}else if((o.t-=dt)<0&&!K.api.busy){o.t=40;o.c=(o.c||0)+1;line_(o.nm,o.c>1?`Number ${o.n}! It’s getting cold, and I’m getting old!`:`${o.n}! Nombor ${ms(o.n)}! Last call. Not really last.`,0,staffAt(o.a)||undefined)}}
+  if(o&&K.api.mode=='play'){if(r!==o.q||r.up){F.o=null;note()}else if(r.t>0){if((o.t-=dt)<0){o.t=rnd(7,10);if(o.now<o.n-1){o.now++;call(o,o.now);note(o.n,$c(["now serving ",0],o.now))}}}
+    else if(!o.up){o.up=1;o.t=32;call(o,o.n);note(o.n,$c(["ready at ",0],stall(o.a)))}else if((o.t-=dt)<0&&!K.api.busy){o.t=40;o.c=(o.c||0)+1;line_(o.nm,o.c>1? $t`Number ${o.n}! It’s getting cold, and I’m getting old!`: $t`${o.n}! Nombor ${ms(o.n)}! Last call. Not really last.`,0,staffAt(o.a)||undefined)}}
   if(r?.up&&(P.sp||0)>3.3){r.ru=(r.ru||0)+dt;if(r.ru>.9){r.ru=-2;const it=r.it[0];if((it.left??1)>.5){it.left=(it.left??1)-.13;fx('bowl');line_('',pick(['A wave goes over the rim. Half a mouthful for the floor.','Something slides. You catch it. Mostly.','The spoon jumps. Everybody looks. You look too, at nobody.']),3)}}}else if(r?.ru>0)r.ru=0;
   if(T0&&(P.o.k!=unit.k||!inHall())){T0.t=(T0.t||0)+dt;if(T0.t>3&&!T0.c){T0.c=1;line_('Cleaner','Boss! Boss! The tray lives here!')}if(T0.t>30){const g=drop(P,true)||T0.g;free(g);T0=null;line_('Guard','I take this one back upstairs, ya. Everybody tries.')}}
   // plates left behind: the cleaner has them after a while

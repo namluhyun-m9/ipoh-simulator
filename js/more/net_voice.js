@@ -2,237 +2,39 @@
 // keys: c animals · f food and stalls · r rain · l places, hills, sky · p people · w nothing much · a anything · m "that is me in your picture" · t their own posts
 import {CAPS} from './net_words.js';import {told} from './net_folk.js';
 const P=t=>Object.fromEntries(t.trim().split('\n').map(l=>{const i=l.indexOf('=');return[l.slice(0,i).trim(),l.slice(i+1).split('|').map(s=>s.trim())]})),V={
-yoon:P(`c=Good morning. Is this the cat from the radio shop? It has a different face today.|The animal is sitting on the engine side. It understands machines.
-f=You boil the egg six minutes, then you wait. Loong.|In my time we ate it first. The photograph came later, when somebody died.
-r=The rain is louder than the picture. How do I turn it up?|Good morning.
-l=The clock in this picture is two minutes late. I know that clock.|I have mended something in that building. I will not say what.
-p=Who is this? Tell him to stand straight.
-w=This wall was painted in 1983. Badly. By my brother-in-law.
-a=Good morning. How do I make this bigger?|I pressed the heart by accident. It can stay.
-m=This is my back. I know the shirt. Why is everybody looking at my back?
-t=Good morning.|Good morning. Rose is from the internet. The thorns were mine.|Test. Is this going to everybody or only to Latif?`),
-latif:P(`c=The animal is well behaved. Latif.
-f=It is a good dish when it comes on time. Latif.
-r=Rain began at the state mosque six minutes earlier. Latif.
-l=The 8.30 is not in this picture because it was already gone. Latif.|A fine building. Please hold the camera level. Latif.
-p=He should have been told that he is in a photograph. Latif.
-a=Received at 9.14. Thank you. Latif.
-m=I am in this picture, on the left. I was on time. Latif.
-t=The 8.30 was at 8.31. I have written it down. Latif.|One orchid has opened. I was there. Latif.`),
-foong:P(`c=The black one is not mine. She only knows my timetable.|Don’t feed her noodles. She has told everybody she is starving. She is not starving.
-f=The plate is dirty at the side. Wipe first, then photo.|That one is too much sauce. Whoever made it is hiding something.
-r=When it rains nobody comes, and then everybody comes.
-p=So thin. Who is feeding this one?
-a=I am working. What is this.
-m=Next time say first. I would have put on the other apron.
-t=Sold out. Go home.|Gas man said ten minutes.`),
-ani:P(`c=Aiyo, so wet. Bring him to the back, there is fish.|My stall also has one. He pays with his face.
-f=Now I’m hungry and I am the one who is selling food.|Sambal must be dark, dik. This one is shy.
-r=Watch the drain, not the sky. The drain tells you first.
-l=I pass this every day and I never look up. Thank you, dik.
-p=Kind face. Give the person a packet from me.
-m=That is my hand! Everybody in my family knows that hand.
-t=Today thirty packets. Tomorrow thirty also. Don’t ask for thirty-one.|Banana leaf went up again. The rice doesn’t know yet.`),
-mi:P(`c=bro that cat has better parking than me|I know this cat. Back door of the clinic. Boss level
-f=I delivered this today, four times, and ate none
-r=I was IN this. No filter. Not even a raincoat
-l=two lights less if you go behind it. just saying
-p=he tips well. RESPECT
-a=bro|bro, seen from a red light. good one
-m=why is my bike more famous than me
-t=If you order to the fourth floor, come down to the second. We meet like adults|One mirror. Still a mirror`),
-vani:P(`c=Small one, big eyes. He wants jasmine water, not milk, kanna.
-f=Eat it, kanna. Don’t photograph it till it is cold.
-r=My flowers are dancing and I am running.
-l=I tied the garland for that door. Look at the left side. Left is better.
-p=She needs flowers. Tell her to pass by.
-m=You could have told me, I had a pen in my hair.
-t=The jasmine came at five. I came at four.|A groom forgot his own garland. I didn’t say anything. My face said it.`),
-kugan:P(`c=works fine on my machine (the cat, not the machine)
-f=I’m in KL eating a sandwich out of plastic. Why would you post this
-r=It rains here too, but nobody I know stands in it
-l=Coach 4, right side, that’s when I put the laptop away|this is my wallpaper now. work laptop. nobody asks
-p=I went to school with that shirt
-a=saw this in a meeting. laughed. was not muted
-t=Friday train. Again. Seat by the hills.|“Hybrid” means homesick in two places`),
-manjit:P(`c=“Its” raining, or “it’s” raining? The cat is perfect. The caption is not.
-f=Delicious. One “c” in “delicious”, two in “success”.
-r=A comma after “rain”, please. Otherwise very moving.
-l=The signboard behind you says “Welcome’s”. I shall write to them.
-p=I taught that boy. He still slouches.
-a=Eight out of ten. See me about the full stop.
-m=I appear to be eating in this picture. I was correcting a menu.
-t=“Fresh’s Fish.” I sat down for a moment.|Onions: twenty kilograms. Volunteers: four. Verbs: plenty.`),
-bal:P(`c=Quick feet. Reserve team!
-f=Carbohydrates. Good. Now ten push-ups.
-r=Indoor sport for a reason, my friends!
-l=Two laps around it, then you may take the picture!
-p=Bend the knees! Always bend the knees!
-a=STRONG POST!|Good rally in the comments!
-m=My good side! Both are!
-t=Sunday 8 am. Bring water.|Lost to a nine-year-old. She has a gift. I have excuses.`),
-liwen:P(`c=drew him. he has five legs in mine. he deserves them
-f=the noodles look like they know something
-r=sad wet city, 10 out of 10
-l=hills looking annoyed again. valid
-p=can I use this person. just the outline. just the sadness
-a=this is episode eleven
-m=omg my back has a posture
-t=somebody asked if the popcorn feels pain|hills today: disappointed in us but in a parent way`),
-fen:P(`c=He is NOT mine. His birthday is on the 14th, that is all I know.
-f=Everything in front of my shop is my business. This looks good. I hate it.
-r=Rain in the lane, nobody there. Paradise. Please don’t tell people.
-l=More people will come and lean on my shutter. Wonderful.
-p=That one asked the price of nine things and bought a magnet.
-a=Hashtag please buy something also.
-m=You filmed me sweeping. I charge for sweeping.
-t=To the couple with the drone: it is on my roof.|Tuesday. Rain. Heaven.`),
-arif:P(`c=The step under that cat is original, 1911. The cat is later.
-f=Look at the TILES under the plate though
-r=This is how you find out about a roof.
-l=Third window from the left was moved in the sixties. You can see it once you know. Sorry. Now you know.
-p=He’s leaning on lime plaster. Please ask him to stop. Gently.
-w=No, no, this is a GOOD wall. Look at the lower part. That’s shell lime.|Four people have liked this wall. I’m two of them.
-m=I was listening to it. The wall. It’s a job.
-t=Found a newspaper from 1957 under the stairs. The weather was hot.|Four millimetres. Still four.`),
-zai:P(`c=That cat has seen things. Ask it who parks at number nine.
-f=I know who cooked this and I know why she is sad. I say nothing.
-r=Whose washing is that on the left? Tell her. Quick.
-l=A person I know was behind that building on Thursday. That is all.
-p=Look at the hem. Machine. Poor thing.
-a=I have shown this to eleven people.
-m=Is that me? I look like my sister. Take it down. No, leave it.
-t=Somebody has a new curtain. Somebody else paid.|I heard it from the wall. The wall heard it from Latif.`),
-jaya:P(`c=Showed this to a man who is waiting for a bone picture. He smiled. Thank you.
-f=I had two biscuits today. This is cruel.
-r=Everybody slow down please. I would like a quiet night. Oh no, I said it.
-l=I see this from the ambulance ramp. It’s nicer when nobody’s shouting.
-p=Drink water, all of you.
-a=Seen at 4 am. Good company.
-t=My son drew me with two heads. He says one is for work.`),
-sarina:P(`c=He looks like he listens
-f=my grandmother says not enough lime
-r=I like it when you can hear it
-l=I walked past here today. it was the best minute
-p=nice
-a=nice.|(I liked this three days ago, I was only shy)`),
-gerry:P(`c=THAT CAT CAN KEEP TIME, MY DEAR
-f=THE POT IN THE BACK IS AN E FLAT
-r=LISTEN TO THE GUTTER. BRUSHES ON A SNARE
-l=I PLAYED THERE IN 1979. THEY HAVE FORGOTTEN. I HAVE NOT
-p=GOOD FACE. BAD COLLAR
-a=HOW DO I TURN OFF THE CAPITALS. NEVER MIND|ENCORE
-m=AT LAST SOMEBODY FILMED MY GOOD EAR
-t=FRIDAY. THE CORNER. BRING ONE FRIEND WHO CAN’T CLAP`),
-musa:P(`f=The dough needed ten minutes more.|Good hands.
-a=Hm. Good.
-r=The broth is patient. Come in.
-t=The broth is good today.`),
-kader:P(`c=Boss, this cat owes me three fish. It’s in the book.
-f=Boss, come at 2 am, same plate, better conversation.
-r=Full house! Rain is my business partner!
-l=From table nine you can see it. Table nine is free, boss.
-p=Regular. Two eggs. Doesn’t want his wife to know.
-a=Boss!|Sharing this to both televisions.
-m=Boss! You got my belly! Put me again tomorrow!
-t=Found: one wedding ring, one tooth. Not the same owner.|Both televisions working. History.`),
-dil:P(`c=She sits by my gate from two to four. Good evening. Dil
-l=The moon will be on that hill at eleven. If you want it. Dil
-r=The roof of block B is singing. Good evening. Dil
-p=That man says my name correctly. Dil
-a=Good evening. I look at this one every hour. Dil`),
-rashid:P(`c=Boss, he had milk, no sugar, on my bill
-f=Hm. Hm. HM!
-r=Kopi weather. Kopi weather. Everybody come|I sang the whole order and nobody heard. Rain won
-l=I see it from the counter. Between two orders. Every day
-p=Teh halia, less sweet. I know him by the order
-m=I look like my uncle. My uncle is very happy about this
-t=Two minutes and nine. New record. Haji Latif has signed it.`),
-yuni:P(`c=Popo says the cat should stand up straight
-f=Popo wants to know who taught you to hold chopsticks
-r=I did the thunder’s voice. Popo jumped. Worth it
-l=Popo says a baby was born behind that window in 1962. A loud one
-p=I can do his walk already
-a=Popo pressed the heart. With her nose. Long story
-t=Popo has a new helmet. For the wheelchair. She asked for flames`),
-lan:P(`c=THAT CAT IS PREGNANT. I KNOW ABOUT THESE THINGS. (Yuni types)
-p=I DELIVERED HIM. HE WAS UGLY THEN ALSO. (Yuni types)
-a=WHO TOOK THIS. SIT UP STRAIGHT. (Yuni types)
-m=I LOOK EXPENSIVE. SEND ME TEN. (Yuni types)
-t=TWO PAPAYAS. I GAVE ONE TO THE GUARD. DON’T READ MEANING INTO IT. (Yuni types)`),
-hock:P(`c=I drove one like this to the airport. Different story
-f=I know a better one. I’m not saying where. Okay it’s behind the petrol station
-r=Rain, double fare. Joke. For you triple. Joke
-l=Everybody takes this side. The back side is better. Nobody asks a driver
-p=Passenger. Front seat. Good man
-a=Saw it at a red light. Then it was green. Sorry to the bus
-m=I was not sleeping. I was waiting with my eyes shut
-t=Three passengers named Lim. No joke. That’s the joke`),
-wani:P(`c=kinta, minta… cat is just “at” with a hat
-f=now there’s a song called “extra chilli” and it’s your fault
-r=recorded this off my phone. it’s the intro now
-l=second verse, right there, bottom left
-p=that’s what a chorus looks like
-a=saw this between two flat whites. okay. okay!
-m=did you get the high note. no? good
-t=new one tonight. the corner. stand further back in case it’s bad`),
-kelvin:P(`c=Limited edition cat. Only one was ever made. Think about it.
-f=My lunch is a biscuit shaped like a dinosaur. I have regrets.
-r=Nobody in the shop. Rain bonus. Come and lose to me
-l=I have this in 1:150. The real one is less accurate
-p=He still owes me a rematch
-a=Pinned this next to the till.
-t=Tiny umbrella finished. It opens. I’m fine. I’m FINE`),
-muni:P(`c=He sits by my van and eats nothing. A critic.
-f=Can you hear the crunch? No? Then film again, closer.
-r=Rain and nuts. God has a system.
-l=I stood on that corner when it was a cinema.
-p=First handful free for this one.
-m=My left hand is on the internet! The right one did the work!
-t=New batch. Onion. I ate the evidence.`),
-latha:P(`c=That’s a clipped ear. Somebody looked after this one. Tell them thank you.|Under-weight, over-confident. Will be fine. I’d look at the left eye.
-f=No onions to the dog, please. I saw the dog.
-r=If you know where that one sleeps, a box and a towel. That’s all it takes.
-l=There’s a dog in the lower right corner. There’s always a dog.
-a=I’m only here for the animals, but fine, it’s nice.
-t=Box at the gate. Three this time. All ears.`),
-fizu:P(`f=Where does he pour the oil. I ask as a friend
-r=THAT DRAIN. Left side. One plastic bag. I’m coming|Not to worry you. To inform you.
-l=Nice building. Terrible gutter
-p=He’s standing on my favourite manhole
-a=I looked at the drain. The drain is okay. Good post
-t=We found a chair in the river. One chair. It looked peaceful.`),
-anchali:P(`c=brave cat!! tell him prawns at the back door
-f=IS IT SPICY. be honest. on your life
-r=rain makes people hungry and honest. I love rain
-p=this one cried at table four. good crying!!
-a=I laughed so loud the wok looked at me
-m=THAT’S ME!!! with the big spoon!!! I’m sending it to my mother
-t=three people cried tonight. tuesday I’m off, cry at home`)};
-V.kiew=P(`c=I KNOW HIM. HE SLEEPS ON MY GOOD BOXES
-f=DON’T THROW THE BOX AWAY
-r=WET CARDBOARD IS WORTH NOTHING. NOTHING
-w=BEHIND THIS WALL THERE IS A VERY GOOD CHAIR
-a=WHO THREW THAT BOTTLE. FIVE SEN
-m=THAT IS MY TROLLEY. FULL. WRITE THAT IT WAS FULL
-t=19 SEN TODAY. PRICE OF CARDBOARD IS A CRIME`);
+yoon:P(`c=Good morning. Is this the cat from the radio shop? It looks different today.|It sits near the engine because it’s warm there. Clever animal.\nf=Boil the egg six minutes, then leave it a while. Loong.|In my time we ate first. Nobody took pictures.\nr=The rain is so loud. How do I turn down the sound?|Good morning.\nl=The clock in this picture is two minutes late. I know that clock.|I repaired something in that building once.\np=Who is this? Tell him to stand straight.\nw=This wall was painted in 1983. Very badly. My brother-in-law did it.\na=Good morning. How do I make this bigger?|I pressed the heart by accident. Never mind, leave it.\nm=This is my back. I know the shirt. Why is everybody looking at my back?\nt=Good morning.|Good morning. I found this rose on the internet. I didn’t grow it.|Test. Can everybody see this, or only Latif?`),
+latif:P(`c=The animal is well behaved. Latif.\nf=Food is best when it comes on time. Latif.\nr=At the state mosque the rain started six minutes earlier. Latif.\nl=You can’t see the 8.30 train here because it already left. Latif.|A fine building. Please hold the phone level. Latif.\np=You should tell him first before you take his picture. Latif.\na=Received at 9.14. Thank you. Latif.\nm=The man on the left is me. I was on time. Latif.\nt=The 8.30 train came at 8.31. I wrote it down. Latif.|One of my orchids opened today. I saw it open. Latif.`),
+foong:P(`c=The black one is not mine. She just knows what time I open.|Don’t feed her noodles. She acts hungry everywhere. She already ate.\nf=The side of the plate is dirty. Wipe first, then take the photo.|Too much sauce. When there’s so much sauce, the food is not good.\nr=When it rains nobody comes. When it stops, everybody comes at once.\np=So thin. Is anybody cooking for this one?\na=I’m working. What is this?\nm=Next time tell me first. I would have worn my other apron.\nt=Sold out. Go home.|The gas man said ten minutes. I’m still waiting.`),
+ani:P(`c=Aiyo, so wet. Bring him to the back of my stall, there is fish.|My stall also has one. He comes every day to ask for food.\nf=Now I’m hungry, and I’m the one who sells food.|Sambal must be dark, dik. This one is not cooked long enough.\nr=When it rains, look at the drain. If the drain is full, go home fast.\nl=I pass this every day and I never look up. Thank you, dik.\np=Kind face. Give this person one packet from me.\nm=That is my hand! Everybody in my family knows that hand.\nt=Thirty packets today. Thirty tomorrow. Please don’t ask me for thirty-one.|Banana leaf went up again. My nasi lemak is still the same price.`),
+mi:P(`c=bro that cat has better parking than me|I know this cat. He lives at the back door of the clinic. He’s the boss there\nf=I delivered this four times today and didn’t get to eat any\nr=I was out in this rain delivering food. no raincoat\nl=take the road behind it, two traffic lights less\np=he always gives a tip. good man\na=bro|bro, I saw this at a red light. good one\nm=why is my bike more famous than me\nt=if you live on the fourth floor, please come down to the second. we each climb two, fair|one mirror broke off my bike. the other one still works`),
+vani:P(`c=So small, such big eyes. Give him water, not milk, kanna.\nf=Eat it now, kanna. Don’t take pictures until it’s cold.\nr=The wind took my flowers and I had to run after them.\nl=I made the garland on that door. The left side came out better.\np=She will look nice with flowers. Tell her to come and see me.\nm=You should have told me first. I had a pen in my hair.\nt=The jasmine came at five. I was waiting from four.|A groom forgot to take his garland. I didn’t scold him, but my face was angry.`),
+kugan:P(`c=I see this cat and I don’t want to work any more\nf=I’m in KL eating a sandwich out of plastic. Why would you post this\nr=It rains in KL too, but it doesn’t feel like home\nl=On the train home, sit on the right side and you’ll see this. That’s when I close my laptop|this is the wallpaper on my work laptop now. nobody asks where it is\np=I went to school with him. He still wears that shirt?\na=saw this in a meeting and laughed. my microphone was on\nt=Friday again, taking the train home. I want the seat by the hills.|My boss lets me work from home some days. In KL I miss Ipoh, in Ipoh I worry about KL`),
+manjit:P(`c=“Its” raining, or “it’s” raining? The cat is perfect. Your spelling is not.\nf=Delicious! Remember, one “c” in “delicious”.\nr=Please put a comma after “rain”. It’s a very moving picture.\nl=The signboard behind you has a spelling mistake. I will write to them.\np=I taught that boy. He still doesn’t stand straight.\na=Eight out of ten. You forgot the full stop.\nm=It looks like I’m eating. I was correcting the spelling on their menu.\nt=I saw a sign, “Fresh’s Fish”. I had to sit down for a while.|We cut twenty kilograms of onions in the kitchen today. Four helpers. Everybody cried.`),
+bal:P(`c=Quick feet! He can join my reserve team!\nf=Carbohydrates! Good! Now ten push-ups!\nr=That’s why I teach an indoor sport, my friends!\nl=Run two rounds first, then you can take the picture!\np=Bend the knees! Always bend the knees!\na=GOOD POST!|The comments are getting lively!\nm=That’s my good side! The other side is also good!\nt=Training on Sunday, 8 am. Bring water.|I lost to a nine-year-old girl. She has real talent.`),
+liwen:P(`c=I drew him. I gave him five legs because he’s so cute\nf=I feel like these noodles are looking at me\nr=Ipoh in the rain makes me want to cry. 10 out of 10\nl=the hills look annoyed today, haha\np=can I draw this person? only the outline, not the face\na=this looks like an episode from my comic\nm=omg is that how bad my back is\nt=a customer asked me if popcorn feels pain|dark sky today. the hills look like my mother when she’s angry`),
+fen:P(`c=He is NOT mine. I only know his birthday is on the 14th.\nf=This looks good. I’m so angry, now more people will come and queue.\nr=Rain, and nobody in the lane. So peaceful. Please don’t tell people.\nl=Now more people will come and lean on my shutter. Thank you very much.\np=That one asked the price of nine things and bought one fridge magnet.\na=Don’t only look at pictures. Please buy something also.\nm=You filmed me sweeping. I will charge you.\nt=To the couple with the drone: it fell on my roof.|Tuesday, rain, no tourists. My favourite kind of day.`),
+arif:P(`c=The step under that cat is from 1911. Still the original one.\nf=Look at the TILES under the plate! Those are old!\nr=Heavy rain shows you where the roof leaks.\nl=Third window from the left: somebody moved it in the sixties. Look carefully and you can see it.\np=He’s leaning on old lime plaster. It breaks easily. Please ask him nicely to move.\nw=This is a GOOD wall! Look at the lower part. They made it with lime from shells.|Four people liked this wall. Two of them are me.\nm=I had my ear on the wall to hear if it’s hollow inside. It’s part of my job.\nt=Found a newspaper from 1957 under the stairs. It says the weather was hot.|The crack is four millimetres. Last month also four. It’s not growing.`),
+zai:P(`c=That cat sees everything. Ask it who parks at number nine.\nf=I know who cooked this. She’s sad these days. I won’t say why.\nr=Whose washing is that on the left? Quick, tell her to take it in!\nl=On Thursday I saw somebody I know behind that building. I won’t say who.\np=Look at the hem, done by machine. Should have come to me.\na=I showed this to eleven people already.\nm=Is that me? I look like my sister. Take it down! No, leave it.\nt=Somebody has a new curtain. Somebody else paid for it.|Latif told me. I didn’t make it up.`),
+jaya:P(`c=I showed this to a man waiting for his X-ray. He smiled. Thank you.\nf=I only had two biscuits today. This is cruel.\nr=The road is slippery, everybody please drive slowly. I don’t want a busy night.\nl=I can see this from where the ambulances park. It’s beautiful when it’s quiet.\np=Drink water, all of you.\na=Saw this at 4 am. Thank you for keeping me company.\nt=My son drew me with two heads. He says one of them is for work.`),
+sarina:P(`c=He looks like he’s listening to you\nf=my grandmother says not enough lime\nr=I like the sound of the rain\nl=I walked past here today too. it made me happy\np=nice\na=nice.|(I liked this three days ago. I was too shy to write)`),
+gerry:P(`c=THAT CAT WALKS IN PERFECT RHYTHM\nf=THE POT AT THE BACK SOUNDS LIKE AN E FLAT\nr=LISTEN TO THE GUTTER. IT SOUNDS LIKE DRUMS\nl=I PLAYED THERE IN 1979. THEY FORGOT. I DIDN’T\np=GOOD FACE. BAD COLLAR\na=HOW DO I TURN OFF THE CAPITAL LETTERS. NEVER MIND|ONE MORE\nm=AT LAST SOMEBODY FILMED MY GOOD SIDE\nt=I PLAY ON FRIDAY NIGHT. SAME CORNER. EVERYBODY BRING ONE FRIEND`),
+musa:P(`f=The dough needed ten more minutes.|This cook has good hands.\na=Hm. Good.\nr=It’s raining. Come in and have hot soup.\nt=The broth is good today.`),
+kader:P(`c=Boss, this cat owes me three fish. I wrote it in the book.\nf=Boss, come to me at 2 am. Same food, better talk.\nr=Full house! When it rains everybody comes in!\nl=You can see this from my table nine. Table nine is free now, boss.\np=My regular. Always two eggs. He says don’t tell his wife.\na=Boss!|I’m putting this on both televisions!\nm=Boss! You filmed my belly! Never mind, film me again tomorrow!\nt=Found in the shop: one wedding ring, one tooth. Two different owners.|Today both televisions are working. First time ever!`),
+dil:P(`c=She sits by my gate from two to four every night. Good evening. Dil\nl=Tonight at eleven the moon will be above that hill. You can come and see. Dil\nr=The rain on the roof of block B sounds nice. Good evening. Dil\np=That man says my name correctly. Dil\na=Good evening. On my night shift I look at this one every hour. Dil`),
+rashid:P(`c=Boss, he had milk, no sugar. I paid for him\nf=Wah. Wah. WAH!\nr=Rainy day, best day for hot kopi. Everybody come|I sang the whole order but nobody heard me. The rain was too loud\nl=I can see this from the counter. I look at it every day\np=Teh halia, less sweet. I don’t know his name, but I know what he drinks\nm=I look more and more like my uncle. He is very happy about it\nt=One round of kopi in two minutes nine. New record! Haji Latif timed me.`),
+yuni:P(`c=Popo says the cat should sit up straight\nf=Popo wants to know who taught you to hold chopsticks like that\nr=I made a thunder sound. Popo jumped. Haha\nl=Popo says she delivered a baby behind that window in 1962. A very loud one\np=I can already copy his walk\na=Popo pressed like. With her nose, by accident, haha\nt=Popo has a new helmet for the wheelchair. She wants me to paint flames on it`),
+lan:P(`c=THAT CAT IS PREGNANT. I KNOW ABOUT THESE THINGS. (Yuni types)\np=I DELIVERED HIM. HE WAS ALREADY UGLY AS A BABY. (Yuni types)\na=WHO TOOK THIS? SIT UP STRAIGHT. (Yuni types)\nm=I LOOK RICH. SEND ME TEN. (Yuni types)\nt=I HAD TWO PAPAYAS. I GAVE ONE TO THE GUARD. DON’T THINK TOO MUCH. (Yuni types)`),
+hock:P(`c=I once drove one like this to the airport. He sat in the back seat\nf=I know a better place. It’s behind the petrol station. Don’t say I told you\nr=Rain, double fare. Joking. For you, triple. Also joking\nl=Everybody films this side. The back is nicer. Ask us drivers, we know\np=He was my passenger. Sat in front. Good man\na=I looked at this at a red light and didn’t see it turn green. Sorry to the bus behind me\nm=I was not sleeping. I was waiting for passengers with my eyes closed\nt=Three passengers today, all named Lim. It’s true, I’m not joking`),
+wani:P(`c=I want to write this cat a song. the only word I have is “hat”\nf=now there’s a song called “extra chilli” and it’s your fault\nr=I recorded the rain from your clip. it’s the start of my new song\nl=this place is in one of my songs. bottom left corner\np=I look at this person and I want to sing\na=saw this between two coffees. so nice!\nm=did you record the high note? no? good\nt=singing a new song tonight, same corner. stand further back in case it’s bad`),
+kelvin:P(`c=Limited edition cat. There is only one like this in the whole world.\nf=My lunch is a biscuit shaped like a dinosaur. Now I regret it.\nr=Rain, nobody in the shop. Come and play cards, I’ll let you win\nl=I have a 1:150 model of this. It looks just the same\np=He still owes me a rematch\na=I put this up next to my till.\nt=I finished a tiny umbrella for my model. It really opens! I’m so happy!`),
+muni:P(`c=He sits by my van but won’t eat anything I give him. Very choosy.\nf=Can you hear the crunch? No? Then film again, closer.\nr=Rainy day, best day for peanuts.\nl=That corner was a cinema before. I sold peanuts there.\np=First handful is free for this one.\nm=My left hand is on the internet! But the right hand did the work!\nt=New batch, onion flavour. I ate a lot of it already.`),
+latha:P(`c=The tip of the ear is clipped. That means it’s neutered. Thank you to whoever looks after this one.|A bit thin, but lively. Somebody should check the left eye.\nf=No onions for the dog, please. I can see a dog there.\nr=If you know where that one sleeps, put a box and a towel there. That’s enough.\nl=There’s a dog in the lower right corner. Did you all see it?\na=I only come here for the animals, but this is nice too.\nt=Somebody left a box at the clinic gate. Three in it this time. Very big ears.`),
+fizu:P(`f=Where does he pour his oil? Not into the drain, I hope\nr=THAT DRAIN on the left! A plastic bag is blocking it. I’m coming now|Don’t worry, just to let you know: the drain is almost full.\nl=Nice building. The gutter needs repair\np=He’s standing on the manhole cover we changed\na=I looked at the drain. The drain is okay. Good post\nt=We pulled a chair out of the river. Still quite new.`),
+anchali:P(`c=brave cat!! tell him I have prawns at the back door\nf=IS IT SPICY? be honest\nr=when it rains everybody wants hot food. I love rain\np=this one cried at table four, because of my chilli!! haha\na=I laughed so much, I almost burned the food\nm=THAT’S ME!!! with the big spoon!!! I’m sending it to my mother\nt=three customers cried tonight from the chilli. tuesday I’m closed`)};
+V.kiew=P(`c=I KNOW HIM. HE SLEEPS ON MY BEST BOXES\nf=DON’T THROW THAT BOX AWAY. KEEP IT FOR ME\nr=WET CARDBOARD IS WORTH NOTHING\nw=BEHIND THIS WALL THERE IS A VERY GOOD CHAIR. NOBODY WANTS IT\na=WHO THREW THAT BOTTLE? IT’S WORTH FIVE SEN\nm=THAT IS MY TROLLEY. IT WAS FULL. PLEASE WRITE THAT IT WAS FULL\nt=CARDBOARD IS ONLY 19 SEN A KILO TODAY. TOO CHEAP`);
 export const VOICE=V;
 export const HANDLES=['bean.sprout.88','kinta_kid','nasi.first','mr_tambun','not_your_uncle','latecomer_lee','ex_ipoh_in_perth','aunty_in_klang','two_lights_less','mango_tree_mdm','hor.funny','sleepy_in_simee','left_in_1998','third_floor_no_lift'];
-const O=P(`c=I have watched this nine times and I have a report to write|sound on. SOUND ON|whose is he and can he be mine
-cr=He chose the WARM one. Genius|the way he looks at the rain like it owes him money|sent this to my ex. We are talking again. About the cat
-f=where is this. WHERE IS THIS|I live far away and this is an attack|my mother says hers is better. my mother can’t cook
-s=Is it open on Monday? Is there parking? Is it spicy? Hello?|going tomorrow with six friends|people will ruin this place now. I’ll be there at nine
-r=you can smell this video|that’s our rain. nobody else’s rain sounds like that
-l=I left in 1998 and my knees know this street|Zoom in, my grandfather had a shop there
-p=that uncle has more style than my whole office|did they say yes to being filmed?
-w=…it’s a wall|okay|I like it. I don’t know why. It’s a wall.
-v=why is everybody in the office quiet. oh. this|came from the family group. all of it came from the family group
-bad=I went there last week, it was fine??|finally somebody says it|one bad day and you put it on the internet. shame
-honest=THIS is how you post about a small stall|okay I’ll bring my own plate back
-ad=how much did they pay you|I bought two. It tastes like a bathroom|unfollowed. no, wait, the cat. followed again
-true=you turned down money to say that? okay. okay.|the only honest thing on this app today
-cold=I saw the other clip. Explain|and you laughed at an old man?
-sad=take a day off. the hills will wait`);
+const O=P(`c=I watched this nine times and I still have a report to write|sound on! SOUND ON!|whose is he? can I take him home?\ncr=He found the warmest place. Clever|he looks so angry at the rain, haha|sent this to my ex. We’re talking again. Only about the cat\nf=where is this? WHERE IS THIS?|I live far away, this is torture|my mother says hers is better. my mother can’t cook\ns=Is it open on Monday? Is there parking? Is it spicy? Hello?|going tomorrow with six friends|now there will be a long queue. I’ll go at nine\nr=I can almost smell the rain|that’s how rain sounds in Ipoh. I know it at once\nl=I left in 1998 and I can still find my way on this street|Zoom in, my grandfather had a shop there\np=that uncle dresses better than my whole office|did they say yes to being filmed?\nw=…it’s a wall|okay|I like it. I don’t know why. It’s just a wall.\nv=so that’s why the office is quiet today. everybody is watching this|somebody sent this to my family group\nbad=I went there last week, it was fine??|finally somebody says it|they had one bad day and you put it on the internet. shame on you\nhonest=THIS is how you should post about a small stall|okay, I’ll bring my own plate back\nad=how much did they pay you?|I bought two cans. It tastes like toilet cleaner|unfollowed. no, wait, the cat. followed again\ntrue=you said no to the money and told the truth? respect|the most honest post I saw today\ncold=I saw the other clip. Please explain|you laughed at an old man?\nsad=take a day off. tomorrow will be better`);
 export const OTHERS=O;
 // which drawer a picture belongs to
 export const drawer=o=>{const k=o.sub.k;return k=='word'?'d':/cat|dog|bird/.test(k)?'c':/food|stall/.test(k)?'f':o.sky.includes('rain')?'r':/landmark|hill/.test(k)||/sun/.test(o.sky.join())?'l':/person|crowd|show|me/.test(k)?'p':/wall|car|shop/.test(k)?'w':'a'};
@@ -240,16 +42,16 @@ export const drawer=o=>{const k=o.sub.k;return k=='word'?'d':/cat|dog|bird/.test
 export {comments,town} from './net_folk.js';
 // ---------- captions the player can choose: [tone,text] ----------
 // four or five, each used once in a life; at the end only the place and the hour are left
-export function captions(o,st={},{when=''}={}){const s=o.sub,k=s.k,rain=o.sky.includes('rain'),rd=o.road||'Ipoh',L=[],up=x=>x[0].toUpperCase()+x.slice(1),fill=x=>up(x.replace('{n}',s.n).replace('{N}',up(s.n)).replace('{rd}',rd)),
+export function captions(o,st={},{when=''}={}){const s=o.sub,k=s.k,rain=o.sky.includes('rain'),rd=o.road||'Ipoh',L=[],up=x=>x[0].toUpperCase()+x.slice(1),fill=x=>up($r($r($r(x,'replace','{n}',s.n),'replace','{N}',up(s.n)),'replace','{rd}',rd)),
   g=k=='stall'?o.known?'known':'stall':/cat|dog|bird/.test(k)?'beast':k=='food'?'food':/landmark|hill/.test(k)||/sun/.test(o.sky.join())?'place':/person|crowd|show|me/.test(k)?'people':'other',
   take=G=>{for(const t of['honest','warm','praise','joke','plain','bad','sad']){const c=(CAPS[G]||[]).find(c=>c[0]==t&&!told(st,fill(c[1]))&&!L.some(l=>l[0]==t));if(c)L.push([t,fill(c[1])])}};
-  if(g=='beast'&&rain)take('wetbeast');take(g);if(g=='known'&&L.length<3)take('stall');L.length=Math.min(L.length,5);if(L.length<2)L.push(['plain',`${rd}${when?', '+when:''}.`]);return L}
+  if(g=='beast'&&rain)take('wetbeast');take(g);if(g=='known'&&L.length<3)take('stall');L.length=Math.min(L.length,5);if(L.length<2)L.push(['plain', $t`${rd}${when?$c([", ",0],when):''}.`]);return L}
 // how a typed caption sounds
-export const toneOf=t=>{t=' '+t.toLowerCase()+' ';return/\b(but|please|come (late|early)|not on|weekday|give (her|him|them)|one person|bring|patient|queue is long|sold out)\b/.test(t)&&/\b(good|nice|best|love|worth|kind)\b/.test(t)?'honest':/\b(bad|worst|cold|dirty|rude|terrible|never again|not again|awful|disgusting|overpriced|expensive|slow|boring|hate|ugly)\b/.test(t)?'bad':/\b(best|delicious|sedap|amazing|must try|must eat|so good|love|worth|perfect)\b/.test(t)?'praise':/\b(haha+|lol|joke|funny)\b/.test(t)?'joke':/\b(sad|miss|lonely|tired|alone)\b/.test(t)?'sad':'plain'};
+export const toneOf=t=>{t=$c([" ",0," "],t.toLowerCase());return/\b(but|please|come (late|early)|not on|weekday|give (her|him|them)|one person|bring|patient|queue is long|sold out)\b/.test(t)&&/\b(good|nice|best|love|worth|kind)\b/.test(t)?'honest':/\b(bad|worst|cold|dirty|rude|terrible|never again|not again|awful|disgusting|overpriced|expensive|slow|boring|hate|ugly)\b/.test(t)?'bad':/\b(best|delicious|sedap|amazing|must try|must eat|so good|love|worth|perfect)\b/.test(t)?'praise':/\b(haha+|lol|joke|funny)\b/.test(t)?'joke':/\b(sad|miss|lonely|tired|alone)\b/.test(t)?'sad':'plain'};
 // ---------- the street ----------
-export const KNOWN=o=>{const s=o?.sub;if(!s)return'the one with the phone';if(s.k=='word')return'the one who writes instead of filming';const r=o.sky.includes('rain');return s.k=='cat'?r?'the one with the cat in the rain':'the one with the cat':s.k=='dog'?'the one with the dog':s.k=='stall'?'the one who told everybody about '+s.n:s.k=='food'?'the one with the '+s.n:/landmark|hill/.test(s.k)?'the one who films '+s.n:s.k=='show'?'the one from '+s.n:s.k=='wall'?'the one with the wall. The WALL':'the one who films people'};
+export const KNOWN=o=>{const s=o?.sub;if(!s)return'the one who always films';if(s.k=='word')return'the one who writes and doesn’t film';const r=o.sky.includes('rain');return s.k=='cat'?r?'the one who filmed the cat in the rain':'the one who films cats':s.k=='dog'?'the one who films dogs':s.k=='stall'?$c(["the one who told everybody about ",0],s.n):s.k=='food'?$c(["the one who filmed the ",0],s.n):/landmark|hill/.test(s.k)?$c(["the one who films ",0],s.n):s.k=='show'?$c(["the one who filmed ",0],s.n):s.k=='wall'?'the one who filmed a wall':'the one who films people'};
 export const OFFERS=[
- {who:'Soda Kinta Biru',n:'Kinta Biru, a blue drink',t:'Hello dear creator! We send you 1 can of KINTA BIRU, a refreshing blue drink. You say it is refreshing. We say RM 180. Easy!',rm:180,taste:'It is blue. It is cold. It tastes exactly like the soap in a petrol station.',said:'It tastes like the soap in a petrol station. The can is a nice blue.',praise:'KINTA BIRU! So refreshing! My new favourite!',after:['Mak Cik Zai','I bought two cartons because you said. My sister washed the floor with it. The floor is very clean.'],back:'The company has seen your video. The company is sad. Ten thousand people have seen it too, and somebody at the company has asked what “soap” means exactly.'},
- {who:'Langsir Lipat Lapan',n:'a curtain shop',t:'We are Langsir Lipat Lapan, curtains, since 1998. The boss’s daughter likes your page. RM 120 if you say our curtains keep out the sun.',rm:120,taste:'You hold the sample against the window. You can read a newspaper through it.',said:'Nice people, thin curtains. For a kitchen, okay. For a night nurse, no.',praise:'The darkest curtains in Ipoh!',after:['Staff Jaya','Bought the curtains you showed. I sleep days, you know. It’s like sleeping in a lantern.'],back:'The daughter wrote: “My father laughed for five minutes. He has ordered thicker cloth.”'},
- {who:'Untung Pantas',n:'a game that is not a game',t:'Fast profit app. RM 500 today, only say “I won”. Small letters we do for you.',rm:500,taste:'You try it with one ringgit. It gives you two. Then it asks for fifty. You know this uncle.',said:'It lets you win once. That is how it eats. Don’t.',praise:'I won! You can too!',after:['Mi','bro. I put in RM 300 because you said. it’s okay. it’s not okay. don’t tell my mum'],back:'The number doesn’t answer any more. Three people wrote that they closed the app in time.'},
- {who:'Rumah Tepi Awan',n:'a house seller',t:'We love your quiet lane! One video: “the last quiet lane in Old Town”, and the address. RM 350.',rm:350,taste:'You stand in the lane. Somebody has hung up shirts. Somebody else is asleep in a chair with the radio on.',said:'It’s a quiet lane. People live in it. That’s why it is quiet. No address.',praise:'The LAST quiet lane in Old Town! Address in the comments!',after:['Fen','Three buses today in the quiet lane. One man wanted to buy my chair. I was on it.'],back:'The seller writes: “We will look for another lane.” You hope he won’t find one.'}];
+ {who:'Soda Kinta Biru',n:'Kinta Biru, a blue drink',t:'Hello dear creator! We send you 1 can of KINTA BIRU, a blue drink. You tell everybody it is refreshing. We pay you RM 180. Easy!',rm:180,taste:'It is blue and cold. It tastes like the hand soap in a petrol station toilet.',said:'It tastes like the hand soap in a petrol station. The can looks nice.',praise:'KINTA BIRU! So refreshing! My new favourite!',after:['Mak Cik Zai','You said it was good, so I bought two cartons. Nobody can drink it. My sister washed the floor with it. The floor is very clean now.'],back:'The company saw your video and is not happy. Ten thousand people have seen it. They want to know why you said “soap”.'},
+ {who:'Langsir Lipat Lapan',n:'a curtain shop',t:'We are Langsir Lipat Lapan, a curtain shop since 1998. The boss’s daughter likes your page. We pay you RM 120 if you say our curtains keep out the sun.',rm:120,taste:'You hold the sample against the window. So much light comes through that you can read a newspaper.',said:'Nice people, but the curtains are thin. Okay for a kitchen. Not okay if you sleep in the daytime.',praise:'The darkest curtains in Ipoh!',after:['Staff Jaya','I bought the curtains you showed. I work nights and sleep in the day, you know. Now my room is as bright as with the light on.'],back:'The daughter wrote: “My father laughed for five minutes. He has ordered thicker cloth.”'},
+ {who:'Untung Pantas',n:'a gambling app that cheats people',t:'Fast profit app. We pay you RM 500 today. Only say “I won”. We write the small print for you.',rm:500,taste:'You try it with RM 1. It gives you RM 2. Then it asks you for RM 50. You can see it’s a scam.',said:'It lets you win once, then it takes your money. Don’t play it.',praise:'I won! You can too!',after:['Mi','bro. you said it was good so I put in RM 300. all gone. it’s okay. it’s not okay. don’t tell my mum'],back:'Their phone number doesn’t work any more. Three people wrote to you. They stopped in time and didn’t lose money.'},
+ {who:'Rumah Tepi Awan',n:'a company that sells houses',t:'We love your quiet lane! Make one video for us. Say it’s “the last quiet lane in Old Town” and give the address. RM 350.',rm:350,taste:'You go and look at the lane. Somebody has hung up shirts to dry. An uncle is asleep in his chair with the radio on.',said:'This lane is quiet because people live here. I won’t give the address.',praise:'The LAST quiet lane in Old Town! Address in the comments!',after:['Fen','Three buses came to the quiet lane today. One man wanted to buy my chair. I was still sitting on it!'],back:'The company writes: “We will look for another lane.” You hope they don’t find one.'}];

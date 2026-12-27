@@ -19,15 +19,17 @@
 // More, all optional: lane:'gran|shop|work|love|friend|you' (else from who and at) · stay: days it waits (4), or a function of S (until Sunday, say) · ask: the quiet line in the corner ("Kar Yan asked: lunch, Saturday") · stage, cam: for in, as in js/tales.js · s may be a list · r may be a function of (S,has) · c.when:(S,has)=>
 // again:2 = not lived in time, it comes back (at most so often) as soon as its when is true again, and only then it is missed. soon:1 = it need not rest after another one of its lane: two on one weekend.
 import {cal,LAST} from './calendar.js';
-const FILES=[()=>import('./road/moments.js'),()=>import('./road/first.js'),()=>import('./road/gran.js'),()=>import('./road/love2.js'),()=>import('./road/love.js'),()=>import('./road/town.js'),()=>import('./road/net.js'),()=>import('./road/shop.js'),()=>import('./road/street.js'),()=>import('./road/work.js')];
+const FILES=[()=>import('./road/moments.js'),()=>import('./road/first.js'),()=>import('./road/gran.js'),()=>import('./road/love2.js'),()=>import('./road/love.js'),()=>import('./road/town.js'),()=>import('./road/net.js'),()=>import('./road/shop.js'),()=>import('./road/street.js'),()=>import('./road/work.js'),()=>import('./road/after.js')];
 FILES.push(()=>import('./road/gran2.js')); // ordinary days with her
-const {max}=Math;export {LAST};export const act=d=>d<34?1:d<71?2:3,ACTS=['','Home','Ordinary days','What is kept'],LANES=['gran','shop','work','love','friend','you'],LANE_N={gran:'Grandmother',shop:'The shop',work:'Work',love:'Love',friend:'Friends',you:'You'};
+const {max}=Math;export {LAST};export const act=d=>d<34?1:d<71?2:3,ACTS=['','Why you’re coming home','Ordinary days','What stays with you'],LANES=['gran','shop','work','love','friend','you'],LANE_N={gran:'Grandmother',shop:'The shop',work:'Work',love:'Love',friend:'Friends',you:'You'};
+// the great moments that carry the main story: they wait until they were played (js/quest_list.js leads to them), up to the day she falls ill for good
+export const MAIN=new Set('call cup job table stove idea waiter paper shut kl name lost ill who gran_goes last'.split(' ')),END=86;const waits=e=>MAIN.has(e.id)&&!e.must;
 export const ALL={},ENDS=[],ONLY=new Set(),SEEDS=new Set(),big=e=>e.big||e.must;let all=null;
 export const add=L=>{for(const e of(L||[]).filter(e=>e.part).reverse())ENDS.unshift(e);for(const e of L||[])if(!e.part){if(ALL[e.id])console.warn('road: two echoes are called',e.id);ALL[e.id]=e}};
 export const link=()=>{ONLY.clear();for(const e of Object.values(ALL))for(const c of e.c||[])for(const s of[].concat(c.s||[]))SEEDS.add(s);for(const e of Object.values(ALL))for(const c of e.c||[])if(c.next&&ALL[c.next]&&!ALL[c.next].day&&!ALL[c.next].when)ONLY.add(c.next)};
 export const loadRoad=()=>all??=Promise.all(FILES.map(f=>Promise.resolve().then(f).catch(e=>console.warn('road',e.message)))).then(L=>{for(const m of L)if(m){add(m.default);add(m.ends)}link()}); // in the order of the list: the ends of a later file go before those of moments.js
 // ---------- what is remembered ----------
-export function init(S,rnd=Math.random){if(S.road)return S.road;const x=rnd();return S.road={v:1,s:{},by:{},n:{},done:{},open:{},due:[],plan:[],miss:{},path:[],from:{},last:S.day,friend:x<.4?'true':x<.7?'careless':'trickster',goes:rnd()<.5?1:0,...(S.day>60&&{free:1})}} // free: an old life that is already past the road, no dates and no end for it
+export function init(S,rnd=Math.random){if(S.road)return S.road;const x=rnd();return S.road={v:1,s:{},by:{},n:{},done:{},open:{},due:[],plan:[],miss:{},path:[],from:{},last:S.day,friend:x<.4?'true':x<.7?'careless':'trickster',goes:1,...(S.day>60&&{free:1})}} // free: an old life that is already past the road, no dates and no end for it
 let asked=null; // seeds that answered yes while an echo was being weighed or told: they are the lines on the graph
 const ALSO={deal:'negotiate',sell:'card',trick:'trickster'};export const has=S=>(...K)=>{for(const k of K){const v=has1(S,k);if(v)return v}return 0};
 function has1(S,k){const r=S.road,f=SEEDS.has(k)?'':S.flags[ALSO[k]||k]?ALSO[k]||k:'',v=k.endsWith('_n')?r.n[k]||0:r.s[k]||r.done[k]?.[0]||(k.startsWith('miss_')&&r.miss[k.slice(5)])||(r.friend==(ALSO[k]||k)||k=='goes'&&r.goes?1:0)||(f?r.fd?.[f]||1:0)||(S.end==k?33:0);if(v&&asked)asked.add(k);return v}
@@ -38,15 +40,15 @@ const safe=(f,d,...a)=>{try{return f(...a)}catch(e){if(!safe.t)console.warn('roa
 const hers=e=>e.hers??=!e.must&&(lane(e)=='gran'||/\['gran'/.test(e.l+''))?1:0;
 // the operation of the main story (d3, d2): three days nobody meets her at home or in the shop, and for sixteen days not in the street (as js/more/health.js, down)
 const knee=(S,e)=>{const d=S.on?.d2??S.on?.d3;return!!d&&!e.must&&S.day<d+16&&(e.at=='street'?/\['gran'/.test(e.l+''):S.day<d+3&&e.at!='phone'&&hers(e))};
-const fits=(S,e)=>!(S.road.done.gran_goes&&hers(e))&&!knee(S,e)&&!(S.road.free&&(e.must||e.day?.[0]>78&&!S.road.done.ill)),want=(S,e)=>fits(S,e)&&(!e.when||!!safe(e.when,0,S,has(S))),inDay=(r,e,d)=>!e.day||d>=e.day[0]&&(r.free?e.day[0]!=e.day[1]:d<=e.day[1]);
+const fits=(S,e)=>!(S.road.done.gran_goes&&hers(e))&&!(e.id=='lost'&&S.road.done.ill)&&!knee(S,e)&&!(S.road.free&&(e.must||e.day?.[0]>78&&!S.road.done.ill)),want=(S,e)=>fits(S,e)&&(!e.when||!!safe(e.when,0,S,has(S))),inDay=(r,e,d)=>!e.day||d>=e.day[0]&&(r.free?e.day[0]!=e.day[1]:d<=(waits(e)?END-1:e.day[1]));
 export const fixed=e=>e.day&&e.day[0]==e.day[1];
 const canCome=(S,e)=>{const r=S.road;return!r.done[e.id]&&!r.open[e.id]&&!r.miss[e.id]&&!ONLY.has(e.id)&&inDay(r,e,S.day)&&want(S,e)};
 const away=S=>!!S.flags.left&&S.node=='e4'; // in Singapore
-function show(S,e,why){const r=S.road,d=S.day,sf=typeof e.stay=='function',stay=sf?e.stay(S):e.stay??(fixed(e)?1:e.at=='phone'?3:4);r.open[e.id]={d,end:e.must?999:sf||r.free||fixed(e)?d+stay-1:Math.max(d+1,Math.min(d+stay-1,e.day?.[1]??LAST)),why};r.last=d;return e}
+function show(S,e,why){const r=S.road,d=S.day,sf=typeof e.stay=='function',stay=sf?e.stay(S):e.stay??(fixed(e)?1:e.at=='phone'?3:4);r.open[e.id]={d,end:e.must?999:waits(e)&&!r.free?END-1:sf||r.free||fixed(e)?d+stay-1:Math.max(d+1,Math.min(d+stay-1,e.day?.[1]??LAST)),why};r.last=d;return e}
 // where an echo without a place happens: with her, wherever she lies, once she is ill; before that at home; anybody else on the street
 export const atOf=(S,e)=>{if(e.at)return e.at;const h=has(S);return lane(e)=='gran'?h('hosp')?'clinic':h('home')?'home':'kopi':'street'};
 // what somebody says when you did not come: the echoes that ask for miss_<id> follow at once, not by chance
-const after={},missed=id=>after[id]??=Object.values(ALL).filter(e=>e.when&&new RegExp(`miss_${id}\\b`).test(e.when+'')).map(e=>e.id);
+const after={},missed=id=>after[id]??=Object.values(ALL).filter(e=>e.when&&new RegExp( $t`miss_${id}\\b`).test(e.when+'')).map(e=>e.id);
 // in the first week at most two people want something, the one of the main story included (r.main)
 const real=k=>k&&k!='me',crowd=S=>new Set([S.road.main,...Object.keys(S.road.open).map(id=>ALL[id]?.who)].filter(real)),full=(S,e)=>S.day<8&&real(e.who)&&!e.must&&(W=>W.size>1&&!W.has(e.who))(crowd(S));
 // a branch of the main story where nobody came for ten days, in the second half of the time: the evening before Carmen comes happens all the same, so every life has its answer
@@ -80,12 +82,14 @@ export const answers=(S,e)=>{const L=(e.c||[]).filter(c=>(!c.when||safe(c.when,0
 // an answer: seeds, what comes later, and a step on the road. The money and the moods in c.fx are the game's own business (api.apply)
 export function choose(S,e,c){const r=S.road,i=(e.c||[]).indexOf(c),d=S.day,H=new Set(r.ask?.[e.id]||[]);if(e.when){asked=H;safe(e.when,0,S,has(S));asked=null}delete r.ask;
   delete r.open[e.id];r.done[e.id]=[d,i];if(!e.soft)r.last=d;for(const k of H){const b=r.by[k]||(r.done[k]?k:r.fb?.[ALSO[k]||k]||(S.end==k?'m_f1':null));if(b&&b!=e.id&&!(r.from[e.id]??=[]).includes(b))r.from[e.id].push(b)}
-  for(const s of[].concat(c.s||[])){r.s[s]=d;r.by[s]=e.id}if(c.next)r.due.push({id:c.next,day:d+(c.in??3),by:e.id});if(e.who&&e.who!='me')habit(S,'with_'+e.who+'_n');r.path.push({id:e.id,d,i});return typeof c.r=='function'?c.r(S,has(S)):c.r||''}
+  for(const s of[].concat(c.s||[])){r.s[s]=d;r.by[s]=e.id}if(c.next)r.due.push({id:c.next,day:d+(c.in??3),by:e.id});if(e.who&&e.who!='me')habit(S,$c(["with_",0,"_n"],e.who));r.path.push({id:e.id,d,i});return typeof c.r=='function'?c.r(S,has(S)):c.r||''}
 // The built scenes of act I and the side stories are nodes on the road too: m_a3, t_family. Their flags get the day and the scene they come from. story = STORY, tales = the ends that were reached
 export function flags(S,story={}){const r=S.road;if(!r)return;r.fd??={};r.fb??={};r.main=S.end?'':story[S.node]?.who||'';const was=r.node,own=k=>[was,S.node].find(n=>n&&story[n]?.c?.some?.(c=>c.f==k));
   for(const k in S.flags)if(S.flags[k]&&!r.fd[k]){r.fd[k]=S.day;const n=own(k);if(n)r.fb[k]='m_'+n}
   if(was&&was!=S.node&&S.seen?.[was]&&!r.path.some(p=>p.id=='m_'+was)){const l=(S.log||[]).at(-1);r.path.push({id:'m_'+was,d:S.day,t:story[was]?.t||'',w:l?.[2]||''});r.last=S.day}r.node=S.node;
   for(const k in S.tales||{})if(S.tales[k].end&&!r.path.some(p=>p.id=='t_'+k)){r.path.push({id:'t_'+k,d:S.day,t:'',w:''});r.last=S.day}}
+// a scene that only a mission opens (js/more/quest.js): it stays until it was played
+export const openIt=(S,id)=>{if(ALL[id]&&!S.road.open[id]&&!S.road.done[id])S.road.open[id]={d:S.day,end:9999,why:'quest'}};
 export const plan=(S,p)=>{S.road.plan.push({day:S.day,...p});return true};
 // does somebody need you, or did you promise something, on this morning? then the film of the days stops
 // where the grandmother is, for everything that wants to show her: shop (on her feet, behind the counter), away (three nights for the knee), up (upstairs: the knee, or a cough), hosp / home / above (the last weeks), back (she got up again, and sits), gone

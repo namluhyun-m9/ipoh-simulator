@@ -26,7 +26,7 @@ export const sale=day=>{const L=on(day).find(f=>f.left>0&&f.left<14&&/cny|raya/.
 const GOODS=['clothes','fabric','shoes','biscuit','carpets','jewel','electric','furniture'];
 export const COM={c:0,m:1,i:2};
 // whose shop or house: the name over the door says it, else the dice of the part of town
-export function owner(b){if(b._ow!==undefined)return b._ow;const n=[b.n,...(b.pl||[]).map(p=>p[0])].join(' ').toLowerCase(),r=h1(b.cx*.13,b.cz*.17),li=hypot(b.cx-270,b.cz-480)<190;
+export function owner(b){if(b._ow!==undefined)return b._ow;const n=$j([b.n,...(b.pl||[]).map(p=>p[0])],' ').toLowerCase(),r=h1(b.cx*.13,b.cz*.17),li=hypot(b.cx-270,b.cz-480)<190;
   return b._ow=(b.pl||[]).some(p=>/worship|temple|mosque|church/i.test(p[1]||''))||/masjid|surau|temple|church|gurdwara/.test(n)?-1:/kandar|mohd|muhammad|ahmad|abdul|\bhaji|hajah|tudung|\bbin\b|melayu|al-/.test(n)?1:/[\u0b80-\u0bff]|krishn|muthu|\bsri |letchumi|saravana|india|vinayag|murugan/.test(n)?2:/[\u4e00-\u9fff]|\b(kee|seng|hin|fatt|wah|yik|kong|loong|chan|wong|lim|lee|tan|foong|cheong)\b/.test(n)?0:li?(r<.7?2:r<.85?0:1):b.st==0?(r<.7?0:r<.85?1:2):r<.45?0:r<.84?1:2}
 
 // ---------- where things hang ----------
@@ -70,7 +70,7 @@ function closed(o){shutL=[];if([0,1,2].some(w=>shutPart(A.S.day,A.hr(),w)>0))for
   shutM.count=min(90,shutL.length);shutM.visible=true;shutM.instanceMatrix.needsUpdate=true;shutM.instanceColor.needsUpdate=true;lots.end()}
 
 // ---------- the doings ----------
-function hear(who,t,own){const e=A.$('heard');if(!e)return;e.classList.remove('on','own');void e.offsetWidth;e.innerHTML=(who?`<b>${A.esc(who)}</b> `:'')+A.esc('“'+t+'”');e.classList.toggle('own',!!own);e.classList.add('on')}
+function hear(who,t,own){const e=A.$('heard');if(!e)return;e.classList.remove('on','own');void e.offsetWidth;e.innerHTML=(who? $t`<b>${A.esc(who)}</b> `:'')+A.esc('“'+t+'”');e.classList.toggle('own',!!own);e.classList.add('on')}
 const done=k=>sv.d[year(A.S.day)+k],V=(x,y,z)=>new A.T.Vector3(x,y,z);let hooks=null;
 export const due=(day,h)=>{const d=fold(day);return k=>{const a=ACTS_[k];return d>=a.d[0]&&d<=a.d[1]&&inH(a.h,h)}};let ACTS_=null;export const useActs=a=>{ACTS_=a};
 // 2.1 m of pavement without a step and without tables, stools or motorcycles, in front of a house front f; it may lean a little, y is its highest point
@@ -102,7 +102,7 @@ function lineUp(C,i){const l=C.a.lines?.[i];if(l)C.later(1.5,()=>C.say(...l))}
 async function step(){const C=cur,a=C?.a;if(!C||C.busy||C.i>=a.n)return;const P=A.P,i=C.i;C.busy=1;A.busy=true;A.more.MORE.deeds?.hold?.(40);const f=a.face?(typeof a.face=='function'?a.face(i):a.face):null,to=f?C.w(...f):a.pose=='crouch'?C.w(...a.at(i,C).map((v,j)=>v-(j?.42:0))):[C.P[0].o.x,C.P[0].o.z];P.root.rotation.y=atan2(to[0]-P.o.x,to[1]-P.o.z);
   const sec=typeof a.sec=='function'?a.sec(i):a.sec||1.4,ov=typeof a.over=='function'?a.over(i):a.over;try{P.empty=1;if(ov=='take'||ov=='give')A.gesture?.(P,ov,{seconds:sec});else if(ov)P.over=ov;else if(a.pose)P.pose=a.pose;for(const p of C.P)if(!p.at?.up||i)A.lookAt?.(p,P);a.fx?.(i,C);lineUp(C,i);await A.wait(sec*1000)}finally{P.pose='idle';P.over=null;P.empty=undefined;C.busy=0;A.busy=false}
   if(cur!==C)return;C.s.i=++C.i;A.pass(3);if(C.i>=a.n)finish(C);}
-function finish(C){const a=C.a;if(!C.first)return;sv.d[C.year+C.id]=A.S.day;C.first=0;A.apply({social:6,mood:7,...a.give});if(a.gift)C.later(3.4,()=>C.gift(a.gift,C.P[a.ppl.length>1?1:0]));if(a.end)C.later(5,()=>C.say(a.lines[0][0],a.end));if(a.g)A.more.MORE.deeds?.add?.({id:'fest_'+C.id,how:'helped',s:1,g:a.g});A.save()}
+function finish(C){const a=C.a;if(!C.first)return;sv.d[C.year+C.id]=A.S.day;C.first=0;A.apply({social:6,mood:7,...a.give});if(a.gift)C.later(3.4,()=>C.gift(a.gift,C.P[a.ppl.length>1?1:0]));if(a.end)C.later(5,()=>C.say(a.lines[0][0],a.end));if(a.g)A.more.MORE.deeds?.add?.({id:$c(["fest_",0],C.id),how:'helped',s:1,g:a.g});A.save()}
 // a walk with lanterns along the pavement, once round and back; whoever carries one and keeps up belongs to it
 function stroll(C,dt){const c=C;if(!c.r){const r=A.W.roadAt(c.f.x,c.f.z,30);if(!r)return drop();const p=r.r.p,L=[];for(let i=0;i<p.length/2;i++)L.push([p[2*i],p[2*i+1]]);const n=r.i,w=r.r.w+1.15,sd=(()=>{const u=p[2*n+2]-p[2*n],v=p[2*n+3]-p[2*n+1];return((c.f.x-p[2*n])*v-(c.f.z-p[2*n+1])*u)>0?1:-1})();
     // along the longer side of the road from here, 62 m at most, then back the same way
@@ -121,7 +121,7 @@ function acts(dt,o){if(cur){const C=cur,a=C.a,P=A.P;if(!C.ok)return;const d=hypo
   for(const id of L){const t=A.tt;if((was[id]||0)>t)continue;const f=place(id,o);was[id]=t+(f?20:9);if(f){begin(id,f);return}}}
 
 // ---------- prices, crowds, the staged scenes of js/life.js ----------
-function prices(){const s=sale(A.S.day);for(const k of GOODS)for(const x of A.WARES[k]||[]){x.p0??=x[1];x.t0??=x[6];const o=s&&h1(x.p0,x[0].length)<.7?s.off:0;x[1]=o?max(1,round(x.p0*(1-o))):x.p0;x[6]=o?`Was RM ${x.p0}. `+x.t0:x.t0}}
+function prices(){const s=sale(A.S.day);for(const k of GOODS)for(const x of A.WARES[k]||[]){x.p0??=x[1];x.t0??=x[6];const o=s&&h1(x.p0,x[0].length)<.7?s.off:0;x[1]=o?max(1,round(x.p0*(1-o))):x.p0;x[6]=o? $t`Was RM ${x.p0}. `+x.t0:x.t0}}
 // the lion of the practice nights dances by day on the first three days of the New Year (A.life.fest belongs to hands.js)
 function scenes(){const d=fold(A.S.day);import('../life.js').then(m=>{const L=m.SCENE_KINDS.find(k=>k.id=='lion');if(!L)return;L.h0??=[L.hours,L.line];const y=d>=34&&d<=36;L.hours=y?[10,21.5]:L.h0[0];L.line=y?'The lion looks at the lettuce for a long time. Everybody knows how this ends. Everybody watches.':L.h0[1]}).catch(()=>{})}
 // the base numbers belong to main.js (picture quality); here they are only turned up or down
