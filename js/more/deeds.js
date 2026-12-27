@@ -1,9 +1,11 @@
 // Deeds: small situations that happen live around the player, in the street, in shops and in the mall. Nothing stops: people act, the player acts with the body or walks on.
 // The situations stand in deeds_list.js as generators (one yield = one frame), the things in deeds_things.js. The record in the save and the calls for others: S/r4/deeds.md.
 import * as T from 'three';import * as W from '../world.js';import * as Body from '../people.js';import {makeCar,makeBike,place} from '../vehicles.js';import {worldHooks} from '../life.js';import {STORY} from '../content.js';import {thing,makeDog} from './deeds_things.js';import {LIST,BACK} from './deeds_list.js';
+import {LIST2,BACK2} from './deeds_list2.js';import {WIDE2,OFF2} from './deeds_things2.js';import * as Marks from './deeds_marks.js';
 const{hypot,atan2,sin,cos,PI,min,max,abs,random}=Math,clamp=(v,a,b)=>max(a,min(b,v)),wrap=a=>atan2(sin(a),cos(a)),pick=a=>a[random()*a.length|0],$=i=>document.getElementById(i);
 let a=null,hooks=null,cur=null,olds=[],wait=75,indoor=0,since=0,paused=0,force=null,box=null,lastBack=-1e9;
 const V=()=>new T.Vector3(),v1=V(),v2=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),m1=new T.Matrix4(),UP=new T.Vector3(0,1,0),ONE=new T.Vector3(1,1,1),FLAT=new T.Matrix4().makeRotationZ(PI/2).setPosition(-.012,.01,.035),WIDE={dd_tray:.8,dd_gas:.34,dd_model:.6,dd_map:.5,dd_guitar:.5,dd_box:.44,dd_tarpF:.5,dd_tinbox:.2},OFF={dd_gas:new T.Matrix4().setPosition(0,-.24,-.05),dd_box:new T.Matrix4().setPosition(0,.02,-.16),dd_guitar:new T.Matrix4().makeRotationZ(.38).setPosition(.02,.05,-.17),dd_model:new T.Matrix4().setPosition(0,0,-.03)};
+LIST.push(...LIST2);Object.assign(BACK,BACK2);Object.assign(WIDE,WIDE2);for(const k in OFF2)OFF[k]=new T.Matrix4().setPosition(...OFF2[k]);
 const press=(P,n,p)=>{P.over=n;if(p)P.at={x:p.o.x,y:p.root.position.y+1.1,z:p.o.z}};
 const rec=(S=a?.S)=>{const m=S?.more?S.more:S?S.more={}:{};const r=m.deeds??={v:1,done:[],due:[],msgs:[],ppl:{},price:null};return r};
 const m=(p,q)=>hypot(p.x-q.x,p.z-q.z);
@@ -13,6 +15,9 @@ const seen=(x,y,z,far=70)=>{const c=a.cam;v1.set(x,y+1,z);if(v1.distanceTo(c.pos
 // at(along, out): out > 0 on the walk beside the road, < 0 on the road
 function roadFrame(r,i,t,side){const p=r.p,ax=p[2*i],az=p[2*i+1],dx=p[2*i+2]-ax,dz=p[2*i+3]-az,L=hypot(dx,dz)||1,ux=dx/L*side,uz=dz/L*side,nx=uz,nz=-ux,w=r.w,x0=ax+dx/L*t,z0=az+dz/L*t;/* u: the way the traffic on this side drives */return{kind:'road',r,i,t,L,w,side,ux,uz,nx,nz,out:atan2(nx,nz),ry:atan2(-nx,-nz),along:atan2(ux,uz),at:(l,o)=>[x0+ux*l+nx*(w+o),z0+uz*l+nz*(w+o)]}}
 const frontFrame=f=>{const ox=sin(f.ry),oz=cos(f.ry);return{kind:'front',ry:f.ry,out:f.ry+PI,along:f.ry+PI/2,w:3,at:(l,o)=>[f.x+oz*l-ox*o,f.z-ox*l-oz*o]}};
+// a place that a deed remembers: an answer days later can stand exactly there. Kept as three points of the frame, for a road and for a house front alike
+const r2=v=>Math.round(v*100)/100,r4=v=>Math.round(v*1e4)/1e4,keepF=F=>{const o=F.at(0,0),l=F.at(1,0),n=F.at(0,1);return[F.kind=='front'?1:0,r2(o[0]),r2(o[1]),r4(l[0]-o[0]),r4(l[1]-o[1]),r4(n[0]-o[0]),r4(n[1]-o[1]),r2(F.w),r4(F.ry),r4(F.out),r4(F.along)]};
+const openF=([k,x,z,ux,uz,nx,nz,w,ry,out,along])=>({kind:k?'front':'road',ux,uz,nx,nz,w,ry,out,along,at:(l,o)=>[x+ux*l+nx*o,z+uz*l+nz*o]});
 const clear=(x,z,r,road)=>hooks.free(x,z,r,road)&&!a.life?.talk?.({x,z},r+2.4);
 const near=o=>{const n=STORY[a.S.node];if(n&&!a.S.end&&a.abs()>=a.S.open){const s=n.at=='station'?{x:47,z:3.2}:a.SP[n.at];if(s&&m(s,o)<45)return true}return!!a.Tales.near(o,32)}; // a story scene waits here: keep away
 // can the player see that place from here? A column or a lamp post in between is all right, a house is not
@@ -28,7 +33,7 @@ function along(x,z,dir,len,off=1.15){const q=W.roadAt(x,z,30,r=>r.c>1&&r.c<12);i
     p=r.p;const dx=p[2*n]-p[2*j],dz=p[2*n+1]-p[2*j+1],l=hypot(dx,dz)||1,w=(r.w+off)*sd;for(let k=6;k<l;k+=9){const X=p[2*j]+dx*k/l+dz/l*w,Z=p[2*j+1]+dz*k/l-dx/l*w;if(P.length||dn(X-x,Z-z)>1)P.push([X,Z])}const X=p[2*n]+dz/l*w,Z=p[2*n+1]-dx/l*w;P.push([X,Z]);L+=hypot(X-px,Z-pz);px=X;pz=Z;j=n}return P}
 // ---------- one running situation ----------
 class Live{
-  constructor(d,o={}){this.d=d;this.id=d.id;this.o=o;this.in=a.inside;this.t=0;this.dt=0;this.ac={};this.th={};this.cars={};this.L=null;this.words=[];this.state='find';this.gen=findSpot(d);this.extra=[];this.off=[]}
+  constructor(d,o={}){this.d=d;this.id=d.id;this.o=o;this.in=a.inside;this.t=0;this.dt=0;this.ac={};this.th={};this.cars={};this.L=null;this.words=[];this.state='find';this.gen=o.f?function*(){return openF(o.f)}():findSpot(d);this.extra=[];this.off=[]}
   get api(){return a} along(...q){return along(...q)}
   get S(){return a.S} get P(){return a.P} get me(){return a.P.o} get x(){return this.c?.[0]??0} get z(){return this.c?.[1]??0}
   scene(){return this.in?this.in.scene:a.scene}
@@ -83,7 +88,7 @@ class Live{
       if(o.barks&&this.t>bt&&this.t>(this.sayEnd||0)+.6&&d<22){const b=o.barks[i++%o.barks.length];if(i<=o.barks.length*(o.rep||1))this.say(this.ac[b[0]]||b[0],b[1]);bt=this.t+(o.gap||6)+random()*2}yield}}
   list(){const o=a.P.o;return(this.L||[]).filter(q=>{if(!q.t||q.if&&!q.if(this))return false;if(q.cost&&a.S.money<q.cost)return false;const p=q.at===undefined?this.main:typeof q.at=='function'?q.at(this):q.at;if(!p||p=='any')return true;const c=p.o||(Array.isArray(p)?{x:p[0],z:p[1]}:p),d=hypot(c.x-o.x,c.z-o.z);return d<(q.r||2.3)}).slice(0,5)}
   // keeps the body busy for some seconds; walking off stops it. true when it was finished
-  *work(label,sec,o={}){const x=a.P.o.x,z=a.P.o.z;let t=0;this.bar=[label,0];if(o.face)a.P.root.rotation.y=atan2(o.face.x-x,o.face.z-z);while(t<sec){if(hypot(a.P.o.x-x,a.P.o.z-z)>(o.r||.7)){this.bar=null;if(o.over&&a.P.over==o.over)a.P.over=null;return false}if(a.P.sp<.2){a.P.pose=o.pose||'work';if(o.over)a.P.over=o.over}t+=this.dt;this.bar=[label,t/sec];o.each?.(t,this.dt);yield}this.bar=null;if(o.over&&a.P.over==o.over)a.P.over=null;a.P.pose='idle';return true}
+  *work(label,sec,o={}){const x=a.P.o.x,z=a.P.o.z;let t=0;this.bar=[label,0];const f=o.face?.o||o.face;if(f)a.P.root.rotation.y=atan2(f.x-x,f.z-z);while(t<sec){if(hypot(a.P.o.x-x,a.P.o.z-z)>(o.r||.7)){this.bar=null;if(o.over&&a.P.over==o.over)a.P.over=null;return false}if(a.P.sp<.2){a.P.pose=o.pose||'work';if(o.over)a.P.over=o.over}t+=this.dt;this.bar=[label,t/sec];o.each?.(t,this.dt);yield}this.bar=null;if(o.over&&a.P.over==o.over)a.P.over=null;a.P.pose='idle';return true}
   *grab(k,how){const t=this.th[k];if(!t)return;a.P.root.rotation.y=atan2(t.o.x-a.P.o.x,t.o.z-a.P.o.z);const low=t.g.position.y-(a.P.root.position.y)<.45;if(low)a.P.pose='crouch';yield*this.wait(low?.55:.2);a.Snd.fx?.('cloth');this.hold(k,null,how);yield*this.wait(.25);if(low&&a.P.pose=='crouch')a.P.pose='idle'}
   // the thing in the player's hand goes to somebody
   *hand(k,p,how='hang'){yield*this.pass(k,a.P,p,how)}
@@ -123,7 +128,7 @@ class Live{
   nobody(){if(this.met||this.in)this.end('ignored',{s:0});else this.over='unseen'}
   quit(){if(!this.over)this.d.quit?this.d.quit(this):this.nobody();this.gen=null;this.L=null;this.bar=null;for(const k in this.th)if(this.has(k))this.drop(k);this.arms()}
   // the player's arms are his own again
-  arms(){const P=a.P;if(['give','take','carry','photo','point'].includes(P.over))P.over=null;P.two=P.load=0;P.at=null}
+  arms(){const P=a.P;if(['give','take','carry','photo','point','throw','eat','ear','clap','dance'].includes(P.over))P.over=null;P.two=P.load=0;P.at=null}
   clean(){if(!this.over||this.gen)this.arms();for(const f of this.off)try{f(this)}catch{}this.off=[];for(const k in this.th)this.drop(k);for(const k in this.ac)this.bye(k);for(const k in this.cars)this.uncar(k);this.dead=1}
 }
 const free=g=>{g.parent?.remove(g);g.traverse(o=>{if(o.userData.own)o.geometry.dispose()})};
@@ -144,7 +149,7 @@ export function done(id,how,o={}){const r=rec(),S=a.S,D=o.D,w=D?.main?.n||o.who|
   r.done.push({id,how,s:o.s||0,day:S.day,min:S.min|0,at:o.at||placeName(),x:D?.x|0||a.P?.o.x|0,z:D?.z|0||a.P?.o.z|0,who:o.who??w,...(o.g&&{g:o.g}),seen:saw,told:0});if(r.done.length>80)r.done.splice(0,r.done.length-80);S.flags['d_'+id]=how;const L=LIST.find(d=>d.id==id)?.abc?.[how];S.flags[`d_${id}_${L||(how=='ignored'?'n':how)}`]=1;
   if(o.fx)a.apply(o.fx);if(o.tr)for(const k in o.tr)S.tr[k]=clamp(S.tr[k]+o.tr[k],0,100);
   if(o.like&&D)for(const[k,v]of Object.entries(o.like)){const p=D.ac[k];if(!p)continue;const q=r.ppl[id+'_'+k]??={n:p.n,l:p.look0,like:0};q.like=clamp(q.like+v,-50,50);q.last=S.day;a.more.MORE.talk?.change?.(p.rec?.id||id+'_'+k,{trust:v})}
-  for(const q of o.due||[]){const p=q.k=='meet'&&!q.l&&D?.ac[q.who?.slice(id.length+1)];if(p){q.l=p.look0;q.n??=p.n}}for(const q of o.due||[])r.due.push({...q,at:a.abs()+(q.h||24)*60,re:id});if(o.post)a.more.MORE.phone?.deed?.(o.post[0],{at:placeName(),x:o.post[1]});S.log.length<400&&o.log&&S.log.push([S.day,...o.log]);a.save()}
+  for(const q of o.due||[]){const p=q.k=='meet'&&!q.l&&D?.ac[q.who?.slice(id.length+1)];if(p){q.l=p.look0;q.n??=p.n}}for(const q of o.due||[])r.due.push({...q,...(q.here&&D?.F&&!D.in&&{f:keepF(D.F)}),at:a.abs()+(q.h||24)*60,re:id});if(o.post)a.more.MORE.phone?.deed?.(o.post[0],{at:placeName(),x:o.post[1]});S.log.length<400&&o.log&&S.log.push([S.day,...o.log]);a.save()}
 const placeName=()=>{const o=a.inside?a.outPos:a.P.o;return o&&W.roadAt(o.x,o.z,60,r=>r.n)?.r.n||'town'};
 const msg=(from,t,re)=>{const r=rec(),ph=a.more.MORE.phone;r.msgs.push({day:a.S.day,min:a.S.min|0,from,t,re,new:1});if(r.msgs.length>40)r.msgs.shift();a.Snd.fx?a.Snd.fx('buzz'):a.Snd.good();if(ph?.msg)ph.msg(from,t);else a.toast(`Message from ${from}: ${t}`)};
 // things that need no meeting: a message, a price, a line from a passer-by, a bill
@@ -159,9 +164,9 @@ export function begin(d,o){if(cur)return null;const D=new Live(d,o);if(d.kind=='
 // a place in a room for somebody who comes in: the door, or in the mall a free bit of floor behind the player
 function roomSpot(d){const I=a.inside,o=a.P.o;if(I.kind!='mall'){const e=I.acts.find(q=>q.t=='exit');return e?[e.x,e.z]:[0,0]}const y=a.yaw;for(const R of d.close?[4.5,6,7.5]:[11,9,13,7])for(let i=0;i<14;i++){const an=y+(random()-.5)*(d.close?6.2:2.2),x=o.x+sin(an)*R,z=o.z+cos(an)*R,q={...o,x,z,on:null};I.collide(q,.45);if(hypot(q.x-x,q.z-z)<.02&&I.acts.every(c=>c.t!='exit'||hypot(c.x-x,c.z-z)>3)){const u=v1.set(o.x,(o.h||0)+1,o.z).clone(),w=v2.set(x,(o.h||0)+1,z).clone();if(!I.clearLine||I.clearLine(u,w)>R-.4)return[x,z]}}return null}
 function tick(dt){if(!a.S)return;lines();for(let i=olds.length-1;i>=0;i--){olds[i].tick(dt);if(olds[i].dead)olds.splice(i,1)}
-  if(cur){cur.tick(dt);if(cur.dead){if(!cur.none)cur.clean();else wait=6;cur=null}else if(!cur.gen&&cur.state=='run'){olds.push(cur);cur=null;wait=a.inside?120:150+random()*110}}chips();
+  if(cur){cur.tick(dt);if(cur.dead){if(!cur.none)cur.clean();else wait=6;cur=null}else if(!cur.gen&&cur.state=='run'){olds.push(cur);cur=null;wait=a.inside?120:150+random()*110}}chips();Marks.tick(dt,a,rec(),id=>cur?.id==id||olds.some(o=>o.id==id),t=>{if(line||cur&&cur.met)return false;show('',t,clamp(1.6+t.length*.055,2.6,7));return true});
   if(!a.busy)paused-=dt;if(cur)return;if(force&&force[0]!='change'){const[f,o]=force;force=null;begin({...(LIST.find(d=>d.id==f)||{...BACK[f],id:f}),...o?.d},o);return}if(!calm())return;wait-=dt;if(a.inside){indoor+=dt;if(indoor<5)return}else indoor=0;
-  const now=a.abs(),r=rec();if((since-=dt)<0){since=2.5;for(let i=0;i<r.due.length;i++){const q=r.due[i];if(q.at>now||now-lastBack<(q.k=='msg'||q.k=='gossip'?60:180))continue;if(q.k=='meet'){if(a.inside&&a.inside.kind!='mall'||olds.length||near(a.P.o))continue;r.due.splice(i,1);lastBack=now;begin({...BACK.meet,range:q.range,cast:{who:{l:q.l||r.ppl[q.who]?.l||{g:'m',e:'c',a:'m',outfit:'shirt'},n:q.n||r.ppl[q.who]?.n||'Somebody',at:[0,1.2]}},kind:a.inside?'mall':'walk'},q);return}if(BACK[q.k]){if(a.inside)continue;r.due.splice(i,1);lastBack=now;begin(BACK[q.k],q);return}const k=comeBack(q);if(k){r.due.splice(i,1);lastBack=now;return}if(k===null)r.due.splice(i--,1)}}
+  const now=a.abs(),r=rec();if((since-=dt)<0){since=2.5;for(let i=0;i<r.due.length;i++){const q=r.due[i];if(q.at>now||now-lastBack<(q.k=='msg'||q.k=='gossip'?60:180))continue;if(q.k=='meet'){if(a.inside&&a.inside.kind!='mall'||olds.length||near(a.P.o))continue;r.due.splice(i,1);lastBack=now;begin({...BACK.meet,range:q.range,cast:{who:{l:q.l||r.ppl[q.who]?.l||{g:'m',e:'c',a:'m',outfit:'shirt'},n:q.n||r.ppl[q.who]?.n||'Somebody',at:[0,1.2]}},kind:a.inside?'mall':'walk'},q);return}if(BACK[q.k]){if(a.inside||olds.length||!hour(a.hr(),BACK[q.k].h))continue;if(q.f){const l=hypot(q.f[1]-a.P.o.x,q.f[2]-a.P.o.z);if(l<18||l>48)continue}/* it waits where it happened */r.due.splice(i,1);lastBack=now;begin(BACK[q.k],q);return}const k=comeBack(q);if(k){r.due.splice(i,1);lastBack=now;return}if(k===null)r.due.splice(i--,1)}}
   if(wait>0||olds.length>1)return;if(!a.inside&&near(a.P.o)){wait=8;return}const d=next();if(d)begin(d);wait=d?5:25}
 // ---------- for others ----------
 const SAY={2:'kind',1:'fair',0:'unknown'};

@@ -14,10 +14,10 @@ let BR;const brick=()=>{if(!BR){const b=mat.brick(0x8b5641),q=mat.plaster(0xd8cc
 const SW=['#a8322a','#2f6d7c','#e2b03c','#f1ede2','#3c4a3a','#1f2224','#7f8c86','#c86f3a','#d8cbb0','#5d7f56','#8f3b52','#456a8e','#b9b4a8','#6d2f24','#e7dfc9','#33383a'];
 let AT;const atlas=()=>{if(!AT){const t=texture(pic().map);AT=new T.MeshStandardNodeMaterial({roughness:.72});AT.colorNode=t.rgb;AT.emissiveNode=t.rgb.mul(vec3(1,.78,.5)).mul(night).mul(.32)}return AT};
 const pic=()=>mat.picture('khsigns',1024,1024,(c,w)=>{const t=(s,x,y,z,f,b,mw)=>{c.fillStyle=f;c.font=`${b||700} ${z}px "Noto Sans SC","Microsoft YaHei","PingFang SC",Arial,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y,mw)},box=(x,y,a,b,f)=>{c.fillStyle=f;c.fillRect(x,y,a,b)};
-  box(0,0,w,160,'#efe6cc');c.strokeStyle='#9c2a22';c.lineWidth=8;c.strokeRect(8,8,w-16,144);t('光興茶室',300,84,104,'#a5241d',900,470);t('KONG HENG',760,64,72,'#a5241d',800,420);t('KEDAI KOPI',760,122,34,'#2b4a3b',700,400);
+  box(0,0,w,160,'#efe6cc');c.strokeStyle='#9c2a22';c.lineWidth=8;c.strokeRect(8,8,w-16,144);t('茶餐室',300,84,104,'#a5241d',900,470);t('KEDAI KOPI',760,64,64,'#a5241d',800,420);t('MI  KUETIAU  SATE',760,122,34,'#2b4a3b',700,400);
   box(0,160,w,128,'#46372b');t('KONG HENG SQUARE',512,226,76,'#efe9dc',700,940);
-  box(0,288,512,128,'#22211f');t('PLAN B',256,354,84,'#f3efe6',800);box(512,288,512,128,'#e9e2d0');t('ARTISAN MARKET',768,354,52,'#33383a',700,470);
-  box(0,416,512,128,'#8d877b');t('SEKEPING KONG HENG',256,482,40,'#24221f',700,480);box(512,416,512,128,'#8e2c23');t('KOPI  TEH  AIS KEPAL',768,482,42,'#f6e7bd',700,480);
+  box(0,288,512,128,'#22211f');t('CAFE',256,354,84,'#f3efe6',800);box(512,288,512,128,'#e9e2d0');t('ARTISAN MARKET',768,354,52,'#33383a',700,470);
+  box(0,416,512,128,'#8d877b');t('HOSTEL',256,482,64,'#24221f',700,480);box(512,416,512,128,'#8e2c23');t('KOPI  TEH  AIS KEPAL',768,482,42,'#f6e7bd',700,480);
   const m=[['#f3ecd8','#8f2a22','KOPI O'],['#264c43','#f1e6c6','MI & KUETIAU'],['#e4b548','#54231c','ROTI BAKAR'],['#efe9dd','#2f5b6b','KARAMEL']];m.forEach(([b,f,s],i)=>{box(i*256,544,256,256,b);c.strokeStyle=f;c.lineWidth=6;c.strokeRect(i*256+12,556,232,232);t(s,i*256+128,600,32,f,800,210);c.fillStyle=f;for(let j=0;j<6;j++)c.fillRect(i*256+44,640+j*22,110+(j*37)%60,6)});
   for(let y=0;y<4;y++)for(let x=0;x<32;x++)box(x*32,800+y*32,32,32,(x+y)%2?'#e9e2d0':'#9c4b38');
   SW.forEach((f,i)=>box(i*64,928,64,96,f))},{rough:.75});
@@ -65,20 +65,27 @@ const chair=(k,x,z,a,y=.14)=>put(k,'ch',x,y,z,a,q=>{q.box(WD(),0,.44,0,.4,.04,.4
 const drain=(k,x,y,z,l)=>{k.box(DK(),x,y,z,l,.03,.3);for(let i=0,n=l/.16|0;i<n;i++)k.box(CO(),x-l/2+(i+.5)*l/n,y+.03,z,.05,.012,.26)};
 const top=(k,x,z,y=.88)=>{cc(k,13,x+.12,y,z,.04,.13,.04,6);cc(k,2,x-.14,y,z+.1,.05,.09,.06,8);cc(k,3,x-.05,y,z-.16,.06,.07,.075,8);for(let i=0;i<3;i++)k.box(WD(),x+.1+i*.018,y+.05,z,.007,.2,.007)};
 
-function hostel(k){wi=0;const c=C(),w=W(),x0=-16.2,x1=-4.8,cx=-10.5,zf=15.3,zb=-7.4,zm=3.95,F=[4.3,8.1,11.7],bays=[-3.6,0,3.6],wx=bays.flatMap(b=>[b-.86,b+.86]);
+const YE=()=>mat.plaster(0xd3a047,.95),GR=()=>mat.plaster(0xb9ab8c,.9),MB=()=>mat.flat(0x7f9a78,.7);
+function hostel(k){wi=0;const c=YE(),w=GR(),x0=-16.2,x1=-4.8,cx=-10.5,zf=15.3,zb=-7.4,zm=3.95,F=[4.3,8.1,11.7],bays=[-3.6,0,3.6],wx=bays.flatMap(b=>[b-.86,b+.86]);
   k.box(CO(),cx,0,zm+.15,11.4,.16,23);k.box(CO(),cx,0,zf+.25,11.4,.08,.6);
   // five-foot way: square pillars with caps
   for(const x of[-5.4,-1.8,1.8,5.4]){k.box(c,cx+x,.1,zf-.3,.58,3.5,.58).box(w,cx+x,.1,zf-.3,.7,.35,.7).box(w,cx+x,3.1,zf-.3,.72,.14,.72).box(w,cx+x,3.24,zf-.3,.66,.1,.66)}
   k.box(c,cx,3.5,zf-.3,11.4,.8,.6);k.box(c,cx,4.1,zf-1.6,11.2,.2,2.8);
   for(const b of bays)k.box(w,cx+b,3.42,zf-.08,2.9,.09,.1);
-  // upper front
-  k.wall(c,cx,4.3,zf,11.4,7.4,[...wx.map(x=>({x,y:.85,w:.86,h:2.15})),...wx.map(x=>({x,y:4.65,w:.86,h:2.05}))],.36);
-  for(const x of wx){win(k,cx+x,5.15,zf,.86,2.15,{hood:1});win(k,cx+x,8.95,zf,.86,2.05);k.box(w,cx+x,4.52,zf+.03,1.15,.38,.05).box(c,cx+x,4.58,zf+.05,1,.26,.04).box(w,cx+x,8.3,zf+.03,1.15,.38,.05).box(c,cx+x,8.36,zf+.05,1,.26,.04).box(w,cx+x,7.27,zf+.1,.16,.26,.12);vent(k,CO(),cx+x,7.47,zf+.01)}
-  for(const x of[-5.45,-1.8,1.8,5.45]){k.box(c,cx+x,4.3,zf+.06,.46,7.4,.16).box(w,cx+x,7.7,zf+.08,.58,.2,.22).box(w,cx+x,11.3,zf+.08,.58,.2,.22)}
-  k.mould(w,cx,4.15,zf,11.7,[[.05,0],[.12,.1],[.26,.2],[.28,.32]]).mould(w,cx,8,zf,11.6,[[.04,0],[.1,.1],[.2,.18],[.2,.26]]).mould(w,cx,11.55,zf,11.9,[[.06,0],[.14,.12],[.34,.26],[.44,.34],[.44,.46]]);
-  // parapet: solid piers, balusters, raised middle panel
-  for(const s of[-1,1]){for(let i=0;i<9;i++)k.cyl(w,cx+s*(2.25+i*.36),12.2,zf-.15,.075,.6,.075,6);k.box(w,cx+s*3.65,12.8,zf-.15,3.6,.14,.32).box(w,cx+s*3.65,12.01,zf-.15,3.6,.2,.3).box(c,cx+s*5.45,12,zf-.15,.5,1.15,.44).box(w,cx+s*5.45,13.15,zf-.15,.64,.12,.58)}
-  k.box(c,cx,12,zf-.15,3.8,1.35,.36).box(w,cx,12.25,zf+.045,3,.8,.05).box(c,cx,12.33,zf+.065,2.84,.64,.05).mould(w,cx,13.3,zf+.03,4,[[.03,0],[.12,.1],[.2,.18],[.2,.24]]).box(w,cx,13.3,zf-.18,3.9,.24,.42);k.gable(w,cx,13.54,zf-.17,3,.75,.32).gable(c,cx,13.6,zf+.0,2.3,.52,.06);
+  // upper front: tall shuttered windows under hoods, over them a low storey of small arched ones with green grilles, blocks up the corners, then tiled eaves on rafters
+  k.wall(c,cx,4.3,zf,11.4,7.4,[...wx.map(x=>({x,y:.85,w:.86,h:2.15})),...wx.map(x=>({x,y:4.75,w:.92,h:1.5,arch:1}))],.36);
+  for(const[i,x]of wx.entries()){win(k,cx+x,5.15,zf,.86,2.15,{hood:1});k.box(w,cx+x,4.52,zf+.03,1.15,.38,.05).box(c,cx+x,4.58,zf+.05,1,.26,.04).box(w,cx+x,7.27,zf+.1,.16,.26,.12);
+    k.box(mat.glass(),cx+x,9.05,zf-.3,.92,1.5,.03);const g=MB();for(const y of[9.05,9.42,9.79,10.1])k.box(g,cx+x,y,zf-.16,.92,.035,.035);for(let j=0;j<6;j++)k.box(g,cx+x-.4+j*.16,9.05,zf-.16,.025,1.46-(j==0||j==5?.32:j==1||j==4?.1:0),.025);
+    for(let j=0;j<=8;j++){const a=j*P/8;k.add(w,new T.BoxGeometry(.2,.13,.09),cx+x+Math.cos(a)*.53,10.09+Math.sin(a)*.53,zf+.03,0,0,a)}for(const e of[-1,1])k.box(w,cx+x+e*.53,9.05,zf+.03,.13,1.04,.07).box(w,cx+x+e*.36,8.72,zf+.07,.09,.18,.13);k.box(w,cx+x,8.9,zf+.05,1.3,.12,.24).box(w,cx+x,10.56,zf+.06,.17,.26,.1);
+    if(i%2==0)k.box(DK(),cx+x+.86,10.9,zf+.01,.5,.09,.03)}
+  for(const e of[-1,1])for(let j=0;j<19;j++)k.box(j%2?w:c,cx+e*(5.7-(j%2?.24:.17)),4.34+j*.385,zf+.035,j%2?.48:.34,.36,.08);
+  for(const x of[-1.8,1.8])k.box(w,cx+x,4.3,zf+.03,.3,7.2,.07);
+  k.mould(w,cx,4.15,zf,11.7,[[.05,0],[.12,.1],[.26,.2],[.28,.32]]).mould(w,cx,8,zf,11.6,[[.04,0],[.1,.1],[.2,.18],[.2,.26]]).box(w,cx,11.42,zf+.03,11.4,.26,.1);
+  for(let i=0;i<20;i++)k.box(WD(),cx-5.6+i*.59,11.38,zf+.42,.08,.13,1);k.box(WD(),cx,11.24,zf+.93,11.7,.2,.05).box(GV(),cx,11.27,zf+1.02,11.8,.13,.13);
+  for(const e of[-1,1])k.cyl(GV(),cx+e*5.3,.2,zf+.12,.055,11.1,.055,7);
+  // what hangs over the pavement: green roller blinds half let down, a blue lean-to over the stalls, a long board
+  for(const[x,h]of[[-3.6,1.15],[0,.6],[3.6,1.5]]){cb(k,9,cx+x,3.42-h,zf+.03,2.95,h,.025);for(let j=1;j<h/.3;j++)cb(k,4,cx+x,3.42-j*.3,zf+.05,2.95,.02,.012);k.box(WD(),cx+x,3.38-h,zf+.03,3,.05,.05)}
+  for(const x of[-3.6,3.6]){const g=sw(new T.BoxGeometry(3.3,.03,1.5),11);k.add(atlas(),g,cx+x,3.05,zf+.72,0,.3);cb(k,11,cx+x,2.63,zf+1.44,3.3,.2,.02);for(const e of[-1,1])bar(k,DK(),[cx+x+e*1.6,2.75,zf+1.42],[cx+x+e*1.6,3.25,zf+.04],.03)}
   // sides: plain old plaster with fewer openings
   const sz=[10.6,7,3.4,-.2,-4.6];for(const s of[-1,1])k.at(s<0?x0:x1,0,zm,s*H2,q=>{const L=z=>s*-(z-zm),o=[];o.push({x:L(14),y:.1,w:1.7,h:3.3,arch:1});for(const z of sz)for(const y of[5.2,9])o.push({x:L(z),y,w:1,h:1.9});if(s>0)for(const z of[9,4.6])o.push({x:L(z),y:.1,w:1.5,h:2.6});q.wall(c,0,0,0,22.7,11.7,o,.34);
     for(const z of sz)for(const y of[5.2,9]){win(q,L(z),y,0,1,1.9,{sh:s>0||z>3||y>8?SH():null});q.box(CO(),L(z),y+2,.09,1.5,.09,.5)}q.box(w,0,4.15,.02,22.7,.16,.12).box(w,0,11.55,.04,22.7,.2,.2);
@@ -87,7 +94,7 @@ function hostel(k){wi=0;const c=C(),w=W(),x0=-16.2,x1=-4.8,cx=-10.5,zf=15.3,zb=-
   k.box(CO(),cx,11.5,-3,11.2,.24,8.6);k.wall(c,cx,0,zb,11.4,11.7,[{x:-3.6,y:.1,w:2,h:2.7},{x:2.2,y:.1,w:4,h:3},{x:-3.6,y:4.4,w:1.1,h:2.3},{x:2,y:5,w:4,h:2},{x:-3.6,y:8.2,w:1.1,h:2.3},{x:2,y:8.8,w:4,h:2}],.3,P);
   k.at(cx,0,zb,P,q=>{glaze(q,2.2,.1,-.15,4,3,4,2);glaze(q,2,5,-.15,4,2,4,2);glaze(q,2,8.8,-.15,4,2,4,2);for(const y of[4.4,8.2])q.box(SH(),-3.6,y,-.14,1.1,2.3,.06);q.box(mat.glass(),2,5,-.6,4.2,2.2,.04).box(mat.glass(),2,8.8,-.6,4.2,2.2,.04)});
   // main roof with party gables
-  roof(k,TI(),cx,11.7,8,11.3,14,3.1,.1,0);for(const s of[-1,1])k.gable(c,cx+s*5.55,11.7,8,14,3.2,.3,H2);
+  roof(k,TI(),cx,11.72,8,11.3,14.6,3.1,.75,.3);for(const s of[-1,1])k.gable(c,cx+s*5.55,11.7,8,14,3.2,.3,H2);
   // kopitiam inside
   k.box(LIT(),cx,.1,1.2,11,4,.2).box(LIT(),cx,3.96,7,10.7,.1,12.6);k.box(LIT(),cx-5.33,.17,5.2,.06,3.8,7.8);for(const s of[-1,1])k.box(LIT(),cx+s*4.6,.1,zf-2.75,1.9,4,.2);k.box(LIT(),cx,3,zf-2.75,7.3,1.1,.2);for(const x of[-3.6,-1.2,1.2,3.6])k.box(WD(),cx+x,.1,zf-2.75,.14,2.9,.26);
   for(let i=0;i<4;i++)k.box(SH(),cx-3.5+(i%2)*.3+(i>1?6.7:0),.15,zf-2.55+(i%2)*.2,.05,2.8,.6);
@@ -173,7 +180,7 @@ function wear(k){const c=C(),w=W(),D=DK(),cx=-10.5,zf=15.3,s=ST();
   k.box(FT(),cx,.16,zf-1.35,11.2,.012,2.9).box(FT(),cx,.16,6.8,10.7,.012,11.4).box(FT(),13.5,.15,14.3,16.4,.012,2.6).box(mat.brick(0x8a5f4c),4,.1,-14.8,18,.01,17).box(mat.brick(0x8a5f4c),-10.5,.1,-15.6,11.2,.01,15.6).box(mat.brick(0x8a5f4c),-2.85,.1,4.8,3.8,.01,21.8);
   drain(k,cx,.0,zf+.75,11.3);drain(k,10.4,0,16.1,22.6);k.at(22.3,0,-3.6,H2,q=>drain(q,0,0,0,38));for(const x of[-14.1,-6.9])k.box(CO(),x,0,zf+.8,1.8,.09,.7);
   // cornice blocks
-  k.dentils(w,cx,11.38,zf+.02,11.2,0,.13).dentils(w,cx,7.86,zf+.02,11.2,0,.1).dentils(w,13.5,7.7,15.62,16.4,0,.11);k.at(21.79,0,8.8,H2,q=>q.dentils(w,0,7.74,.02,13.4,0,.11));
+  k.dentils(w,cx,7.86,zf+.02,11.2,0,.1).dentils(w,13.5,7.7,15.62,16.4,0,.11);k.at(21.79,0,8.8,H2,q=>q.dentils(w,0,7.74,.02,13.4,0,.11));
   // capitals and plinth lines of the pillars, brackets under the beam
   for(const x of[-5.4,-1.8,1.8,5.4]){k.box(w,cx+x,.5,zf-.3,.64,.05,.64).box(w,cx+x,2.8,zf-.3,.63,.05,.63).box(c,cx+x,1,zf+.0,.3,1.5,.03);for(const e of[-1,1])if(Math.abs(x+e)<5.6)k.at(cx+x+e*.29,3.18,zf-.3,0,q=>{q.add(w,new T.CylinderGeometry(.26,.03,.32,4),e*.1,.16,0,.785)})}
   // hostel lane side and far side: pipes, meters, coolers, lamps, notices
@@ -207,6 +214,6 @@ function wear(k){const c=C(),w=W(),D=DK(),cx=-10.5,zf=15.3,s=ST();
   const r=R(33);for(let i=0;i<70;i++){const g=new T.PlaneGeometry(.12,.06);g.rotateX(-H2);k.add(atlas(),sw(g,[2,7,9][i%3]),-14+r()*26,.125,-22.5+r()*13,r()*6)}for(let i=0;i<9;i++)cc(k,i%2?0:1,-12.6+(i%5)*.5,.1,-13+(i/5|0)*.5,.15,.45,.13,9)}
 const wallLampSide=(k,x,y,z)=>k.at(x,y,z,-H2,q=>wallLamp(q,0,0,0));
 export function build(){const k=new Kit();hostel(k);hall(k);row(k);shops(k);court(k);wear(k);return k.done()}
-export function far(){const k=new Kit(),pl=(m,x,y,z,w,h)=>k.add(m,new T.PlaneGeometry(w,h),x,y+h/2,z),c=C(),g=mat.glass(),l=mat.flat(0x4c6a34,.9);k.box(c,-10.5,0,3.95,11.4,11.9,22.7).box(c,-10.5,11.9,15.1,11.4,1.2,.4).gable(TI(),-10.5,11.7,8,14,3.1,11.4,H2);pl(g,-10.5,.2,15.37,10.2,3.1);for(const y of[5.15,8.95])for(const x of[-3.6,0,3.6])pl(SH(),-10.5+x,y,15.37,2.9,2.1);for(const x of[-13.4,-7.9])k.box(g,x,11.7,-3.6,4,3.2,5.2);
+export function far(){const k=new Kit(),pl=(m,x,y,z,w,h)=>k.add(m,new T.PlaneGeometry(w,h),x,y+h/2,z),c=C(),g=mat.glass(),l=mat.flat(0x4c6a34,.9);k.box(YE(),-10.5,0,3.95,11.4,11.7,22.7).gable(TI(),-10.5,11.6,8,16,3.3,11.6,H2);pl(g,-10.5,.2,15.37,10.2,3.1);for(const y of[5.15,8.95])for(const x of[-3.6,0,3.6])pl(y>8?g:SH(),-10.5+x,y,15.37,2.9,y>8?1.5:2.1);for(const x of[-13.4,-7.9])k.box(g,x,11.7,-3.6,4,3.2,5.2);
   k.box(brick(),2.15,0,4.8,6.1,6.6,21.6).gable(GV(),2.15,6.6,4.8,6.9,2.2,22).box(g,2.15,.2,15.6,4.6,6.3,.1).box(c,13.5,0,8.8,16.6,8.3,13.6).box(c,13.5,8.3,15.4,16.6,.8,.3).gable(TI(),13.5,8.1,8.7,13.4,2.8,16.6,H2);pl(g,13.5,.2,15.66,15.6,3);for(let i=0;i<3;i++)pl(SH(),7.97+i*5.53,4.85,15.66,4.6,2.1);
   k.box(g,17.3,0,-13.3,8.6,7,20).box(GV(),17.3,7,-13.3,9.6,.15,20);for(const[x,z,h]of TREES){const s=new T.SphereGeometry(1,8,5);s.scale(h*.36,h*.24,h*.36);k.add(l,s,x,h*.76,z).box(WD(),x,0,z,.6,h*.6,.6)}return k.done(false)}

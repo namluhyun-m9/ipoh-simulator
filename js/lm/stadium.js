@@ -24,6 +24,9 @@ const strip=()=>lit(mat.picture('stadiumstrip',1024,1024,(g,w)=>{let r=11;const 
   S(0,'#e9b01d');S(128,'#2b2b2f');S(256,'#e6e3da');g.fillStyle='#dcdcd6';for(const y of[388,434,484])g.fillRect(0,y,w,12);for(let i=0;i<8;i++)g.fillRect(i*H,384,13,128);
   g.strokeStyle='#e6e6e2';g.lineWidth=8;for(let i=-128;i<w;i+=32)for(const k of[1,-1]){g.beginPath();g.moveTo(i+(k<0?128:0),512);g.lineTo(i+(k<0?0:128),640);g.stroke()}
   N(640,'#d9a41a','#4a4030');N(768,'#28282c','#111');N(896,'#dcd9cf','#5f5d57')},{alpha:1,repeat:1,rough:.55}),.16);
+// the open terraces look pale grey-white, with a yellow block and dark letters across from the grandstand (newspaper photograph of March 2026)
+let paleM;const pale=()=>paleM??=(()=>{const m=strip().clone();m.color=new T.Color(0xe2e6e4);m.emissiveNode=texture(m.map).rgb.mul(night).mul(.14);return m})();
+const words=()=>lit(mat.picture('stadiumwords',1024,512,(g,w,h)=>{g.fillStyle='#e6b22a';g.fillRect(0,0,w,h);g.fillStyle='rgba(60,40,10,.22)';for(let x=0;x<w;x+=22)g.fillRect(x,0,3,h);g.fillStyle='#22211f';g.textAlign='center';g.textBaseline='middle';g.font='bold 128px Arial,Helvetica,sans-serif';for(const[t,x,y]of[['STADIUM',256,104],['PERAK',768,104],['THE BOS',256,262],['GAURUS',768,262]])g.fillText(t,x,y,450)/* a stair runs up the middle, stair mouths open below */},{rough:.6}),.3);
 const field=()=>lit(mat.picture('stadiumfield',2048,1408,(g,w,h)=>{const m=w/112,X=x=>(x+56)*m,Z=z=>h/2+z*m;for(let i=0;i<18;i++){g.fillStyle=i%2?'#4d7d33':'#5b8f3c';g.fillRect(X(-54+i*6),0,6*m+1,h)}g.fillStyle='#548637';g.fillRect(0,0,X(-52.5),h);g.fillRect(X(52.5),0,w,h);
   let r=7;const q=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<26000;i++){g.fillStyle=q()<.5?'rgba(30,60,18,.13)':'rgba(170,185,90,.11)';g.fillRect(q()*w,q()*h,2+q()*5,2+q()*5)}
   for(const s of[-1,1]){const f=g.createRadialGradient(X(s*50),Z(0),4,X(s*50),Z(0),9*m);f.addColorStop(0,'rgba(150,130,80,.45)');f.addColorStop(1,'rgba(150,130,80,0)');g.fillStyle=f;g.fillRect(X(s*50)-9*m,Z(0)-9*m,18*m,18*m)}
@@ -55,15 +58,15 @@ const at=(p,y)=>[p[0],y,p[1]],band=i=>[1-(i+.985)/8,1-(i+.015)/8];
 const bar=(k,m,a,b,w,h,h2=h)=>{const dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,nx=-dz/l*w/2,nz=dx/l*w/2,V=(p,s,y)=>[p[0]+nx*s,p[1]-y,p[2]+nz*s],M=new Mesh();M.q(V(a,1,h),V(b,1,h2),V(b,1,0),V(a,1,0)).q(V(b,-1,h2),V(a,-1,h),V(a,-1,0),V(b,-1,0)).q(V(a,1,0),V(b,1,0),V(b,-1,0),V(a,-1,0)).q(V(a,-1,h),V(b,-1,h2),V(b,1,h2),V(a,1,h)).q(V(b,1,h2),V(b,-1,h2),V(b,-1,0),V(b,1,0)).q(V(a,-1,h),V(a,1,h),V(a,1,0),V(a,-1,0));M.to(k,m)};
 const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 
-function terraces(k){const C=new Mesh(),W=new Mesh(),Y=new Mesh(),D=new Mesh(),S=new Mesh(),SG=new Mesh(),PV=new Mesh();let gate=0;
+function terraces(k){const C=new Mesh(),W=new Mesh(),Y=new Mesh(),D=new Mesh(),S=new Mesh(),SG=new Mesh(),PV=new Mesh(),GS=new Mesh(),WD=new Mesh(),YP=new Mesh();let gate=0;
   for(const[c,a,b,n,f,R]of SEC){const yT=top(R),sR=R/30,F=n*f,full=R==30;
     for(let i=0;i<F;i++){const t0=a+(b-a)*i/F,t1=a+(b-a)*(i+1)/F,A=s=>P(c,t0,s),B=s=>P(c,t1,s),first=i%f==0,last=i%f==f-1,L0=len(A(0),B(0));
       for(let r=0;r<R;r++){const s0=r/30,s1=(r+1)/30,y=Y0+UP*r,a0=A(s0),b0=B(s0),a1=A(s1),b1=B(s1);
         C.q(at(a0,y),at(a1,y),at(b1,y),at(b0,y));(r?C:W).q(at(b0,r?y-UP:-1),at(a0,r?y-UP:-1),at(a0,y),at(b0,y));
         if(r<1||r==R-1)continue;
         // seats: a back and a pan for each row, with a stair gap between blocks
-        const l=len(a0,b0),g=.65/l,ta=first?g:0,tb=last?1-g:1,m=lerp(a0,a1,.62),n1=lerp(b0,b1,.62),h=lerp(a0,a1,.2),h1=lerp(b0,b1,.2),p=lerp(m,n1,ta),q=lerp(m,n1,tb),e=lerp(h,h1,ta),d=lerp(h,h1,tb),co=r>=24?1:r>=21?2:0,nn=Math.round(l*(tb-ta)/.52)/8,[v0,v1]=band(co),[w0,w1]=band(5+co);
-        S.q(at(q,y+.34),at(p,y+.34),at(p,y+.82),at(q,y+.82),0,v0,nn,v1);S.q(at(e,y+.4),at(p,y+.38),at(q,y+.38),at(d,y+.4),0,w0,0,w1);S.u.splice(-12,12,0,w0,0,w1,nn,w1,0,w0,nn,w1,nn,w0);
+        const l=len(a0,b0),g=.65/l,ta=first?g:0,tb=last?1-g:1,m=lerp(a0,a1,.62),n1=lerp(b0,b1,.62),h=lerp(a0,a1,.2),h1=lerp(b0,b1,.2),p=lerp(m,n1,ta),q=lerp(m,n1,tb),e=lerp(h,h1,ta),d=lerp(h,h1,tb),co=2,nn=Math.round(l*(tb-ta)/.52)/8,[v0,v1]=band(co);
+        const mid=c=='E'&&(i==3||i==4)&&r>13&&r<29,BP=mid?YP:GS,[w0,w1]=band(mid?5:7),U=x=>(x+12.25)/24.5;if(mid)WD.q(at(q,y+.34),at(p,y+.34),at(p,y+.82),at(q,y+.82),U(q[0]),(r-14)/15,U(p[0]),(r-13)/15);else GS.q(at(q,y+.34),at(p,y+.34),at(p,y+.82),at(q,y+.82),0,v0,nn,v1);BP.q(at(e,y+.4),at(p,y+.38),at(q,y+.38),at(d,y+.4),0,w0,0,w1);BP.u.splice(-12,12,0,w0,0,w1,nn,w1,0,w0,nn,w1,nn,w0);
         // half steps on the stair
         if(first&&r<R-1){const g2=1.1/l,x0=lerp(a1,b1,0),x1=lerp(a1,b1,g2),z0=lerp(x0,lerp(a0,b0,0),.45),z1=lerp(x1,lerp(a0,b0,g2),.45);W.q(at(z0,y+.2),at(x0,y+.2),at(x1,y+.2),at(z1,y+.2));Y.q(at(z1,y),at(z0,y),at(z0,y+.2),at(z1,y+.2))}}
       if(first&&full){const n=[],sx=g=>{const s=g/30,p=A(s),q=B(s),t=.55/len(p,q);return lerp(p,q,t)};bar(k,steel(),at(sx(1.5),Y0+.4+.95),at(sx(R-1),yT+.95),.05,.05);for(let r=2;r<R;r+=3){const p=sx(r-.4);k.box(steel(),p[0],Y0+UP*(r-1),p[1],.04,1,.04)}}
@@ -92,7 +95,7 @@ function terraces(k){const C=new Mesh(),W=new Mesh(),Y=new Mesh(),D=new Mesh(),S
     // closed ends of each run
     for(const[t,s]of[[a,1],[b,-1]]){const p=P(c,t,0),q=P(c,t,sR);const m=yT+.4-Y0,V=(v,y)=>at(P(c,t,sR*v),y);bar(k,white(),V(0,Y0+.12),V(1,yT+.55),.4,.3);bar(k,yel(),V(.01,.55),V(1,.55),.14,.55);if(R>11){bar(k,yel(),V(.6,Y0+m*.6-.5),V(1,yT-.1),.14,.4);for(const v of[.3,.53,.76,.985]){const w=P(c,t,sR*v),y=P(c,t,sR);k.box(white(),w[0],-1,w[1],.34,Y0+m*v+.95,.34,Math.atan2(y[0]-w[0],y[1]-w[1])||0)}}for(const o of[0,1]){const e=o?[q,p]:[p,q],h=o?[yT+.4,Y0]:[Y0,yT+.4];W.q(at(e[0],-1),at(e[1],-1),at(e[1],h[1]),at(e[0],h[0]))}}
   }
-  C.to(k,conc());PV.to(k,pave());W.to(k,white());Y.to(k,yel());D.to(k,dark());S.to(k,strip());SG.to(k,signs())}
+  C.to(k,conc());PV.to(k,pave());W.to(k,white());Y.to(k,yel());D.to(k,dark());S.to(k,strip());GS.to(k,pale());WD.to(k,words());YP.to(k,strip());k.box(roofM(),0,17,-83.4,37,.22,6.4);k.box(white(),0,16.78,-80.3,37,.5,.16);for(let i=0;i<8;i++)k.box(steel(),-17.5+i*5,13,-84.3,.16,4,.16);SG.to(k,signs())}
 
 // gate: folding bars half open, a lit passage and the first steps up to the seats
 function gateway(q,n){const W=white();for(const x of[-2.2,2.2])q.box(W,x,0,-2,.16,3.1,4.4);q.box(conc(),0,2.95,-2,4.5,.14,4.4);q.box(conc(),0,-.02,-2,4.4,.09,4.4);for(let i=0;i<9;i++)q.box(conc(),0,.06,-1.5-i*.3,4.2,.17*(i+1),.32);for(let i=0;i<9;i++)q.box(yel(),0,.06+.17*(i+1),-1.36-i*.3,4.2,.012,.05);q.box(W,0,0,-4.3,4.4,3,.1);q.box(lampW(),0,2.84,-1.4,1.3,.1,.16);q.box(steel(),0,.9,-2.8,.05,1.6,.05);
@@ -161,12 +164,12 @@ function grandstand(k){const w=white(),c=conc(),C=new Mesh(),S=new Mesh(),Y=new 
   k.box(boardFace(),0,13.1,83.9,34.6,4.35,.06);  k.box(w,0,13,83.7,35,4.6,.4);letters(k,dark(),'STADIUM PERAK',0,14.2,84.02,2.4);k.box(yel(),0,13.25,83.92,35,.3,.08);k.box(w,0,17.5,83.75,35.4,.18,.7);for(let i=0;i<9;i++){k.box(steel(),-16+i*4,17.75,84.4,.05,.05,1.3);k.box(lampW(),-16+i*4,17.62,85,.5,.12,.2)}for(const x of[-14,-7,0,7,14])bar(k,steel(),[x,16.6,83.4],[x,12.8,79],.14,.14);
   // open gallery behind the top row, under the roof
   {const[v0,v1]=band(3);S.q([-48.6,yT+.9,82.8],[48.6,yT+.9,82.8],[48.6,yT+1.9,82.8],[-48.6,yT+1.9,82.8],0,v0,8,v1)}
-  // cantilever roof: fifteen tapering frames, purlins and a thin ribbed sheet
-  const zf=53,zb=86.5,yr=z=>18.2+(zb-z)*.1;for(let i=0;i<15;i++){const x=-49+i*7;k.box(w,x,yT-.4,79.2,.6,yr(79.2)-yT,.8);bar(k,w,[x,yr(79.2)-.15,79.2],[x,yr(zf+.4)-.15,zf+.4],.4,2,.45);bar(k,w,[x,yr(79.2)-.15,79.2],[x,yr(zb)-.15,zb-.3],.4,2,.6);bar(k,w,[x,yr(79)-4.6,79],[x,yr(71)-1.2,71],.3,.35)}
-  bar(k,roofM(),[0,yr(zb),zb],[0,yr(zf),zf],101,.16);for(let i=0;i<=50;i++)bar(k,roofM(),[-50.4+i*2.016,yr(zb)+.09,zb],[-50.4+i*2.016,yr(zf)+.09,zf],.12,.1);
-  for(let i=0;i<9;i++){const z=zf+1.5+i*3.9;k.box(steel(),0,yr(z)-.42,z,100,.24,.14)}
-  k.box(w,0,yr(zf)-.75,zf-.08,101.4,1.15,.16);k.box(yel(),0,yr(zf)-.55,zf-.18,101.4,.4,.06);k.box(dark(),0,yr(zf)-.73,zf-.18,101.4,.14,.06);k.box(w,0,yr(zb)-.6,zb+.08,101.4,.9,.16);k.box(yel(),0,yr(zb)-.45,zb+.18,101.4,.35,.06);for(const s of[-1,1])bar(k,w,[s*50.6,yr(zb)+.3,zb],[s*50.6,yr(zf)+.4,zf],.16,1);
-  k.box(w,0,yr(zb)-.35,zb+.34,101.4,.22,.3);for(const x of[-49,-21,21,49])k.box(w,x,12.5,84.2,.14,5.6,.14);for(let i=0;i<8;i++){const x=-42+i*12;k.box(dark(),x,yr(55)-1.2,55,.5,.7,.45);k.box(steel(),x,yr(55)-.6,55,.05,.5,.05)}
+  // cantilever roof of folded concrete plates: valleys over the fifteen frames, crests between them, so that the front edge runs in a zigzag
+  const zf=53,zb=86.5,yr=z=>18.2+(zb-z)*.1;for(let i=0;i<15;i++){const x=-49+i*7;k.box(w,x,yT-.4,79.2,.6,yr(79.2)-yT,.8);bar(k,w,[x,yr(79.2)-.15,79.2],[x,yr(zf+3)-.15,zf+3],.4,2,.3);bar(k,w,[x,yr(79.2)-.15,79.2],[x,yr(zb)-.15,zb-.3],.4,2,.6);bar(k,w,[x,yr(79)-4.6,79],[x,yr(71)-1.2,71],.3,.35)}
+  {const M=new Mesh(),n=28,F=j=>[-49+j*3.5,j&1?yr(zf)+1.75:yr(zf)-.35,j&1?zf+1.9:zf-1.5],B=j=>[-49+j*3.5,j&1?yr(zb)+1.05:yr(zb)-.05,zb],d=(p,h)=>[p[0],p[1]-h,p[2]];
+    for(let j=0;j<n;j++){const a=F(j),b=F(j+1),c1=B(j+1),e=B(j);M.q(a,e,c1,b).q(d(a,.2),d(b,.2),d(c1,.2),d(e,.2)).q(d(b,.42),d(a,.42),a,b).q(d(a,.42),d(b,.42),d(b,.2),d(a,.2)).q([e[0],yr(zb)-.5,zb],[c1[0],yr(zb)-.5,zb],c1,e)}M.to(k,roofM());for(const s of[-1,1])bar(k,w,[s*49.1,yr(zb)+.05,zb],[s*49.1,yr(zf)-.25,zf-1.5],.18,.5)}
+  k.box(w,0,yr(zb)-1,zb+.08,98.6,.6,.16);k.box(yel(),0,yr(zb)-.85,zb+.18,98.6,.3,.06);
+  for(const x of[-49,-21,21,49])k.box(w,x,12.5,84.2,.14,5.6,.14);for(let i=0;i<8;i++){const x=-42+i*12;k.box(dark(),x,yr(57)-1.5,57,.5,.7,.45);k.box(steel(),x,yr(57)-.8,57,.05,.9,.05)}
   // players' way out, with a ribbed canopy towards the track
   k.box(dark(),0,0,56.9,3.4,1.75,.1);for(let i=0;i<7;i++){const g=new T.TorusGeometry(1.5,.05,5,10,PI);k.add(steel(),g,0,.9,56.6-i*.8)}{const g=new T.CylinderGeometry(1.52,1.52,4.8,14,1,true,PI/2,PI);g.rotateX(PI/2);k.add(yel(),g,0,.9,54.2);const i=new T.CylinderGeometry(1.5,1.5,4.8,14,1,true,PI/2,PI);i.rotateX(PI/2);i.index.array.reverse();i.computeVertexNormals();k.add(white(),i,0,.9,54.2)}for(const x of[-1.5,1.5])k.box(white(),x,0,54.2,.08,.95,4.8);
   for(let i=0;i<14;i++)k.box(lampW(),X[i],yr(66)-.75,66,1.6,.14,.4);
@@ -192,5 +195,5 @@ const lean=k=>{k.X.set(1,0,0,0,.00175,1,-.0031,0,0,0,1,0,0,0,0,1);return k};
 export function build(){const k=lean(new Fast());ground(k);terraces(k);grandstand(k);goals(k);board(k);for(const[x,z]of TOW)tower(k,x,z);return k.done()}
 export function far(){const k=lean(new Kit()),C=new Mesh(),W=new Mesh(),S=new Mesh();
   for(const[c,a,b,n,,R]of SEC){const F=c=='E'?1:n>5?4:n>2?2:1,yT=top(R)+1.2,s=R/30;for(let i=0;i<F;i++){const t=a+(b-a)*i/F,u=a+(b-a)*(i+1)/F,p=P(c,t,0),q=P(c,u,0),o=P(c,t,s),e=P(c,u,s);S.q(at(p,Y0),at(o,yT),at(e,yT),at(q,Y0));W.q(at(o,-1),at(e,-1),at(e,yT),at(o,yT));W.q(at(q,-1),at(p,-1),at(p,Y0),at(q,Y0))}}
-  C.q([-88,.05,46],[88,.05,46],[88,.05,-46],[-88,.05,-46]);C.to(k,mat.flat(0xa8472f,.9));new Mesh().q([-62,.12,35],[62,.12,35],[62,.12,-35],[-62,.12,-35]).to(k,mat.flat(0x548637,.95));S.to(k,mat.flat(0xc9a032,.85));W.to(k,white());
-  k.box(white(),0,-1,75,98,13.6,16);new Mesh().q([-49,1,57],[-49,11.6,77],[49,11.6,77],[49,1,57]).to(k,mat.flat(0xc9a032,.85));bar(k,roofM(),[0,18.2,86.5],[0,21.5,53],101,.6);for(const y of[5,8.8])k.box(dark(),0,y,75.05,96,1.8,16);for(const x of[-47,47])k.box(white(),x,11,79,1,8,1);k.box(white(),0,13,83.7,35,4.6,.4);k.box(dark(),108.3,8.7,0,2.2,8.5,15);for(const[x,z]of TOW)tower(k,x,z,1);return k.done(false)}
+  C.q([-88,.05,46],[88,.05,46],[88,.05,-46],[-88,.05,-46]);C.to(k,mat.flat(0xa8472f,.9));new Mesh().q([-62,.12,35],[62,.12,35],[62,.12,-35],[-62,.12,-35]).to(k,mat.flat(0x548637,.95));S.to(k,mat.flat(0xc9ccc6,.85));W.to(k,white());k.box(roofM(),0,17,-83.4,37,.22,6.4);{const A=new Mesh();A.q([-12,7.2,-68.8],[12,7.2,-68.8],[12,13,-83.2],[-12,13,-83.2]);A.to(k,words())}
+  k.box(white(),0,-1,75,98,13.6,16);new Mesh().q([-49,1,57],[-49,11.6,77],[49,11.6,77],[49,1,57]).to(k,mat.flat(0xc9a032,.85));bar(k,roofM(),[0,18.6,86.5],[0,22.2,52.5],98,.9);for(const y of[5,8.8])k.box(dark(),0,y,75.05,96,1.8,16);for(const x of[-47,47])k.box(white(),x,11,79,1,8,1);k.box(white(),0,13,83.7,35,4.6,.4);k.box(dark(),108.3,8.7,0,2.2,8.5,15);for(const[x,z]of TOW)tower(k,x,z,1);return k.done(false)}

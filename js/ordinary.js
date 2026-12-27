@@ -16,9 +16,10 @@ const O={no:[0,0,0,0,0,1,1,0],w3:[1.08,.95,2.3,.15,1,3,2,1],w2:[.74,.95,2.3,.15,
   sc:[9,1.08,2.95,2.3,5,1,1,0],so:[9,.03,2.95,2.3,5,1,1,0],sl:[1.72,1,2.75,.18,2,4,1,0],sb:[.6,1.7,2.6,.14,2,2,1,0],
   // homes: g6 steel casements with top lights, wv dv village window and double door, kw kd kampung window down to the floor and door, cs ca cd tall colonial shutters, arch and door, mw ms ml md mt new houses: big pane, strip, slit, glass doors, timber door
   g6:[1.4,.9,2.4,.12,1,4,3,1],wv:[.62,.95,2.1,.10,2,2,1,1],dv:[.62,.03,2.1,.12,4,2,2,0],kw:[1.05,.35,2.15,.10,2,4,2,0],kd:[.7,.03,2.15,.10,4,2,3,0],cs:[.6,.5,2.75,.2,2,2,1,0],ca:[.66,.45,2.95,.25,1,2,3,4],cd:[.85,.03,2.95,.3,4,2,3,4],
+  /* car porch under the upper floor, for homes without a yard */ip:[9,.03,2.5,2.3,6,1,1,0],
   mw:[1.45,.25,2.8,.2,1,2,1,0],ms:[1.4,2.0,2.65,.15,1,3,1,0],ml:[.28,.5,2.6,.15,1,1,3,0],md:[1.45,.03,2.6,.2,1,2,1,0],mt:[.6,.03,2.5,.25,4,1,1,0]};
 // per style: upper front, upper rear, upper side, ground front, ground side; three choices each and the door bay
-const LAY=[,...['w3 w3 w2 w3 w2 l3 w3 w2 w2 wl w2 w2 w3 l3 w4 sd w2 l3 wl td','w3 w4 l3 w3 l3 w2 wl w2 no wl w2 no w3 w4 w3 sd w2 l3 l3 td','bp br fw bp co fw co co w2 wl fw w2 fw w3 l3 sd w2 l3 w2 td','rb cw pw rb rb cw pw rb ol cw pw rb sf rs sf sg rb ol rs td',
+const LAY=[Array(20).fill(O.ip),...['w3 w3 w2 w3 w2 l3 w3 w2 w2 wl w2 w2 w3 l3 w4 sd w2 l3 wl td','w3 w4 l3 w3 l3 w2 wl w2 no wl w2 no w3 w4 w3 sd w2 l3 l3 td','bp br fw bp co fw co co w2 wl fw w2 fw w3 l3 sd w2 l3 w2 td','rb cw pw rb rb cw pw rb ol cw pw rb sf rs sf sg rb ol rs td',
   'hl hl hl hl hl hl hl hl no hl no hl hl sw rd rd sw no hl rd','pr pr pr pr pr pr pr pr pr pr pr pr pr pr pr pd pr pr pr pr','sc sc sc sc sl sl sl sl no sb no sb so so so so sl sl sb td',
   // rows 8 and up, the looks of js/houses.js: 60s taman, 70s and 80s taman, new village, kampung, colonial, new estate, renovated, annex
   'w4 w4 g6 w4 w2 wl no w2 wl no no no g6 w4 g6 sd w2 no wl td','w4 bp w3 w4 w3 w4 l3 w3 wl no w2 no w4 w3 g6 sd w2 wl no td','wv wv wv wv wv wv no wv no wv no no wv wv wv dv wv wv no dv','kw kw wv kw wv kw no wv kw wv no wv kw kw wv kd kw wv no kd',
@@ -30,7 +31,7 @@ const WALL=[,[[.95,.92,.84],[.97,.89,.66],[.74,.87,.80],[.97,.80,.62],[.76,.86,.
   ACC=[,[[.55,.29,.20],[.24,.38,.33],[.88,.87,.84],[.42,.27,.17],[.26,.36,.47],[.66,.60,.50],[.50,.52,.52],[.60,.24,.18]],[[.55,.29,.20],[.24,.40,.35],[.88,.87,.84],[.42,.27,.17],[.24,.36,.50],[.64,.58,.48],[.50,.52,.52],[.60,.24,.18]],[[.30,.46,.60],[.78,.45,.30],[.42,.56,.42],[.62,.62,.60],[.82,.62,.28],[.55,.33,.27],[.32,.52,.55],[.70,.68,.62]],
   [[.22,.36,.52],[.44,.46,.48],[.56,.30,.22],[.28,.44,.42],[.62,.56,.46],[.30,.32,.35],[.66,.26,.20],[.40,.50,.58]],[[.24,.40,.58],[.54,.24,.19],[.30,.47,.36],[.50,.52,.53],[.24,.40,.58],[.62,.60,.55],[.44,.46,.48],[.56,.36,.22]],[[.22,.48,.38],[.62,.24,.18],[.78,.58,.24],[.24,.44,.56],[.56,.34,.20],[.30,.50,.40],[.70,.50,.26],[.36,.42,.52]],[[.20,.42,.66],[.24,.52,.40],[.58,.27,.20],[.24,.46,.62],[.80,.56,.24],[.30,.52,.42],[.22,.40,.62],[.52,.36,.26]]];
 // the tables as a texture: rows 0,1 openings (style x 20 + role x 4 + choice), row 2 wall colours, row 3 second colours (style x 8 + i)
-const TB=(()=>{const W=COLS*16,d=new Float32Array(W*4*4);for(let s=1;s<16;s++){LAY[s].forEach((o,i)=>{for(let k=0;k<8;k++)d[4*((k>>2)*W+s*COLS+i)+k%4]=o[k]});if(s<8)for(let i=0;i<8;i++){d.set(WALL[s][i],4*(2*W+s*8+i));d.set(ACC[s][i],4*(3*W+s*8+i))}}
+const TB=(()=>{const W=COLS*16,d=new Float32Array(W*4*4);for(let s=0;s<16;s++){LAY[s].forEach((o,i)=>{for(let k=0;k<8;k++)d[4*((k>>2)*W+s*COLS+i)+k%4]=o[k]});if(s&&s<8)for(let i=0;i<8;i++){d.set(WALL[s][i],4*(2*W+s*8+i));d.set(ACC[s][i],4*(3*W+s*8+i))}}
   const t=new T.DataTexture(d,W,4,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t})();
 // whole-number hash, the same in JS and on every graphics card
 const ih=(a,b,s)=>{const x=(a*37+b*101+s)%257;return((x*x*3+x*71+17)%257)/257},ihn=(a,b,s)=>{const x=floor(mod(float(a).mul(37).add(float(b).mul(101)).add(s).add(.5),257)).toVar();return floor(mod(x.mul(x).mul(3).add(x.mul(71)).add(17.5),257)).div(257)};
@@ -38,20 +39,20 @@ const seedI=b=>Math.floor(Math.floor(b.seed*16384+.5)/16384*251);
 export const wallCol=b=>{const s=b.st==9?5:b.st;return b.R?.wall||b.hs?.u[0].wall||WALL[s]?.[ih(3,5,seedI(b))*8|0]},accCol=b=>{const s=b.st==9?5:b.st;return b.R?.shut||b.hs?.u[0].ac||ACC[s][ih(9,2,seedI(b))*8|0]};
 // what a wall is: 0 side, 1 front, 2 rear, 3 blank. Stored with the edge number in the fourth number of aS
 export const flags=(st,i,f,nx,nz,front,L,hid)=>{const q=nx*front.nx+nz*front.nz;return(hid?3:q>.7&&(st>2||f)?1:f&&st!=3&&st!=7?1:(q<-.7?L>8:st>2&&L>13)?2:0)+4*(i%16)};
-// homes: bays of a wall (two to every unit of a row), the unit behind a place on a wall, and what the wall must know of it (added to the flags: 64 x look + 1024 when it is boarded)
+// homes: bays of a wall (two to every unit of a row), the unit behind a place on a wall, and what the wall must know of it (added to the flags: 64 x look + 1024 when it is boarded + 2048 when the ground floor is an open car porch)
 export const homeBays=(st,L)=>st==2?L<5?1:2*Math.max(1,Math.floor(L/6.8+.5)):Math.max(1,Math.floor(L/BAY[st]+.35));
-export const lookBits=u=>u?u.lk*64+(u.wood?1024:0):0;
+export const lookBits=(u,main)=>u?u.lk*64+(u.wood?1024:0)+(u.ip&&main?2048:0):0;
 export function homeUnit(b,e,u){const U=b.hs.u;if(U.length<2)return U[0];const f=b.E[b.front],n=homeBays(b.st,f.L)/2,x=e.x+u*e.nz-f.x,z=e.z-u*e.nx-f.z,k=Math.floor((x*f.nz-z*f.nx)/f.L*n);return U[Math.max(0,Math.min(n-1,k))%U.length]}
-const cell=(st,S,fl,k,n,f,nf,bw,fh,Hb)=>{const rf=fl%4,ei=(fl>>2)&15,lk=(fl>>6)&15;if(rf==3)return null;const g=f==0,ro=g?rf==1?3:4:rf==1?0:rf==2?1:2,door=g&&(st==2?k%2==0:k==n>>1),c=LAY[lk?7+lk:st][ro*4+(door?3:st<3||ro==3?ih(k,ro*7,S+ei*13)*3|0:S%3)],hw=Math.min(c[0],bw/2-.16),y1=Math.min(c[2],(f==nf-1?Hb-f*fh:fh)-.35);
+const cell=(st,S,fl,k,n,f,nf,bw,fh,Hb)=>{const rf=fl%4,ei=(fl>>2)&15,lk=(fl>>6)&15;if(rf==3)return null;const g=f==0,ro=g?rf==1?3:4:rf==1?0:rf==2?1:2,door=g&&(st==2?k%2==0:k==n>>1),c=LAY[ro==3&&fl>>11&1?0:lk?7+lk:st][ro*4+(door?3:st<3||ro==3?ih(k,ro*7,S+ei*13)*3|0:S%3)],hw=Math.min(c[0],bw/2-.16),y1=Math.min(c[2],(f==nf-1?Hb-f*fh:fh)-.35);
   return hw>.3&&c[4]>.5&&y1>c[1]+.35?{hw,y0:c[1],y1,d:c[3],k:c[4],nx:c[5],gr:c[7],door}:null};
 
 // ------- the painted wall -------
 // c: {F,A attributes, P world position, d distance, fw pixel size in metres, N, sun (vector node), night, dirt, wet noise, S plaster set}. Returns the linear colour.
 export function ordWall(o,{F,A,V,C,d,fw,N,sun,night,dirt,moss,S:PT}){
-  const st=floor(A.x.add(.5)).toVar(),S=floor(A.y.mul(251)).toVar(),fh=A.z,fa=floor(A.w.add(.5)).toVar(),fl=mod(fa,64).toVar(),lok=mod(floor(fa.div(64)),16).toVar(),boards=step(1023,fa).toVar(),rf=mod(fl,4).toVar(),e13=floor(fl.div(4)).mul(13).add(S).toVar(),L=F.z,Hb=F.w,u=L.sub(F.x).toVar(),v=F.y,TX=texture(TB),ld=(x,y)=>textureLoad(TB,ivec2(int(x),y));
+  const st=floor(A.x.add(.5)).toVar(),S=floor(A.y.mul(251)).toVar(),fh=A.z,fa=floor(A.w.add(.5)).toVar(),fl=mod(fa,64).toVar(),lok=mod(floor(fa.div(64)),16).toVar(),boards=step(1023,mod(fa,2048)).toVar(),ipo=step(2047,fa).toVar(),rf=mod(fl,4).toVar(),e13=floor(fl.div(4)).mul(13).add(S).toVar(),L=F.z,Hb=F.w,u=L.sub(F.x).toVar(),v=F.y,TX=texture(TB),ld=(x,y)=>textureLoad(TB,ivec2(int(x),y));
   const bay=select(st.lessThan(1.5),BAY[1],select(st.lessThan(2.5),BAY[2],select(st.lessThan(4.5),BAY[3],select(st.lessThan(5.5),BAY[5],BAY[7])))),n=select(st.equal(2),select(L.lessThan(5),1,max(floor(L.div(6.8).add(.5)),1).mul(2)),max(floor(L.div(bay).add(.35)),1)).toVar(),bw=L.div(n).toVar(),b=clamp(floor(u.div(bw)),0,n.sub(1)).toVar(),nf=max(1,floor(Hb.div(fh).add(.01))).toVar(),f=clamp(floor(v.div(fh)),0,nf.sub(1)).toVar();
   const y=v.sub(f.mul(fh)).toVar(),x=u.sub(b.add(.5).mul(bw)).toVar(),gnd=f.lessThan(.5),isF=rf.equal(1),ro=select(gnd,select(isF,3,4),select(isF,0,select(rf.equal(2),1,2))).toVar(),door=gnd.and(select(st.equal(2),mod(b,2).lessThan(.5),b.equal(floor(n.div(2)))));
-  const ch=select(door,3,select(st.lessThan(2.5).or(ro.equal(3)),floor(ihn(b,ro.mul(7),e13).mul(3)),floor(mod(S.add(.5),3)))),ci=select(lok.greaterThan(.5),lok.add(7),st).mul(COLS).add(ro.mul(4)).add(ch).add(.25).toVar(),A0=ld(ci,0).toVar(),A1=ld(ci,1).toVar(),hw=min(A0.x,bw.mul(.5).sub(.16)).toVar(),y0=A0.y,top=select(f.equal(nf.sub(1)),Hb.sub(f.mul(fh)),fh).toVar(),y1=min(A0.z,top.sub(.35)).toVar(),kind=A1.x;
+  const ch=select(door,3,select(st.lessThan(2.5).or(ro.equal(3)),floor(ihn(b,ro.mul(7),e13).mul(3)),floor(mod(S.add(.5),3)))),ci=select(ipo.greaterThan(.5).and(ro.equal(3)),0,select(lok.greaterThan(.5),lok.add(7),st)).mul(COLS).add(ro.mul(4)).add(ch).add(.25).toVar(),A0=ld(ci,0).toVar(),A1=ld(ci,1).toVar(),hw=min(A0.x,bw.mul(.5).sub(.16)).toVar(),y0=A0.y,top=select(f.equal(nf.sub(1)),Hb.sub(f.mul(fh)),fh).toVar(),y1=min(A0.z,top.sub(.35)).toVar(),kind=A1.x;
   const is=k=>abs(kind.sub(k)).lessThan(.5),fr3=k=>abs(A1.w.sub(k)).lessThan(.5),has=step(.3,hw).mul(step(.5,kind)).mul(step(y0.add(.35),y1)).mul(step(rf,2.5)).mul(step(2.2,L)).toVar();
   const unit=select(st.equal(2),floor(b.div(2)),0),wc=realCol(C.x,ld(st.mul(8).add(floor(ihn(select(st.equal(2),unit.mul(5).add(3),3),5,S).mul(8))).add(.25),2).rgb).toVar(),ac=realCol(C.y,ld(st.mul(8).add(floor(ihn(select(st.equal(2),unit.mul(3).add(9),9),2,S).mul(8))).add(.25),3).rgb).toVar(),lamps=smoothstep(.12,.6,night).toVar(),trim=realCol(C.z,mix(wc,vec3(.95,.94,.91),.75)).toVar(),day=float(1).sub(night).toVar();
   const near=float(1).sub(smoothstep(22,60,d)).toVar(),far=smoothstep(30,46,d).toVar(),fx=fw.x,fy=fw.y,cov=(a,w,p)=>clamp(float(w).sub(a).div(max(p,.004)).add(.5),0,1),band=(a,lo,hi,p)=>clamp(a.sub(lo).div(max(p,.004)).add(.5),0,1).mul(clamp(float(hi).sub(a).div(max(p,.004)).add(.5),0,1));
@@ -157,8 +158,11 @@ export function* ordinary(F,b,o){const st=b.st==9?5:b.st,S=b.hs?seedI(b.hs.u[0])
   const two=(q,n)=>{F.q(q[0],q[1],q[2],q[3],n);F.q(q[1],q[0],q[3],q[2],n.map(x=>-x))};
   for(let i=0;i<b.E.length;i++){const e=b.E[i],L=e.L;if(L<2.2||e.w%4==3)continue;const rf=e.w%4,nx=e.nx,nz=e.nz,n=homeBays(st,L),bw=L/n,named=b.pl.length||b.n;F.at(e.x,b.y,e.z,nx,nz,fr(b.seed*9+i*.21)*255);
     for(let f=0;f<Math.min(nf,8);f++){const vb=f*fh,top=(f==nf-1?b.H:vb+fh);let sh=0;
-      for(let k=0;k<n;k++){const Q=b.hs?homeUnit(b,e,(k+.5)*bw):null,ac=Q?.ac||ac0,tr=Q?.trim||tr0,S=Q?seedI(Q):S0,hoods=Q?Q.lk<3&&ih(8,3,S)<=.72:hoods0,c=cell(st,S,e.w+lookBits(Q),k,n,f,nf,bw,fh,b.H);if(!c)continue;const x=(k+.5)*bw,r=j=>ih(k*3+j,f*7+j,S+i*13),y0=vb+c.y0,y1=vb+c.y1;
+      for(let k=0;k<n;k++){const Q=b.hs?homeUnit(b,e,(k+.5)*bw):null,ac=Q?.ac||ac0,tr=Q?.trim||tr0,S=Q?seedI(Q):S0,hoods=Q?Q.lk<3&&ih(8,3,S)<=.72:hoods0,c=cell(st,S,e.w+lookBits(Q,i==b.front),k,n,f,nf,bw,fh,b.H);if(!c)continue;const x=(k+.5)*bw,r=j=>ih(k*3+j,f*7+j,S+i*13),y0=vb+c.y0,y1=vb+c.y1;
         if(c.k<3&&st!=4&&st!=5){F.s(PT,tr,1,0,15);if(c.y0>.4)F.box(x-c.hw-.09,x+c.hw+.09,y0-.09,y0,0,.10,25);if(hoods)F.box(x-c.hw-.24,x+c.hw+.24,y1+.09,y1+.19,0,.45,31)}
+        // houses of the 60s: a band of pierced blocks above the ground floor openings, and a tall panel of them that airs the stairs
+        if(Q?.lk==1&&rf==1&&!Q.wood){const t=vb+fh-.42,j=ih(3,8,S)*3|0;if(!f&&ih(6,8,S)<.75&&t-y1>.42&&!hoods){F.s(38,mx(Q.wall,[.94,.93,.89],.6),1,0,j);const l=Math.round(Math.min(c.hw,1.2)*10)*.2;F.q([x-l/2,t-.2,.012],[x+l/2,t-.2,.012],[x+l/2,t+.2,.012],[x-l/2,t+.2,.012],[0,0,1],[0,0,l,0,l,.4,0,.4])}
+          if(k%2==0&&bw/2-c.hw>.5&&ih(7,8,S)<.6&&(f||nf<2)){const u=x+c.hw+.12+(bw/2-c.hw-.3)/2,h=1.6,v=vb+.7;F.s(38,mx(Q.ac,[.94,.93,.89],ih(8,8,S)<.4?.2:.8),1,0,(j+1)%3);F.box(u-.2,u+.2,v,v+h,.0,.07,14);F.q([u-.2,v,.07],[u+.2,v,.07],[u+.2,v+h,.07],[u-.2,v+h,.07],[0,0,1],[0,0,.4,0,.4,h,0,h])}}
         // fan coil on brackets with its drip pipe
         if(c.k<3&&c.y0>.4&&st<5&&!(st==4&&f==1)&&r(1)<(st==3?.55:.34)){const a=st==4?x-.4:x+(r(2)<.5?-.95:.15),y=y0-.78;if(y>b.lo+.9){F.s(PT,[.88,.88,.85]);F.box(a,a+.82,y,y+.56,.06,.38,30);F.s(AC,[.88,.88,.85]);F.face(a,a+.82,y,y+.56,.38);F.s(PT,[.90,.90,.87]);F.box(a+.88,a+.93,f?y-.75:b.lo,y+.3,0,.05,7)}}
         if(c.k==6&&f){F.s(PT,tr,1,0,20);F.box(x-bw/2+.1,x+bw/2-.1,vb-.12,vb+.04,0,.22,31)}
@@ -180,7 +184,7 @@ export function* ordinary(F,b,o){const st=b.st==9?5:b.st,S=b.hs?seedI(b.hs.u[0])
     if(st<3&&rf==1){F.s(PT,[.62,.65,.64]);F.box(.12,.4,1.35,1.82,0,.16,31);F.box(.24,.27,1.82,b.H-.4,0,.03,7)}
     if(st<4&&rf==(R(5,1)<.5?1:0)&&R(5,2)<.62){const x=L*.78,y=b.H-.75;F.s(PT,[.55,.56,.56]);F.box(x-.02,x+.02,y-.3,y,0,.42,15);F.s(PT,[.86,.87,.87]);const c0=[x,y+.02,.42],P=[0,1,2,3,4,5,6,7].map(j=>{const a=j*Math.PI/4;return[x+Math.cos(a)*.36,y+.05+Math.sin(a)*.34,.56+Math.sin(a)*.14]});for(let j=0;j<8;j+=2){F.q(c0,P[j],P[j+1],P[(j+2)%8],[0,-.35,.93]);F.q(P[(j+2)%8],P[j+1],P[j],c0,[0,.35,-.93])}}
     yield;
-    if(i==b.front&&st<3)b.hs?homeYard(F,b,e,o,{n,bw,two,lean,seedI,ih,unit:u=>homeUnit(b,e,u),door:(k,Q)=>cell(st,seedI(Q),e.w+lookBits(Q),k,n,0,nf,bw,fh,b.H)}):yard(F,b,e,o,{S,R,wc,ac,tr,n,bw,two,sdB})}
+    if(i==b.front&&st<3)b.hs?homeYard(F,b,e,o,{n,bw,two,lean,seedI,ih,unit:u=>homeUnit(b,e,u),door:(k,Q)=>cell(st,seedI(Q),e.w+lookBits(Q,1),k,n,0,nf,bw,fh,b.H)}):yard(F,b,e,o,{S,R,wc,ac,tr,n,bw,two,sdB})}
   eaves(F,b,wc,tr,R);yield}
 const RSH=RT+13; // 32: ribbed sheet for awnings and car porches
 const fr=x=>x-Math.floor(x);

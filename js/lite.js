@@ -1,7 +1,7 @@
 // Three games for three kinds of device: 2 full, 1 light (half-size pictures from tex_s/, small drawn sheets, WebGL 2), 0 tiny (light, without shadows, with fewer pixels and people).
 // Imported first by main.js, because some modules start loading as soon as they are read. ?lite=0, ?lite=1 and ?lite=tiny force one.
 // index.html keeps the marks of the last start and shows the page that says what went wrong; both work when this file cannot be read.
-import {DefaultLoadingManager} from 'three';
+import {DefaultLoadingManager,CanvasTexture} from 'three';
 // ---------- what the device says about itself ----------
 export function signs(){const N=navigator,m=q=>matchMedia(q).matches,s={ua:N.userAgent||'',touch:N.maxTouchPoints||0,coarse:m('(pointer:coarse)'),mem:N.deviceMemory||0,cores:N.hardwareConcurrency||0,w:globalThis.screen?Math.min(screen.width,screen.height):0,dpr:devicePixelRatio||1,gpu:'',tex:0,gl:null};
   try{const g=document.createElement('canvas').getContext('webgl2');s.gl=!!g;if(g){const e=g.getExtension('WEBGL_debug_renderer_info');s.gpu=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'');s.tex=g.getParameter(g.MAX_TEXTURE_SIZE)||0;g.getExtension('WEBGL_lose_context')?.loseContext()}}catch{}return s}
@@ -20,7 +20,8 @@ const Q=new URLSearchParams(location.search),q=Q.get('lite'),sg=signs(),run=glob
 // a test browser gets what it always got, unless it asks for ?auto
 let want=null;try{want=localStorage.getItem('ipoh-want')}catch{}
 const [own,why]=q?[q=='tiny'?0:q!='0'?1:2,'asked']:want!=null&&want in[0,1,2]?[+want,'chosen']:(navigator.webdriver||!globalThis.screen)&&!Q.has('auto')?[sg.coarse?1:2,'test']:judge(sg);
-export const LEVEL=q?own:Math.min(own,run.cap),LITE=LEVEL<2,TINY=LEVEL<1,PAD=isPad(sg),TOUCH=sg.coarse||PAD;
+export const LEVEL=q?own:Math.min(own,run.cap),LITE=LEVEL<2,TINY=LEVEL<1,PAD=isPad(sg),NATIVE=sg.coarse||PAD;
+export let TOUCH=NATIVE;export const hands=v=>{TOUCH=v}; // a computer with a touch screen changes over when it is touched (js/comfort.js)
 run.lv=LEVEL;run.why=LEVEL<own?'last start: '+run.capWhy:why;run.s=sg;run.start?.(); // closed too often: the page asks first (run.hold, js/main.js). No await in this file: many files import it, and files that import each other in a circle would then wait for each other for ever in a packed copy and in some Safaris
 // ---------- the picture engine stopped, or never started ----------
 let lost=false;
@@ -29,16 +30,25 @@ export function engineLost(save){if(lost)return;lost=true;try{save?.()}catch{}co
     if(run.lighter)run.lighter(was?'':'the picture engine stopped',1);else location.reload()},was=document.hidden;document.addEventListener('visibilitychange',go);setTimeout(go,400)}
 // true once, right after such a return: go straight back into the game
 export const cameBack=()=>{try{const b=sessionStorage.getItem('ipoh-back');sessionStorage.removeItem('ipoh-back');return b=='1'}catch{return false}};
-const SMALL=new Set('concrete_c concrete_n goods/c goods/m goods/n ground/g inside/boards inside/boards_n inside/cement inside/cement_n inside/green inside/kopi inside/kopi_n inside/street inside/terrazzo inside/wall inside/wall_n inside/wood inside/wood_n mall/food mall/tech mall/wear plaster_c plaster_n shop/goods shop/relief sky/dawn sky/day sky/dusk sky/gold sky/rain street/kit0_c street/kit0_m street/kit0_n street/kit1_c street/kit1_m street/kit1_n trees/far trees/far_n trees/frond trees/leaf'.split(' '));
+const SMALL=new Set('art/wall art/food art/film art/ads art/lobby art/lake art/town art/dawn art/city art/mine art/stars art/fields art/eve art/feed art/kin art/row art/tv art/beach art/post art/palms art/smash art/road art/hoard art/bill art/scene art/ad art/view art/mural art/neon art/heads art/ward art/studio concrete_c concrete_n goods/c goods/m goods/n ground/g inside/boards inside/boards_n inside/cement inside/cement_n inside/green inside/kopi inside/kopi_n inside/street inside/terrazzo inside/wall inside/wall_n inside/wood inside/wood_n mall/food mall/tech mall/wear plaster_c plaster_n shop/goods shop/relief sky/dawn sky/day sky/dusk sky/gold sky/rain street/kit0_c street/kit0_m street/kit0_n street/kit1_c street/kit1_m street/kit1_n trees/far trees/far_n trees/frond trees/leaf'.split(' '));
 export const pic=u=>LITE?u.replace(/(^|\/)tex\/([\w/]+)\.webp$/,(a,b,n)=>SMALL.has(n)?b+'tex_s/'+n+'.webp':a):u;
 if(LITE)DefaultLoadingManager.setURLModifier(pic);
 
 // Drawn sheets (signs, posters) and people's skins go to the graphics card at half size. The big drawing stays with whoever drew it: when they draw again, the small one follows.
 // Safari before 17 hands over <img> where others hand over an ImageBitmap: without the first, no skin was ever halved on an iPhone
 const pics=i=>i instanceof ImageBitmap||i instanceof HTMLImageElement;
-export function half(R){const X=R._textures,up=X?.updateTexture,big=new WeakMap();if(!up)return console.warn('lite: no texture hook');
-  X.updateTexture=function(t,...r){const s=t.source;if(s&&!t.isRenderTargetTexture&&!t.isDepthTexture&&!t.isDataTexture&&!t.isDataArrayTexture){let b=big.get(s);const i=s.data;
-      if(!b&&i&&i.width*i.height>=4e5&&(i instanceof HTMLCanvasElement||pics(i)&&(TINY&&i.width*i.height>=1e6||/_(body|head)$/.test(t.name)))){const c=document.createElement('canvas');c.width=Math.max(1,i.width>>1);c.height=Math.max(1,i.height>>1);b={i,c,x:c.getContext('2d'),v:-1};big.set(s,b);s.data=c}
+// A drawn sheet that never changes. Safari on a phone or tablet holds 384 MB of drawing sheets in all, then it hands out no more and the game stops; the landmarks and signs alone came close.
+// So the light games draw it when it is first seen, and let go of it as soon as the graphics card has it. sheet(w,h,draw(ctx,w,h)) makes the picture; once(t) is for one that is drawn already (fits: drawn small, not to be halved)
+const DONE=new WeakMap();let lazy=false;const paper=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+export const later=(w,h,make,fits)=>{if(!lazy)return new CanvasTexture(make());const t=new CanvasTexture({width:w,height:h});DONE.set(t.source,{f:make,fits});return t}; // make() gives the canvas
+export const sheet=(w,h,draw)=>later(w,h,()=>{const c=paper(w,h);draw(c.getContext('2d'),w,h);return c});
+export const once=(t,fits)=>{if(lazy)DONE.set(t.source,{c:t.source.data,fits});return t};
+function show(X,up,t,o,r){const q=X.get(t),s=t.source;if(q.initialized===true&&q.version===t.version)return up.call(X,t,...r);const w=s.data.width,h=s.data.height;let c=o.c||o.f?.();o.c=null;if(!c){console.warn('lite: a sheet that is gone',t.name,w,h);c=paper(4,4)}
+  if(!o.fits&&w*h>=4e5){const b=paper(Math.max(1,w>>1),Math.max(1,h>>1)),x=b.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,b.width,b.height);c.width=c.height=0;c=b}
+  s.data=c;try{return up.call(X,t,...r)}finally{s.data={width:w,height:h};c.width=c.height=0}}
+export function half(R){const X=R._textures,up=X?.updateTexture,big=new WeakMap();if(!up)return console.warn('lite: no texture hook');lazy=true;
+  X.updateTexture=function(t,...r){const s=t.source,o=s&&DONE.get(s);if(o)return show(this,up,t,o,r);if(s&&!t.isRenderTargetTexture&&!t.isDepthTexture&&!t.isDataTexture&&!t.isDataArrayTexture){let b=big.get(s);const i=s.data;
+      if(!b&&i&&!t.userData.fits&&i.width*i.height>=4e5&&(i instanceof HTMLCanvasElement||pics(i)&&(TINY&&i.width*i.height>=1e6||/_(body|head)$/.test(t.name)))){const c=document.createElement('canvas');c.width=Math.max(1,i.width>>1);c.height=Math.max(1,i.height>>1);b={i,c,x:c.getContext('2d'),v:-1};big.set(s,b);s.data=c}
       if(b&&b.v!=s.version){b.v=s.version;b.x.clearRect(0,0,b.c.width,b.c.height);b.x.imageSmoothingQuality='high';b.x.drawImage(b.i,0,0,b.c.width,b.c.height);if(pics(b.i)){b.i.close?.();b.i=null;b.done=1}}
       if(b?.done)b.v=s.version}
     return up.call(this,t,...r)}}

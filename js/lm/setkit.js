@@ -1,7 +1,7 @@
 // Shared parts for street set pieces (Little India, pomelo row, lanes, building site). Not a landmark itself.
 // Local axes are map axes: x east, z south, metres from info.x, info.z (info.ry stays 0). Colour, shine and light sit in the vertices,
 // so a whole place is a handful of draw calls: solid, thin (same surface, no shadow), cloth, pic, net and pave.
-import {Kit as Base,T,night} from './kit.js';
+import {sheet} from '../lite.js';import {Kit as Base,T,night} from './kit.js';
 import {attribute,uv,positionWorld,normalWorld,vec2,vec3,float,mix,smoothstep,step,fract,floor,abs,min,max,clamp,mod,fwidth,texture,transformNormalToView,normalize,length} from 'three/tsl';
 import {fb,fb2} from '../noise.js';import {wet} from '../ground.js';
 export {T,night};
@@ -21,7 +21,7 @@ const netM=()=>once('net',()=>std({side:T.DoubleSide,roughness:.6,transparent:tr
   s=q.mul(vec2(.5,.5)),seam=max(smoothstep(.485,.497,abs(fract(s.x).sub(.5))),smoothstep(.485,.497,abs(fract(s.y).sub(.5)))),fold=fb(vec2(q.x.mul(1.4),q.y.mul(.25))),D=mix(fold.mul(.35).add(.66),1,seam);
   m.opacityNode=mix(mix(A,B,step(.5,k)),D,step(1.5,k));const c=t.xyz.mul(mix(1,fold.mul(.75).add(.6).mul(seam.mul(-.3).add(1)),step(1.5,k)));m.colorNode=c;m.emissiveNode=c.mul(WARM).mul(l).mul(night)}));
 // signs and painted panels: one canvas per place, cut out where it is clear
-const picM=(id,W,H,draw)=>once('pic'+id,()=>{const c=document.createElement('canvas');c.width=W;c.height=H;draw(c.getContext('2d'),W,H);const x=new T.CanvasTexture(c);x.colorSpace=T.SRGBColorSpace;x.anisotropy=4;return std({roughness:.6,alphaTest:.45,side:T.DoubleSide},(m,t,l)=>{const q=texture(x,uv()),k=q.xyz.mul(t.xyz).mul(fb(positionWorld.xy.add(positionWorld.zy).mul(2)).mul(.25).add(.85));m.colorNode=k;m.opacityNode=q.w;m.emissiveNode=q.xyz.mul(t.xyz).mul(l).mul(night)})});
+const picM=(id,W,H,draw)=>once('pic'+id,()=>{const x=sheet(W,H,draw);x.colorSpace=T.SRGBColorSpace;x.anisotropy=4;return std({roughness:.6,alphaTest:.45,side:T.DoubleSide},(m,t,l)=>{const q=texture(x,uv()),k=q.xyz.mul(t.xyz).mul(fb(positionWorld.xy.add(positionWorld.zy).mul(2)).mul(.25).add(.85));m.colorNode=k;m.opacityNode=q.w;m.emissiveNode=q.xyz.mul(t.xyz).mul(l).mul(night)})});
 // 1.6 m of block paving, eight by sixteen blocks in running bond: tone in r, and a slope map from the same heights
 const blocks=()=>once('blocks',()=>{const n=512,h=new Float32Array(n*n),a=new Uint8Array(n*n*4),b=new Uint8Array(n*n*4),R=(i,j)=>{const s=Math.sin(i*127.1+j*311.7+3)*43758.5453;return s-Math.floor(s)};
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){const r=y>>5,u=(x+(r%2)*32)%n,i=u>>6,fx=u%64,fy=y%32,e=Math.min(fx,63-fx,fy,31-fy),t=Math.min(1,Math.max(0,(e-.7)/2.6)),g=R(x,y),k=y*n+x;h[k]=t*(1+(R(i,r)-.5)*.35)+g*.07;const v=t<.35?.2:.62+(R(i+9,r)-.5)*.5*.62+(g-.5)*.16;a[k*4]=a[k*4+1]=a[k*4+2]=255*Math.min(1,v);a[k*4+3]=255}

@@ -13,7 +13,7 @@ export function worth(tags,env){const S=sky(env),has=k=>tags.find(t=>t.k==k),is=
   let I=v.length?v[0]+(v[1]||0)*.45+v.slice(2,6).reduce((a,b)=>a+b,0)*.2:.95;const beast=has('cat')||has('dog'),c=has('cat');
   if(is('rain'))I+=.4+(beast?c?2.2:1.7:0)+(has('person')?.3:0);if(c&&/car/.test(c.on||''))I+=.9+(is('rain')?1.5:0);if(beast&&/kitten|puppy/.test(beast.n))I+=.6;
   if(is('sunset')||is('sunrise'))I+=has('landmark')||has('hill')?1.2:.5;if(is('mist'))I+=has('hill')?1:.4;if(is('haze'))I+=.25;if(is('night'))I+=.15;if(has('food')&&has('landmark'))I+=.6;if(has('crowd')&&has('show'))I+=.5;return I}
-export const sub=(tags,env)=>{const t=tags.find(t=>!/^(person|car|shop)$/.test(t.k))||tags[0];return t?{k:t.k,id:t.id,n:t.n}:{k:'wall',id:'wall:'+env.cell,n:'a wall'}};
+export const sub=(tags,env,kind)=>{if(kind=='word')return{k:'word',id:'word',n:'what you wrote'};const t=tags.find(t=>!/^(person|car|shop)$/.test(t.k))||tags[0];return t?{k:t.k,id:t.id,n:t.n}:{k:'wall',id:'wall:'+env.cell,n:'a wall'}};
 export const hourly=h=>h<1?.8:h<6?.45:h<7.5?.9:h<11.5?.95:h<14?1.1:h<18.5?.95:h<23?1.25:1;
 // how often this account has shown it lately: 1 = never
 const left=(q,abs)=>q?q.n*pow(.5,(abs-q.at)/(7*D)):0;
@@ -31,12 +31,12 @@ export const T0=60000;
 // some days nobody looks, whatever you do; only something quite special gets through
 // two such days in every seven, never announced; the first three posts are seen by all the cousins
 export const quiet=(st,day)=>{const w=floor(day/7),a=floor(dice(st,'qa'+w)*7),b=(a+2+floor(dice(st,'qb'+w)*4))%7;return day%7==a||day%7==b};
-export function post(st,p){const id=++st.n,{tags,env}=p,s=sub(tags,env),S=sky(env),nov=fresh_(st,s,env.cell,p.abs),I=worth(tags,env)*(p.kind=='clip'?1.25:p.kind=='live'?1.1:1),tone={plain:1,warm:1.1,joke:1.15,praise:1.05,bad:1.25,honest:1,sad:.9}[p.tone]||1;
+export function post(st,p){const id=++st.n,{tags,env}=p,s=sub(tags,env,p.kind),S=sky(env),nov=fresh_(st,s,env.cell,p.abs),I=p.kind=='word'?1.05:worth(tags,env)*(p.kind=='clip'?1.25:p.kind=='live'?1.1:1),tone={plain:1,warm:1.1,joke:1.15,praise:1.05,bad:1.25,honest:1,sad:.9}[p.tone]||1;
   let spark=I*nov*(p.q??1)*light(env,p.b)*hourly(p.h)*trendy(p.trends||[],tags,S,s)*tone;const luck=exp(.45*clamp(gauss(st,'v'+id),-2,2)),base=(130+.6*pow(st.f,.93))*(.8+.4*st.hon/100)*(st.cold?.7:1),M=1+pow(max(0,spark-1.9),1.6)*1.2*luck,cap=T0+3*st.f,q0=id>3&&quiet(st,env.day)&&spark<4.5?.22:1;let V=base*spark*.9*M;V=max(4+dice(st,'mn'+id)*3,q0*cap*(1-exp(-V/cap)));
   const o={id,at:p.abs,day:env.day,kind:p.kind,cap:String(p.cap||'').slice(0,140),tone:p.tone||'plain',tags:tags.slice(0,6).map(t=>({k:t.k,id:t.id,n:t.n,s:t.s,...(t.rec&&{rec:t.rec}),...(t.back&&{back:1}),...(t.on&&{on:t.on}),...(t.food&&{food:t.food}),...(t.num&&{num:t.num})})),sky:S,sub:s,road:env.room||env.road||'',V:round(V),L:0,g:0,tau:(3+4*log10(1+M))*60,spark:+spark.toFixed(2),nov:+nov.toFixed(3),com:[]};
   o.L=max(3,round(V*(.06+.02*min(5,spark))));o.g=round(pow(V,.7)*.68*min(2.2,spark/3)*(p.tone=='bad'?.8:1));showed(st,s,env.cell,p.abs);if(!st.on)st.on=env.day;st.posts.push(o);if(st.posts.length>40)st.posts.splice(st.posts.findIndex(q=>!q.keep),1);
   // somebody in the picture who did not ask for it
-  for(const t of tags)if(t.k=='person'&&!t.back&&t.s*(t.c||1)>.2&&!t.asked){const shy=t.shy??(t.rec?0:dice(st,'shy'+id,t.id.length)<.2?80:20);if(shy>=60&&!st.due.some(d=>d.k=='down')&&dice(st,'dn'+id)<.75){st.due.push({at:p.abs+200+dice(st,'dt'+id)*900,k:'down',id,who:t.rec||'',n:t.n});break}}
+  for(const t of tags)if(t.k=='person'&&!t.back&&t.s*(t.c||1)>.2&&!t.asked){const shy=t.shy??(t.rec?0:dice(st,'shy'+id,t.id.length)<.2?80:20);if(shy>=60&&!st.due.some(d=>d.k=='down')&&env.day-(st.dnd??-9)>4&&dice(st,'dn'+id)<.75){st.dnd=env.day;st.due.push({at:p.abs+200+dice(st,'dt'+id)*900,k:'down',id,who:t.rec||'',n:t.n});break}}
   const w=tags.find(t=>t.k=='stall');if(w)known(st,o,w,p);return o}
 export const seen=(o,abs)=>o.off?0:round(o.V*(1-exp(-max(0,abs-o.at)/o.tau)));
 export const likes=(o,abs)=>o.off?0:o.V<1?0:min(o.L,max(min(3,o.L,floor((abs-o.at)/12)),round(o.L*seen(o,abs)/max(1,o.V))));
@@ -71,7 +71,7 @@ export function step(st,abs,day,c={}){const out=[];
   // trouble: three seconds without the rest; and something old
   if(day!=st.td){st.td=day;for(const q of Object.values(st.st)){const e=closeStall(q,day);if(e)out.push({k:'end',q,e})}
     if(!st.cut&&st.f>600&&!st.cold){const o=st.posts.find(o=>o.kind!='pic'&&!o.off&&day-o.day>0&&day-o.day<7&&o.tags.some(t=>t.k=='person'||t.k=='stall'));if(o&&dice(st,'cut'+day)<.3){st.cut=o.id;st.due.push({at:abs+60+dice(st,'cu')*500,k:'cut',id:o.id})}}
-    if(!st.old&&day>12){const o=st.posts.find(o=>day-o.day>8&&!o.off&&(o.tone=='bad'||o.tone=='joke'&&o.tags.some(t=>/person|stall/.test(t.k))));if(o&&dice(st,'old'+day)<.25){st.old=o.id;st.due.push({at:abs+60+dice(st,'ol')*500,k:'old',id:o.id})}}
+    if(!st.old&&day>12){const o=st.posts.find(o=>day-o.day>8&&!o.off&&(o.tone=='bad'||o.tone=='joke'&&/^(person|crowd)$/.test(o.sub.k)));if(o&&dice(st,'old'+day)<.25){st.old=o.id;st.due.push({at:abs+60+dice(st,'ol')*500,k:'old',id:o.id})}}
     if(st.cold&&day>=st.cold.until){st.f=round(st.f+st.cold.lost*.35);hon(st,5);st.cold=null;out.push({k:'warm',how:'time'})}
     for(const id in st.st)if(st.st[id].end&&day-st.st[id].ed>21)delete st.st[id];
     if(c.w===0&&st.earn>=1){out.push({k:'pay',rm:round(st.earn)});st.earn-=round(st.earn)}}
@@ -82,3 +82,12 @@ export function back(st,k=1){if(!st.cold)return 0;const n=round(st.cold.lost*(k>
 export function away(st,id){const o=st.posts.find(o=>o.id==id);if(!o||o.off)return;st.f=max(0,st.f-round((o.gg||0)*.3));o.off=1}
 // money from the views: about RM 4 for a thousand, only for those whom the app pays
 export const income=(st,o)=>st.stage>=3?o.V*.004:0;
+// ---------- put away for a while, or for good ----------
+export function rest(st,day){st.rest={d:day,f:st.f,due:0};st.pend=[]}
+// a day without it: a few go every day, most stay
+export function restDay(st,day){if(!st.rest)return;const n=day-st.rest.d;if(n>2)st.f=round(st.f*.988);for(const q of Object.values(st.st))if(!q.end&&day-q.d0>q.len){q.end=q.ans||'quiet';q.ed=day}}
+// back: what fell due meanwhile is not poured out at once, it is over
+export function wake(st,day,abs){const n=day-st.rest.d,l=st.rest.f-st.f;st.due=st.due.filter(d=>d.k=='down').map(d=>({...d,at:max(d.at,abs+600)}));if(st.cold){st.f+=round(st.cold.lost*.35);hon(st,5);st.cold=null}st.rest=null;st.home=day;st.sday=day;hon(st,min(8,n));return{n,left:l}}
+// closed: pictures, followers and names go. What was said stays said
+export function close(st,day){const k=['salt','used','arc','pc','side','n','wall','wd','lt','qd'],o=Object.fromEntries(k.map(q=>[q,st[q]])),was={d:day,f:st.f,n:st.posts.filter(p=>!p.off).length};for(const q in st)delete st[q];Object.assign(st,fresh(o.salt));for(const q of k)if(o[q]!==undefined)st[q]=o[q];st.inbox=[];st.pend=[];st.line={};st.side??={};st.gone=was;return was}
+export function anew(st,day){st.gone=null;st.home=day;st.first=1;st.n=max(4,st.n)}

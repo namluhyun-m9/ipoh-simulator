@@ -1,0 +1,19 @@
+// A dish you cooked, eaten at your own table: the chair is pulled in, the plate stands before you, spoon in the hand. Without a table and a chair you eat standing, as before (js/more/shop_cook.js).
+import * as T from 'three';import {kit} from '../interior.js';import {A,s as F,R,at,put} from './furniture.js';import {L} from './furn_list.js';import {free} from './stand.js';
+const {sin,cos,abs,hypot,atan2,min,max,sign}=Math,V=(x,y,z)=>new T.Vector3(x,y,z);
+// the side of a table that is nearest to x,z: {x,z} = the edge there, r = the way one looks who sits there, gap = how far the place is from the edge
+export function side(t,x,z){const q=L[t.i],a=at(t),c=cos(a.r),n=sin(a.r),dx=x-a.x,dz=z-a.z,u=dx*c-dz*n,v=dx*n+dz*c;if(q.round){const d=hypot(u,v)||1,e=q.w/2;return{x:a.x+dx/d*e,z:a.z+dz/d*e,r:atan2(-dx,-dz),gap:d-e}}
+  const X=q.w/2,Z=q.d/2,su=abs(u)-X,sv=abs(v)-Z,i=su>sv,e=i?[sign(u)*X,max(-Z+.2,min(Z-.2,v))]:[max(-X+.25,min(X-.25,u)),sign(v)*Z],w=i?[-sign(u),0]:[0,-sign(v)];return{x:a.x+e[0]*c+e[1]*n,z:a.z-e[0]*n+e[1]*c,r:atan2(w[0]*c+w[1]*n,-w[0]*n+w[1]*c),gap:hypot(u-e[0],v-e[1])}}
+const tables=()=>F.th.filter(h=>L[h.i].k=='table'&&L[h.i].top&&!h.on);
+// the table a chair at x,z belongs to
+export const nextTable=(x,z,far=.75)=>tables().map(t=>({t,...side(t,x,z)})).filter(q=>q.gap<far).sort((a,b)=>a.gap-b.gap)[0]||null;
+// the best chair in the home that stands at a table and can be pulled in there
+export function seat(){if(!R)return null;const S=R.in.solid,o=A.P.o,B=[];for(const h of F.th){const q=L[h.i];if(q.k!='dine'||h.on)continue;const a=at(h),t=nextTable(a.x,a.z,.85);if(!t)continue;const x=t.x-sin(t.r)*.17,z=t.z-cos(t.r)*.17;if(abs(x)>R.X-.25||abs(z)>R.Z-.25)continue;const shut=S.some(b=>b.fu!==h.id&&b.fu!==t.t.id&&abs((x-b[0])*cos(b[4])-(z-b[1])*sin(b[4]))<b[2]/2+.16&&abs((x-b[0])*sin(b[4])+(z-b[1])*cos(b[4]))<b[3]/2+.16);if(!shut)B.push({h,t:t.t,x,z,r:t.r,sy:q.sy,y:L[t.t.i].top[0],k:t.gap*2+hypot(a.x-o.x,a.z-o.z)*.3})}return B.sort((a,b)=>a.k-b.k)[0]||null}
+const spoon=()=>{const g=new T.Group();g.add(...kit(k=>{k.tu('shine',0xd8dadb,[[0,.02,-.06],[0,0,.04],[0,-.01,.1]],.003,5,false,3);k.ball('shine',0xd8dadb,0,-.012,.115,.013,.004,.019)}));g.matrixAutoUpdate=false;return g};
+// s: the scene (js/more/shop_scene.js), g: the plate, its last child is the food. Gives the way to look afterwards, or null: there is no place to sit
+export async function atTable(s,g,talk){const b=seat();if(!b)return null;const{sees}=await import('./furn_visit.js'),P=A.P,I=R.in,c=R.g.get(b.h.id),food=g.children.at(-1),n0=food.count,sp=spoon(),fx=sin(b.r),fz=cos(b.r),cup=new T.Group();
+  await A.fade(()=>{P.pose='sit';P.over=null;P.now=1;P.pen=1;P.table=b.y-(b.sy-.45);P.root.position.set(b.x,b.sy-.45,b.z);P.root.rotation.y=b.r;P.o.x=b.x;P.o.z=b.z;c.position.set(b.x-fx*.02,0,b.z-fz*.02);c.rotation.y=b.r;g.position.set(b.x+fx*.4,b.y,b.z+fz*.4);g.rotation.y=b.r;
+    cup.add(...kit(k=>k.cup(0,0,0)));cup.position.set(b.x+fx*.46+fz*.2,b.y,b.z+fz*.46-fx*.2);I.scene.add(cup,sp);
+    let v=null;const l=V(b.x+fx*.2,.95,b.z+fz*.2);for(const a of[.75,-.75,.35,-.35,1.2,-1.2]){const p=V(b.x+sin(b.r+a)*1.75,1.42,b.z+cos(b.r+a)*1.75);if(abs(p.x)<R.X-.2&&abs(p.z)<R.Z-.2&&sees(p,l)){v=p;break}}s.to(v||V(max(-R.X+.3,min(R.X-.3,b.x+fx*1.2)),2.5,max(-R.Z+.3,min(R.Z-.3,b.z+fz*1.2))),l,44,0)});
+  const off=s.every(()=>{const m=A.grip(P,'R');if(m){sp.matrix.copy(m);sp.matrixWorldNeedsUpdate=true}});P.over='eat';await s.tween(9,(_,k)=>{food.count=Math.ceil(n0*(1-k*.96))});P.over=null;off();sp.removeFromParent();sp.traverse(o=>o.geometry?.dispose());talk?.();await s.wait(2.2);
+  await A.fade(()=>{cup.removeFromParent();cup.traverse(o=>o.geometry?.dispose());P.pen=null;P.pose='idle';P.now=1;put(b.h);const o=free(I,b.x-fx*.55,b.z-fz*.55);P.o.x=o.x;P.o.z=o.z;P.root.position.set(o.x,0,o.z)});return b.r+Math.PI}

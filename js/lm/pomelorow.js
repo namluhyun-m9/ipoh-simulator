@@ -41,6 +41,9 @@ function shop(k,i,w){const shut=SHUT.has(i),r=(i*7)%5;
   for(let j=0;j<14;j++)small(k,-2.45+j*.375,.62+.12,2.6+(j%2)*.04,.128+R()*.02);for(let j=0;j<9;j++)small(k,-2.2+j*.55,.9+.12,2.2+(j%2)*.05,.13+R()*.02);
   for(let j=0;j<4;j++){const x=-1.95+j*1.3;k.pic(CARD((i+j*2)%6),SH,x,.42,3.262,.34,.23,0,{lit:.9,rx:-.12})}
   k.tube(C(0x888a8c,.4,.5),[[-2.8,2.42,3.62],[2.8,2.42,3.62]],.022,6);for(const s of[-1,1])k.tube(thin(C(0x888a8c,.4,.5)),[[s*2.5,2.42,3.62],[s*2.5,3.1,4.4]],.012,4);for(let j=0;j<7;j++)hung(k,-2.5+j*.83+(R()-.5)*.06,2.42,3.62);
+  // the day's load in heaps on the floor, yellow ones and green ones apart, some tied with red raffia for carrying home
+  for(const e of[-1,1]){const g=(i+(e>0?1:0))%2,X=e*3.3,F=g?[0x6d9440,0x7ca24a,0x5f8638]:FR;let n=0;for(const[m,y]of[[4,.125],[3,.33],[2,.53]])for(let a=0;a<m;a++)for(let b=0;b<3;b++){if(y>.5&&b>1||(a*7+b*5+i+n)%11==0&&y>.3)continue;n++;k.cap(C(F[(a+b*2+i)%3],.5,.8),X+(a-(m-1)/2)*.27+(R()-.5)*.03,y,3.1+(b-1)*.27+(R()-.5)*.03,.135+R()*.012)}
+    const m=thin(C(0xd01f2b,.6,.8));for(const u of[-.16,.12])k.tube(m,[[X+u-.09,.74,3.0],[X+u-.05,.9,3.0],[X+u+.05,.9,3.0],[X+u+.09,.74,3.0]],.007,3)}
   // snacks in bags on a small rack, a plastic stool, a scale
   k.box(C(0xb9bcbe,.4,.6),3.35,0,1.9,.9,.8,.6);for(let j=0;j<6;j++)k.ball(C([0xd9a14a,0xc98a35,0xe2c27a,0xb5642c][j%4],.35,.8),3.05+(j%3)*.29,.93+(j>2?.17:0),1.95+(j>2?-.05:.06),.13,0,[1,.75,.8]);const st=C([0xc4312b,0x2a62b0,0x2f8a4c][i%3],.45,.6);k.cyl(st,-3.3,.42,2.2,.15,.03,.15,7);for(let a=0;a<4;a++)k.tube(st,[[-3.3+Math.cos(a*1.57+.8)*.12,.43,2.2+Math.sin(a*1.57+.8)*.12],[-3.3+Math.cos(a*1.57+.8)*.17,0,2.2+Math.sin(a*1.57+.8)*.17]],.016,3);
   k.box(L(0xf3f6ff,2.6),0,2.86,2.6,1.25,.035,.05);k.box(thin(C(0xe8e8e4)),0,2.895,2.6,1.32,.05,.09)}

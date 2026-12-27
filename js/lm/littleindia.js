@@ -1,6 +1,6 @@
 // Little India (Jalan Lahat): welcome arch with two peacocks at Jalan Tun Abdul Razak, white steel arch at the square, block paving with
 // white kolam inlays, red and white kerbs, scrolled lamp posts, icicle lights from post to post and a garland stall. Ornaments are own designs.
-import {Set,C,G,L,cloth,net,thin,paveM,line,rng,hasGlyph,T} from './setkit.js';
+import {once as still} from '../lite.js';import {Set,C,G,L,cloth,net,thin,paveM,line,rng,hasGlyph,T} from './setkit.js';
 import {texture,vec2,step,abs,mod,floor,fract,max,min} from 'three/tsl';
 const X=225,Z=500,loc=a=>a.map(p=>[p[0]-X,p[1]-Z]);
 const ROAD=loc([[149.9,569],[160.6,563.1],[208.7,530.8],[241.6,509.2],[245.3,506.3],[247.7,502.8],[250.1,498.1],[268.5,451],[272.4,443.2],[277.5,436.3],[283.2,430.7],[294.7,425],[302.9,424.8],[310.8,426.2],[338.2,434.3]]);
@@ -40,7 +40,7 @@ let KT;const kolam=()=>{if(KT)return KT;const c=document.createElement('canvas')
   x.translate(256,256);x.lineWidth=9;const ring=(n,r,f)=>{for(let i=0;i<n;i++){x.save();x.rotate(i/n*Math.PI*2);x.translate(0,-r);f(i);x.restore()}},pet=(l,w)=>{x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-w,-l*.35,-w*.7,-l*.75,0,-l);x.bezierCurveTo(w*.7,-l*.75,w,-l*.35,0,0);x.stroke()};
   ring(8,30,()=>pet(92,44));ring(8,122,()=>{x.beginPath();x.arc(0,0,20,0,7);x.stroke()});x.beginPath();x.arc(0,0,152,0,7);x.stroke();ring(16,156,()=>pet(66,30));ring(16,232,()=>{x.beginPath();x.arc(0,0,6,0,7);x.fill()});x.beginPath();x.arc(0,0,16,0,7);x.fill();
   x.setTransform(1,0,0,1,768,256);x.rotate(Math.PI/4);const g=68;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++){x.beginPath();x.arc(i*g,j*g,7,0,7);x.fill()}x.lineWidth=8;for(let i=-2;i<3;i++)for(const v of[0,1]){x.beginPath();for(let k=0;k<=80;k++){const t=(k/80-.5)*5*g,q=i*g+Math.cos(t/g*Math.PI)*g*.42;x[k?'lineTo':'moveTo'](v?t:q,v?q:t)}x.stroke();x.beginPath();for(let k=0;k<=80;k++){const t=(k/80-.5)*5*g,q=i*g-Math.cos(t/g*Math.PI)*g*.42;x[k?'lineTo':'moveTo'](v?t:q,v?q:t)}x.stroke()}
-  KT=new T.CanvasTexture(c);KT.anisotropy=4;return KT};
+  KT=still(new T.CanvasTexture(c));KT.anisotropy=4;return KT};
 const pave=()=>paveM('india',(q,c)=>{const a=abs(c.x),bay=mod(c.y,5.6),y=step(bay,.2);return max(max(step(3.55,a).mul(step(a,4.15)),step(2.0,a).mul(step(a,2.2))),max(step(2.2,a).mul(step(a,3.6)).mul(y),max(step(5.5,a),step(4.1,a).mul(step(mod(c.y,2.8),.1)))))},
   q=>{const n=q.y.sub(20).div(16),i=floor(n),f=fract(n).sub(.5).mul(16),u=q.x.div(3).add(.5).clamp(.002,.998),v=f.div(3).add(.5).clamp(.002,.998);return texture(kolam(),vec2(u.add(mod(i,2)).div(2),v)).r.mul(step(abs(q.x),1.49)).mul(step(abs(f),1.49))});
 const glowAt=(x,z)=>{let g=0;for(const l of LAMPS){const d=(x-l[0])**2+(z-l[1])**2;if(d<260)g+=Math.exp(-d/38)*.8}return Math.min(1.1,g+.05)};

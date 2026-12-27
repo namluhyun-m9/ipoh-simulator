@@ -1,5 +1,5 @@
 // The camera of a talk: two people, over each shoulder, a face when it matters, hands, the street when nobody speaks.
-// It cuts when the speaker changes, drifts slowly, stays on one side of the two (180 degrees) and only takes places it can see from.
+// It cuts on every second or third line, drifts slowly, stays on one side of the two (180 degrees) and only takes places it can see from.
 // Pure maths on {x,y,z}; talk.js gives heads, hands and two questions: free(from,dir,m) metres to the next wall, sight(a,b) metres of free view.
 const {sin,cos,min,max,abs,hypot,tan,PI}=Math,ease=k=>k*k*(3-2*k),mix=(a,b,k)=>a+(b-a)*k;
 const STRONG=/^(near|cold|laugh|shy|proud)$/;
@@ -20,7 +20,7 @@ export class Shots{
     return min(1,min(W.free(at,d,l),W.sight?W.sight(at,c)+.02:l)/l)}
   // the side with the most room for all shots, once per talk
   choose(W){let b=1,m=-1;for(const s of W.front?[1]:[1,-1]){this.side=s;let v=0;for(const k of['two','overP','overM','faceP','faceM'])v+=this.clear(this.frame(k,W),W);v+=(W.like||0)*s*.25;if(v>m){m=v;b=s}}this.side=b;return m}
-  cut(L,W){for(const k of L){const v=min(this.clear(this.frame(k,W),W),this.clear(this.frame(k,W,1),W));if(v>.93||v>.62&&/two|wide|over/.test(k)){this.k=k;this.s=v>.93?1:v-.06;this.t=0;this.n++;this.hist.push(k);if(this.hist.length>40)this.hist.shift();return k}}this.k='lean';this.t=0;return'lean'}
+  cut(L,W){for(const k of L){const v=min(this.clear(this.frame(k,W),W),this.clear(this.frame(k,W,1),W));if(v>.93||v>.62&&/two|wide|over/.test(k)){this.k=k;this.s=v>.999?1:v>.93?v-.02:v-.06;this.t=0;this.n++;this.hist.push(k);if(this.hist.length>40)this.hist.shift();return k}}this.k='lean';this.t=0;return'lean'}
   // N: {say:'M'|'P'|'' who speaks, line: counts lines, g gesture, left seconds of the line, hush, calm, few (phones), len}
   want(N){const n=this.n,s=N.say||'P',o=s=='M'?'P':'M';
     if(N.hush)return['wide','two','hand','overP'];if(!n)return['two','overP','overM','faceP'];
@@ -29,9 +29,12 @@ export class Shots{
     if(n%6==5)return['two','over'+s,'face'+s];if(n%4==3)return['face'+s,'over'+s,'two'];return['over'+s,'face'+s,'two','over'+o]}
   // one frame; gives {c,at,f} or null when only the player's own camera is possible
   step(dt,W,N){this.t+=dt;const hold=N.calm?6:N.few?3.8:2.1;let go=!this.n;
-    if(!go&&N.line!==this.line&&this.t>hold&&(N.say!==this.say||STRONG.test(N.g||'')||/give|take|show|point/.test(N.g||'')||this.t>5))go=1;
-    if(!go&&!N.calm&&!N.few&&this.t>6&&N.left>1.8)go=2;if(!go&&N.hush!==this.hush&&this.t>.6)go=1;if(!go&&this.t>(N.calm?22:13))go=3;
-    if(go){if(!this.side)this.choose(W);const L=go==2?[N.say=='M'?'faceP':'faceM','two']:go==3?['two','wide','overP','overM']:this.want(N);const K=L.filter(k=>k!=this.k);this.cut(K.length?K:L,W);this.say=N.say;this.line=N.line;this.hush=N.hush}
+    // a new angle on every second or third line, not on every one; at once only when hands do something, when it goes quiet, or when one line is very long
+    // the change waits for the other one to speak: a short question of yours is no reason to look at you during their answer
+    if(N.line!==this.ln){this.ln=N.line;this.nl=(this.nl||0)+1;this.two=N.say==this.was;this.was=N.say}const hand=/^(give|take|show|hand|point)$/.test(N.g||'');
+    if(!go&&this.t>hold&&(this.nl>=(N.say=='M'||this.two&&this.n%3==1?3:2)||hand&&this.nl&&!this.hd))go=1;
+    if(!go&&!N.calm&&!N.few&&this.t>9&&N.left>2.5)go=2;if(!go&&N.hush!==this.hush&&this.t>.6)go=1;if(!go&&this.t>(N.calm?24:16))go=3;
+    if(go){if(!this.side)this.choose(W);const L=go==2?[N.say=='M'?'faceP':'faceM','two']:go==3?['two','wide','overP','overM']:this.want(N);const K=L.filter(k=>k!=this.k);this.cut(K.length?K:L,W);this.nl=0;this.hd=hand;this.ln=N.line;this.hush=N.hush}
     if(this.k=='lean')return null;const F=this.frame(this.k,W,N.calm?0:ease(min(1,this.t/9)));if(this.s<1){for(const i of'xyz')F.c[i]=mix(F.at[i],F.c[i],this.s)}return F}
 }
 // room for the words below: turn the picture down until the faces stand in the free part, and step back a little when that part is small

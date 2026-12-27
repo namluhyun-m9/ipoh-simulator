@@ -14,7 +14,8 @@ class Eye extends T.PerspectiveCamera{updateProjectionMatrix(){const r=this.r,n=
 // the front wall next to a player who stands at a door: middle of the bay (shophouses) or the point of the wall before him, with the way it faces
 export function place(W,x,z){let m=7,r=null;for(const b of W.nearB(x,z,7,1))for(const e of b.E||[]){if(!e.f||e.L<1.5)continue;const X=x-e.x,Z=z-e.z,u=Math.max(0,Math.min(e.L,X*e.nz-Z*e.nx)),w=X*e.nx+Z*e.nz,d=Math.hypot(X-u*e.nz,Z+u*e.nx)+(e.f==2||b.st?0:1.5);if(w<-3||d>=m)continue;m=d;const n=bays(e.L),q=b.st==0&&e.f==2?(Math.min(n-1,Math.floor(u/e.L*n))+.5)*e.L/n:u,o=b.st==0?.15:2.4;
     r={x:e.x+q*e.nz+o*e.nx,z:e.z-q*e.nx+o*e.nz,nx:e.nx,nz:e.nz,old:b.st==0}}
-  if(!r)return null;const a=W.roadAt(r.x,r.z,30);r.y=W.H(r.x,r.z)+EYE+.12;r.d=Math.max(9,Math.min(26,a?a.d*2:14));return r}
+  if(!r)return null;if(!r.old){const q=W.roadAt(r.x,r.z,12,r=>r.c>0&&r.c<9||r.c==16);if(q){const b=Math.max(0,Math.min(2.25,q.r.w-.1-q.d));r.x-=b*r.nx;r.z-=b*r.nz}} // a road close by: the picture begins before it, or it cuts the cars open
+  const a=W.roadAt(r.x,r.z,30);r.y=W.H(r.x,r.z)+EYE+.12;r.d=Math.max(9,Math.min(26,a?a.d*2:14));return r}
 const state=c=>[c.hour,c.st.night,c.st.rain];
 // c: {R, scene, cam, post, hide [objects that are not in the picture], st sky.st, hour}. p: place(). Where the room stands, kept until dress()
 export function take(c,p){last={p,c,k:state(c),t:0,e:new T.Vector3(),r:null};return true}

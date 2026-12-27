@@ -1,6 +1,6 @@
 // Bangunan Seri Kinta, Jalan Sultan Idris Shah: a government office tower on a four-storey podium, with the town's old-style cinema in the podium.
 // Known: footprint (map data), podium of four storeys under an office block, fifteen in all, the cinema inside, its orange-red box office. Guess: wall colours, bays, where the cinema door is.
-import {Kit,mat,T} from './kit.js';
+import {Kit,mat,T} from './kit.js';import * as Art from '../art.js';
 // footprint in local metres, front edge at z 31.8 (the street side)
 const POD=[[-26.9,31.8],[-33.4,-34],[6.1,-39],[34.2,3.1],[33.3,31.8]],TX=-1.8,TZ=15.3,TW=44.9,TD=21.3,F=3.75,PH=15,N=11,TF=3.35,TOP=PH+N*TF,FZ=31.8,CX=-14;
 export const info={id:'cinema',name:'Seri Kinta Cinema',cat:'fun',x:757,z:-21,ry:2.8998,hide:24,clear:44,label:22,
@@ -11,7 +11,12 @@ const prism=(k,m,p,y,h)=>{const g=new T.ExtrudeGeometry(new T.Shape(p.map(q=>new
 const edges=(k,fn)=>POD.forEach((p,i)=>{const q=POD[(i+1)%POD.length],dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz);k.at((p[0]+q[0])/2,0,(p[1]+q[1])/2,Math.atan2(dz,-dx),e=>fn(e,L,i))});
 const shrink=d=>{const c=[2,2];return POD.map(p=>{const l=Math.hypot(p[0]-c[0],p[1]-c[1]);return[p[0]-(p[0]-c[0])/l*d,p[1]-(p[1]-c[1])/l*d]})};
 const PST=[['NO FEET,','NO SHOES','#16233a','#bfe0ea'],['THE LAST','EGG TART','#b52a16','#ffd76a'],['PLATFORM','TWO','#d98a4a','#3a1c22'],['TAUGEBOY','','#3f9a4a','#fff6c8'],['TIN','','#2c2a28','#e6dcc6']];
-const poster=i=>mat.picture('cinp'+i,192,272,(c,w,h)=>{const[a,b,bg,fg]=PST[i];c.fillStyle=bg;c.fillRect(0,0,w,h);const g=c.createRadialGradient(w/2,h*.4,8,w/2,h*.4,w*.8);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(0,0,0,.35)');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle=fg;
+// drawn letters first, the painted poster as soon as its sheet is here
+const poster=i=>{const m=plain(i),t=m.map;if(t&&!t.userData.art&&typeof Image!='undefined'){t.userData.art=1;Art.film().then(()=>{const c=t.image?.getContext?.('2d');if(c){c.setTransform(1,0,0,1,0,0);if(Art.poster(c,i,c.canvas.width,c.canvas.height))t.needsUpdate=true}})}return m};
+// what one sees through the doors: warm light first, the painted lobby when it is here; it shines by itself, day and night
+const lobby=()=>{const m=mat.picture('cinlobby',1024,448,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#7a4a28');g.addColorStop(.6,'#c98a4c');g.addColorStop(1,'#6a1c16');c.fillStyle=g;c.fillRect(0,0,w,h)});if(!m.emissiveMap){m.emissive=new T.Color(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.55;m.roughness=1;Art.whole(m.map,'lobby')}return m};
+let PN;const pane=()=>PN??=new T.MeshStandardMaterial({color:0xa9c0c2,roughness:.05,metalness:.3,transparent:true,opacity:.14,depthWrite:false});
+const plain=i=>mat.picture('cinp'+i,192,272,(c,w,h)=>{const[a,b,bg,fg]=PST[i];c.fillStyle=bg;c.fillRect(0,0,w,h);const g=c.createRadialGradient(w/2,h*.4,8,w/2,h*.4,w*.8);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(0,0,0,.35)');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle=fg;
   if(i==0){c.globalAlpha=.8;c.beginPath();c.moveTo(w*.36,h*.62);c.quadraticCurveTo(w*.3,h*.2,w*.5,h*.14);c.quadraticCurveTo(w*.7,h*.2,w*.64,h*.62);c.quadraticCurveTo(w*.5,h*.54,w*.36,h*.62);c.fill();c.globalAlpha=1}
   if(i==1){for(let k=0;k<14;k++){c.save();c.translate(w/2,h*.38);c.rotate(k*.449);c.globalAlpha=.4;c.fillRect(30,-5,90,10);c.restore()}c.globalAlpha=1;c.beginPath();c.arc(w/2,h*.38,32,0,7);c.fill();c.fillStyle='#e8961c';c.beginPath();c.arc(w/2,h*.38,22,0,7);c.fill()}
   if(i==2){c.beginPath();c.moveTo(w*.42,h*.3);c.lineTo(w*.58,h*.3);c.lineTo(w*.95,h*.68);c.lineTo(w*.05,h*.68);c.fill();c.fillStyle='#ffd9a0';c.beginPath();c.arc(w/2,h*.24,22,0,7);c.fill()}
@@ -41,7 +46,7 @@ export function build(){const k=new Kit(),p=P(),g=G(),q=P2(),dk=DK();
   k.at(CX,0,FZ,0,e=>{const r=RED(),bulb=mat.lamp(0xffd890),W=17.6;e.box(r,0,.12,-3.2,W,F-.35,.2);
     for(const y of[.32,F-.55])for(let i=0;i<44;i++)e.box(mat.flat(0xf4e6cc),-W/2+.3+i*.4,y,-3.08,.17,.12,.02);
     // four glass doors, light from the lobby behind them
-    e.box(mat.lamp(0xffdfae),0,.15,-3.12,6.3,2.75,.06);e.box(g,0,.15,-3,6.4,2.75,.05);for(let i=0;i<=4;i++)e.box(mat.flat(0xc8a24e,.35,.8),-3.2+i*1.6,.12,-2.97,.1,2.85,.12);e.box(mat.flat(0xc8a24e,.35,.8),0,2.95,-2.97,6.5,.12,.14);for(let i=0;i<4;i++)e.box(mat.flat(0xc8a24e,.35,.8),-3.2+(i+.5)*1.6+(i%2?-.58:.58),.9,-2.9,.04,.7,.05);
+    e.box(mat.flat(0x3a2418,.8),0,.15,-3.14,6.4,2.75,.06);e.add(lobby(),new T.PlaneGeometry(6.4,2.75),0,1.525,-3.08);e.add(pane(),new T.PlaneGeometry(6.4,2.75),0,1.525,-2.98);for(let i=0;i<=4;i++)e.box(mat.flat(0xc8a24e,.35,.8),-3.2+i*1.6,.12,-2.97,.1,2.85,.12);e.box(mat.flat(0xc8a24e,.35,.8),0,2.95,-2.97,6.5,.12,.14);for(let i=0;i<4;i++)e.box(mat.flat(0xc8a24e,.35,.8),-3.2+(i+.5)*1.6+(i%2?-.58:.58),.9,-2.9,.04,.7,.05);
     // poster boxes, lit from inside
     [-7.6,-5.7,-3.95+.0,5,7].forEach((x,i)=>{if(i==2)x=-3.98;const w=i==2?1.2:1.5;e.box(mat.flat(0xc8a24e,.35,.8),x,.75,-3.04,w+.14,2.12,.1);e.add(poster(i),new T.PlaneGeometry(w,2),x,1.81,-2.98)});
     e.box(mat.flat(0x7a2016,.8),0,.125,-1.3,5,.02,3.6); // red carpet to the doors
@@ -54,6 +59,8 @@ export function build(){const k=new Kit(),p=P(),g=G(),q=P2(),dk=DK();
     for(let i=0;i<24;i++)for(const z of[.35,2.5])e.add(bulb,new T.IcosahedronGeometry(.065,1),-W/2-.9,my+2.2+i*.41,1.4+(z-1.43)*1.09);
     for(const s of[-1,1])e.pot(s*8.3,.12,-2.2,1.5,0x7a3a24)});
   // forecourt: kerb, low planters, parking lines, flag poles
-  k.box(ST(),3,-.35,FZ+3,62,.45,.3);for(const x of[2,11,20,29])k.box(q,x,0,FZ+3.4,6,.55,1.1).box(mat.flat(0x47692f,.9),x,.5,FZ+3.4,5.6,.45,.8);for(let i=0;i<3;i++)k.cyl(AL(),7+i*1.6,0,FZ+5,.06,9.5,.04,8);
+  {const w=mat.stone(0xb3aa9b),j=mat.flat(0x6f675c,.9),b=mat.flat(0x8f4a34,.75);prism(k,w,[[-33,FZ-.1],[33.4,FZ-.1],[33.8,42.5],[-33,40.8]],-.3,.325);
+    for(let x=-32.4;x<33;x+=1.2)k.box(j,x,.025,36.3+(x+33)*.012,.018,.003,8.9+(x+33)*.025);for(let z=FZ+.9;z<40.7;z+=1.2)k.box(j,.2,.025,z,66.2,.003,.018);for(const x of[CX-4.2,CX+4.2])k.box(b,x,.026,36.4,.5,.004,9);k.box(b,CX,.026,FZ+3.6,8.9,.004,.5).box(b,CX,.026,40.6,8.9,.004,.5)}
+  k.box(ST(),17.5,-.35,FZ+3,32,.45,.3);for(const x of[2,11,20,29])k.box(q,x,0,FZ+3.4,6,.55,1.1).box(mat.flat(0x47692f,.9),x,.5,FZ+3.4,5.6,.45,.8);for(let i=0;i<3;i++)k.cyl(AL(),7+i*1.6,0,FZ+5,.06,9.5,.04,8);
   return k.done()}
 export function far(){const k=new Kit(),p=P(),g=G();prism(k,g,shrink(.9),0,PH-.5);edges(k,(e,L)=>{for(let f=1;f<4;f++)e.box(p,0,f*F-.5,-.35,L,1.25,.7);e.box(p,0,PH-.7,-.25,L+.3,1.7,.6)});k.box(P2(),0,PH-.2,-2,40,.1,40);tower(k,0);k.box(RED(),CX,F+.35,FZ+1,18,1.7,5).box(RED(),CX-9.7,F+2.2,FZ+1.4,.6,10,2.3);return k.done(false)}

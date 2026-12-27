@@ -1,1 +1,52 @@
-export default [];
+// Ipoh after dark: Gerbang Malam, supper in a back lane, The Brick Room, Kafe Ubin, and a roof where friends talk. Rooms: js/sets/p_night.js, what happens in them: js/places/night_play.js.
+// Here: where the places are, what the goods look like, the cap on your head, and what comes back later. Tunes, words and prices are our own.
+import {MORE} from '../more.js';import {STORY,WARES} from '../content.js';import {learn} from '../more/things.js';import {T,SETS,api,bind} from './_play.js';
+const {PI,hypot}=Math;
+// what the goods of the night look like in the hand
+const pk_=(re,c,t='IPOH',o={})=>[re,'packet',{c,t,...o},'thing'],cl=(re,o,k='wear')=>[re,'cloth',o,k,'under'];
+learn(cl(/^black t-shirt that/i,{c:0x202226,top:0x202226}),cl(/^three-pack of/i,{c:0xe9e6dc,n:3,cs:[0,0x7f98a8,0x33363c]},'thing'),cl(/^tiny t-shirt/i,{c:0xe2a03a},'gift'),cl(/^child.s dress/i,{c:0xe08aa8,dots:0xffffff},'gift'),cl(/^football shirt/i,{c:0x1f6a3a,top:0x1f6a3a}),cl(/^football scarf/i,{c:0x9a2c24,dots:0xf0d060,flat:1},'thing'),cl(/^white shirt, ironed/i,{c:0xf2f2ee,col:1,but:3,top:0xf2f2ee}),cl(/^striped shirt/i,{c:0x5f7fa8,col:1,but:3,top:0x5f7fa8}),cl(/^jacket from a cold/i,{c:0x6a4a34,col:1,top:0x6a4a34}),cl(/^second-hand denim/i,{c:0x3f5f86,col:1,top:0x3f5f86}),cl(/^checked sarong/i,{c:0x7a2f3a,dots:0xe8dcc0,flat:1},'thing'),cl(/^office trousers/i,{c:0x2c2e36,flat:1,bot:0x2c2e36}),
+ [/^steel-coloured watch/i,'watch',{on:'wrist',metal:1,c:0xb8bcc2},'wear','flat'],[/^black sports watch/i,'watch',{on:'wrist',c:0x202226},'wear','flat'],[/^gold-coloured watch/i,'watch',{on:'wrist',metal:1,c:0xd0a548},'wear','flat'],[/^bead bracelet/i,'watch',{band:1,c:0x3a8a9a,on:'wrist'},'wear','flat'],[/^necklace of sea/i,'jewel',{b:0x2f6f7a},'gift','under'],
+ [/^purse with|^belt that is/i,'wallet',{c:0x7a2f3a},'gift','flat'],[/^old leather bag/i,'sling',{c:0x5a3820,on:'side'},'wear','hang'],[/^small travel bag/i,'gym',{},'thing','hang'],pk_(/^phone case with|^clear phone case/i,0xe9eef0,'IPOH',{w:.09,h:.17,d:.012}),pk_(/^hair dryer|^hammer|^set of spanners/i,0xd9632a,'IPOH',{w:.16,h:.24,d:.05}),[/^torch that/i,'bottle',{solid:1,c:0x2f5f8a,t:'PELITA',s:1},'thing'],[/^water bottle that/i,'bottle',{solid:1,c:0x3f7a6a,t:'IPOH',s:1.2},'thing'],[/^alarm clock/i,'box',{b:[.12,.13,.07],c:0xc8402c,t:'5 MIN'},'gift','under'],[/^small racing car/i,'car',{},'gift','flat'],[/^small bear/i,'tapir',{c:0x9a6a3a,c2:0xc99a62},'gift','under'],[/^a ball$/i,'ball',{c:0xc8402c},'thing','arm'],[/^puzzle of/i,'box',{b:[.27,.05,.2],c:0x5a8aa8,t:'500|KEPING'},'gift','arm'],[/^old school atlas/i,'book',{c:0x2f5f7a,th:.02},'thing','flat'],[/^jar of peanut/i,'jar',{},'stock',,7],[/^nail polish/i,'box',{b:[.1,.05,.04],c:0xd9486a,t:'IPOH'},'gift','under'],[/^lipstick/i,'box',{b:[.03,.08,.03],c:0x2a2226},'gift','under'],[/^four kopi cups/i,'box',{b:[.22,.1,.22],c:0xe9dcc4,t:'KOPI PUTIH',str:0x2f5f3a},'gift','hang'],[/^enamel mug/i,'mug',{},'gift','cup'],[/^balloon shaped/i,'ball',{c:0xe08aa8},'gift','arm'],
+ // to eat and drink
+ [/^iced lime with/i,'dbag',{c:0xd6d98a,straw:0x4aa05a},'drink'],[/^longan drink/i,'dbag',{c:0xb5703a,straw:0xd2322c},'drink'],[/^cut mango/i,'fruitcup',{cs:[0xf4b43a,0xe99a2a]},'food','under',4],[/^cup of buttered corn/i,'cone',{f:'pop'},'food','pop',5],[/^warm peanuts/i,'cone',{},'food','pop',5],[/apam/i,'bun',{f:'murtabak'},'food',,4],[/^three sticks from|^fishball stick/i,'plate',{f:'satay'},'dish',,3],[/^fish ball soup/i,'bowl',{c:0xe9dfb4,n:0xf6efd8,top:'curry'},'dish',,5],[/^red bean soup/i,'bowl',{c:0x5a1f1a,sweet:'custard'},'dish',,4],[/^black sesame/i,'bowl',{c:0x1e1a1c,sweet:'custard'},'dish',,4],[/^rice porridge/i,'bowl',{c:0xf4efe0,sweet:'tfh'},'dish',,5],[/^wat tan/i,'bowl',{c:0xd9b06a,n:0xf4ead0,nw:.0036,top:'chick'},'dish',,6],
+ [/^lime soda/i,'pcup',{c:0xd9e4a8,top:0xf0f4d8},'drink'],[/^tea, hot|^ginger tea/i,'glass',{c:0xb5622a,hot:1},'drink'],[/^beer, one/i,'glass',{c:0xe0a43a,foam:0xfaf2dc},'drink'],[/^plain water/i,'glass',{c:0xdcecf0},'drink'],[/^warm peanuts/i,'cone',{},'food','pop',5]);
+// what the stalls cook: [name, price, hunger, energy, mood, '', about it, when, '', {social}]; js/more/eat.js serves it
+const eat=(n,p,h,e,m,x)=>[n,p,h,e,m,'',x,'varies','',{social:2}];
+WARES.n_wok=[eat('Char kuey teow, with egg',9,42,4,7,'Flat noodles, dark soy, bean sprouts. Black at the edges on purpose.'),eat('Fried rice, the late kind',9,44,4,5,'Yesterday’s rice, tonight’s fire.')];
+WARES.n_soup=[eat('Wat tan hor fun',10,44,4,6,'Silky egg gravy over noodles that saw the wok first.'),eat('Tauge chicken with hor fun',14,48,5,7,'Fat short sprouts. The water here gets the credit.'),eat('Fish ball soup',7,26,3,4,'They bounce. He will show you, if you ask.'),eat('Iced lemon tea',3.5,4,3,3,'In a mug with a dent.')];
+WARES.n_sweet=[eat('Red bean soup',5,16,3,7,'With orange peel, two hours on a small flame.'),eat('Black sesame, warm',5.5,18,3,7,'Black. Your teeth also, for a while.'),eat('Rice porridge with peanuts',6,30,3,5,'For after midnight and after quarrels.')];
+WARES.n_cafe=[eat('White coffee',6,3,9,5,'From the machine, but with the local beans.'),eat('Iced lemon tea',7,4,3,4,'Sour enough to keep you honest.'),eat('Slice of cake',12,16,3,7,'Pandan and gula melaka. The last piece is always being watched.')];
+export const G=()=>api.S.more.night??={wear:null,said:{},songs:{},bought:0,pack:0};
+// what comes back later on the phone: a message in some hours, a line on the town's wall
+export const later=(h,who,t,q)=>{const L=G().due??=[];L.push({at:api.abs()+h*60,who,t,q});if(L.length>8)L.shift()},wall=(who,x)=>MORE.phone?.post?.({who,x,kind:'night',at:'Ipoh'}),paid=(v,w)=>MORE.phone?.paid?.(v,w);
+function post(){const L=G().due;if(!L?.length||!MORE.phone?.msg||api.busy)return;const i=L.findIndex(d=>d.at<=api.abs()&&api.hr()>=8);if(i>=0){const[d]=L.splice(i,1);MORE.phone.msg(d.who,d.t,d.q)}}
+
+export const met=k=>Object.keys(api.S.seen||{}).some(n=>STORY[n]?.who==k)||(api.S.rel?.[k]||0)>14;
+export const drunk=()=>{const b=G().beer;return b!==undefined&&api.abs()-b<480};
+let capG=null;const CM={};
+export function capMesh(c=0x2b3c5e){const m=CM[c]??=new T.MeshStandardNodeMaterial({color:c,roughness:.9,side:T.DoubleSide}),g=new T.Group(),d=new T.Mesh(CM.d??=new T.SphereGeometry(1,20,8,0,2*PI,0,PI/2),m),b=new T.Mesh(CM.b??=(()=>{const s=new T.Shape();s.moveTo(-.075,0);s.bezierCurveTo(-.08,.1,.08,.1,.075,0);s.bezierCurveTo(.04,.03,-.04,.03,-.075,0);const g=new T.ExtrudeGeometry(s,{depth:.004,bevelEnabled:false,curveSegments:10});g.rotateX(PI/2);const a=g.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,a.getY(i)-a.getX(i)**2*3.2);g.computeVertexNormals();return g})(),m),k=new T.Mesh(CM.k??=new T.SphereGeometry(.008,6,4),m);d.scale.set(.09,.082,.108);b.position.set(0,.006,.088);k.position.y=.083;for(const o of[d,b,k]){o.castShadow=true;g.add(o)}return g}
+export function cap(){capG?.removeFromParent();capG=null;const w=G().wear;if(!w||!api.P)return;capG=capMesh(w.c);capG.P=api.P;capG.matrixAutoUpdate=false;capG.updateMatrixWorld=capG.updateWorldMatrix=()=>capAt(capG.P); /* placed while the picture is made, after every pose (sitting, eating) */api.P.root.add(capG);api.post?.prepare?.(capG)}
+const v1=new T.Vector3(),v2=new T.Vector3(),v3=new T.Vector3();
+function capAt(P){const N=P.N,h=N?.Bip01_Head;if(!h)return;const e=[N.Bip01_LEyeBlinkTop,N.Bip01_REyeBlinkTop],p=e[0]&&e[1]?v1.setFromMatrixPosition(e[0].matrixWorld).add(v2.setFromMatrixPosition(e[1].matrixWorld)).multiplyScalar(.5):v1.setFromMatrixPosition(h.matrixWorld).add(v2.set(0,.09,.1).applyQuaternion(P.root.quaternion)),up=v2.setFromMatrixColumn(h.matrixWorld,0).normalize(),f=v3.set(0,0,1).applyQuaternion(P.root.quaternion);f.addScaledVector(up,-f.dot(up)).normalize();
+  const x=new T.Vector3().crossVectors(up,f);p.addScaledVector(up,.047).addScaledVector(f,-.088);capG.matrixWorld.makeBasis(x,up,f).setPosition(p);for(const o of capG.children)o.updateMatrixWorld(true)}
+// ---------- the rooms wake up when you come in ----------
+let M=null,open=null;const wake=()=>import('./night_play.js').then(m=>M=m),ours=r=>/^n_(gerbang|supper|bar|mic|roof)$/.test(r?.set?.id||'');
+const ticker={tick(dt){if(!api?.P)return;if(capG&&capG.P!==api.P)cap();M?.frame(dt)}};
+const ROOF=[659.3,187.7];
+MORE.night={name:'night',init(a){bind(a);if(!a.extras.includes(ticker))a.extras.push(ticker);G()},
+ tick(){if(!api.extras.includes(ticker))api.extras.push(ticker);post();if(G().wear&&!capG&&api.P)cap()},
+ entered(r){r??=api.inside;M?.left();open=null;if(ours(r))return open=wake().then(()=>{if(api.inside===r)M.enter(r)})},
+ left(){open=null;M?.left()},
+ near(o){if(api.inside)return M?.near(o)||null;if(!api.car&&hypot(o.x-ROOF[0],o.z-ROOF[1])<5){const h=api.hr();if(!met('wei'))return null;return['E','Climb up to the roof',()=>h>=19||h<3?api.enter({n:'Up on the roof',seed:.4,set:SETS.n_roof,place:'roof'},'home'):api.toast('The roof is an oven until seven. Come back when the lamps are on.')]}return null},
+ key(c){return api.inside&&M?.key(c)},
+ act(a){if(!ours(api.inside)||typeof a.t!='string'||!a.t.startsWith('n_'))return;if(M?.act(a))return true;open?.then(()=>M.act(a));return true},
+ bought(it){if(/^n_(wok|soup|sweet)$/.test(it?.kind||''))M?.cook(it.kind)},
+ table(o){M?.listen_(o);return null},
+ nodrive(){if(!drunk())return false;api.toast('Your key is in a jar behind the bar until the morning. Walk, or pay for a ride from the map.');return true},
+ // for tests
+ get _(){return M?.peek()}};
+export default [
+ {id:'gerbang',n:'Gerbang Malam',at:[[1243.8,237.6],[1231.1,282.6],[1215,334],[1194.6,412.5]],r:6,hours:[18,1.5],shut:'Gerbang Malam sleeps by day. The poles come out at six, the lamps soon after.',set:'n_gerbang',go:'Go in among the stalls',kind:'shop',x:'Forty stalls under lamps. The first price is only a greeting.'},
+ {id:'supper',n:'Supper in the back lane',at:[961.4,248.7],r:5,hours:[18,3],shut:'By day this lane is for lorries. At six they put a bar across and bring out the tables.',set:'n_supper',go:'Go into the lane for supper',kind:'eat',x:'Tables in a lane without cars, two woks, one dessert auntie. Until three in the morning.'},
+ {id:'brick',n:'The Brick Room',at:[1389,-183],r:5,hours:[17,2],shut:'The Brick Room opens at five. Through the glass somebody is tuning one string, again and again.',set:'n_bar',go:'Enter The Brick Room',kind:'play',x:'A small bar with a band that lets you play. Water is free.'},
+ {id:'ubin',n:'Kafe Ubin',at:[628,173],r:4.5,hours:[18,1],shut:'Kafe Ubin opens at six. The chairs are still upside down on the tables.',set:'n_mic',go:'Enter Kafe Ubin',kind:'play',x:'Old tiles, rattan chairs, and a microphone for anybody.'}];

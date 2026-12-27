@@ -1,0 +1,4 @@
+// What the drinks stands of js/sets/malls.js sell: that file imports nothing.
+const it=(n,p,h,e,m,x)=>[n,p,h,e,m,'',x,'varies','',{social:2}];
+export default {name:'mallwares',init(a){a.WARES.juicebar=[it('Milk tea with ice',5.5,6,6,6,'A fat straw, a sealed lid, one good stab.'),it('Orange juice, squeezed',6,6,6,5,'Four oranges. You watched all of them go in.'),it('Watermelon juice',5,6,5,6,'Red, cold, gone in a minute.'),it('Iced lemon tea',4,4,4,4,'Less sugar, he says. It is still a lot.'),it('Pineapple in a cup',4.5,10,3,5,'With a wooden stick and a pinch of sour plum powder.')];
+ a.WARES.icebox=[it('Isotonic drink',3,4,9,3,'So cold that the can sticks to your fingers.'),it('Mineral water',1.5,2,5,2,'He dries the bottle on his sleeve first.'),it('Iced lime with sour plum',2.5,4,6,6,'From the flask at the bottom of the box. The plum is yours.'),it('Packet of peanuts',2,10,1,3,'One for you, one for the bird on the rail.')]}};

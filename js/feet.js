@@ -24,11 +24,13 @@ function leg(l,dy){A.copy(l.p[0]);B.copy(l.p[1]);C.copy(l.p[2]);const a=A.distan
 function legsOf(P){let F=P.sole;if(F===undefined){const s=soles(P);F=s?{b:NAMES.slice(0,2).map(n=>P.N[n]),l:['L','R'].map((f,i)=>({s:s[i],b:NAMES.slice(2).map(n=>P.N[`Bip01_${f}_${n}`]),p:[V(),V(),V(),V()],q:[Q(),Q(),Q(),Q()],v:s[i].map(V),u:0,lo:0})),run:0,x:1e9,z:1e9}:null;if(F&&(F.b.some(b=>!b)||F.l.some(l=>l.b.some(b=>!b))))F=null;P.sole=F}return F}
 // for people who place their own feet (js/life.js): a sole that is in the ground is lifted out of it, nothing else changes. g(x,z): the ground in the space the root stands in
 export function clear(P,g){const F=legsOf(P);if(!F)return;const r=P.root,c=Math.cos(r.rotation.y),s=Math.sin(r.rotation.y);chain(F,P.bones[0]);for(const l of F.l){let up=0;for(const v of l.v){const X=v.x*r.scale.x,Z=v.z*r.scale.z,x=r.position.x+X*c+Z*s,z=r.position.z-X*s+Z*c;if(v.gx===undefined||Math.abs(x-v.gx)+Math.abs(z-v.gz)>.008){v.gx=x;v.gz=z;v.gy=g(x,z)}up=Math.max(up,(v.gy-r.position.y)/r.scale.y-v.y)}if(up>.003&&up<.4)leg(l,up)}}
-export function plant(P,dt){const po=P.pose;if(po=='drive'||po=='ride')return;const F=legsOf(P);if(!F)return;
+export function plant(P,dt){const po=P.pose;if(po=='drive'||po=='ride'||po=='skate')return;const F=legsOf(P);if(!F)return;
   const hip=P.bones[0],r=P.root,sy=r.scale.y;chain(F,hip);let low=1e9;for(const l of F.l){l.lo=1e9;for(const v of l.v)if(v.y<l.lo)l.lo=v.y;low=Math.min(low,l.lo)}
-  if(P.sp>2.7){F.run=Math.min(F.run+dt*.02,low);low=F.run}else F.run=low; // a runner leaves the ground: only the lowest moment of the stride touches it
+  // walking: the foot in the air does not carry the body. It takes its share over just before it lands, gives it back as it leaves, and in between its lowest point stays free of the ground
+  const b=P.B,wk=!(P.sp>2.7)&&b?.L&&!b.air;if(wk&&b.L.fly&&b.R.fly&&F.kept!==undefined){low=F.kept;for(const i of[0,1]){const c=low+Math.max(.012,b[i?'R':'L'].lift)-F.l[i].lo;if(c>.001){leg(F.l[i],c);F.l[i].lo+=c}}}else if(wk&&(b.L.fly||b.R.fly)){const i=b.L.fly&&(!b.R.fly||b.L.wt<b.R.wt)?0:1,h=b[i?'R':'L'],w=F.l[i],o=F.l[1-i].lo;{low=w.lo<o?o+(w.lo-o)*h.wt:o;const c=low+h.lift-w.lo;if(c>.001){leg(w,c);w.lo+=c}}}F.kept=low;
+  if(P.sp>2.7){F.run=Math.min(F.run+dt*.02,low);low=F.run;for(const[i,k]of[[0,'L'],[1,'R']]){const h=b?.[k],w=F.l[i],c=h?.fly?low+h.lift-w.lo:0;if(c>.001){leg(w,c);w.lo+=c}}}else F.run=low; // a runner leaves the ground: only the lowest moment of the stride touches it
   const g=P.ground,sit=po=='sit'&&!(P.sp>.12);
-  if(!g||P.far){for(const l of F.l)l.u=0;F.x=1e9;if(sit){for(const l of F.l){const d=l.lo-low<.1?l.lo:low;if(Math.abs(d)>.004)leg(l,-d)}}else hip.position.y-=low;return}
+  if(!g||P.far){for(const l of F.l)l.u=0;F.x=1e9;if(sit){for(const[i,l]of F.l.entries()){const h=b?.[i?'R':'L'],d=(l.lo-low<.1?l.lo:low)-(h?.st>0?h.lift:0);/* a foot that is being moved goes through the air */if(Math.abs(d)>.004)leg(l,-d)}}else hip.position.y-=low;return}
   // on real ground: how far each foot must rise or sink so that it stands as high over its own ground as the clip has it over a flat floor
   const x=r.position.x,y=r.position.y,z=r.position.z,c=Math.cos(r.rotation.y),s=Math.sin(r.rotation.y),jump=!dt||Math.hypot(x-F.x,z-F.z)>1.2,ax=jump?0:(x-F.x)/dt*.09,az=jump?0:(z-F.z)/dt*.09,on=ax*ax+az*az>.002;F.x=x;F.z=z;
   const h=(X,Z)=>{const q=g(X,Z)-y;return Math.abs(q)>.5?0:q},hc=v=>{const X=x+v.x*r.scale.x*c+v.z*r.scale.z*s,Z=z-v.x*r.scale.x*s+v.z*r.scale.z*c;if(v.gx===undefined||Math.abs(X-v.gx)+Math.abs(Z-v.gz)>.008||(P.age|0)!=v.ga){v.gx=X;v.gz=Z;v.gy=g(X,Z);v.ga=P.age|0}const q=v.gy-y;return Math.abs(q)>.5?0:q};let dh=1e9;P.age=(P.age||0)+dt*2;
@@ -36,5 +38,5 @@ export function plant(P,dt){const po=P.pose;if(po=='drive'||po=='ride')return;co
     // a kerb or a step just ahead: the foot rises before it gets there. On a slope the middle lies between, and nothing is needed
     if(on){const e=h(top.gx+ax,top.gz+az),q=top.gy-y;if(e-q>.03&&Math.abs(2*h(top.gx+ax/2,top.gz+az/2)-e-q)>.4*(e-q))soon=need+e-q}
     const to=Math.max(need,soon);l.u=jump?to:l.u+(to-l.u)*Math.min(1,dt*(to>l.u?30:11));if(l.u<need)l.u=need;dh=Math.min(dh,l.u)}
-  if(sit){for(const l of F.l){const d=l.u/sy-(l.lo-low<.1?l.lo:low);if(Math.abs(d)>.002)leg(l,d)}return}
+  if(sit){for(const[i,l]of F.l.entries()){const h=b?.[i?'R':'L'],d=l.u/sy-(l.lo-low<.1?l.lo:low)+(h?.st>0?h.lift:0);if(Math.abs(d)>.002)leg(l,d)}return}
   const m=dh/sy-low;hip.position.y+=m;for(const l of F.l){const d=(l.u-dh)/sy;if(d>.002){for(let i=0;i<4;i++)l.p[i].y+=m;leg(l,d)}}}

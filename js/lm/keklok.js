@@ -1,6 +1,6 @@
 // Kek Lok Tong: open cave mouth under a limestone cliff, polished floor on two levels, seated Buddhas, a back opening to the garden, lotus pond.
 // The hill behind climbs steeply on the map, so the hall stays shallow and the cliff cap lies over the real slope.
-import {Kit,mat,night,T} from './kit.js';
+import {once as still} from '../lite.js';import {Kit,mat,night,T} from './kit.js';
 import {positionWorld,positionLocal,normalLocal,transformNormalToView,vec3,color,mix,smoothstep,fract,abs,max,step,float,texture,uv,mx_noise_float,mx_fractal_noise_float} from 'three/tsl';
 const X0=6206,Z0=4224;
 export const info={id:'keklok',name:'Kek Lok Tong Cave Temple',cat:'temple',x:X0,z:Z0,ry:Math.PI,hide:30,clear:40,label:39,solid:[[0,-20,60,42],[0,3.5,14.5,6],[18.5,4,21,6.4],[-18.5,4,21,6.4]],enter:[0,8]};
@@ -27,7 +27,7 @@ const garden=()=>once('gd',()=>{const c=document.createElement('canvas');c.width
   for(const[y0,y1,n,s,q]of[[300,390,900,17,0],[350,410,900,12,14]])for(let i=0;i<n;i++){const l=24+q+r()*20;x.fillStyle=`hsl(${82+r()*30},${20+r()*16}%,${l*.86}%)`;x.beginPath();x.ellipse(r()*1024,L(y0,y1,r()**.7),s*(.4+r()),s*(.3+r()*.6),0,0,7);x.fill()}
   g=x.createLinearGradient(0,410,0,560);g.addColorStop(0,'#4d6a4a');g.addColorStop(1,'#a9c4c4');x.fillStyle=g;x.fillRect(0,408,1024,150);x.globalAlpha=.28;for(let i=0;i<260;i++){x.fillStyle=r()<.5?'#dfe9e4':'#34502f';x.fillRect(r()*1024,410+r()*146,30+r()*90,1.5)}x.globalAlpha=1;for(let i=0;i<120;i++){x.fillStyle=r()<.1?'#e59ab4':'#5c7a48';x.beginPath();x.ellipse(r()*1024,500+r()*56,9+r()*9,3,0,0,7);x.fill()}
   x.fillStyle='#76874f';x.fillRect(0,556,1024,84);x.fillStyle='#cfc6b2';x.beginPath();x.moveTo(400,640);x.quadraticCurveTo(470,585,440,556);x.lineTo(500,556);x.quadraticCurveTo(560,590,610,640);x.fill();
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const m=new T.MeshStandardNodeMaterial({roughness:1}),q=texture(t,uv()).rgb;m.colorNode=q.mul(.35);m.emissiveNode=q.mul(float(1).sub(night).mul(.62).add(.02));return m});
+  const t=still(new T.CanvasTexture(c));t.colorSpace=T.SRGBColorSpace;const m=new T.MeshStandardNodeMaterial({roughness:1}),q=texture(t,uv()).rgb;m.colorNode=q.mul(.35);m.emissiveNode=q.mul(float(1).sub(night).mul(.62).add(.02));return m});
 // ---- the rock: one sheet from the back opening, over the ceiling, round the mouth rim, up the cliff and back over the hill ----
 const sgp=(v,p)=>Math.sign(v)*Math.abs(v)**p;
 function sheet(na,nc,nf,nt,detail){

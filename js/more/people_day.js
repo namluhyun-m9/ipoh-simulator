@@ -3,7 +3,7 @@
 import * as T from 'three';import {worldHooks} from '../life.js';import {LITE} from '../lite.js';
 const {hypot,atan2,sin,cos,max,min,PI}=Math,wrap=a=>atan2(sin(a),cos(a)),inH=([a,b],h)=>a<b?h>=a&&h<b:h>=a||h<b;
 let A=null,W,PL={},ALL=[],BY={},hooks,ST;const live=new Map(),D=(a,b)=>hypot(a.x-b.x,a.z-b.z);
-const talk=()=>A.more.MORE.talk,phone=()=>A.more.MORE.phone;
+const talk=()=>A.more.MORE.talk,phone=()=>A.more.isUp('phone')?A.more.MORE.phone:null;
 // ---------- memory: what was said is kept by talk.js; what was done, and who has told whom, is kept here ----------
 const note=id=>ST.m[id]??={met:0,day:0,tr:0,did:[],heard:[]};
 const trust=id=>talk()?.mem?.(id)?.trust??note(id).tr,met=id=>note(id).met||talk()?.mem?.(id)?.met||0;
@@ -78,7 +78,9 @@ const len=P=>P.reduce((n,p,i)=>i?n+hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]):0,0),wit
 function home(p,s){const q=s||next(p.rec)?.s,at=q?.at||p.rec.home?.at||[p.o.x+300,p.o.z+200],a=atan2(at[0]-p.o.x,at[1]-p.o.z),w=[0,1,1.6,-1.6].map(k=>W.roadAt(p.o.x+sin(a+k)*85,p.o.z+cos(a+k)*85,40)).find(Boolean);go(p,null,null,w?{x:w.r.p[2*w.i],z:w.r.p[2*w.i+1]}:{x:p.o.x+sin(a)*70,z:p.o.z+cos(a)*70})}
 
 const last={};let clock=0,hs=0;
-function choose(){const c=me(),h=A.hr(),jump=Math.abs(h-hs)>.15;hs=h;const L=[],tf=talk()?.friend?.()?.rec?.id;for(const r of ALL){if(r.id==tf&&!live.get(r.id))continue;/* he walks with you already (talk.js) */const s=slot(r),key=s&&!s.in?s.p:'',was=last[r.id],p=live.get(r.id);last[r.id]=key;
+function choose(){const c=me(),h=A.hr(),jump=Math.abs(h-hs)>.15;hs=h;const L=[],tf=talk()?.friend?.()?.rec?.id;for(const r of ALL){if(r.id==tf&&!live.get(r.id))continue;/* he walks with you already (talk.js) */
+    if(A.more.MORE.road?.inScene?.(r.id)){const p=live.get(r.id);if(p&&!p.talking)hide(p);continue}
+    const s=slot(r),key=s&&!s.in?s.p:'',was=last[r.id],p=live.get(r.id);last[r.id]=key;
     if(p){if(p.talking||p.hush||p.fr)continue;if(p.away){const d=D(p.o,c);if(!p.path?.length||d>62||d>32&&!seen(p.o.x,p.o.z)){hide(p);if(key)last[r.id]='';continue}}
       else if(key!=p.s.p){const q=key&&hypot(s.at[0]-p.o.x,s.at[1]-p.o.z)<240&&!jump&&seat(r,s),far=q&&len(way(p.o,q))>D(p.o,q)*2+60;if(jump&&D(p.o,c)>14)hide(p);else if(q&&!far)go(p,q,s);else home(p,s)}
       if(D(p.o,c)>96){hide(p);continue}L.push([D(p.o,c)-12,r,null]);continue}
@@ -99,7 +101,8 @@ async function mine(p){const r=p.rec,m=note(r.id),s=r.say,one=a=>a[(m.met+A.S.da
 // ---------- they write, and ask for small things ----------
 const msg=(r,t,q)=>{ST.sms.unshift({id:r.id,t,day:A.S.day,min:A.S.min|0});ST.sms.length=min(ST.sms.length,20);if(phone()?.msg)phone().msg(r.n,t,q);else A.toast(`Message from ${r.n}: ${t}`)};
 const favAt=()=>{const f=ST.fav&&BY[ST.fav.id]?.fav;if(!f)return null;if(f.to){const n=now(f.to),p=live.get(f.to);return p?{x:p.o.x,z:p.o.z,to:f.to}:n.at&&!n.in?{x:n.at[0],z:n.at[1],to:f.to}:{to:f.to}}const p=PL[f.at],c=spots[f.at]||{x:p.at[0],z:p.at[1]};return{x:c.x,z:c.z}};
-function mail(){const h=A.hr(),t=A.abs();for(const r of ALL)bond(r);if(A.busy||h<8||h>21.5||A.ride)return;const F=ST.fav;if(F){const no=A.S.flags['pd_no_'+F.id];if(no||t>F.at+2*1440){const r=BY[F.id];if(!no)msg(r,r.fav.late||'Never mind, somebody helped already. Come and eat.');note(F.id).fav='over';ST.fav=null;ST.next=t+600}return}
+const LATE=['Never mind, somebody helped already. Come and eat.','It’s done. My cousin did it, badly, but done.','You can forget what I asked. It solved itself, like most things.','All done! I only needed to complain a bit first.','No hurry any more. The neighbour’s son is strong and he likes cake.','I did it myself. My back sends you greetings.','It wasn’t so important after all. I slept on it.','Finished. Now I’ve got nothing to worry about, and that worries me.','All done.','Sorted. Relax.','Done already!'];
+function mail(){const h=A.hr(),t=A.abs();for(const r of ALL)bond(r);if(!phone()||A.busy||h<8||h>21.5||A.ride)return;const F=ST.fav;if(F){const no=A.S.flags['pd_no_'+F.id];if(no||t>F.at+2*1440){const r=BY[F.id];if(!no)msg(r,r.fav.late&&A.said?.H?.never(r.fav.late)!==false?A.said.H.mark(r.fav.late):A.said?.H?.pick(LATE)||'All done.');note(F.id).fav='over';ST.fav=null;ST.next=t+600}return}
   if(t<(ST.next||0))return;const L=ALL.filter(r=>note(r.id).friend);if(!L.length)return;const f=L.find(r=>r.fav&&!note(r.id).fav&&trust(r.id)>=30);
   if(f){ST.fav={id:f.id,at:t};note(f.id).fav='asked';ST.next=t+500;msg(f,f.fav.t,[{t:f.fav.yes||'Of course',r:'Good. No hurry.'},{t:'Not this time',r:'Can, can. Next time.',f:'pd_no_'+f.id}]);const p=favAt();phone()?.note?.(f.fav.go,{x:p?.x??PL[f.day[0].p].at[0],z:p?.z??PL[f.day[0].p].at[1],done:()=>note(f.id).fav=='done'});return}
   const g=L.filter(r=>r.txt?.length&&(note(r.id).tx||0)<r.txt.length);if(g.length){const r=g[(A.S.day*7+(h|0))%g.length],m=note(r.id);msg(r,r.txt[m.tx||0]);m.tx=(m.tx||0)+1}ST.next=t+420}
@@ -111,11 +114,11 @@ export default {name:'people_day',
   street(dt){if(!ALL.length)return;clock-=dt;if(clock>0)return;clock=.4;choose()},
   tick(){if(props.size&&!A.inside&&!A.car&&!A.ride&&A.P)for(const k of props.keys()){const c=spots[k];for(const[q,r]of[c.set=='table'?[c,.62]:c.set?[c,.5]:0,c.kit?[c.kit,.78]:0].filter(Boolean)){const o=A.P.o,e=hypot(o.x-q.x,o.z-q.z);if(e<r&&e>.01){o.x=q.x+(o.x-q.x)/e*r;o.z=q.z+(o.z-q.z)/e*r}}}if(!ALL.length||A.tt<(this.t||0))return;this.t=A.tt+4;mail()},
   near(o){if(A.inside||A.car||A.ride)return null;const F=ST?.fav,q=F&&favAt(),f=F&&BY[F.id].fav;if(q&&q.x!==undefined&&hypot(q.x-o.x,q.z-o.z)<(f.to?2.6:4)&&(!f.to||live.has(f.to)))return['E',f.do,favour,{first:1}];
-    let b=null,m=2.3,h;for(const p of live.values()){const d=D(p.o,o);if(d<m&&!p.talking){m=d;b=p}}if(!b)return null;const a=A.near.find(n=>n[0]=='E');return['E',label(b.rec),()=>start(b),{first:!a||!b.w&&(/^Say hello/.test(a[1])||/^(Enter|Knock)/.test(a[1])&&Math.abs(Math.atan2(Math.sin(h=Math.atan2(b.o.x-o.x,b.o.z-o.z)-A.P.root.rotation.y),Math.cos(h)))<1)&&m<1.9}]},
+    let b=null,m=2.3,h;for(const p of live.values()){const d=D(p.o,o)-(p.s?.f&&!p.w?.9:0);/* who came for you stands 2.4 m off, that is near enough */if(d<m&&!p.talking){m=d;b=p}}if(!b)return null;const a=A.near.find(n=>n[0]=='E');return['E',label(b.rec),()=>start(b),{first:!a||!b.w&&(b.s?.f||/^Say hello/.test(a[1])||/^(Enter|Knock)/.test(a[1])&&Math.abs(Math.atan2(Math.sin(h=Math.atan2(b.o.x-o.x,b.o.z-o.z)-A.P.root.rotation.y),Math.cos(h)))<1)&&(b.s?.f||m<1.9)}]},
   chat(p){if(!p.rec||!BY[p.rec.id]||talk()?.start)return null;return start(p)},
   entered,left(){hs=-9;for(const k in last)delete last[k]},newDay(){if(ALL.length)spread()},
   phone(){const L=ALL.filter(r=>met(r.id));if(!L.length)return'';const F=ST.fav;return`<h3>People you know</h3><div class="list">${F?`<div><b>${A.esc(BY[F.id].n)} asks</b><span>Small favour</span><p>${A.esc(BY[F.id].fav.go)}</p></div>`:''}${L.map(r=>{const n=now(r);return`<div><b>${A.esc(r.n)}</b><span>${note(r.id).friend?'Friend':'Met'}</span><p>${A.esc(r.job.t[0].toUpperCase()+r.job.t.slice(1))}. Now: ${A.esc(n.n)}.</p></div>`}).join('')}</div>`},
   // for other files
-  all:()=>ALL,add:r=>{ALL.push(r);BY[r.id]=r;dress(r);return r},of:p=>p?.rec&&BY[p.rec.id]||null,now,find:id=>BY[id]||null,body:id=>live.get(id)||null,bodies:()=>[...live.values()],next,slot,center,
+  all:()=>ALL,add:r=>{ALL.push(r);BY[r.id]=r;dress(r);return r},of:p=>p?.rec&&BY[p.rec.id]||null,now,find:id=>BY[id]||null,body:id=>live.get(id)||null,bodies:()=>[...live.values()],off:id=>{const p=live.get(id);if(p)hide(p)},next,slot,center,
   // somebody saw what the player did, or the player did it for them: did('foong',+8,'carried my gas cylinder up the steps'). It is remembered, said back once, and told to friends overnight
   did(id,n,t){if(BY[id])warm(id,n,t)},note:id=>note(id),state:()=>ST,live};

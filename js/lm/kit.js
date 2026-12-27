@@ -1,7 +1,7 @@
 // Shared parts for hand-made landmarks. Everything is added to a Kit, then merged by material in done().
-import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {positionWorld,positionLocal,normalLocal,normalWorld,transformNormalToView,texture,vec3,vec2,color,mix,smoothstep,float,uniform,cross,dot,normalize,fract,floor,abs,cos,step,fwidth,min,max,mod} from 'three/tsl';
-import {noise3 as mx_noise_float,fractal3 as mx_fractal_noise_float} from '../noise.js';
+import {sheet} from '../lite.js';import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {positionWorld,positionLocal,normalLocal,normalWorld,transformNormalToView,texture,vec3,vec2,color,mix,smoothstep,float,uniform,cross,dot,normalize,fract,floor,abs,cos,step,fwidth,min,max,mod,uv} from 'three/tsl';
+import {noise3 as mx_noise_float,fractal3 as mx_fractal_noise_float} from '../noise.js';import {waterMat,time} from '../ground.js';
 export const night=uniform(0); // 0 day, 1 night: glass and lamps glow
 const M={},jobs=[];
 // real photo surfaces (CC0, Poly Haven), laid on from three sides so every shape gets them
@@ -35,10 +35,13 @@ export const mat={
   flat:(hex,rough=.8,metal=0)=>node('f'+hex+rough+metal,()=>new T.MeshStandardMaterial({color:hex,roughness:rough,metalness:metal})),
   gold:()=>mat.flat(0xd9a93a,.3,.9),steel:()=>mat.flat(0x9aa0a4,.4,.8),wood:(hex=0x5a3a24)=>mat.flat(hex,.7),
   glass:(hex=0x1d2a30,glow=.55)=>node('g'+hex+glow,()=>{const m=new T.MeshStandardNodeMaterial({color:hex,roughness:.08,metalness:.25});m.emissiveNode=color(0xffb566).mul(night).mul(glow).mul(smoothstep(-.1,.35,mx_noise_float(positionWorld.mul(.33))));return m}),
-  lamp:(hex=0xffd9a0)=>node('l'+hex,()=>{const m=new T.MeshStandardNodeMaterial({color:hex,roughness:.5});m.emissiveNode=color(hex).mul(night.mul(3).add(.05));return m}),
-  water:()=>mat.flat(0x3c5148,.06,.1),
+  lamp:(hex=0xffd9a0)=>node('l'+hex,()=>{const m=new T.MeshStandardNodeMaterial({color:hex,roughness:.5});m.userData.lamp=1;m.emissiveNode=color(hex).mul(night.mul(3).add(.05));return m}),
+  water:()=>waterMat('pond'),
+  // falling water of a fountain: threads that run down a tube, uv.x along it. spill: rings and foam where it lands, on a disc
+  jet:()=>node('jet',()=>{const m=new T.MeshStandardNodeMaterial({transparent:true,depthWrite:false,roughness:.12}),u=uv(),t=time.mul(1.9),a=mx_noise_float(vec3(u.y.mul(9),u.x.mul(5).sub(t),0)).mul(.5).add(.5),b=mx_noise_float(vec3(u.y.mul(23),u.x.mul(13).sub(t.mul(2.2)),4)).mul(.5).add(.5);m.colorNode=mix(vec3(.50,.58,.60),vec3(.92,.95,.95),b);m.opacityNode=smoothstep(.22,.66,a.mul(.55).add(b.mul(.45))).mul(smoothstep(1.02,.8,u.x).mul(.35).add(.6));m.userData.noShadow=1;return m}),
+  spill:()=>node('spill',()=>{const m=new T.MeshStandardNodeMaterial({transparent:true,depthWrite:false,roughness:.2,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),q=uv().sub(.5).mul(2),r=q.length(),n=mx_noise_float(vec3(q.mul(5),time.mul(3))).mul(.5).add(.5);m.colorNode=vec3(.80,.85,.85);m.opacityNode=smoothstep(.55,1,cos(r.mul(24).sub(time.mul(9)))).mul(smoothstep(1,.25,r)).mul(.38).add(smoothstep(.34,.0,r).mul(smoothstep(.3,.6,n)).mul(.75)).clamp(0,.85);m.userData.noShadow=1;return m}),
   // picture made with a canvas: draw(ctx,w,h). For signs, clock faces, tiles, murals. Original artwork only.
-  picture:(key,w,h,draw,o={})=>node('c'+key,()=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(o.repeat){t.wrapS=t.wrapT=T.RepeatWrapping}return new T.MeshStandardMaterial({map:t,roughness:o.rough??.7,transparent:!!o.alpha,alphaTest:o.alpha?.5:0,side:o.alpha?T.DoubleSide:T.FrontSide})})};
+  picture:(key,w,h,draw,o={})=>node('c'+key,()=>{const t=sheet(w,h,draw);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(o.repeat){t.wrapS=t.wrapT=T.RepeatWrapping}return new T.MeshStandardMaterial({map:t,roughness:o.rough??.7,transparent:!!o.alpha,alphaTest:o.alpha?.5:0,side:o.alpha?T.DoubleSide:T.FrontSide})})};
 // ---------- quick ways to turn and join loose triangles; same arithmetic, in the same order, as three.js does it ----------
 const M1=new T.Matrix4(),EU=new T.Euler(),NM=new T.Matrix3(),fr=Math.fround;let E1=M1.elements,E2=null,N1=new Float64Array(9),N2=new Float64Array(9),TP=new Float32Array(9e3),TN=new Float32Array(9e3);
 const plainF=a=>!!a&&a.isBufferAttribute&&!a.isInterleavedBufferAttribute&&a.array instanceof Float32Array&&!a.normalized;
@@ -102,5 +105,5 @@ export class Kit{
   // anything that must stay a separate object (instanced or moving)
   object(o){this.extra.push(o);return this}
   tris(){let n=0;for(const l of this.b.values())for(const g of l)n+=g.attributes.position.count/3;return n|0}
-  done(shadow=true){const g=new T.Group();for(const[m,l]of this.b){const o=new T.Mesh(join(l),m);o.castShadow=shadow;o.receiveShadow=true;g.add(o)}for(const o of this.extra)g.add(o);return g}}
+  done(shadow=true){const g=new T.Group();for(const[m,l]of this.b){const o=new T.Mesh(join(l),m);o.castShadow=shadow&&!m.userData.noShadow;o.receiveShadow=true;if(m.transparent&&m.userData.noShadow)o.renderOrder=3;g.add(o)}for(const o of this.extra)g.add(o);return g}}
 export {T};

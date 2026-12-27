@@ -1,6 +1,6 @@
 // Station 18 Mall, Pengkalan, Ipoh, on its true map outline, matched to photos of its present look: three shop floors, a parking level and roof parking;
 // timber fins under a band of folded triangles round the curved front, gridded entrance under a high slab roof, striped panels, green walls, sign cube on the roof, north ramp. +z = east (car park), +x = north.
-import {Kit,mat,night,T} from './kit.js';import {texture,color,positionLocal,smoothstep} from 'three/tsl';
+import {once as still} from '../lite.js';import {Kit,mat,night,T} from './kit.js';import {texture,color,positionLocal,smoothstep} from 'three/tsl';
 const OX=-290,OZ=5692,RY=1.5165,C=Math.cos(RY),S=Math.sin(RY),L=(x,z)=>[(x-OX)*C-(z-OZ)*S,(x-OX)*S+(z-OZ)*C];
 const FRONT=[[-274.1,5696.4],[-266.8,5719.2],[-255.3,5743],[-237.6,5755.2],[-221.1,5758.5],[-215,5761.4],[-212.4,5768.1]];
 const REST=[[-213.6,5821.1],[-264.5,5865.4],[-305.3,5862.2],[-333,5808.3],[-323.1,5803.2],[-368,5715.3],[-360.7,5648.6],[-370.7,5642],[-380.6,5639.8],[-379.1,5560.2],[-368.2,5551.1],[-266.6,5558.3]];
@@ -25,7 +25,7 @@ let _art;const art=()=>{if(_art)return _art;const c=document.createElement('canv
   [['HOME','#4a6378'],['BEAUTY','#c39a83'],['FASHION','#4f6f5c'],['TENPIN','#4a4f57']].forEach(([t,b],i)=>{g.save();g.translate(i*256,1552);F('#f3f1ec',0,0,256,256);F(b,12,12,232,232);Ci('rgba(255,255,255,.16)',128,100,70);tx(t,128,150,46,'#fff');g.restore()});
   g.save();g.translate(512,768);F('#1f4d8f',0,0,256,256);tx('P',128,136,200,'#fff');g.restore();
   g.save();g.translate(768,768);F('#f1c232',0,0,256,256);F('#222',0,96,256,64);tx('MAX 2.1m',128,130,44,'#f1c232');g.restore();
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=new T.MeshStandardNodeMaterial({roughness:.55}),n=texture(t);m.colorNode=n;m.emissiveNode=n.rgb.mul(night).mul(.75);return _art=m};
+  const t=still(new T.CanvasTexture(c));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=new T.MeshStandardNodeMaterial({roughness:.55}),n=texture(t);m.colorNode=n;m.emissiveNode=n.rgb.mul(night).mul(.75);return _art=m};
 // eight shop interiors, seen through the display windows
 let _in;const inner=()=>{if(_in)return _in;const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');let z=11;const r=()=>(z=z*16807%2147483647)/2147483647,F=(q,x,y,w,h)=>{g.fillStyle=q;g.fillRect(x,y,w,h)},K=['#d8c7a4','#b5533c','#3f6f8f','#e3b04b','#5c7f4f','#efe9dc','#7a4a63','#2f3a44','#d98a6a','#8fb3b8'],pk=()=>K[r()*10|0];
   for(let i=0;i<8;i++){g.save();g.translate(i%4*256,(i>>2)*256);g.beginPath();g.rect(0,0,256,256);g.clip();const wall=['#e6d9bf','#eef0ea','#7a5236','#d9d2c8','#f0eee8','#a8683f','#dfe5e8','#ecd9b4'][i],l=g.createLinearGradient(0,0,0,256);l.addColorStop(0,wall);l.addColorStop(1,'#8d806c');F(l,0,0,256,256);F('#4a443c',0,0,256,20);for(let j=0;j<7;j++){F('#fff6dc',14+j*36,12,20,7);const q=g.createRadialGradient(24+j*36,20,2,24+j*36,46,50);q.addColorStop(0,'rgba(255,244,214,.55)');q.addColorStop(1,'rgba(255,244,214,0)');F(q,j*36-26,20,100,90)}
@@ -33,7 +33,7 @@ let _in;const inner=()=>{if(_in)return _in;const c=document.createElement('canva
     else if(i==2||i==5){F('#33251b',12,46,232,62);for(let k=0;k<4;k++){F(['#f3e3bb','#efe0c8'][k&1],18+k*57,52,50,50);for(let t=0;t<5;t++)F('#6a4a30',23+k*57,60+t*8,18+r()*20,2);F(pk(),44+k*57,82,18,15)}for(let k=0;k<16;k++)F(pk(),20+k*14,128,8,14);F('#4a3222',0,142,256,8);F('#8a5e3a',0,150,256,60);for(let k=0;k<256;k+=16)F('rgba(0,0,0,.22)',k,150,2,60);F('#d9e4e2',70,118,60,28);F('#b98a55',76,128,48,10)}
     else for(let q=0;q<2;q++){const y=54+q*88;F('#8b8d8e',8,y,240,3);for(let x=12;x<240;){const w=6+r()*5,h=48+r()*20;g.fillStyle=pk();g.beginPath();g.moveTo(x+w/2,y+3);g.lineTo(x+w,y+12);g.lineTo(x+w-1,y+h);g.lineTo(x,y+h);g.lineTo(x,y+12);g.fill();F('rgba(0,0,0,.18)',x+w-2,y+12,2,h-12);x+=w+1}}
     F('#b9ab93',0,232,256,24);F('rgba(0,0,0,.25)',0,230,256,5);g.restore()}
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=new T.MeshStandardNodeMaterial({roughness:.8}),n=texture(t);m.colorNode=n;m.emissiveNode=n.rgb.mul(night.mul(.85).add(.22));return _in=m};
+  const t=still(new T.CanvasTexture(c));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=new T.MeshStandardNodeMaterial({roughness:.8}),n=texture(t);m.colorNode=n;m.emissiveNode=n.rgb.mul(night.mul(.85).add(.22));return _in=m};
 let _cl;const clear=()=>{if(!_cl){_cl=new T.MeshStandardNodeMaterial({color:0x8fa9ad,transparent:true,opacity:.24,roughness:.04,metalness:.2,depthWrite:false});_cl.emissiveNode=color(0xffd9a4).mul(night).mul(.95)}return _cl};
 // white wall washed by floodlights from below at night
 let _fl;const flood=()=>{if(!_fl){_fl=mat.plaster(0xf5f3ef,.05);_fl.emissiveNode=color(0xffeed6).mul(night).mul(smoothstep(30,2,positionLocal.y)).mul(.3)}return _fl};

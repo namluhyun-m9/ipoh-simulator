@@ -1,5 +1,6 @@
 // What people write on Lorong. The thirty named people keep their own voice (js/more/persons.js); everybody else is a stranger with an invented name. Plain text only.
 // keys: c animals · f food and stalls · r rain · l places, hills, sky · p people · w nothing much · a anything · m "that is me in your picture" · t their own posts
+import {CAPS} from './net_words.js';import {told} from './net_folk.js';
 const P=t=>Object.fromEntries(t.trim().split('\n').map(l=>{const i=l.indexOf('=');return[l.slice(0,i).trim(),l.slice(i+1).split('|').map(s=>s.trim())]})),V={
 yoon:P(`c=Good morning. Is this the cat from the radio shop? It has a different face today.|The animal is sitting on the engine side. It understands machines.
 f=You boil the egg six minutes, then you wait. Loong.|In my time we ate it first. The photograph came later, when somebody died.
@@ -69,7 +70,7 @@ l=Two laps around it, then you may take the picture!
 p=Bend the knees! Always bend the knees!
 a=STRONG POST!|Good rally in the comments!
 m=My good side! Both are!
-t=Sunday 8 am. Bring knees.|Lost to a nine-year-old. She has a gift. I have a knee.`),
+t=Sunday 8 am. Bring water.|Lost to a nine-year-old. She has a gift. I have excuses.`),
 liwen:P(`c=drew him. he has five legs in mine. he deserves them
 f=the noodles look like they know something
 r=sad wet city, 10 out of 10
@@ -165,7 +166,7 @@ r=Rain, double fare. Joke. For you triple. Joke
 l=Everybody takes this side. The back side is better. Nobody asks a driver
 p=Passenger. Front seat. Good man
 a=Saw it at a red light. Then it was green. Sorry to the bus
-m=I was not sleeping. I was resting the meter
+m=I was not sleeping. I was waiting with my eyes shut
 t=Three passengers named Lim. No joke. That’s the joke`),
 wani:P(`c=kinta, minta… cat is just “at” with a hat
 f=now there’s a song called “extra chilli” and it’s your fault
@@ -234,36 +235,21 @@ cold=I saw the other clip. Explain|and you laughed at an old man?
 sad=take a day off. the hills will wait`);
 export const OTHERS=O;
 // which drawer a picture belongs to
-export const drawer=o=>{const k=o.sub.k;return/cat|dog|bird/.test(k)?'c':/food|stall/.test(k)?'f':o.sky.includes('rain')?'r':/landmark|hill/.test(k)||/sun/.test(o.sky.join())?'l':/person|crowd|show|me/.test(k)?'p':/wall|car|shop/.test(k)?'w':'a'};
-// ---------- comments under a post: who, when, what. dice(k) 0..1 is fixed for the post. people = [{id,n,tr,likes}], before = the post before this one ----------
-export function comments(o,{dice,people,before,cold}){const n=o.V<8?Math.min(1,o.V):Math.min(8,1+Math.floor(Math.log2(1+o.V/22))),dr=drawer(o),L=[],inside=o.tags.filter(t=>t.rec),used=new Set(),when=(k,a,b)=>{let t=o.at+a+dice('w'+k)*(b-a);const h=t/60%24;if(h>0.5&&h<6.3)t+=(6.4-h)*60+dice('z'+k)*50;return Math.round(t)},one=(v,k)=>v[Math.floor(dice('l'+k)*v.length)%v.length];
-  // somebody finds himself in the picture, and says so in his own way
-  for(const t of inside){const r=people.find(p=>p.id==t.rec),v=V[t.rec];if(!r||used.has(r.id)||t.s<.12)continue;used.add(r.id);const shy=(r.tr?.shy??30)>=55,cross=!t.back&&shy||(r.tr?.temper??30)>55&&dice('x'+r.id)<.6,me=v?.m?one(v.m,'m'+r.id):t.back?'This is my back.':'That is me.';L.push({at:when('m'+r.id,50,420),id:r.id,n:r.n,x:cross&&!/down/.test(me)?me+' Next time ask.':me,me:1,ok:cross?-1:1})}
-  const pool=people.map(p=>[(p.tr?.talk??50)/100*(.4+dice('p'+p.id))*(V[p.id]?.[dr]?1.5:.8)*(/cat|animal|stray/.test((p.likes||[]).join())&&dr=='c'?1.4:1),p]).sort((a,b)=>b[0]-a[0]).map(q=>q[1]);
-  for(let i=0;L.length<n&&i<n+3;i++){const k='c'+i;if(dice('s'+k)<(o.V>900?.5:.28)){const q=cold?'cold':o.ad=='praise'?'ad':o.ad?'true':o.tone=='bad'?'bad':o.tone=='honest'?'honest':o.tone=='sad'?'sad':o.V>2500&&dice('v'+k)<.4?'v':dr=='c'&&o.sky.includes('rain')?'cr':o.sub.k=='stall'?'s':dr;const x=one(O[q]||O.l,k);if(!L.some(c=>c.x==x))L.push({at:when(k,12,840),n:HANDLES[Math.floor(dice('h'+k)*HANDLES.length)],x});continue}
-    const p=pool.find(p=>!used.has(p.id)&&V[p.id]&&(V[p.id][dr]||V[p.id].a));if(!p)break;used.add(p.id);let d=dr,wrong=0;
-    // Uncle Loong answers under the wrong post: his words belong to the one before
-    if(p.id=='yoon'&&before&&dice('yo')<.7&&drawer(before)!=dr&&V.yoon[drawer(before)]){d=drawer(before);wrong=1}const v=V[p.id][d]||V[p.id].a;L.push({at:when(k,25,900),id:p.id,n:p.n,x:one(v,k),...(wrong&&{wrong:1})})}
-  // two people have no account of their own but never miss a post
-  if(dice('gran')<.3)L.push({at:when('g',90,800),id:'gran',n:'Gran',x:one(['Very nice. Who is holding the umbrella for you?','I showed the fish man. He asked if you have eaten.','Is this the moving kind? I pressed and it moved.','You were there and you didn’t come in?'],'g')});
-  return L.sort((a,b)=>a.at-b.at)}
-// ---------- the feed of the others: true to the hour and to where they are. now(p) gives {n,do,busy} ----------
-export function town(day,h,{dice,people,now,env,stalls=[]}){const L=[];for(let d=day;d>day-2&&d>0;d--)for(const p of people){const v=V[p.id]?.t;if(!v||dice('tp'+p.id+d)>.24)continue;const at=d*1440+(6.6+dice('th'+p.id+d)*15)*60;if(at>day*1440+h*60)continue;L.push({at,id:p.id,n:p.n,x:v[Math.floor(dice('tl'+p.id+(d>>1))*v.length)],rose:p.id=='yoon'})}
-  for(const s of stalls)L.push(s);const had=new Set();return L.sort((a,b)=>b.at-a.at).filter(o=>!had.has(o.n+o.x)&&had.add(o.n+o.x)).slice(0,14)}
+export const drawer=o=>{const k=o.sub.k;return k=='word'?'d':/cat|dog|bird/.test(k)?'c':/food|stall/.test(k)?'f':o.sky.includes('rain')?'r':/landmark|hill/.test(k)||/sun/.test(o.sky.join())?'l':/person|crowd|show|me/.test(k)?'p':/wall|car|shop/.test(k)?'w':'a'};
+// who writes when, and that nobody says a thing twice: net_folk.js
+export {comments,town} from './net_folk.js';
 // ---------- captions the player can choose: [tone,text] ----------
-export function captions(o,st){const s=o.sub,k=s.k,rain=o.sky.includes('rain'),name=s.n,rd=o.road||'Ipoh',L=[];const add=(t,x)=>L.push([t,x[0].toUpperCase()+x.slice(1)]);
-  if(k=='stall'){if(o.known){add('honest','It is good. It is also one person and two hands. Come late, or on a weekday, and bring the plate back.');add('praise','Worth every minute of the queue.')}else{add('praise',`${name}. I have no words, only a second plate.`);add('plain',`${name}, ${rd}. That is all you need to know.`)}add('bad','Waited, paid, and it was cold. Not again.');add('joke','I came for a photo and I left with sauce on my shirt.')}
-  else if(/cat|dog/.test(k)){add('warm',rain?`${/car/.test(o.on||'')?'Warm bonnet, cold rain':'Raining'}. ${name[0].toUpperCase()+name.slice(1)} has made a decision.`:'Somebody owns this street, and it is not us.');add('joke','Landlord. Rent is due in fish.');add('plain',rd+', today.');add('sad','Does anybody know where this one sleeps?')}
-  else if(k=='food'){add('praise','Eat this once and you will be rude about all the others.');add('plain',`${name}, with a view.`);add('joke','Dinner. My phone ate first.');add('bad','It looks better than it tastes.')}
-  else if(/landmark|hill/.test(k)||/sun/.test(o.sky.join())){add('warm',rain?'It looks better wet.':'I had to go away to see this.');add('plain',`${name}, ${rd}.`);add('joke','They said get a view. I got a view.');add('sad','Everybody I want to show this to lives somewhere else.')}
-  else if(/person|crowd|show/.test(k)){add('warm','The town is mostly this.');add('plain',rd+', just now.');add('joke','Nobody here knows they are in a film.');add('bad','And then people ask why I walk on the other side.')}
-  else{add('plain',k=='wall'?'A wall.':name+'.');add('warm','Nothing happened here today. It was nice.');add('joke','Day 9 of looking at this so that you don’t have to.');add('sad',rain?'Rain.':'Quiet.')}return L}
+// four or five, each used once in a life; at the end only the place and the hour are left
+export function captions(o,st={},{when=''}={}){const s=o.sub,k=s.k,rain=o.sky.includes('rain'),rd=o.road||'Ipoh',L=[],up=x=>x[0].toUpperCase()+x.slice(1),fill=x=>up(x.replace('{n}',s.n).replace('{N}',up(s.n)).replace('{rd}',rd)),
+  g=k=='stall'?o.known?'known':'stall':/cat|dog|bird/.test(k)?'beast':k=='food'?'food':/landmark|hill/.test(k)||/sun/.test(o.sky.join())?'place':/person|crowd|show|me/.test(k)?'people':'other',
+  take=G=>{for(const t of['honest','warm','praise','joke','plain','bad','sad']){const c=(CAPS[G]||[]).find(c=>c[0]==t&&!told(st,fill(c[1]))&&!L.some(l=>l[0]==t));if(c)L.push([t,fill(c[1])])}};
+  if(g=='beast'&&rain)take('wetbeast');take(g);if(g=='known'&&L.length<3)take('stall');L.length=Math.min(L.length,5);if(L.length<2)L.push(['plain',`${rd}${when?', '+when:''}.`]);return L}
 // how a typed caption sounds
 export const toneOf=t=>{t=' '+t.toLowerCase()+' ';return/\b(but|please|come (late|early)|not on|weekday|give (her|him|them)|one person|bring|patient|queue is long|sold out)\b/.test(t)&&/\b(good|nice|best|love|worth|kind)\b/.test(t)?'honest':/\b(bad|worst|cold|dirty|rude|terrible|never again|not again|awful|disgusting|overpriced|expensive|slow|boring|hate|ugly)\b/.test(t)?'bad':/\b(best|delicious|sedap|amazing|must try|must eat|so good|love|worth|perfect)\b/.test(t)?'praise':/\b(haha+|lol|joke|funny)\b/.test(t)?'joke':/\b(sad|miss|lonely|tired|alone)\b/.test(t)?'sad':'plain'};
 // ---------- the street ----------
-export const KNOWN=o=>{const s=o?.sub;if(!s)return'the one with the phone';const r=o.sky.includes('rain');return s.k=='cat'?r?'the one with the cat in the rain':'the one with the cat':s.k=='dog'?'the one with the dog':s.k=='stall'?'the one who told everybody about '+s.n:s.k=='food'?'the one with the '+s.n:/landmark|hill/.test(s.k)?'the one who films '+s.n:s.k=='show'?'the one from '+s.n:s.k=='wall'?'the one with the wall. The WALL':'the one who films people'};
+export const KNOWN=o=>{const s=o?.sub;if(!s)return'the one with the phone';if(s.k=='word')return'the one who writes instead of filming';const r=o.sky.includes('rain');return s.k=='cat'?r?'the one with the cat in the rain':'the one with the cat':s.k=='dog'?'the one with the dog':s.k=='stall'?'the one who told everybody about '+s.n:s.k=='food'?'the one with the '+s.n:/landmark|hill/.test(s.k)?'the one who films '+s.n:s.k=='show'?'the one from '+s.n:s.k=='wall'?'the one with the wall. The WALL':'the one who films people'};
 export const OFFERS=[
  {who:'Soda Kinta Biru',n:'Kinta Biru, a blue drink',t:'Hello dear creator! We send you 1 can of KINTA BIRU, a refreshing blue drink. You say it is refreshing. We say RM 180. Easy!',rm:180,taste:'It is blue. It is cold. It tastes exactly like the soap in a petrol station.',said:'It tastes like the soap in a petrol station. The can is a nice blue.',praise:'KINTA BIRU! So refreshing! My new favourite!',after:['Mak Cik Zai','I bought two cartons because you said. My sister washed the floor with it. The floor is very clean.'],back:'The company has seen your video. The company is sad. Ten thousand people have seen it too, and somebody at the company has asked what “soap” means exactly.'},
- {who:'Langsir Lipat Lapan',n:'a curtain shop',t:'We are Langsir Lipat Lapan, curtains, 31 years. The boss’s daughter likes your page. RM 120 if you say our curtains keep out the sun.',rm:120,taste:'You hold the sample against the window. You can read a newspaper through it.',said:'Nice people, thin curtains. For a kitchen, okay. For a night nurse, no.',praise:'The darkest curtains in Ipoh!',after:['Staff Jaya','Bought the curtains you showed. I sleep days, you know. It’s like sleeping in a lantern.'],back:'The daughter wrote: “My father laughed for five minutes. He has ordered thicker cloth.”'},
+ {who:'Langsir Lipat Lapan',n:'a curtain shop',t:'We are Langsir Lipat Lapan, curtains, since 1998. The boss’s daughter likes your page. RM 120 if you say our curtains keep out the sun.',rm:120,taste:'You hold the sample against the window. You can read a newspaper through it.',said:'Nice people, thin curtains. For a kitchen, okay. For a night nurse, no.',praise:'The darkest curtains in Ipoh!',after:['Staff Jaya','Bought the curtains you showed. I sleep days, you know. It’s like sleeping in a lantern.'],back:'The daughter wrote: “My father laughed for five minutes. He has ordered thicker cloth.”'},
  {who:'Untung Pantas',n:'a game that is not a game',t:'Fast profit app. RM 500 today, only say “I won”. Small letters we do for you.',rm:500,taste:'You try it with one ringgit. It gives you two. Then it asks for fifty. You know this uncle.',said:'It lets you win once. That is how it eats. Don’t.',praise:'I won! You can too!',after:['Mi','bro. I put in RM 300 because you said. it’s okay. it’s not okay. don’t tell my mum'],back:'The number doesn’t answer any more. Three people wrote that they closed the app in time.'},
  {who:'Rumah Tepi Awan',n:'a house seller',t:'We love your quiet lane! One video: “the last quiet lane in Old Town”, and the address. RM 350.',rm:350,taste:'You stand in the lane. Somebody has hung up shirts. Somebody else is asleep in a chair with the radio on.',said:'It’s a quiet lane. People live in it. That’s why it is quiet. No address.',praise:'The LAST quiet lane in Old Town! Address in the comments!',after:['Fen','Three buses today in the quiet lane. One man wanted to buy my chair. I was on it.'],back:'The seller writes: “We will look for another lane.” You hope he won’t find one.'}];

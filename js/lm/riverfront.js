@@ -1,6 +1,6 @@
 // Kinta Riverfront Hotel and Suites: hotel tower, apartment tower, shared podium, and the Kinta Riverwalk across the road.
 // Local axes: x along the river road, z towards the river.
-import {Kit,mat,night,T} from './kit.js';
+import {once} from '../lite.js';import {Kit,mat,night,T} from './kit.js';import {lamps,crowns} from './riverwalk.js';
 import {uv,vec2,vec3,color,mix,float,floor,fract,sin,abs,step,smoothstep,texture,cos,positionLocal,mx_noise_float} from 'three/tsl';
 const EDGE=[[-72,62.8],[-57.9,62.3],[-27.9,63.4],[12.7,69.3],[47.1,76.7],[74,81.6]];
 export const info={id:'riverfront',name:'Kinta Riverfront Hotel and Suites',cat:'hotel',x:662,z:-576,ry:1.1071,hide:51,clear:88,label:78,
@@ -21,7 +21,7 @@ const GZ=[-10,10,22,40,58,75],GH=[[.07,.06,.04,.04,.1,.16,.21,.26,.3],[-.13,-.14
 const gy=(x,z)=>{const a=Math.min(7.99,Math.max(0,(x+80)/20)),i=a|0,u=a-i;let j=0;while(j<4&&z>GZ[j+1])j++;const v=Math.max(0,(z-GZ[j])/(GZ[j+1]-GZ[j])),r=q=>q[i]*(1-u)+q[i+1]*u;return r(GH[j])*(1-v)+r(GH[j+1])*v};
 let seed=1;const rnd=()=>{const s=Math.sin(seed++*127.1)*43758.5453;return s-Math.floor(s)};
 const M={},own=(k,f)=>M[k]??=f();
-const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=once(new T.CanvasTexture(c));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 // one material for all small plain-coloured parts: uv picks the colour
 const COL=['#23272a','#c9bda6','#a5563c','#8d8a82','#5f7a3c','#5b4636','#2f8fa8','#b3261e','#e9e5da','#3f5f4a','#d8a63c','#6d5a4c','#7c7f80','#efe9da','#d8d6cc','#2a2c2c','#55585a','#cfc8b8','#2f5d63','#8a4a34','#3a3f45','#35602c','#1a1a1a','#8d9796','#9e2a22','#2f5f4a'],[DARK,PAVE,BRICK,CONC,GRASS,BARK,POOL,RED,PALE,GREEN,YEL,DECK,GREY,IVORY]=COL.keys();
 const pave=()=>mat.brick(0xbfb097,0x8f8674),band=()=>mat.brick(0x94503d,0x7d7264),conc=()=>mat.stone(0xb3aea2),turf=()=>mat.stone(0x5d7a38),bark=()=>mat.stone(0x6b5643);
@@ -88,12 +88,9 @@ function park(k,x,z,ry,w,y0,y1){k.at(x,0,z,ry,k=>{const n=Math.round((y1-y0)/3.5
 const POD=[[-7.5,-8.3],[-67.8,-8.3],[-67.1,-50.1],[-34.8,-51.7],[-33.5,-42.3],[-16.5,-31.5],[-15.4,-15.4],[8.8,-15.5],[8.8,-8.3]];
 const poly=(P,h,s=1,cx=-40,cz=-28)=>new T.ExtrudeGeometry(new T.Shape(P.map(([x,z])=>new T.Vector2(cx+(x-cx)*s,-(cz+(z-cz)*s)))),{depth:h,bevelEnabled:false}).rotateX(-Math.PI/2);
 function palm(k,x,y,z,h=6){k.cyl(bark(),x,y,z,.2,h,.13,9);const n=13;for(let i=0;i<n;i++){const a=i*6.283/n+rnd(),L=2.7+rnd()*.5,g=new T.PlaneGeometry(L,1.5,4,1).rotateX(-Math.PI/2),p=g.attributes.position,q=g.attributes.uv,up=.5+rnd()*.5;for(let j=0;j<p.count;j++){const t=p.getX(j)/L+.5;p.setXYZ(j,t*L*.93,t*L*up*.5-t*t*1.9*(1.2-up*.3)-Math.abs(p.getZ(j))*.35,p.getZ(j));q.setX(j,.5+q.getX(j)*.5)}g.computeVertexNormals();k.add(leafM(),g,x,y+h-.05,z,a)}}
-// street tree with leaf cards and little coloured lamps round trunk and crown
-function ledTree(k,x,z,hue){const y=gy(x,z),h=3+rnd()*.6,R=2.6+rnd()*.5;k.add(bark(),new T.CylinderGeometry(.13,.2,h+.4,9),x,y+h/2,z);for(let i=0;i<4;i++){const a=i*1.57+rnd();k.add(bark(),new T.CylinderGeometry(.04,.1,2.4,5).translate(0,1.2,0),x,y+h,z,a,.65)}
-  const q=[],cy=y+h+1.7;for(let i=0;i<100;i++){const a=rnd()*6.283,v=rnd()*1.7-.7,r=Math.cbrt(.25+rnd()*.75),c=Math.sqrt(Math.max(0,1-v*v)),d=[Math.cos(a)*c,v,Math.sin(a)*c],s=1.5+rnd()*.9,g=new T.PlaneGeometry(s,s);g.attributes.uv.array.forEach((e,i,A)=>{if(i%2==0)A[i]=e*.5});g.rotateX(rnd()*3-1.5).rotateY(rnd()*6.28);const n=g.attributes.normal;for(let j=0;j<4;j++)n.setXYZ(j,d[0]*.8,d[1]*.6+.6,d[2]*.8);k.add(leafM(),g,x+d[0]*R*r,cy+d[1]*R*.8*r,z+d[2]*R*r)}
-  const dot=(X,Y,Z,s)=>k.add(led(),flat(new T.TetrahedronGeometry(s),hue+rnd()*.08),X,Y,Z);
-  for(let i=0;i<34;i++){const a=i*.8;dot(x+Math.cos(a)*.21,y+.25+i*h/34,z+Math.sin(a)*.2,.022)}
-  for(let i=0;i<75;i++){const a=rnd()*6.283,v=rnd()*1.75-.8,c=Math.sqrt(Math.max(0,1-v*v))*R*1.02;dot(x+Math.cos(a)*c,cy+v*R*.84,z+Math.sin(a)*c,.032)}}
+// the trees of the walk are bare branches full of lamps, one colour each, as in photos of 2016 to 2026 (the lamps are those of riverwalk.js)
+let LAMPS;function ledTree(k,x,z,n){const y=gy(x,z),h=1.6+rnd()*.4,tips=[[x,y+h+2.4,z]],B=(a,b,r,q)=>{const d=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=d.length();k.add(bark(),new T.CylinderGeometry(q,r,l,6).translate(0,l/2,0).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())),a[0],a[1],a[2])};B([x,y-.3,z],[x,y+h,z],.13,.09);
+  for(let i=0;i<5;i++){const a=i*1.257+rnd(),r=.8+rnd()*.35,p=e=>[x+Math.cos(a+e)*r*.55,y+h+.8+rnd()*.3,z+Math.sin(a+e)*r*.55],m=p(0),e=[x+Math.cos(a)*r*1.5,y+h+1.6+rnd()*.8,z+Math.sin(a)*r*1.5];B([x,y+h-.1,z],m,.055,.035);B(m,e,.035,.012);tips.push(m,e);for(const b of[-.7,.6]){const g=[m[0]+Math.cos(a+b)*.75,m[1]+.6+rnd()*.5,m[2]+Math.sin(a+b)*.75];B(m,g,.022,.01);tips.push(g)}}lamps(LAMPS,tips,n,rnd)}
 // points every st metres along the river edge: [x, z, turn]
 function along(st){const o=[];let c=0;for(let i=0;i<EDGE.length-1;i++){const[a,b]=EDGE[i],[d,e]=EDGE[i+1],L=Math.hypot(d-a,e-b);for(;c<=L;c+=st)o.push([a+(d-a)*c/L,b+(e-b)*c/L,Math.atan2(-(e-b),d-a)]);c-=L}return o}
 const off=([x,z,r],o)=>[x+Math.sin(r)*o,z+Math.cos(r)*o];
@@ -103,7 +100,7 @@ function riverwalk(k){const S=mat.steel(),Q=along(4),R=along(2);
   for(let i=0;i<Q.length;i+=2){const[x,z]=off(Q[i],-3.8);k.box(band(),x,gy(x,z)-.1,z,.3,.185,4.6,Q[i][2])}
   // railing on the river side
   R.forEach((q,i)=>{const[x,z]=off(q,-.05),y=gy(x,z)+.1,n=R[i+1];C(k,DARK,x,y,z,.045,1.12,.045,6);if(!n)return;const[u,w]=off(n,-.05),L=Math.hypot(u-x,w-z),r=Math.atan2(-(w-z),u-x),m=[(x+u)/2,(z+w)/2];k.box(S,m[0],y+1.08,m[1],L,.07,.09,r);for(const h of[.2,.42,.64,.86])k.box(S,m[0],y+h,m[1],L,.03,.03,r)});
-  along(13).forEach((q,i)=>{const[x,z]=off(q,-8.2);ledTree(k,x,z,[.78,.33,.6,.08,.9,.5][i%6])});
+  along(13).forEach((q,i)=>{const[x,z]=off(q,-8.2);ledTree(k,x,z,[5,3,4,2,1,-1,0][i%7])});
   along(13).forEach((q,i)=>{const c=[q[0]+6.4,q[1]+6.4*-Math.tan(q[2]),q[2]];if(c[0]>73)return;const[x,z]=off(c,-6.8),y=gy(x,z);C(k,DARK,x,y,z,.16,.5,.11);C(k,DARK,x,y+.5,z,.06,4,.05);{const p=off(c,-4.4);glow(k,p[0],gy(...p)+.13,p[1],10,5.2,q[2]);glow(k,x,y+.11,z-.7,6,4.4,q[2])}k.at(x,y+4.4,z,q[2],k=>{for(const s of[-1,1]){B(k,DARK,0,.02,s*.4,.05,.06,.8);C(k,DARK,0,-.02,s*.78,.17,.08,.1);k.add(mat.lamp(),new T.SphereGeometry(.2,8,6),0,-.2,s*.78)}});
     if(i%2==0)k.at(...((p=>[p[0],gy(...p),p[1]])(off(c,-5.6))),q[2],k=>{for(const s of[-.8,.8])B(k,CONC,s,0,0,.14,.42,.42);for(const d of[-.17,0,.17])B(k,DECK,0,.42,d,2,.05,.14);for(const h of[.62,.8])B(k,DECK,0,h,-.27,2,.12,.04)})});
   along(13).forEach((q,i,A)=>{const n=A[i+1];if(!n)return;const[x,z]=off(q,-8.2),[u,w]=off(n,-8.2);k.wire([x,gy(x,z)+3.7,z],[u,gy(u,w)+3.7,w],.7,9)});
@@ -182,6 +179,6 @@ export function build(){seed=1;faceNo=0;const k=new Fast(),W=CREAM(),wh=WHITE(),
   for(const x of[-43,-38,-33])k.box(mat.lamp(),x,Y+.22,25,.35,.12,.12);
   // pool terrace on the podium roof
   k.box(band(),-51,PH,-30,28,.12,34);for(let i=0;i<4;i++){const X=-4+i*3.2;B(k,GREY,X,PH+.1,-5,2.4,1.9,4);for(const q of[-1,1])C(k,DARK,X,PH+2,-5+q,.75,.16,.75,14)}for(const x of[-60,-55,-50]){C(k,BARK,x-1,PH,-43,.05,2.3,.05,6);P(k,IVORY,new T.ConeGeometry(1.5,.6,8),x-1,PH+2.5,-43)};B(k,PALE,-52,PH+.1,-30,11,.22,22);B(k,POOL,-52,PH+.12,-30,10,.24,21);B(k,POOL,-44,PH+.1,-22,4,.24,4);for(let i=0;i<7;i++)B(k,PALE,-43.5,PH+.3,-39+i*2.1,1.9,.12,.7);for(const[x,z]of[[-62,-44],[-62,-30],[-62,-16],[-42,-44],[-41,-26]])palm(k,x,PH,z,4.5);
-  riverwalk(k);return k.done()}
+  LAMPS={p:[],u:[],t:[],i:[]};riverwalk(k);const g=k.done(),c=crowns(LAMPS);c.castShadow=false;g.add(c);return g}
 export function far(){const k=new Kit(),W=CREAM(),br=BROWN(),wh=WHITE(),g=mat.flat(0x7d8078,.4),t=(x,z0,z1,w,h,cw)=>{const d=z1-z0,z=(z0+z1)/2;k.box(W,x,PH,z,w,h-PH+1.2,d);for(let i=0;i<5;i++)k.box(g,x,PH+(h-PH)*(i+.35)/5,z,w-2,(h-PH)/11,d+.2);for(const s of[-.37,-.17,0,.17,.37])k.box(br,x+w*s,PH,z,2,h-PH+1.8,d+.9);k.box(br,x,h,z,cw,5.6,d-.4);k.box(wh,x,h+5.6,z,cw+2,.35,d+1.6)};
   t(HX,HZ0,HZ1,HW,PH+15*FH,26);t(AX,AZ0,AZ1,AW,PH+16*FH,14);k.box(mat.plaster(0xdccba9,.28),.75,-.6,-2.2,137.2,PH+.6,24.5);k.box(W,-51,-.6,-30,33,PH+.6,43);k.box(W,-25.5,-.6,-22,18,PH+.6,27);k.box(wh,-38.1,5,15,25.2,1.2,10.2);k.box(g,.75,.3,10.2,136,3.6,2);return k.done(false)}

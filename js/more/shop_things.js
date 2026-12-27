@@ -1,6 +1,7 @@
 // Pintu: every thing one can buy, as a thing in the room, in a parcel, on a shelf of the fridge. Built with the kit of js/interior.js and the goods of js/goods3d.js.
 // make(spec,{s,light,on}) -> THREE.Group, underside at y 0, front to +z. spec: a name from B below, 'g:<goods model>[:size[:colour]]', 'leaf:<colour>', 'tray:<colour>', 'box:<colour>:<colour>'
 import * as T from 'three';import {kit} from '../interior.js';import {Pile,loadGoods,GOODS as G3} from '../goods3d.js';import {GOODS,WRONG,FOOD} from './shop_list.js';
+import {homeModel} from './useit.js';
 const {sin,cos,PI,min,max}=Math,hx=s=>parseInt(s,16),hs=(a,b=1)=>{const v=sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)};
 const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t},TX={},sheet=(k,w,h,f,o)=>TX[k]??=new T.MeshStandardNodeMaterial({map:cv(w,h,f),roughness:.8,...o}),plane=(m,w,h,x,y,z,rx=0)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.x=rx;o.receiveShadow=true;return o};
 // soft light that lies on a wall or a table when a lamp is on: no real light, so nothing has to be compiled again
@@ -49,6 +50,7 @@ const FAM={leaf:a=>k=>{for(let i=0;i<16;i++){const t=(i-7.5)/8,z=hs(i)*.05;k.tu(
  box:(a,b)=>k=>{k.bx('paint',hx(a),0,0,0,.075,.16,.05,0,.004);k.bx('paint',hx(b),0,.05,0,.0765,.05,.0515,0,.003)}};
 let FL=null;import('./furn_list.js').then(m=>FL=m.L).catch(()=>{});
 export function make(spec,o={}){const g=new T.Group(),[n,a,b,c]=String(spec).split(':'),s=o.s||1;g.userData.spec=spec;if(n=='g'){const S=(+b||1)*s,P=new Pile(g);if(o.light)P.light=o.light;g.userData.pile=P;g.userData.ready=loadGoods().then(()=>{if(g.userData.gone)return;g.userData.h=(G3[a]?.h||.2)*S;P.add(a,0,0,0,0,c?hx(c):0xffffff,o.v||0,{s:S,flat:o.flat});P.commit()}).catch(()=>{})}
+  else if(n=='h')g.add(homeModel(String(spec).slice(2)));
   else if(n=='fu')for(const m of kit(k=>FL?.[a]?.b(k,0,{})))g.add(m);
   else{for(const m of kit(k=>{EX(k);(B[n]||FAM[n]?.(a,b)||(k=>k.bx('paint',0xb98a56,0,0,0,.15,.12,.12)))(k,g,o)}))g.add(m);g.userData.then?.();/* a kit inside a kit would empty the first */if(s!=1)g.scale.setScalar(s)}return g}
 export function free(g){if(!g)return;g.userData.gone=1;g.userData.pile?.dispose();g.removeFromParent();g.traverse(o=>o.geometry?.dispose())}

@@ -2,6 +2,7 @@
 import * as T from 'three';
 import * as PP from '../people.js';
 import {thing,make,shot} from './things.js';
+import {wearPiece,pieceOf} from './tryon.js';
 let A=null,K=null;const V=(...a)=>new T.Vector3(...a),{PI,hypot,max}=Math,q1=new T.Quaternion(),q2=new T.Quaternion(),ONE=V(1,1,1),Y_=V(0,1,0);
 const items=()=>A.S.more.bag.items,esc=t=>A.esc(t);
 
@@ -16,14 +17,15 @@ const ON={
 function strapOn(it){const h=K.me(),s=K.spec(it),o=make(s,1),g=K.shell(o),at=ON[s.o.on];if(s.o.on=='back')for(const e of[1,-1]){const m=o.children[0]?.material,c=new T.CatmullRomCurve3([[.075,.41,.0],[.09,.49,-.09],[.1,.47,-.21],[.115,.34,-.3],[.14,.18,-.29],[.15,.08,-.1]].map(p=>V(p[0]*e,p[1],p[2]))),t=new T.Mesh(new T.TubeGeometry(c,26,.011,6),new T.MeshStandardMaterial({color:s.o.c2??0x2a4566,roughness:.85}));t.scale.set(1,1,1);t.castShadow=true;o.add(t)}
   h.W.push({it,g,on:s.o.on,at(P,q,w){const[p,r]=at(P,q,w);w.g.matrixWorld.compose(p,r,ONE);for(const c of w.g.children)c.updateMatrixWorld(true)}});h.P.root.add(g);A.post?.prepare?.(g)}
 const clothes=s=>s.o.top!=null||s.o.bot!=null||s.o.shoe!=null||s.o.tud!=null;
-let own=null,dressed=null;// the clothes the body had before
-function paint(){const P=A.P;if(!P?.plan)return;if(dressed!==P){dressed=P;own={...P.plan.o}}const o={...own};for(const it of items())if(it.at=='wear'){const q=K.spec(it).o;if(q.top!=null){o.top=q.top;o.dots=q.dt??undefined;o.kind=q.kd??(q.dt!=null?0:9);if(q.dt==null)delete o.dots}if(q.bot!=null)o.bot=q.bot;if(q.shoe!=null)o.shoe=q.shoe}P.plan.o=o;PP.dress(P,{})}
+// clothes leave the bag for the wardrobe (js/more/tryon.js) and are put on with their own cut
+async function cloth(it,o){const p=pieceOf(it.n,it.colour??o.top??o.shoe??o.tud??o.bot);if(!p){A.toast('You hold it against yourself. It is for somebody else.');return}if(await wearPiece(p)){A.more.lose(it);A.apply({mood:3});K.sack();A.save();A.toast('You have it on. From now on it hangs in your wardrobe.')}}
 function wear(it){const h=K.me(),s=K.spec(it),on=s.o.on;for(const d of['R','L'])if(h[d]?.it===it)K.clear(h,d);if(it.at=='wear')return off(it);
   if(on=='arm'){it.at='bag';K.sack();A.toast('Your things go into the '+it.n.toLowerCase()+'.');return}
   if(!on&&!clothes(s)){A.toast('You hold it against yourself. It fits.');return}
-  for(const o of[...items()])if(o!==it&&o.at=='wear'){const q=K.spec(o).o;if(on?q.on==on:s.o.top!=null&&q.top!=null||s.o.bot!=null&&q.bot!=null||s.o.shoe!=null&&q.shoe!=null)off(o,1)}
-  it.at='wear';if(on)strapOn(it);else paint();K.sack();A.apply({mood:it.worn?0:3});it.worn=1;A.Snd.hit?.('plate',.1);A.save()}
-function off(it,q){it.at='bag';const h=K.me(),i=h.W.findIndex(w=>w.it===it);if(i>=0){h.W[i].g.removeFromParent();h.W.splice(i,1)}else paint();K.sack();if(!q)A.save()}
+  if(!on)return cloth(it,s.o);
+  for(const o of[...items()])if(o!==it&&o.at=='wear'&&K.spec(o).o.on==on)off(o,1);
+  it.at='wear';strapOn(it);K.sack();A.apply({mood:it.worn?0:3});it.worn=1;A.Snd.hit?.('plate',.1);A.save()}
+function off(it,q){it.at='bag';const h=K.me(),i=h.W.findIndex(w=>w.it===it);if(i>=0){h.W[i].g.removeFromParent();h.W.splice(i,1)}K.sack();if(!q)A.save()}
 
 // ---------- people near you ----------
 const someone=()=>{const p=A.P.root.position;let b=null,m=2.7;const L=[...(A.inside?A.inside.people||[]:A.peds||[]),...A.extras];for(const q of L){if(!q?.root||q.plan?.child||q.root===A.P.root||!q.N||q.root.visible===false)continue;const o=q.root.position,d=hypot(o.x-p.x,o.z-p.z);if(Math.abs(o.y-p.y)<1&&d<m){m=d;b=q}}return b};
@@ -37,7 +39,8 @@ function acts(it){const h=K.me(),s=K.spec(it),side=['R','L'].find(d=>h[d]?.it===
   if(it.at=='wear'){L.push(['Take off',()=>{off(it);open()}]);return L}
   if(it.rub){L.push(K.nearBin(2.4)?['Throw it in the bin',()=>later(()=>{if(!side){K.make_room(h,'R');K.put(h,'R',it);K.sack()}A.more.hands.toBin(h.R?.it===it?h.R:h.L)})]:['Look for a bin',()=>later(()=>A.toast('Bins stand at the food counters and along the main streets.'))]);if(side)L.push(['Into the bag',()=>{K.stash(h,side);open()}]);return L}
   if(s.sips)L.push([s.cls=='drink'?'Drink':'Eat',()=>later(async()=>{if(!side){const d=K.sideFor(it);K.make_room(h,d);K.put(h,d,it);K.sack();await A.wait(320)}A.more.bite()})]);
-  else if(s.cls=='wear')L.push(['Wear',()=>{wear(it);open()}]);
+  else if(s.cls=='wear')L.push(['Wear',()=>{if(wear(it)?.then)A.closePanel();else open()}]);
+  {const u=A.more.useRow?.(it);if(u)L.push([u[0],()=>later(u[1])])}
   if(/^cigarettes/i.test(it.n))L.push(['Light one',()=>later(()=>A.more.smoke?.())]);
   if(side)L.push(['Into the bag',()=>{K.stash(h,side);A.save();open()}]);else L.push(['Take out',()=>later(()=>{const d=K.sideFor(it);K.make_room(h,d);K.put(h,d,it);K.sack();A.save()})]);
   const p=someone();if(p)L.push(['Give',()=>give(it,p)]);
@@ -49,5 +52,5 @@ function open(){if(A.mode!='play'&&A.mode!='panel')return;const home=A.inside?.k
   A.panel('bag',`<h2>Your things</h2>${L.length?`<div class="bagl">${L.map((it,i)=>`<div class="${/^[RL]$/.test(it.at)?'on':''}"><canvas width="152" height="152" id="bc${i}" aria-hidden="true"></canvas><b>${esc(K.nameOf(it))}</b><small>${esc(state(it))}</small><div class="row">${acts(it).map((a,j)=>`<button id="ba${i}_${j}">${esc(a[0])}</button>`).join('')}</div></div>`).join('')}</div>`:'<p>Two empty hands and some coins. Buy something at a counter and it will be in your hand.</p>'}${loose?'<div class="row"><button class="go" id="bput">Put the shopping away</button></div>':''}`,{wide:1});
   L.forEach((it,i)=>{shot(K.spec(it),it.left,A.$('bc'+i));acts(it).forEach((a,j)=>{A.$(`ba${i}_${j}`).onclick=a[1]})});if(loose)A.$('bput').onclick=()=>{for(const i of items())if(i.at=='bag'&&!i.rub)i.at='home';K.sack();A.save();close();A.toast('Everything in its place. The bag is folded for next time.')}}
 export default{name:'bag',init(a){A=a;K=a.more.hands;if(!K)return;a.more.openBag=open;a.more.wear=wear;const s=document.createElement('style');s.textContent=css;document.head.append(s)},
-  tick(){if(!K||!A.P)return;if(this.P!==A.P){this.P=A.P;const h=K.me();for(const it of items())if(it.at=='wear'){const o=K.spec(it).o;if(o.on&&!h.W.some(w=>w.it===it))strapOn(it)}if(items().some(i=>i.at=='wear'&&!K.spec(i).o.on))paint()}},
+  tick(){if(!K||!A.P)return;if(this.P!==A.P){this.P=A.P;const h=K.me();for(const it of items())if(it.at=='wear'){const o=K.spec(it).o;if(o.on&&!h.W.some(w=>w.it===it))strapOn(it)}}},
   key(c){if(c=='KeyB'&&K&&!A.busy){open();return true}}};

@@ -1,5 +1,5 @@
 // Tools for the things to do inside Ipoh Parade: shapes, signs, free places on the floor, people who walk by themselves, things in the hands, lines and small games.
-import * as T from 'three';
+import * as T from 'three';import {stepY,escAt} from '../mallmove.js';
 import {attribute,texture,uv,vec3,smoothstep,float} from 'three/tsl';
 const {PI,sin,cos,hypot,atan2,min,max,abs,floor,round,sign,random}=Math,V=(x,y,z)=>new T.Vector3(x,y,z);
 export const K={api:null,m:null,props:[],actors:[],arms:[],keys:{},timers:[]},rnd=(a,b)=>a+random()*(b-a),some=(L,n=1)=>[...L].sort(()=>random()-.5).slice(0,n);
@@ -50,7 +50,7 @@ export const free=o=>{o.removeFromParent();o.traverse(q=>q.geometry?.dispose())}
 // ---------- where there is room on the floor ----------
 const G_=.35;let cell=[];
 const hole=(k,x,z)=>k>0&&k<5&&K.m.camRoom({x,y:K.m.LV[k]+.6,z},{x:0,y:-1,z:0},1.2)>=1.15;
-export const open=(k,x,z,r=.3)=>{const c=cell[k]??=new Map(),i=round(x/G_),j=round(z/G_),q=i*10000+j+(r>.4?.5:0);let v=c.get(q);if(v===undefined){const m=K.m,was=m.o,o={x:i*G_,z:j*G_,k,h:m.LV[k]};m.collide(o,r);m.o=was;v=!o.on&&o.k==k&&hypot(o.x-i*G_,o.z-j*G_)<.02&&!hole(k,o.x,o.z);c.set(q,v)}return v};
+export const open=(k,x,z,r=.3)=>{const c=cell[k]??=new Map(),i=round(x/G_),j=round(z/G_),q=i*10000+j+(r>.4?.5:0);let v=c.get(q);if(v===undefined){const m=K.m,was=m.o,o={x:i*G_,z:j*G_,k,h:m.LV[k]};m.collide(o,r);m.o=was;v=!o.on&&!escAt(m.ESC,k,o.x,o.z,.1)&&o.k==k&&hypot(o.x-i*G_,o.z-j*G_)<.02&&!hole(k,o.x,o.z);c.set(q,v)}return v};
 const wayD=(k,x,z)=>{const p=K.m.ways[k]?.p||[];let d=1e9;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],u=b[0]-a[0],w=b[1]-a[1],t=max(0,min(1,((x-a[0])*u+(z-a[1])*w)/(u*u+w*w||1)));d=min(d,hypot(x-a[0]-u*t,z-a[1]-w*t))}return d};
 // a free rectangle w x d with room in front (the front looks along +z of the answer). wall: rather with the back to something
 // hint: [x,z,ry] found before; taken at once when it is still free (the search takes up to 200 ms)
@@ -101,9 +101,15 @@ export async function person(look,o){const P=await K.api.makePerson(look),m=K.m;
   a.act=(label,run,r=1.8)=>{P.act.label=label;P.act.run=run&&(()=>run(a));P.act.r=run?r:0};
   m.scene.add(P.root);m.people.push(P);K.actors.push(a);return a}
 // steps of the player, for those who walk with him: also up the moving stairs
+// a friend on the moving stairs stands on a step and is carried, and walks clear of it at the end, also when you stop there
+const onEsc=(m,a)=>{for(const e of m.ESC){const dx=a.x-e.x,dz=a.z-e.z,s=dx*e.dx+dz*e.dz,t=dx*e.dz-dz*e.dx;if(abs(t)<.62&&s>.1&&s<e.run-.1&&abs(m.LV[e.k0]+stepY(e,s,m.clock)-a.h)<.9)return[e,s,t]}return null};
+function ride(a,dt,me,d){const m=K.m;if(a.off_){const q=a.off_,l=hypot(q.x-a.x,q.z-a.z);if(l<.1||(q.t-=dt)<0||d>9){a.off_=null;return false}const s=min(l,1.15*dt);a.x+=(q.x-a.x)/l*s;a.z+=(q.z-a.z)/l*s;a.h=m.LV[a.k];a.rv=1.15;a.ry=atan2(q.x-a.x,q.z-a.z);return true}
+  const E=onEsc(m,a);if(!E||d>9)return false;let[e,s,t]=E;const u=e.up,ahead=((me.x-a.x)*e.dx+(me.z-a.z)*e.dz)*u;if(ahead<-.6&&me.on===e)return false;a.rv=ahead>4.5?3.4:ahead>2.4?.8:0;s+=(.62+a.rv)*u*dt;t+=max(-.3*dt,min(.3*dt,((a.with||1)>1?.16:-.1)-t));const end=u>0?s>=e.run-.1:s<=.1;a.x=e.x+e.dx*s+e.dz*t;a.z=e.z+e.dz*s-e.dx*t;a.k=a.P.k=a.P.act.k=s>e.run/2?e.k1:e.k0;a.h=m.LV[e.k0]+stepY(e,s,m.clock);a.ry=atan2(e.dx*u,e.dz*u);if(a.P.pose!='idle')a.P.pose='idle';
+  if(end){const r=((a.with||1)>1?1.35:.95)+.1;a.k=a.P.k=a.P.act.k=u>0?e.k1:e.k0;a.h=m.LV[a.k];a.off_={x:a.x+e.dx*u*r+e.dz*((a.with||1)>1?.35:0),z:a.z+e.dz*u*r-e.dx*((a.with||1)>1?.35:0),t:3}}return true}
 const trail=[];function trailTick(o){const l=trail.at(-1),d=l?hypot(o.x-l.x,o.z-l.z)+abs((o.h||0)-l.h):9;if(d>4)trail.length=0;if(d>.3){trail.push({x:o.x,z:o.z,h:o.h||0,k:o.k??1,on:!!o.on});if(trail.length>60)trail.shift()}}
 function actorsTick(dt){const me=K.api.P.o,m=K.m;for(const a of K.actors){const P=a.P,ro=P.root,d=hypot(a.x-me.x,a.z-me.z);let v=0,tx=null;
-    if(a.with){const T_=trail;if(!T_.length||hypot(a.x-T_[0].x,a.z-T_[0].z)>6&&d>7||a.k!=me.k&&d>9){const p=near_(me.k,me.x-sin(ro.rotation.y)*.9,me.z-cos(ro.rotation.y)*.9,3);a.put(me.k,p.x,p.z);a.ti=0}
+    if(a.with&&ride(a,dt,me,d))v=a.rv;
+    else if(a.with){const T_=trail;if(!T_.length||hypot(a.x-T_[0].x,a.z-T_[0].z)>6&&d>7||a.k!=me.k&&d>9){const p=near_(me.k,me.x-sin(ro.rotation.y)*.9,me.z-cos(ro.rotation.y)*.9,3);a.put(me.k,p.x,p.z);a.ti=0}
       // the next step of the trail that is still ahead of him, stop one long pace before the player
       let i=0,b=1e9;T_.forEach((q,j)=>{const e=hypot(q.x-a.x,q.z-a.z)+abs(q.h-a.h);if(e<b){b=e;i=j}});const gap=(T_.length-1-i)*.3+hypot(me.x-T_.at(-1).x,me.z-T_.at(-1).z),q=T_[min(T_.length-1,i+2)];a.far=gap;if(gap>.35+a.with*.9&&d>1.0){tx=q;v=min(a.fast||2.9,.7+(gap-1.1)*1.15);if(q.on||a.h!=m.LV[q.k])v=max(v,1)}else if(d<2.5&&!P.stop)a.ry=atan2(me.x-a.x,me.z-a.z)}
     else if(a.path.length&&!(P.stop>0)){const q=a.path[0];if(hypot(q.x-a.x,q.z-a.z)<.16){a.path.shift();if(!a.path.length){const f=a.done;a.done=null;f?.(true)}}tx=a.path[0]||null;v=tx?(d<.85&&(tx.x-a.x)*(me.x-a.x)+(tx.z-a.z)*(me.z-a.z)>0?.35:a.pace):0}

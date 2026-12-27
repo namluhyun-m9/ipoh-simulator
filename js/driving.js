@@ -8,23 +8,43 @@ const across=(o,a)=>o.len?abs(sin(o.yaw-a))*o.len/2+abs(cos(o.yaw-a))*o.wid/2:.3
 // where the lane goes from here: a point ahead on the left half, and how soon the road itself bends
 function lane(c,far){const a=W.roadAt(c.x,c.z,8,DRIVE);if(!a)return null;let{r,i}=a,p=r.p,ang=atan2(p[2*i+2]-p[2*i],p[2*i+3]-p[2*i+1]),d=r.f&4||cos(ang-c.yaw)>0?1:-1;if(d<0)ang+=PI;if(abs(wrap(ang-c.yaw))>.65)return null;
   const dx=sin(ang),dz=cos(ang),x=p[2*i],z=p[2*i+1],o=(c.x-x)*dz-(c.z-z)*dx,w=r.w,one=r.f&4,mid=w*(one?.25:.5),lo=one?-w+c.wid/2+.2:c.wid/2+.1,hi=max(lo,w-c.wid/2-.2),off=free>3?mid:clamp(o,min(lo,mid),hi);
-  let j=d>0?i+1:i,X=c.x-dz*o,Z=c.z+dx*o,L=0,h=ang,bend=99,bw=0;for(let n=0;n<14;n++){const x1=p[2*j],z1=p[2*j+1],l=hypot(x1-X,z1-Z);if(l>.01){const h1=atan2(x1-X,z1-Z);if(n&&bend>90&&abs(wrap(h1-ang))>.4){bend=L;bw=abs(wrap(h1-ang))}h=h1;if(L+l>=far){const t=far-L;return{x:X+sin(h)*t+cos(h)*off,z:Z+cos(h)*t-sin(h)*off,bend,bw}}}
-    L+=l;X=x1;Z=z1;if(j+d>=0&&j+d<p.length/2){j+=d;continue}let best=null,m=.5,cnt=0;for(const[q,k]of W.nextRoads(r,j)){if(!DRIVE(q))continue;for(const s of q.f&4?[1]:[1,-1]){const e=k+s;if(e<0||e>=q.p.length/2||q===r&&s==-d)continue;cnt++;const t=abs(wrap(atan2(q.p[2*e]-X,q.p[2*e+1]-Z)-h));if(t<m||cnt==1&&t<1.7){m=t;best=[q,e,s]}}}if(!best||cnt>1&&m>=.5)break;[r,j,d]=best;p=r.p}
-  return{x:X+cos(h)*off,z:Z-sin(h)*off,bend,bw,end:1}}
+  let j=d>0?i+1:i,X=c.x-dz*o,Z=c.z+dx*o,L=0,h=ang,bend=99,bw=0,arms=99,out=null;for(let n=0;n<14;n++){const x1=p[2*j],z1=p[2*j+1],l=hypot(x1-X,z1-Z);if(l>.01){const h1=atan2(x1-X,z1-Z);if(n&&bend>90&&abs(wrap(h1-ang))>.4){bend=L;bw=abs(wrap(h1-ang))}h=h1;if(!out&&L+l>=far){const t=far-L;out={x:X+sin(h)*t+cos(h)*off,z:Z+cos(h)*t-sin(h)*off}}}
+    L+=l;X=x1;Z=z1;if(out&&L>24)return{...out,bend,bw,arms};if(arms>90&&L<24&&W.nextRoads(r,j).some(([q])=>q!==r&&q.c<8&&(q.n!==r.n||!q.n)))arms=L;if(j+d>=0&&j+d<p.length/2){j+=d;continue}let best=null,m=.5,cnt=0;for(const[q,k]of W.nextRoads(r,j)){if(!DRIVE(q))continue;for(const s of q.f&4?[1]:[1,-1]){const e=k+s;if(e<0||e>=q.p.length/2||q===r&&s==-d)continue;cnt++;const t=abs(wrap(atan2(q.p[2*e]-X,q.p[2*e+1]-Z)-h));if(t<m||cnt==1&&t<1.7){m=t;best=[q,e,s]}}}if(!best||cnt>1&&m>=.5)break;[r,j,d]=best;p=r.p}
+  return{x:X+cos(h)*off,z:Z-sin(h)*off,...out,bend,bw,arms,end:L}}
+// a turn: whoever holds the key near a corner wants the street that leaves on that side. trn: that street; the car slows down, takes the corner in the right lane and looks down the new street by itself.
+// The other key or the brake ends it. A key still held after the turn does nothing for 1.8 s (people let go late); then the wheel does exactly what the hand does
+let trn=null,press=0,after=0;
+function corner(c,side){const a=W.roadAt(c.x,c.z,8,DRIVE);if(!a)return null;let{r,i}=a,p=r.p,h=atan2(p[2*i+2]-p[2*i],p[2*i+3]-p[2*i+1]),d=cos(h-c.yaw)>0?1:-1;if(d<0)h+=PI;if(abs(wrap(h-c.yaw))>.8)return null;const reach=5+c.v*.95,ux=sin(c.yaw),uz=cos(c.yaw);let j=d>0?i:i+1,best=null,bs=99;
+  for(let n=0;n<9;n++){const X=p[2*j],Z=p[2*j+1],L=(X-c.x)*ux+(Z-c.z)*uz;if(L>reach)break;const on=[];for(const[q,k]of W.nextRoads(r,j))if(DRIVE(q))for(const s of q.f&4?[1]:[1,-1]){const e=k+s;if(e<0||e>=q.p.length/2||q===r&&s==-d)continue;let u=e,l=hypot(q.p[2*u]-X,q.p[2*u+1]-Z);while(l<7&&u+s>=0&&u+s<q.p.length/2){u+=s;l=hypot(q.p[2*u]-X,q.p[2*u+1]-Z)}if(l<3)continue;const h1=atan2(q.p[2*u]-X,q.p[2*u+1]-Z),t=wrap(h1-c.yaw);on.push([q,e,s]);
+      if(L>-5&&t*side>.55&&abs(t)<2.5){const m=max(0,L)+(q.c>7?7:0)+abs(abs(t)-1.4)*3;if(m<bs){bs=m;const o=q.f&4?q.w*.25:q.w*.5,X1=X+cos(h1)*o,Z1=Z-sin(h1)*o,D=ux*cos(h1)-uz*sin(h1)||1e-6,g=((X1-c.x)*cos(h1)-(Z1-c.z)*sin(h1))/D;/* where my line meets the lane of the new street */best={x:c.x+ux*g,z:c.z+uz*g,h:h1,a:abs(t),side,t:0,w:q.w}}}}
+    if(j+d>=0&&j+d<p.length/2){j+=d;continue}const f=on.map(q=>[abs(wrap(atan2(q[0].p[2*q[1]]-X,q[0].p[2*q[1]+1]-Z)-h)),q]).sort((a,b)=>a[0]-b[0])[0];if(!f||f[0]>.6)break;[r,j,d]=f[1];p=r.p}
+  return best&&hypot(best.x-c.x,best.z-c.z)<reach+9?best:null}
+function turning(c,fw,st,dt){press=abs(st)>.3?press+dt:0;const v=c.v;if(after>0){after=abs(st)>.1?after-dt:0;if(after>0&&st*(turning.s||0)>0)st=0}
+  if(!trn&&press>.1&&!(after>0)&&!turning.spent&&v>1.2&&v<13.5&&fw>=0){trn=corner(c,sign(st));if(!trn&&press>.5)turning.spent=1}if(!press)turning.spent=0;
+  const q=trn;if(!q)return[st,99];q.t+=dt;q.k=(q.k||0)+(press?dt:0);if(!press&&q.k<.25){trn=null;return[0,99]}/* a short tap is a small correction, not a turn */const y=wrap(q.h-c.yaw),X=q.x-c.x,Z=q.z-c.z,d=X*sin(c.yaw)+Z*cos(c.yaw),A=-(X*sin(q.h)+Z*cos(q.h));
+  if(fw<0||st*q.side<-.1||q.t>6||v<-.1){trn=null;turning.spent=1;return[st,99]}if(abs(y)<.16||y*q.side<0){trn=null;turning.s=q.side;after=1.8;turning.spent=1;free=9;return[0,99]}
+  // look at a point that slides round the corner; the slower, the nearer
+  const la=2.5+v*.36,l=hypot(X,Z),f=A>0||l<la?max(A,0)+max(2.2,la-(A>0?0:l*.8)):0,tx=q.x+sin(q.h)*f,tz=q.z+cos(q.h)*f,e=wrap(atan2(tx-c.x,tz-c.z)-c.yaw),vt=q.a>1.9?4.2:q.a>1.05?(q.w<3?4.6:5.3):7.5;
+  return[clamp(e*2.1,-1,1),sqrt(vt*vt+9*max(0,(A>0?0:d)-3.5))]}
 // way: a point ahead on the way the player follows, or null. Your own keys always win.
-function helped(c,fw,st,fast,way,list,people,on,dt){const s=sin(c.yaw),k=cos(c.yaw),v=c.v;free=abs(st)>.12?0:free+dt;let cap=99,brake=0;
-  if(on&&fw>0&&v>1){let e=null;if(way){const r=W.roadAt(way.x,way.z,6),q=r&&!(r.r.f&4)?r.r.w*.42:0;e=wrap(atan2(way.x+k*q-c.x,way.z-s*q-c.z)-c.yaw);if(abs(e)>1.7)e=null;else cap=min(sqrt((way.tw>1.9?16:way.tw>1.1?36:81)+7*max(0,(way.tl??1e9)-7)),abs(e)>.9?4.5:abs(e)>.45?7:99)}
-    else{const l=lane(c,5+v*.75);if(l){e=wrap(atan2(l.x-c.x,l.z-c.z)-c.yaw);if(abs(e)>1.2)e=null;if(l.bend<60)cap=min(cap,sqrt((l.bw>1?36:81)+6*max(0,l.bend-5)))}}
+function helped(c,fw,st,fast,way,list,people,on,dt){const s=sin(c.yaw),k=cos(c.yaw),v=c.v;free=abs(st)>.12?0:free+dt*(c.rub||v<0?20:1);/* after a bump: to the middle of the lane, not along the wall */let cap=99,brake=0;if(on){const q=turning(c,fw,st,dt);st=q[0];cap=q[1];if(trn)free=0}else trn=null;
+  if(on&&!trn&&fw>0&&v>1){let e=null;if(way){const r=W.roadAt(way.x,way.z,6),q=r&&!(r.r.f&4)?r.r.w*.42:0;e=wrap(atan2(way.x+k*q-c.x,way.z-s*q-c.z)-c.yaw);if(abs(e)>1.7)e=null;else cap=min(cap,sqrt((way.tw>1.9?16:way.tw>1.1?36:81)+7*max(0,(way.tl??1e9)-7)),abs(e)>.9?4.5:abs(e)>.45?7:99)}
+    else{const l=lane(c,5+v*.75);if(l){if(l.arms<24)cap=min(cap,sqrt(76+6*max(0,l.arms-7)));if(l.end)cap=min(cap,sqrt(30+6*max(0,l.end-7)));e=wrap(atan2(l.x-c.x,l.z-c.z)-c.yaw);if(abs(e)>1.2)e=null;if(l.bend<60)cap=min(cap,sqrt((l.bw>1?36:81)+6*max(0,l.bend-5)))}}
     if(e!==null&&!st)st=clamp(e*1.7,-.7,.7)*clamp((free-.2)*2.5,0,1)}
   // your foot comes off by itself behind a car and for people; Shift means you want it otherwise
-  if(fw>0&&v>-.2&&!fast){const w=v>1?(c.w||0)/v:0;for(const o of [...list,...people]){const dx=o.x-c.x,dz=o.z-c.z,f=dx*s+dz*k;if(f<.5||f>11+v*2)continue;const sd=dx*k-dz*s-.5*w*f*f;if(abs(sd)>c.wid/2+across(o,c.yaw)+.12)continue;const g=f-c.len/2-(o.len?abs(cos(o.yaw-c.yaw))*o.len/2+abs(sin(o.yaw-c.yaw))*o.wid/2:.4),ov=max(0,(o.v||0)*cos((o.yaw??0)-c.yaw));cap=min(cap,sqrt(ov*ov+7*max(0,g-1.3)))}}
+  if(fw>=0&&v>-.2&&!fast){const w=v>1?(c.w||0)/v:0;for(const o of [...list,...people]){const dx=o.x-c.x,dz=o.z-c.z,f=dx*s+dz*k;if(f<.5||f>11+v*2)continue;const sd=dx*k-dz*s-.5*w*f*f;if(abs(sd)>c.wid/2+across(o,c.yaw)+(o.len?.22:.12))continue;const g=f-c.len/2-(o.len?abs(cos(o.yaw-c.yaw))*o.len/2+abs(sin(o.yaw-c.yaw))*o.wid/2:.4),ov=max(0,(o.v||0)*cos((o.yaw??0)-c.yaw));cap=min(cap,sqrt(ov*ov+7*max(0,g-1.3)))}}
   wait=cap<.6&&v<.6?wait+dt:max(0,wait-dt/2);if(wait>1.5||wait>.4&&abs(st)>.5)cap=max(cap,1.6); // it never holds you back for good
-  if(v>cap+.2){fw=max(-1,(cap-v)*.45);if(cap<.6&&v<.8){fw=0;brake=1}}else if(v>cap-.3)fw=min(fw,.15);return[fw,st,brake]}
+  if(v>cap+.2){fw=max(-1,(cap-v)*.45);if(v>cap+1.3)brake=1;if(cap<.6&&v<.8){fw=0;brake=1}}else if(v>cap-.3)fw=min(fw,.15);return[fw,st,brake]}
 
 // ---------- one step ----------
-export function step(A,c,dt,fw,sd,way,list,hear){const tr=A.traffic,K=A.keys,fast=!!(K.ShiftLeft||K.ShiftRight),d0=fw;if(tr)tr.honk??=(o,d)=>{const v=.05*(1-d/45);A.Snd.tone(o.k=='bike'?620:o.len>5?250:415,.22,v,'square');A.Snd.tone(o.k=='bike'?700:o.len>5?310:520,.22,v*.7,'square')};
+// a thumb never pushes quite straight: the first fifth of the round stick counts as straight on (keys are always whole)
+const thumb=v=>sign(v)*max(0,(min(1,abs(v))-.2)/.8)**1.3;
+const wet=(x,z)=>{if(!W.isWater(x,z))return false;const r=W.roadAt(x,z,14,()=>1);return!r||r.d>r.r.w+1}; // water that no road or bridge goes over
+export function step(A,c,dt,fw,sd,way,list,hear){fw=thumb(fw);sd=thumb(sd);const tr=A.traffic,K=A.keys,fast=!!(K.ShiftLeft||K.ShiftRight),d0=fw;if(tr)tr.honk??=(o,d)=>{const v=.05*(1-d/45);A.Snd.tone(o.k=='bike'?620:o.len>5?250:415,.22,v,'square');A.Snd.tone(o.k=='bike'?700:o.len>5?310:520,.22,v*.7,'square')};
   const[th,st,br]=helped(c,fw,-sd,fast,way,list,(A.peds||[]).map(p=>p.o),!A.S.free,dt),x=c.x,z=c.z,hit=drive(c,th,st,K.Space||br,dt,fast);if(c.tipped)A.Snd.tone(180,.12,.09,'triangle');if(hit>.8)blow(A,c,hit,null,hear);
   if(!(c.free>A.tt)){const h=bump(c,list);if(h>.8)blow(A,c,h,c.knock?.o,hear)}
+  // the bank of a river or a lake holds a car: the end that goes first may not leave the land
+  if(c.v){const f=sign(c.v)*(c.len/2+.25);if(wet(c.x+sin(c.yaw)*f,c.z+cos(c.yaw)*f)&&!wet(x,z)){if(abs(c.v)>3)A.Snd.tone(90,.16,.12,'triangle');c.x=x;c.z=z;c.v*=-.2}}
   jam=abs(d0)>.3&&hypot(c.x-x,c.z-z)<.7*dt&&!br?jam+dt:abs(c.v)>2.5?0:max(0,jam-dt);lost=c.off&&abs(c.v)<1.2?lost+dt:0;if(m)other(A,c,dt,hear)}
 export const stuck=()=>jam>1.4||lost>2.5;
 

@@ -2,7 +2,7 @@
 // Local +z = north (Jalan Sultan Abdul Jalil), +x = west (Jalan Teratai 8 and Jalan Sultan Idris Shah).
 // North end: leaning grey metal slabs, slanted grey portal, the Parkson door. This is the BACK entrance.
 // MAIN entrance: under the green glass light wall on the WEST side at the SOUTH end, local x 42.4, z -83.6..-126.1.
-import {Kit,mat,night,T} from './kit.js';import {yard} from './paradeyard.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';import {fb,fb2} from '../noise.js';
+import {once as still} from '../lite.js';import {Kit,mat,night,T} from './kit.js';import {yard} from './paradeyard.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';import {fb,fb2} from '../noise.js';
 import {cameraPosition,reflect,uv,vec2,vec3,float,color,mix,time,texture,sin,cos,floor,positionWorld,normalWorldGeometry,normalLocal,transformNormalToView,normalize,smoothstep,fwidth,fract,min,max,mod,abs,step} from 'three/tsl';
 // enter: the north (Parkson) door, kept for older code. doors: local points just outside each real door.
 export const info={id:'parade',name:'Ipoh Parade',cat:'mall',x:1867.5,z:122.5,ry:-2.9991,hide:30,clear:60,label:34,solid:[[-5.6,29.4,73.4,193.6],[-2.8,-75.4,67.8,16.4],[1.35,-104.8,75.9,42.6],[-13.1,-127,20,2.9],[-6.3,-132.7,2.4,7.6],[-21.3,-134.1,2.4,4.8],[35,-125.8,8.4,.5]],enter:[-5.6,130],doors:[{id:'main',x:41.2,z:-105.9},{id:'parkson',x:-8.5,z:127.4}]};
@@ -17,7 +17,7 @@ function sheet(){const c=document.createElement('canvas');c.width=c.height=1024;
   const B=[['b0','JAYA','GROCER','#efeee9','#3a3b3d'],['b1','MR D.I.Y.','','#33363d','#ecebe6'],['b2','AMPANG','SUPERBOWL','#dfab58','#2c2f3a'],['b3','K BOX','','#97303a','#efeee9'],['b4','GOLDEN SCREEN','CINEMAS','#efeee9','#3a3b3d'],['b5','HOCK KEE','KOPITIAM','#efeee9','#3a3b3d'],['b6','PARKSON','百盛','#f4f3ee','#2a292c'],['b7','UNIQLO','','#efeee9','#3a3b3d']];
   for(const[k,a,b,g,p]of B){t(k,a,'800 '+(a.length>9?34:62)+'px Arial,Helvetica,sans-serif',p,b?-32:4,g);if(b)t(k,b,'800 48px Arial,Helvetica,"Noto Sans CJK SC","Microsoft YaHei",sans-serif',p,38)}
   t('parking','◄  PARKING  P','700 36px Arial,sans-serif','#fff',2,'#23306e');t('masuk','MASUK','800 50px Arial,sans-serif','#26282b',3,'#e9e8e4');t('taxi','TAXI','800 50px Arial,sans-serif','#1d1d1d',3,'#f0c62f');t('h21','2.1 m','800 40px Arial,sans-serif','#1d1d1d',3,'#f0c62f');t('band','IPOH PARADE','800 46px Arial,Helvetica,sans-serif','#f3f1ea',3,'#3a3e3e');
-  const s=new T.CanvasTexture(c);s.colorSpace=T.SRGBColorSpace;s.anisotropy=4;return s}
+  const s=still(new T.CanvasTexture(c));s.colorSpace=T.SRGBColorSpace;s.anisotropy=4;return s}
 // what stands on the shelves: our own pictures from the mall's sheets (tex/mall), put together on one 1024 canvas; plain drawn goods until they are loaded, or if one is missing
 const WARE={rail0:[0,0,512,448],rail1:[512,0,512,448],heels:[0,448,512,128],bags:[512,448,512,128],scent:[0,576,512,128],folds:[512,576,512,128],shoes:[0,704,512,128],care:[512,704,512,128],tins:[0,832,512,96],packs:[512,832,512,96],bottles:[0,928,512,96],milk:[512,928,512,96],post0:[0,1024,256,320],post1:[256,1024,256,320],post2:[512,1024,256,320],post3:[768,1024,256,320]};const WH=1344;
 function wares(){const c=document.createElement('canvas');c.width=1024;c.height=WH;const x=c.getContext('2d'),t=new T.CanvasTexture(c),pal=['#c8bda9','#5d6672','#8c4a45','#e4ded2','#37424e','#a98f6c','#75806f','#c79a92'];t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;

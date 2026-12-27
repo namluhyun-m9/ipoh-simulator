@@ -23,6 +23,29 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
+=== Jolt Physics (JoltPhysics.js 1.1.2) ===
+MIT License
+
+Copyright (c) 2022-2024 Jorrit Rouwe
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
 === ez-tree ===
 MIT License
 
@@ -72,7 +95,7 @@ SOFTWARE.
 
 === Pictures of the mall shops ===
 tex/mall/wear.webp: own work made for this game (drawn and rendered by its own code, no photos).
-tex/mall/tech.webp: own work made for this game (drawn by its own code, no photos, logos or real films).
+tex/mall/tech.webp: own work made for this game (drawn by its own code, no photos, logos or real films), except the film posters, travel, food, hair and nature pictures, which were made with an AI image generator for this game.
 tex/mall/food.webp: own work made for this game (own drawn labels and menus, own 3D models of dishes, bread and fruit, no photos, no real brands).
 tex/mall/light*: own work made for this game (light of the mall, calculated by _light-bake.mjs).
 
@@ -187,7 +210,7 @@ Shop names come from open map data and imply no endorsement.
 Songs (title, morning, market): own compositions made for this game, played by FluidSynth with the MuseScore_General soundfont by S. Christian Collins (MIT), based on FluidR3 GM by Frank Wen (MIT).
 Murmur of the kopitiam (kopi.m4a): cut and mixed from speech in FLEURS, Google (CC BY 4.0, https://huggingface.co/datasets/google/fleurs), Cantonese and Malay parts, cut into short pieces, shuffled and layered; plus room recordings listed below.
 Voices close by (fx.m4a): made with the speech model Kokoro-82M v1.1-zh by hexgrad (Apache 2.0). Stock voices of the model, reading our own lines.
-Koel and gecko: own synthesis.
+Gecko: own synthesis.
 Recordings from Freesound, taken from the FSD50K data set (Fonseca et al., CC BY 4.0, https://zenodo.org/records/4060432). All were cut, filtered and mixed:
 Indoor adult murmur, medium group.wav by SpliceSound, https://freesound.org/s/260122/, CC0
 Indoor adult murmur, large group.wav by SpliceSound, https://freesound.org/s/260123/, CC0
@@ -333,7 +356,22 @@ water splash 1 by swordofkings128, https://freesound.org/s/398038/, CC0
 Water splash, emptying a bucket 6 by wormer2, https://freesound.org/s/417752/, CC0
 Crumpling Leaves by Hjkloom11, https://freesound.org/s/411070/, CC0
 People 02.wav by VKProduktion, https://freesound.org/s/244947/, CC0
+Recorded in Malaysia and given to the sound map radio aporee, taken from the Internet Archive; cut, filtered, evened out:
+Breakfast at Chowrasta Market Kopitiam, Penang, by Stefan Wackerlig, https://archive.org/details/aporee_66428_76811, CC BY 3.0 (kopi2.m4a)
+Heavy Rainfall over George Town by Stefan Wackerlig, https://archive.org/details/aporee_66464_76848, CC BY 3.0 (rain2.m4a)
+drone log 22/02/2013, bus terminal Medan Gopeng, Ipoh, by carsten stabenow, https://archive.org/details/aporee_16779_19521, public domain (town2.m4a)
+drone log 21/02/2013 b, Tanah Rata, afternoon with muezzin, by carsten stabenow, https://archive.org/details/aporee_16778_19520, public domain (call.m4a)
+drone log 23/02/2013 a and b, Goddess of Mercy Temple, Penang, by carsten stabenow, https://archive.org/details/aporee_16782_19524 and aporee_16783_19525, public domain (folk.m4a)
+Dusk Chorus at Recreational Forest, Melaka, by Ahmad Saufie Jaffar, https://archive.org/details/aporee_38699_44216, public domain (dusk.m4a)
+Evening in Bukit Cina, Melaka, by saufie85, https://archive.org/details/aporee_38314_43813, public domain (dusk.m4a)
+From FSD50K as above (dusk.m4a, folk.m4a):
+2HinduTemplesBells1.wav, Brickfields, Kuala Lumpur, by LoopUdu, https://freesound.org/s/271626/, CC0
+Birds in Spring 02.wav by jumpbug99, https://freesound.org/s/388072/, CC0
+children distant.wav by cognito perceptu, https://freesound.org/s/84359/, CC0
+playground 1.wav by cognito perceptu, https://freesound.org/s/61503/, CC0
+School yard by roman_cgr, https://freesound.org/s/415026/, CC0
 Market, hall and classroom voices (crowd.m4a): again from FLEURS, Google (CC BY 4.0); the classroom is made of adult voices, higher and layered.
 All other sounds (shutters, bowling, arcade, wind, motors and so on) are made by our own code in js/snd.js.
 
 Animals (animals/*.bin, animals/*.webp): body shapes made from free models by Mint, https://mint.gg/free-3d-models , CC0 1.0: basenji-dog, abyssinian-cat, beagle-dog, realistic-kitten, cottontail-rabbit, guinea-pig (reshaped, cut to new detail levels, own skeleton, own coats, eyes and movement)
+tex/art/wall.webp, tex/art/food.webp, tex/art/film.webp, tex/art/ads.webp, tex/art/lobby.webp, tex/art/lake.webp, tex/art/town.webp, tex/art/dawn.webp, tex/art/city.webp, tex/art/mine.webp, tex/art/stars.webp, tex/art/fields.webp, tex/art/eve.webp, tex/art/feed.webp, tex/art/kin.webp, tex/art/row.webp, tex/art/tv.webp, tex/art/beach.webp, tex/art/post.webp, tex/art/palms.webp, tex/art/smash.webp, tex/art/road.webp, tex/art/hoard.webp, tex/art/bill.webp, tex/art/scene.webp, tex/art/ad.webp, tex/art/view.webp, tex/art/neon.webp, tex/art/heads.webp, tex/art/mural.webp, tex/art/studio.webp, tex/art/ward.webp, tex/inside/street.webp, tex/inside/green.webp and patterns 8 to 23 of people/prints.webp: made for this game with an AI image generator (OpenAI, through Codex). No real films, people, brands or artworks are shown.

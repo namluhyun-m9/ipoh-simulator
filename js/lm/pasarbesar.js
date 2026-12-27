@@ -1,10 +1,12 @@
 // Pasar Besar Ipoh: the market streets. The building itself is js/lm/utc.js (UTC and the market share one block), so this file adds the
 // stalls spilling out on Jalan Dato Onn Jaafar, Jalan Foo Choo Choon and the service road. Positions below are in the block's own frame
 // (+z = Jalan Dato Onn Jaafar, +x = Jalan Foo Choo Choon); the origin sits at the corner of the two streets.
-import {Kit,mat,night,T} from './kit.js';import {texture,color} from 'three/tsl';
+import {Kit,mat,night,T} from './kit.js';import {texture,color} from 'three/tsl';import {when} from './hours.js';
+// goods lie out from five in the morning until three; after that the tables are covered and tied, only the roofs of cloth and the food corner stay
+const OPEN=[5,15],SHUT=[15,5];let MODE=0;
 const PI=Math.PI,CX=998.2,CZ=139.4,RY=1.3085,OX=54,OZ=62,loc=(x,z,w,d)=>[x-OX,z-OZ,w,d];
 export const info={id:'pasarbesar',name:'Pasar Besar Ipoh',cat:'market',x:CX+OX*Math.cos(RY)+OZ*Math.sin(RY),z:CZ-OX*Math.sin(RY)+OZ*Math.cos(RY),ry:RY,hide:0,clear:14,label:7,
-  solid:[loc(-32.3,77,30,1.5),loc(34.3,77,26.5,1.5),loc(53.6,52.2,1.5,30.5),loc(53.6,16.6,1.5,30.5),loc(53.6,-30.9,1.5,46.5),loc(-53,30,1.5,27),loc(-53,59.5,1.5,22)],enter:[2,13]};
+  solid:[loc(-32.3,77,30,1.5),loc(34.3,77,26.5,1.5),loc(53.6,52.2,1.5,30.5),loc(53.6,16.6,1.5,30.5),loc(53.6,-30.9,1.5,46.5),loc(-51.1,30,1.5,27),loc(-51.1,59.5,1.5,22)],enter:[2,13]};
 // one picture holds every plain colour, produce heap, tarpaulin and sign, so all the small things are one draw call
 const PAL=[0xf2f0ea,0x2f6f9e,0xb5342b,0xe0a12c,0x2f7d4f,0x6b4a2f,0x3a3d40,0xd9d4c4,0xe8762c,0x5fa84a,0xb9d79a,0xc8261f,0xf08a1d,0x5b2a5e,0x9fb0b8,0xc98f55,0x1c1e20,0xe7c94a,0x3f8fae,0xd86f8e,0x8b8f90,0xf7e7c0,0x274a7a,0x7d8f3a];
 const col=h=>[PAL.indexOf(h)*32+16,16,0,0];
@@ -55,13 +57,17 @@ const GOODS=[
  (q,s,h)=>{const c=[0xb5342b,0x2f6f9e,0x2f7d4f][s%3];pb(q,c,-.3,.35,0,1.8,.6,.85);pb(q,0x9fb0b8,-.3,.95,0,1.9,.05,.95);pb(q,word([8,5,3][s%3]),-.3,.5,.44,1.6,.28,.02);for(const X of[-.95,.35])put(q,tpl('14:1.00',()=>new T.CylinderGeometry(1,1,1,14)),0x1c1e20,X,.24,.45,.24,.07,.24,0,PI/2);for(const X of[-1.22,-.2]){pb(q,STEEL,X,1,.42,.03,.55,.03);pb(q,STEEL,X,1,.02,.03,.55,.03)}pb(q,STEEL,-.71,1.53,.22,1.06,.03,.44);q.box(mat.glass(0x9db4b4,.25),-.71,1,.43,1,.5,.012);for(let i=0;i<6;i++)lump(q,i%2?0xc98f55:0xe0a12c,-1.08+i*.15,1.06,.2,.075,.05,.09,i);pc(q,0x8b8f90,.15,1,.05,.2,.26,.2,14);pc(q,0x9fb0b8,.15,1.26,.05,.21,.05,.05,14);pc(q,0x8b8f90,.15,1,-.28,.12,.18,.12,10);pc(q,0x8b8f90,.95,0,-.35,.16,.48,.16,10);pc(q,0x3a3d40,.95,.48,-.35,.05,.1,.05,6);pb(q,0xf2f0ea,-.9,.35,-.6,.5,.8,.35)},
  (q,s,h)=>{for(let i=0;i<9;i++){const X=-1.05+(i%5)*.52,Z=i>4?0:.6,c=UMB[(i*5+s)%6];for(let j=0;j<3+i%3;j++)pc(q,c,X,j*.09+(i>4?.5:0),Z,.15,.24,.21,8)}pb(q,0x6b4a2f,0,0,0,2.4,.5,.6);for(let i=0;i<7;i++){const X=-1.1+i*.36;pc(q,UMB[(i+s)%6],X,1.55,.3,.13,.22,.17,9);pc(q,STEEL,X,1.77,.3,.006,.3,.006,3)}for(let i=0;i<4;i++){pc(q,0x6b4a2f,1.1-i*.09,0,-.5,.015,1.5,.015,5);pb(q,UMB[(i*2+s)%6],1.1-i*.09,1.45,-.5,.28,.22,.06,i)}}];
 const KIND=[0,1,2,0,4,3,0,5,1,6,2,0,7,1,3,4,0,6];
+// closed for the day: a tied sheet over the table, empty crates in a pile
+const cover=()=>{const g=new T.BoxGeometry(1,1,1,6,2,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),u=y+.5;p.setXYZ(i,x*(1.03-.1*u)+.012*Math.sin(z*17+y*9),u-(u>.9?.1*Math.abs(x)*2+.07*Math.sin(x*11+z*5):0),z*(1.05-.16*u)+.02*Math.sin(x*19+y*4))}g.computeVertexNormals();return g};
+function covered(q,s,h){const t=TARP([0,4,3,2][s%4]),H=.75+h(2)*.3;put(q,tpl('cv',cover),t,0,0,0,2.5,H,1.25);for(const X of[-.8,.05,.85]){pb(q,0xf7e7c0,X,.08,.64,.02,H-.14,.012,0,-.1);pb(q,0xf7e7c0,X,.08,-.64,.02,H-.14,.012,0,.1)}
+  for(let i=0;i<2+s%3;i++)crate(q,1.7,i*.29,-.45,[0xb5342b,0x2f6f9e,0x2f7d4f,0xe0a12c][(s+i)%4],h(i+3)*.3);if(s%3==0)stool(q,-.6,.95,UMB[s%6])}
 // one street stall, 2.7 m wide, facing +z. STALLS tells the small animals what lies where: [x, z, turn, kind of goods] in the frame of the block
 export const STALLS=[];
-function stall(k,x,z,s,ry=0){const h=(a=1)=>(Math.sin((s+a*7.3)*12.9898)*43758.5453%1+1)%1,kind=KIND[s%18];if(!STALLS.some(q=>q[0]==x-OX&&q[1]==z-OZ))STALLS.push([x-OX,z-OZ,ry,kind]);k.at(x,.12,z,ry+(h()-.5)*.1,q=>{GOODS[kind](q,s,h);
+function stall(k,x,z,s,ry=0){const h=(a=1)=>(Math.sin((s+a*7.3)*12.9898)*43758.5453%1+1)%1,kind=KIND[s%18];if(!STALLS.some(q=>q[0]==x-OX&&q[1]==z-OZ))STALLS.push([x-OX,z-OZ,ry,kind]);k.at(x,.12,z,ry+(h()-.5)*.1,q=>{if(MODE==1)GOODS[kind](q,s,h);if(MODE==2)return covered(q,s,h);
   const c=UMB[(s*5+(s>>1))%6],cx=(h(3)-.5)*.3;
-  if((s*7+(s>>2))%5<2&&kind!=3){pc(q,STEEL,cx,0,-.7,.025,2.5,.025,6);pc(q,0x8b8f90,cx,0,-.7,.24,.12,.22,10);for(let i=0;i<8;i++){const f=()=>new T.ConeGeometry(1.65,.5,1,1,true,i*PI/4,PI/4),v=i%2?0xf7e7c0:c;put(q,tpl('k'+i,f),v,cx,2.66,-.15,1,1,1);put(q,tpl('j'+i,()=>back(f())),v,cx,2.655,-.15,1,1,1);const a=(i+.5)*PI/4;pb(q,i%2?0xf7e7c0:c,cx+Math.sin(a)*1.53,2.25,-.15+Math.cos(a)*1.53,1.26,.17,.015,a);put(q,BOX(),STEEL,cx+Math.sin(i*PI/4)*.8,2.62,-.15+Math.cos(i*PI/4)*.8,.012,.012,1.65,i*PI/4,.29)}pc(q,c,cx,2.88,-.15,.04,.12,.01,6)}
-  else{const t=TARP((s*3+kind)%6);for(const X of[-1.35,1.35]){pc(q,STEEL,X,0,-.85,.025,2.72,.025,6);pc(q,STEEL,X,0,1,.025,2.32,.025,6);put(q,BOX(),STEEL,X,2.5,.08,.03,.03,1.9,0,.21)}for(const[y,Z]of[[2.7,-.85],[2.3,1]])pb(q,STEEL,0,y,Z,2.75,.03,.03);canvas(q,t,2.56,3.05,2.35,.1,.21);for(let i=0;i<7;i++)pb(q,[t[0]+i*24,t[1]+88,22,22],-1.3+i*.434,2.02+(i%2)*.02,1.23,.42,.24,.012,0,h(i)*.25)}
-  if(kind!=2){q.cyl(mat.lamp(),(h(5)-.5),2.02,.25,.06,.11,.045,8);pc(q,0x1c1e20,(h(5)-.5),2.12,.25,.03,.25,.03,5)}
+  if((s*7+(s>>2))%5<2&&kind!=3){if(MODE==1){pc(q,STEEL,cx,0,-.7,.025,2.5,.025,6);pc(q,0x8b8f90,cx,0,-.7,.24,.12,.22,10);for(let i=0;i<8;i++){const f=()=>new T.ConeGeometry(1.65,.5,1,1,true,i*PI/4,PI/4),v=i%2?0xf7e7c0:c;put(q,tpl('k'+i,f),v,cx,2.66,-.15,1,1,1);put(q,tpl('j'+i,()=>back(f())),v,cx,2.655,-.15,1,1,1);const a=(i+.5)*PI/4;pb(q,i%2?0xf7e7c0:c,cx+Math.sin(a)*1.53,2.25,-.15+Math.cos(a)*1.53,1.26,.17,.015,a);put(q,BOX(),STEEL,cx+Math.sin(i*PI/4)*.8,2.62,-.15+Math.cos(i*PI/4)*.8,.012,.012,1.65,i*PI/4,.29)}pc(q,c,cx,2.88,-.15,.04,.12,.01,6)}}
+  else if(!MODE){const t=TARP((s*3+kind)%6);for(const X of[-1.35,1.35]){pc(q,STEEL,X,0,-.85,.025,2.72,.025,6);pc(q,STEEL,X,0,1,.025,2.32,.025,6);put(q,BOX(),STEEL,X,2.5,.08,.03,.03,1.9,0,.21)}for(const[y,Z]of[[2.7,-.85],[2.3,1]])pb(q,STEEL,0,y,Z,2.75,.03,.03);canvas(q,t,2.56,3.05,2.35,.1,.21);for(let i=0;i<7;i++)pb(q,[t[0]+i*24,t[1]+88,22,22],-1.3+i*.434,2.02+(i%2)*.02,1.23,.42,.24,.012,0,h(i)*.25)}
+  if(!MODE)return;if(kind!=2){q.cyl(mat.lamp(),(h(5)-.5),2.02,.25,.06,.11,.045,8);pc(q,0x1c1e20,(h(5)-.5),2.12,.25,.03,.25,.03,5)}
   const nc=1+s%3;for(let i=0;i<nc;i++)s%4?crate(q,1.7,i*.29,-.45,[0xb5342b,0x2f6f9e,0x2f7d4f,0xe0a12c][(s+i)%4],h(i+3)*.4,i==nc-1?(s+i)%6:-1):pb(q,0xc98f55,1.7,i*.3,-.45,.5,.29,.38,h(i+3)*.4);
   pc(q,[0xb5342b,0x2f6f9e,0xe7c94a][s%3],-1.65,0,-.75,.15,.42,.17,9);if(s%2)stool(q,-.5+h(8),-1.05,UMB[s%6])})}
 // two-wheeled hand cart with crates
@@ -69,22 +75,24 @@ const cart=(k,x,z,ry)=>k.at(x,.12,z,ry,q=>{pb(q,0x6b4a2f,0,.42,0,1,.06,1.7);for(
 const bin=(k,x,z,c)=>{pb(k,c,x,.2,z,.58,.85,.65);pb(k,c,x,1.05,z+.02,.64,.08,.72,0,.06);for(const s of[-.25,.25])put(k,tpl('10:1.00',()=>new T.CylinderGeometry(1,1,1,10)),0x1c1e20,x+s,.22,z-.3,.1,.06,.1,0,0,PI/2)};
 function bike(k,x,z,ry,c){k.at(x,.12,z,ry,q=>{for(const Z of[-.62,.62]){put(q,tpl('u',()=>new T.TorusGeometry(.25,.05,5,14)),0x1c1e20,0,.29,Z,1,1,1,PI/2);put(q,tpl('6:1.00',()=>new T.CylinderGeometry(1,1,1,6)),STEEL,0,.29,Z,.08,.12,.08,0,0,PI/2)}pb(q,c,0,.42,-.05,.16,.2,.75,0,-.12);pb(q,0x3a3d40,0,.22,.02,.26,.24,.34);pb(q,0x1c1e20,0,.72,-.32,.25,.1,.75);pb(q,c,0,.55,-.55,.2,.16,.5,0,.15);pb(q,c,0,.42,.44,.3,.5,.07,0,-.35);pb(q,0x9fb0b8,0,.3,.55,.1,.65,.05,0,-.4);pb(q,c,0,.88,.34,.2,.2,.18);pb(q,0x1c1e20,0,1,.3,.66,.04,.04);pb(q,0x1c1e20,0,.27,.62,.12,.02,.5,0,0)})}
 // pavements, stalls, carts, bikes and strings of bulbs on the four market streets
-function streets(k){const pave=mat.stone(0x9c988c),conc2=mat.stone(0x84817a),row=(x0,z0,dx,dz,n,ry,s,skip=()=>0)=>{let a=null;for(let i=0;i<n;i++){if(skip(i)){a=null;continue}const x=x0+dx*i,z=z0+dz*i;stall(k,x,z,s+i,ry);const p=[x+Math.sin(ry)*1.15,2.62+(i%2)*.12,z+Math.cos(ry)*1.15];if(a){k.wire(a,p,.28);for(const t of[.25,.6])k.cyl(mat.lamp(),a[0]+(p[0]-a[0])*t,a[1]+(p[1]-a[1])*t-1.12*t*(1-t)-.13,a[2]+(p[2]-a[2])*t,.03,.1,.05,6)}a=p}};
-  for(const d of[-1,1])k.box(pave,d*32.8,-.4,77.6,34.6,.52,3.4);k.box(pave,54.4,-.4,1.5,5.2,.52,155.6).box(pave,-53.2,-.4,44.5,4,.52,62);
-  for(const d of[-1,1])k.box(conc2,d*32.8,-.4,79.45,34.6,.55,.24);k.box(conc2,57.1,-.4,1.5,.24,.55,155.8).box(conc2,-55.3,-.4,44.5,.24,.55,62);
+function streets(k){const pave=mat.stone(0x9c988c),conc2=mat.stone(0x84817a),row=(x0,z0,dx,dz,n,ry,s,skip=()=>0)=>{let a=null;for(let i=0;i<n;i++){if(skip(i)){a=null;continue}const x=x0+dx*i,z=z0+dz*i;stall(k,x,z,s+i,ry);const p=[x+Math.sin(ry)*1.15,2.62+(i%2)*.12,z+Math.cos(ry)*1.15];if(a&&!MODE){k.wire(a,p,.28);for(const t of[.25,.6])k.cyl(mat.lamp(),a[0]+(p[0]-a[0])*t,a[1]+(p[1]-a[1])*t-1.12*t*(1-t)-.13,a[2]+(p[2]-a[2])*t,.03,.1,.05,6)}a=p}};
+  row(22.45,77,3.95,0,7,0,1);row(-18.5,77,-3.95,0,8,0,12);row(53.6,66,0,-3.95,31,PI/2,21,i=>i==8||i==17||i==18);row(-51.1,18,0,3.95,14,-PI/2,60,i=>i==7);
+  if(MODE)return;
+  for(const d of[-1,1])k.box(pave,d*32.8,-.4,77.6,34.6,.52,3.4);k.box(pave,54.4,-.4,1.5,5.2,.52,155.6).box(pave,-51.2,-.4,44.5,5.7,.52,62);
+  for(const d of[-1,1])k.box(conc2,d*32.8,-.4,79.45,34.6,.55,.24);k.box(conc2,57.1,-.4,1.5,.24,.55,155.8).box(conc2,-54.15,-.4,44.5,.24,.55,62);
   // open drain with iron gratings along the kerbs
   for(let i=0;i<22;i++){const z=74-i*7;pb(k,0x1c1e20,56.5,.1,z,.42,.03,1.1);for(let j=0;j<5;j++)pb(k,0x8b8f90,56.5,.12,z-.44+j*.22,.42,.02,.05)}
-  row(22.45,77,3.95,0,7,0,1);row(-18.5,77,-3.95,0,8,0,12);row(53.6,66,0,-3.95,31,PI/2,21,i=>i==8||i==17||i==18);row(-53,18,0,3.95,14,-PI/2,60,i=>i==7);
   // food corner tables, carts, bikes, bins, notices
   for(const[x,z,c]of[[55.3,71,0xb5342b],[53,73.2,0x2f6f9e],[55.7,74.6,0x2f7d4f],[50.6,77.6,0xb5342b],[53.4,77.4,0xe0a12c]])k.at(x,.12,z,0,q=>table(q,0,0,c));
-  cart(k,55.6,33.2,.3);cart(k,55.4,-4.2,2.6);cart(k,-54.2,44.9,1.9);cart(k,16,78.4,1.3);
+  cart(k,55.6,33.2,.3);cart(k,55.4,-4.2,2.6);cart(k,-51.6,44.9,1.9);cart(k,16,78.4,1.3);
   for(let i=0;i<16;i++)bike(k,55.9,(i<8?-.6:-59)-(i%8)*.82-(i<8?1.4:0),PI/2+.12+(i*7%5)*.03,UMB[i*5%6]);
   for(const[x,z]of[[-52.6,75.6],[-51.8,75.6],[55.8,-52.2],[52.8,75.4]])bin(k,x,z,0x2f7d4f);
   // painted market board on two posts at the corner
   k.at(51.2,0,76.2,.55,q=>{for(const x of[-2.1,2.1])q.box(mat.flat(0x5a6468,.5,.5),x,0,0,.12,4.7,.12);pb(q,0xf2f0ea,0,3.5,0,4.5,1.15,.08);pb(q,MAIN,0,3.95,.05,4.3,.62,.03);pb(q,SUB,0,3.56,.05,4.3,.36,.03);q.box(mat.lamp(),0,4.78,.35,3.6,.06,.1);for(const x of[-1.6,1.6])q.box(mat.flat(0x5a6468,.5,.5),x,4.68,.17,.04,.05,.4)});
   // sacks and cartons piled by the wall side
-  for(let i=0;i<26;i++){const x=i<13?51.9:-51.4,z=i<13?63-i*8.4:21+(i-13)*3.95,n=1+i%3;for(let j=0;j<n;j++)i%2?pb(k,0xc98f55,x,.12+j*.36,z,.5,.35,.42,i*.7+j*.2):lump(k,0xd9d4c4,x,.28+j*.25,z,.42,.17,.27,i+j*.3)}}
+  for(let i=0;i<26;i++){const x=i<13?51.9:-49.4,z=i<13?63-i*8.4:21+(i-13)*3.95,n=1+i%3;for(let j=0;j<n;j++)i%2?pb(k,0xc98f55,x,.12+j*.36,z,.5,.35,.42,i*.7+j*.2):lump(k,0xd9d4c4,x,.28+j*.25,z,.42,.17,.27,i+j*.3)}}
 // the ground falls about 0.5 m from Jalan Foo Choo Choon to the service road; follow it so no pavement floats
 const lean=k=>{k.X.elements[1]=.0048;k.X.elements[9]=.0009};
-export function build(){const k=new Kit();lean(k);k.at(-OX,0,-OZ,0,q=>{streets(q)});flush(k);return k.done()}
-export function far(){const k=new Kit();lean(k);k.at(-OX,0,-OZ,0,q=>{for(const d of[-1,1])for(let i=0;i<3;i++)pb(q,UMB[i*2+(d>0?1:0)],d*(21+i*10.5),2.4,77,9,.25,2.3);for(let i=0;i<8;i++)pb(q,UMB[(i*5+1)%6],53.6,2.4,61-i*15.5,2.3,.25,12);for(let i=0;i<4;i++)pb(q,UMB[(i*5+2)%6],-53,2.4,24+i*13.5,2.3,.25,11);pb(q,MAIN,51.2,3.9,76.2,4.3,.7,.1,.55)});flush(k);return k.done(false)}
+const part=(m,h)=>{MODE=m;const k=new Kit();lean(k);k.at(-OX,0,-OZ,0,q=>{streets(q)});flush(k);MODE=0;const g=k.done();return h?when(g,...h):g};
+export function build(){const g=part(0);g.add(part(1,OPEN),part(2,SHUT));return g}
+export function far(){const k=new Kit();lean(k);k.at(-OX,0,-OZ,0,q=>{for(const d of[-1,1])for(let i=0;i<3;i++)pb(q,UMB[i*2+(d>0?1:0)],d*(21+i*10.5),2.4,77,9,.25,2.3);for(let i=0;i<8;i++)pb(q,UMB[(i*5+1)%6],53.6,2.4,61-i*15.5,2.3,.25,12);for(let i=0;i<4;i++)pb(q,UMB[(i*5+2)%6],-51.1,2.4,24+i*13.5,2.3,.25,11);pb(q,MAIN,51.2,3.9,76.2,4.3,.7,.1,.55)});flush(k);return k.done(false)}

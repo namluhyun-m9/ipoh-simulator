@@ -9,7 +9,7 @@ const C={
  tw_vis:P('The visitor','m','c','y',.95,{outfit:'tee'}),tw_moor:P('Uncle Moorthy','m','i','o',.24),tw_gan:P('Uncle Gan','m','c','m',.47,{outfit:'polo'}),
  tw_karth:P('Karthik','m','i','y',.08),tw_chee:P('Chee Seng','m','c','y',.56)};
 const who=(...k)=>({who:k[0],cast:Object.fromEntries(k.map(q=>[q,C[q]]))});
-const ate=has=>has('eat_kopi_n')+has('eat_stall_n')+has('eat_cafe_n')+has('eat_mall_n'),ill=has=>has('hosp','home','above');
+const ate=has=>has('eat_kopi_n')+has('eat_stall_n')+has('eat_cafe_n')+has('eat_mall_n'),ill=has=>has('hosp','home','above')&&!has('gran_stays'),gone=has=>has('gran_goes'); // ill stays true when she is gone: ask gone first
 export default [
 // ---------- the wok on the corner ----------
 {id:'tw_usual1',t:'The wok is already on',at:'street',h:[7,21],day:[6,32],lane:'friend',...who('tw_bash'),when:(S,has)=>has('eat_kopi_n')+has('eat_stall_n')>=3,
@@ -24,17 +24,17 @@ export default [
   {t:'Ask the schoolgirl in the queue to taste.',m:'practical',s:'tw_salt',r:'She takes three spoons, to be sure. “A bit more salt,” she says. “And a bit more in the spoon.”'},
   {t:'Stay until he can taste it himself.',m:'quiet',s:'tw_hand',fx:{social:12,hunger:30,energy:-3},r:'At half past seven he drinks water first, then tries the noodles. “Aiyo,” he says. “Fourteen people ate this and nobody complained.”'}]},
 {id:'tw_usual3',t:'New on the board',at:'street',h:[8,21],day:[72,91],lane:'friend',...who('tw_bash'),when:(S,has)=>has('tw_hand','tw_salt'),
- l:(S,has)=>ill(has)?[['*','He doesn’t light the fire this time. The packets are ready on the counter, two of them.'],['tw_bash','This one is yours. This one is for her, no chilli. I cut the noodles short.'],['tw_bash',has('tw_boxhome')?'It’s in the steel box. Tell her it’s her turn.':'I don’t know if she can eat. Then she can smell.']]
+ l:(S,has)=>gone(has)?[['*','He doesn’t light the fire this time. One packet is ready on the counter.'],['tw_bash','No chilli, and I cut the noodles short. My hand did it. Then I remembered.'],['tw_bash','So you eat it. Somebody must.']]:ill(has)?[['*','He doesn’t light the fire this time. The packets are ready on the counter, two of them.'],['tw_bash','This one is yours. This one is for her, no chilli. I cut the noodles short.'],['tw_bash',has('tw_boxhome')?'It’s in the steel box. Tell her it’s her turn.':'I don’t know if she can eat. Then she can smell.']]
   :[['*','There’s a new line on his board, in fresh chalk. “No. 9: {name}. One egg.”'],['tw_bash','People order it. They ask me who that is.'],['tw_bash',has('tw_salt')?'I say, somebody with opinions about salt.':'I say, somebody who puts the bag on the left chair.']],
  c:[{t:'“How much?”',m:'practical',r:(S,has)=>ill(has)?'“Bring back the rubber bands,” he says. He won’t say another number.':'“For No. 9? Seven ringgit. For you also seven. Famous people pay.”',fx:{hunger:32}},
-  {t:'“She’ll say it needs salt.”',when:(S,has)=>ill(has),m:'warm',r:'“Good,” says Uncle Basheer. “If she says that, you come and tell me at once. Any hour.”',fx:{mood:5}},
+  {t:'“She’ll say it needs salt.”',when:(S,has)=>ill(has)&&!gone(has),m:'warm',r:'“Good,” says Uncle Basheer. “If she says that, you come and tell me at once. Any hour.”',fx:{mood:5}},
   {t:'“Take my name down.”',when:(S,has)=>!ill(has),m:'playful',r:'He wipes it off with his thumb. Next day it says “No. 9: ex-{name}”.',fx:{mood:5}},
   {t:'Sit down for five minutes.',m:'quiet',r:'He pushes the stool out with his foot. He tells you about his brother-in-law’s soup. It’s not a kind story, and you both feel better.',fx:{social:12,mood:6}}]},
 // ---------- the lunch box that travels ----------
 {id:'tw_box1',t:'Three layers of steel',at:'home',h:[7,14],day:[12,38],lane:'gran',who:'gran',when:(S,has)=>ate(has)>=6&&ate(has)>has('eat_home_n'),
- l:(S,has)=>[['gran',`You ate outside ${ate(has)} times. I’m not angry. I only count.`],['*','On the table stands a steel lunch box, three layers. It was your grandfather’s.'],['gran','Rice, egg, long beans. Take it, or don’t take it.']],
- c:[{t:'Take it.',m:'warm',s:'tw_box',next:'tw_box2',in:11,fx:{gran:5},r:'She ties it into a cloth. At noon you need two people and a fork to open the knot.'},
-  {t:'“Sit. We’ll eat it now.”',m:'playful',fx:{gran:6,hunger:30,social:8},r:'“At ten in the morning?” she says, and gets two spoons. She gives you the layer with the egg.'},
+ l:(S,has)=>[['*','{gran} has come up to your room, by herself, with something in a cloth. She sits down first.'],['gran',`You ate outside ${ate(has)} times. I’m not angry. I only count.`],['*','She unties the cloth. A steel lunch box, three layers. It was your grandfather’s.'],['gran','Rice, egg, long beans. Take it, or don’t take it.']],
+ c:[{t:'Take it.',m:'warm',s:'tw_box',next:'tw_box2',in:11,fx:{gran:5},r:'She ties the cloth again, tighter. At noon you need two people and a fork to open the knot.'},
+  {t:'“Sit. We’ll eat it now.”',m:'playful',fx:{gran:6,hunger:30,social:8},r:'“Now?” she says, and takes two spoons out of her pocket. She gives you the layer with the egg.'},
   {t:'“I like eating outside.”',m:'blunt',fx:{gran:-1},r:'“Hm,” she says. She eats the beans herself, standing, while they’re warm. Then she asks which stall.'}]},
 {id:'tw_box2',t:'The box comes back full',at:'street',h:[8,21],day:[23,76],lane:'gran',...who('tw_bash'),when:(S,has)=>has('tw_box'),
  l:()=>[['tw_bash','You! You left this on my chair on Tuesday.'],['*','The lunch box. It’s heavier than when you lost it.'],['tw_bash','I washed it. Then I thought, how to give back an empty box? It has fish now.'],['tw_bash','Tell the lady her long beans were very good. Don’t tell her who ate them.']],
@@ -53,8 +53,8 @@ export default [
   {t:'Push a note under the shutter.',m:'warm',s:'tw_note',next:'tw_fri3',in:8,fx:{mood:3},r:'You write: “Friday I came. You didn’t.” You read it again and add a drawing of an egg tart, so that it sounds friendly.'},
   {t:'Drink coffee somewhere else.',m:'quiet',s:'tw_thin',next:'tw_fri3',in:8,fx:{money:-3,energy:5},r:'The coffee is fine. The cups are thin.'}]},
 {id:'tw_fri3',t:'Sunglasses behind the counter',at:'street',h:[8,19],stay:6,lane:'friend',...who('tw_siok'),
- l:(S,has)=>[['*','The counter is open. Aunty Siok wears black sunglasses and pours by ear.'],['tw_siok',has('tw_note')?'Somebody wrote me a letter. I can’t read, my eye is shut. So my son read it out in the ward. He has a big voice.':has('tw_asked')?'The man with the cup says you asked for me. Eleven customers, two asked. The other one wanted his umbrella.':'Twelve days I was closed. Did you see it?'],['tw_siok','Now I can see far. You look tired. From far.']],
- c:[{t:'“The egg tarts missed you.”',m:'playful',fx:{mood:6,hunger:10},r:'“They didn’t,” she says. “I had them with me.” She puts one on your side of the counter, and it’s Tuesday.'},
+ l:(S,has)=>[['*','The counter is open. Aunty Siok wears black sunglasses and pours by ear.'],['tw_siok',has('tw_note')?'Somebody wrote me a letter. I can’t read, my eye is shut. So my son read it out in the ward. He has a big voice.':has('tw_asked')?'The man with the cup says you asked for me. Thirty customers, two asked. The other one wanted his umbrella.':'Twelve days I was closed. Did you see it?'],['tw_siok','Now I can see far. You look tired. From far.']],
+ c:[{t:'“The egg tarts missed you.”',m:'playful',fx:{mood:6,hunger:10},r:'“They didn’t,” she says. “I had them with me.” She puts one on your side of the counter. It seems it doesn’t have to be Friday.'},
   {t:'“I noticed the cups.”',when:(S,has)=>has('tw_thin'),m:'warm',fx:{mood:5},r:'“Thin,” she says. “Thin,” you say. She fills yours up to the edge and doesn’t write it down.'},
   {t:'Carry the milk crates inside for her.',m:'practical',fx:{energy:-4,social:8},r:'She may not lift for a month. She lifts anyway, when you turn round, so you walk backwards.'},
   {t:'“Welcome back.”',m:'quiet',fx:{social:6},r:'“I was only at the hospital,” she says. But she takes the glasses off to see who said it.'}]},
@@ -97,7 +97,7 @@ export default [
  c:[{t:'Sing it. “... by the river.”',m:'bold',s:'tw_sang',next:'tw_song2',in:26,fx:{mood:8,social:10},r:'Your voice is alone for one whole line. Then a man you can’t see takes the low part, and somebody hits the beat on a sugar tin.'},
   {t:'Hold your phone light up for the cook.',m:'practical',next:'tw_song2',in:26,fx:{social:7},r:'“Left,” says a voice. “More left. Now I see the fish. Oh.” He hums the song while he saves what he can.'},
   {t:'Go on eating in the dark.',m:'quiet',next:'tw_song2',in:26,fx:{hunger:8,mood:3},r:'You finish your plate, and one thing that may have been the napkin. When the light comes back, everybody looks at the wrong table.'}]},
-{id:'tw_song2',t:'The last bus goes round',at:'home',h:[7,22],day:[36,75],lane:'gran',who:'gran',when:(S,has)=>has('tw_song1'),
+{id:'tw_song2',t:'The last bus goes round',at:'kopi',h:[7,22],day:[36,75],lane:'gran',who:'gran',when:(S,has)=>has('tw_song1'),
  l:(S,has)=>[['*','{gran} is washing cups and humming. You know it. It’s the song from the blackout.'],['gran','And the last bus goes round by the ...'],['*','She stops. The water runs.'],['gran','By the what? I’ve sung it for sixty years.']],
  c:[{t:'“By the river.”',m:'warm',next:'tw_song3',in:24,fx:{gran:3},r:(S,has)=>(has('tw_sang')?'You sing it to her, the way you sang it that night. ':'')+'“River,” she says. “That’s for people from Kuala Kangsar. Here it’s the railway.” She sings it with the railway.'},
   {t:'“By the market?”',m:'playful',s:'tw_market',next:'tw_song3',in:24,fx:{gran:6,mood:6},r:'She laughs until she has to hold the sink. “By the market! Then everybody gets off.” After that she never sings it any other way.'},
@@ -113,8 +113,8 @@ export default [
  c:[{t:'“A mango tree, sir.”',m:'warm',s:'tw_mango',next:'tw_teach2',in:27,fx:{mood:4},r:'“They cut it down,” he says. “The year after you left. The whole third row became very good at mathematics.”'},
   {t:'“You gave me forty per cent.”',m:'blunt',s:'tw_forty',next:'tw_teach2',in:27,fx:{mood:4},r:'“Forty-one,” he says. “One mark was for the drawing in the margin. It was me, with a spoon for a nose. It was accurate.”'},
   {t:'“I think you mean somebody else.”',m:'quiet',s:'tw_absent',next:'tw_teach2',in:27,r:'“My mistake,” he says. When you want to pay, it’s paid. On the bill it says, in red ink: ABSENT.'}]},
-{id:'tw_teach2',t:'5 Cempaka, thirty-one members',at:'phone',h:[10,23],day:[34,68],lane:'friend',...who('tw_suh'),when:(S,has)=>has('tw_teach1'),
- l:(S,has)=>[['tw_suh','Hi all!! 5 Cempaka dinner!! After ten years 😭 Who is in Ipoh? Who is in Malaysia? Who is awake?'],['*','Thirty-one people. Nine have left the country, and four have left the group since breakfast.'],['tw_suh',has('tw_absent')?'{name}!! Mr Rozario says you’re in town but you don’t want to be. Come lah.':'{name}!! Mr Rozario says he saw you eat. Come lah.']],
+{id:'tw_teach2',t:'3 Cempaka, thirty-one members',at:'phone',h:[10,23],day:[34,68],lane:'friend',...who('tw_suh'),when:(S,has)=>has('tw_teach1'),
+ l:(S,has)=>[['tw_suh','Hi all!! 3 Cempaka dinner!! After all these years 😭 Who is in Ipoh? Who is in Malaysia? Who is awake?'],['*','Thirty-one people. Nine have left the country, and four have left the group since breakfast.'],['tw_suh',has('tw_absent')?'{name}!! Mr Rozario says you’re in town but you don’t want to be. Come lah.':'{name}!! Mr Rozario says he saw you eat. Come lah.']],
  c:[{t:'“I’m in. What do we bring?”',m:'warm',s:'tw_reun',next:'tw_teach3',in:14,fx:{social:8},r:'“Yourself and your real hair,” she writes. Six people send a dancing chicken. In this group that means maybe.'},
   {t:'“Ask Mr Rozario to come.”',m:'playful',s:'tw_reun',next:'tw_teach3',in:14,fx:{mood:4},r:'It’s silent for an hour. Then twenty people are typing. “Will he check homework,” writes somebody in Perth.'},
   {t:'Put the group on mute.',m:'quiet',fx:{mood:2},r:'Later, there are 214 messages. The last one is a photograph of a mango tree. Nobody has written anything under it.'}]},
@@ -139,7 +139,7 @@ export default [
  l:(S,has)=>ill(has)?[['*','You don’t remember the way here. The plastic chair scrapes. He’s standing. You’ve never seen him stand.'],['tw_theva','You walked fast that night. Both feet the same.'],['tw_theva','I didn’t write it down.']]
   :[['*','He’s standing beside the chair, in a shirt with a collar.'],['tw_theva','Last week for me. After that a camera comes. It has very good eyes.'],['tw_theva','It can’t hear shoes. I asked.']],
  c:[{t:'Sit down on the step again.',m:'warm',fx:{social:12,mood:5},r:(S,has)=>ill(has)?'He gives you the company’s cup. He doesn’t ask. At some point the cat comes and sits exactly between you.':'He tears a page out of the logbook and folds it. “23.40,” it says. “Alone.” He has crossed out “alone”.'},
-  {t:'“Thank you, Mr Theva.”',m:'practical',fx:{mood:4},r:'He looks behind him to see who that is. Eleven years, and it’s always been “uncle” or “eh”.'},
+  {t:'“Thank you, Mr Theva.”',m:'practical',fx:{mood:4},r:'He looks behind him to see who that is. Six years, and it’s always been “uncle” or “eh”.'},
   {t:'Nod, and walk on.',m:'quiet',r:'Behind you two fingers tap on a knee. The right one walks, the left one drags. Then he adds a small step, for company.'}]},
 // ---------- the cat with the tag ----------
 {id:'tw_cat1',t:'His name is Sotong',at:'street',h:[7,21],day:[5,34],lane:'you',who:'me',when:(S,has)=>has('walked_n')>=1,
@@ -162,7 +162,7 @@ export default [
  l:(S,has)=>[['*','Five o’clock. The rain comes straight down, and the whole street takes one step back.'],['*','A bus stops where there’s no bus stop. The door folds open.'],['tw_shuk',has('walked_n')>=5?'Every day I see you walk. Today the road is a river. Are you coming, or are you growing?':'Are you coming in, or are you growing?']],
  c:[{t:'Get in.',m:'warm',s:'tw_busin',next:'tw_bus2',in:26,fx:{money:-2,mood:5,energy:4},r:'Nobody else is on it. He drives round by your road, which isn’t on his route. “Diversion,” he says into the microphone, to you.'},
   {t:'“Take the uncle with the cake first.”',m:'practical',s:'tw_buscake',next:'tw_bus2',in:26,fx:{mood:6},r:'There are three uncles, one cake, and no room under the roof for you. By the time you’re in, you’re as wet as the road. You get a slice.'},
-  {t:'“I’ll wait.”',m:'quiet',s:'tw_buswait',next:'tw_bus2',in:26,fx:{mood:3},r:'“It stops at six,” he says. “It told me.” You stand with eleven strangers and watch a slipper float past. At six it stops.'}]},
+  {t:'“I’ll wait.”',m:'quiet',s:'tw_buswait',next:'tw_bus2',in:26,fx:{mood:3},r:'“It stops at six,” he says. “It told me.” You stand with a dozen strangers and watch a slipper float past. At six it stops.'}]},
 {id:'tw_bus2',t:'The voice of the bus',at:'street',h:[9,19],day:[31,74],lane:'friend',...who('tw_shuk'),when:(S,has)=>has('tw_bus1'),
  l:(S,has)=>[['*','The bus is standing with its door open. Shukri is talking to the empty seats.'],['tw_shuk','Next stop, General Hospital. Mind the step. Does that sound like a person?'],['tw_shuk',(has('tw_buswait')?'You, the one who waits for six. ':has('tw_buscake')?'You, from the cake. ':has('tw_busin')?'You, from the diversion. ':'')+'The recorded lady is broken. For two weeks I am the lady.']],
  c:[{t:'“Say good morning first.”',m:'warm',s:'tw_annmorn',r:'“Good morning. Next stop, General Hospital.” He listens to it. “Yes,” he says. “Then they know somebody is driving.”'},
@@ -172,7 +172,7 @@ export default [
  l:(S,has)=>[['*','A bus stops beside you. There’s no bus stop here.'],...(has('hosp')?[['tw_shuk',has('tw_annslow')?'Next stop, General Hospital. The third door, on the left, by the big tree.':'Good morning. Next stop, General Hospital.'],['*','He says it without the microphone. He doesn’t drive until you’ve sat down.']]
   :has('home','above')?[['tw_shuk','The nurse with the blue bag, she’s going to your house, no? I had her on board.'],['tw_shuk','It’s not my road. I put her down at the door. Diversion.']]
   :[['tw_shuk','From Monday the recorded lady is back. They mended her.'],['tw_shuk','She doesn’t say good morning. I’ve written to the company. Will you sign?']])],
- c:[{t:'Take the seat behind him.',m:'warm',fx:{social:8,mood:4},r:'He tells you about the lights at every crossing, which ones are kind. It’s eleven minutes. It’s the best part of the day.'},
+ c:[{t:'Take the seat behind him.',m:'warm',fx:{social:8,mood:4},r:'He tells you about the lights at every crossing, which ones are kind. It’s fourteen minutes. It’s the best part of the day.'},
   {t:'“Thank you, Shukri.”',m:'quiet',fx:{mood:5},r:'“Mind the step,” he says. It’s a very gentle voice. The whole bus minds the step.'},
   {t:'“Today I’ll walk.”',m:'practical',fx:{energy:-2,mood:2},r:'He nods. He drives beside you for a hundred metres, at walking speed, and four cars behind him say what they think.'}]},
 // ---------- a wedding you were not invited to ----------
@@ -184,11 +184,11 @@ export default [
 {id:'tw_wed2',t:'Six hundred plates',at:'street',h:[10,19],day:[67,76],lane:'friend',...who('tw_senah'),when:(S,has)=>has('tw_washed','tw_uninv'),
  l:(S,has)=>[['*','Raya week. Five aunties in new clothes come towards you, and the middle one points.'],['tw_senah',has('tw_washed')?'That one! With the plates! Six hundred plates, and not one word!':'That one! Not invited, not related, and ate two plates!'],['*','The others look at you with great respect.']],
  c:[{t:'“Two hundred and twelve, Mak Long.”',when:(S,has)=>has('tw_washed'),m:'practical',s:'tw_modest',fx:{mood:6},r:'“And modest!” she tells the others. By the time they reach the corner it’s seven hundred, and you did it with one hand.'},
-  {t:'“How are the two of them?”',m:'warm',fx:{social:8,mood:4},r:'“They’ve quarrelled once. About a rice cooker. They got eleven.” She looks at you with interest. You go home with a rice cooker.'},
+  {t:'“How are the two of them?”',m:'warm',fx:{social:8,mood:4},r:'“They’ve quarrelled once. About a rice cooker. They got seven.” She looks at you with interest. You go home with a rice cooker.'},
   {t:'“Selamat Hari Raya, Mak Long.”',m:'quiet',fx:{money:5,mood:4},r:'She presses a green envelope into your hand. “For the gloves,” she says. You’re too old for an envelope. She holds your hand shut until you stop saying so.'}]},
 {id:'tw_wed3',t:'Page nineteen',at:'eat',h:[10,22],day:[77,91],lane:'friend',...who('tw_balq'),when:(S,has)=>has('tw_wed2'),
  l:(S,has)=>[['tw_balq','Excuse me. I think you’re page nineteen.'],['*',has('tw_washed')?'She holds out her phone. A bride and groom, smiling. Behind them, between two tent poles: you, soap up to the elbows, laughing.':'She holds out her phone. A bride and groom, smiling. Behind them, between two tent poles: you, one rubber glove, one full plate, laughing.'],['tw_balq',has('tw_modest')?'We don’t know you. My aunty says you washed seven hundred plates and you’re very modest.':'We don’t know you. We’ve looked at the whole family tree.']],
- c:[{t:'“Can you send it to me?”',m:'warm',fx:{mood:8},r:(S,has)=>ill(has)?'It comes with a ping. You show it to {gran} that evening. She looks at it for a long time. “Clean plates,” she says.':'It comes with a ping. You hadn’t known that you looked like that in January.'},
+ c:[{t:'“Can you send it to me?”',m:'warm',fx:{mood:8},r:(S,has)=>ill(has)&&!gone(has)?'It comes with a ping. You show it to {gran} that evening. She looks at it for a long time. “Clean plates,” she says.':'It comes with a ping. You hadn’t known that you looked like that in January.'},
   {t:'“I’m sorry about your picture.”',m:'practical',fx:{mood:5},r:'“My husband’s eyes are shut,” she says. “Yours are open. So we kept it.”'},
   {t:'“What was I laughing at?”',m:'playful',fx:{mood:6},r:'She asks her mother, on the spot, on the phone. Her mother says: at her. She’d told you to smile with the plates, not at them.'}]},
 // ---------- the lady with the summons book ----------
@@ -203,8 +203,8 @@ export default [
   {t:'Eat biscuits with her.',m:'playful',fx:{hunger:14,social:10},r:'You try all five boxes, and she gives each one a mark, like a car. The pineapple tarts pass. The green ones are in the drain.'},
   {t:'“Happy holidays. Yours, in autumn.”',m:'quiet',fx:{mood:3},r:'“Autumn!” she says. “What is autumn?” She is still laughing about it when you’re across the road.'}]},
 // ---------- the blue door ----------
-{id:'tw_tour1',t:'Eleven thousand likes',at:'eat',h:[9,18],day:[6,40],lane:'you',...who('tw_vis'),
- l:()=>[['tw_vis','Sorry to disturb. You look local. Is this far from here?'],['*','On his phone is a blue back door. You learnt to ride a bicycle against that door.'],['tw_vis','It has eleven thousand likes. We drove two hours.']],
+{id:'tw_tour1',t:'Nine thousand likes',at:'eat',h:[9,18],day:[6,40],lane:'you',...who('tw_vis'),
+ l:()=>[['tw_vis','Sorry to disturb. You look local. Is this far from here?'],['*','On his phone is a blue back door. You learnt to ride a bicycle against that door.'],['tw_vis','It has nine thousand likes. We drove two hours.']],
  c:[{t:'“Second lane, left. Mind the drain.”',m:'practical',s:'tw_door',next:'tw_tour2',in:25,fx:{mood:3},r:'He thanks you twice. Ten minutes later you hear a small splash, and somebody laughing in the second lane.'},
   {t:'Show him the dent your bicycle made.',m:'warm',s:'tw_door',next:'tw_tour2',in:25,fx:{social:9,mood:5},r:'You go along and put your hand on the place. He takes the picture with you in it, and then asks you to step aside. Then he says, “No. Come back.”'},
   {t:'“The green one is nicer.”',m:'playful',s:'tw_green',next:'tw_tour2',in:25,fx:{mood:5},r:'The green one is behind the fishball shop. It’s a door. He looks at it for a while, and then he sees it. He lies down on the ground to get all of it.'}]},
@@ -221,7 +221,7 @@ export default [
   {t:'Watch from the shade.',m:'quiet',fx:{mood:5},r:'A man goes past with a hundred small bells on him, and his daughter behind him with a bottle and a chair. She puts the chair down exactly when he needs it, every time.'}]},
 {id:'tw_foot',t:'Nobody chews during a penalty',at:'eat',h:[20,24],day:[21,86],lane:'friend',...who('tw_gan'),
  l:(S,has)=>[['tw_gan','Sit, sit, sit. You’re blocking the goal. Red or white?'],['*','On the screen eleven men in red put their hands in front of themselves. The whole room stops chewing.'],...(has('tw_slip')?[['*','You look down. He’s wearing your slippers. The left one still has your tape on it.']]:has('eat_alone_n')>=5?[['tw_gan','You’re the one who always eats alone. Not today. Today we need numbers.']]:[])],
- c:[{t:'“Red. He won’t score.”',m:'bold',fx:{social:14,mood:5},r:'He scores. Nineteen men turn round and look at you. For the second half you have to sit with your face to the wall. Red wins. You may never sit any other way.'},
+ c:[{t:'“Red. He won’t score.”',m:'bold',fx:{social:14,mood:5},r:'He scores. Thirty men turn round and look at you. For the second half you have to sit with your face to the wall. Red wins. You may never sit any other way.'},
   {t:'“Are those my slippers?”',when:(S,has)=>has('tw_slip'),m:'playful',fx:{social:14,mood:9},r:'“Thaipusam?” he says. “I was wondering! Mine were new!” You change under the table, one foot at a time, and neither of you takes his eyes off the match.'},
   {t:'“White. They look tired.”',m:'warm',fx:{social:10,mood:4},r:'“Who chooses a team because it’s tired?” he shouts. By the end he’s also for white. White loses, but, he says, with such good manners.'},
   {t:'Move your chair and eat.',m:'quiet',fx:{hunger:10,mood:3},r:'You eat behind a wall of backs. You know how it stands from their shoulders. When they all go up, somebody’s peanuts land in your tea.'}]},

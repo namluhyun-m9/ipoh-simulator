@@ -1,7 +1,7 @@
 // Ipoh Town Hall and Old Post Office, matched to photos. Porch with gable and end pavilions towards the station (+z), post office at the back (-z).
 // The ground is flat to about 0.2 m here. LIFT raises the house on its base, so the porch has steps; inside build() the ground lies near y=-.5.
 const LIFT=.5;
-import {Kit,mat,T} from './kit.js';import {lime,pane,weeds} from './old.js';import {abs,step,mix,float} from 'three/tsl';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {Kit,mat,T,night} from './kit.js';import {lime,pane,weeds} from './old.js';import {abs,step,mix,float,vec3,smoothstep,positionLocal,normalLocal} from 'three/tsl';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const X=-.5,PI=Math.PI; // X = centre line of the town hall part
 export const info={id:'townhall',name:'Ipoh Town Hall',cat:'civic',x:206.9,z:14.9,ry:-1.838,hide:10,clear:56,label:20,
   solid:[[X,5.5,36,63],[0,-38.3,43.6,24.8],[X,45.5,18.6,13.6],[X-17.3,41.2,6.2,8.4,-PI/4],[X+17.3,41.2,6.2,8.4,PI/4],[X-12.7,52,8.8,2.2],[X+12.7,52,8.8,2.2],[X-9.8,40.5,8,2],[X+9.8,40.5,8,2]],enter:[X,54.4]};
@@ -10,7 +10,9 @@ const G=6,U=11.5,TOP=12.8,F=.1,LOW=-1.3;
 const DIM=['th',({x,y,z})=>{const a=abs(x.sub(X)).toVar(),q=(v,p,t)=>v.sub(p).div(t).clamp(0,1),I=c=>step(0,c),two=mix(q(y,2.2,4),q(y,8.6,3.4),step(6.4,y)).mul(.32).add(.68),
   porch=I(float(6.25).sub(a)).mul(I(z.sub(36.6))).mul(q(float(50).sub(z),0,9).pow(.5)).mul(.62),side=I(a.sub(6.25)).mul(I(float(17.5).sub(a))).mul(I(z.sub(36.6))).mul(q(float(40.25).sub(z),0,1.6)).mul(.5),f=float(62.5).sub(a).sub(z).mul(.7071),pav=I(a.sub(14)).mul(I(z.sub(36.6))).mul(q(f,.5,1.8)).mul(.5),
   w=abs(x),back=I(float(-46.7).sub(z)).mul(q(z,-50.05,1.6)).mul(I(float(17.6).sub(w))),flank=I(float(-26.6).sub(z)).mul(I(z.add(46.6))).mul(q(float(21.15).sub(w),0,1.6)).mul(I(w.sub(18.6)));return porch.max(side).max(pav).max(back.max(flank).mul(.5)).mul(two).mul(step(y,12.35)).oneMinus()}];
-const W=()=>lime(0xf3f1ea,{age:.26,ledges:[6.4,12.9,14.15],foot:1,dim:DIM}),WR=()=>lime(0xeae5d9,{age:.72,ledges:[6.4,12.9,14.15],foot:1.6,dim:DIM}),TR=()=>lime(0xf7f5ee,{age:.38,ledges:[6.45,13.35],dim:DIM}),WD=()=>mat.wood(0x4a3728),ST=()=>mat.stone(0x93604e),GL=()=>pane({hex:0x1b262b,tone:0xcfc9b8,share:.3,cell:3.1,storey:6,base:.8}),IR=()=>mat.flat(0x23221f,.5,.6),LEAF=()=>mat.flat(0x3d6328,.8),FLO=()=>mat.flat(0xc02a62,.7),AU=()=>mat.flat(0xb98f3a,.45,.7);
+// floodlit in the evening like the station opposite: lamps at the foot of the walls and on the first floor, fading upwards; the front brighter than the long sides
+const flood=(m,k)=>{if(!m.userData.lit){m.userData.lit=1;const{y,z}=positionLocal,up=float(1).sub(normalLocal.y.max(0)),out=smoothstep(8.5,-.5,y).pow(1.3).mul(.5).add(smoothstep(15.5,6.3,y).mul(step(6.3,y)).mul(.4)).add(.05);m.emissiveNode=m.colorNode.mul(vec3(1,.78,.52)).mul(out).mul(smoothstep(-32,38,z).mul(.6).add(.4)).mul(up).mul(night).mul(k)}return m};
+const W=()=>flood(lime(0xf3f1ea,{age:.26,ledges:[6.4,12.9,14.15],foot:1,dim:DIM}),1),WR=()=>flood(lime(0xeae5d9,{age:.72,ledges:[6.4,12.9,14.15],foot:1.6,dim:DIM}),.8),TR=()=>flood(lime(0xf7f5ee,{age:.38,ledges:[6.45,13.35],dim:DIM}),1),WD=()=>mat.wood(0x4a3728),ST=()=>mat.stone(0x93604e),GL=()=>pane({hex:0x1b262b,tone:0xcfc9b8,share:.3,cell:3.1,storey:6,base:.8}),IR=()=>mat.flat(0x23221f,.5,.6),LEAF=()=>mat.flat(0x3d6328,.8),FLO=()=>mat.flat(0xc02a62,.7),AU=()=>mat.flat(0xb98f3a,.45,.7);
 const PRE={}; // repeated parts are built once, then stamped
 const pre=(k,key,x,y,z,ry,fn)=>{for(const[m,g]of PRE[key]??=(()=>{const q=new Kit();fn(q);return[...q.b].map(([m,l])=>[m,mergeGeometries(l)])})())k.add(m,g,x,y,z,ry)};
 // many plain boxes [x,y,z,w,h,d] (y = foot) in one geometry
@@ -78,7 +80,7 @@ function porch(k){const L=13.6,D=9.8,h=U-G-.36,m=W(),lo=[-3.8,0,3.8].map((x,i)=>
   k.box(ft,0,LOW,-D/2-1.75,L-.4,F-LOW,D+3.9);k.box(ft,0,G+.04,-D/2-1.9,L-1,.04,D+3);for(const x of[-3.8,0,3.8]){lampIn(k,x,U-.05,-6);lampIn(k,x,G-.35,-3)}for(const x of[-2.35,2.35])col(k,x,G+.08,-7.6,U-G-.13,.27);
   for(let i=0;i<6;i++)boxes(k,ST(),[[0,LOW,.95+i*.17,15.4,F-LOW-i*.15,.7+i*.34],[0,F-.05-i*.15,1.3+i*.34,15.44,.055,.06]])}
 // lit entrance hall seen through the middle door
-function foyer(k){const c=lime(0xe9dfc6,{age:.05,dim:DIM}),m=TR(),z=-6.5;k.box(ST(),0,F-.02,z/2-.2,12,.04,6.2);k.box(c,0,0,z,12,5.5,.2);for(const s of[-1,1]){k.box(c,s*2.6,0,z/2-.3,.2,5.5,5.8);col(k,s*1.7,F,-3.2,5,.24)}k.box(c,0,5.2,z/2,12,.2,6.6);for(let i=0;i<9;i++)k.box(WD(),0,F,z+.2+(8-i)*.28,2.4,.17*(i+1),.28);lampIn(k,0,4.9,-2);lampIn(k,0,5.1,-4.6)}
+function foyer(k){const c=lime(0xe9dfc6,{age:.05,dim:DIM}),m=TR(),z=-6.5;k.box(ST(),0,F-.02,z/2-.2,12,.04,6.2);k.box(c,0,0,z,12,5.5,.2);for(const s of[-1,1]){k.box(c,s*5.6,0,z/2-.3,.2,5.5,5.8);col(k,s*1.7,F,-3.2,5,.24)}k.box(c,0,5.2,z/2,12,.2,6.6);for(let i=0;i<9;i++)k.box(WD(),0,F,z+.2+(8-i)*.28,2.4,.17*(i+1),.28);lampIn(k,0,4.9,-2);lampIn(k,0,5.1,-4.6)}
 const door=(k,x,y,w,h)=>pre(k,'d'+[w,h],x,y,-.28,0,q=>{for(const s of[-1,1]){q.box(WD(),s*w/4,0,0,w/2-.02,h,.06);for(let i=0;i<3;i++){q.box(WD(),s*w/4,.15+i*h/3,.04,w/2-.22,h/3-.25,.04)}q.cyl(AU(),s*.1,h*.45,.07,.02,.22,.02,6)}});
 // square tower bay on the long sides, front at z=0
 function tower(k,m,w=5.6,p=.9){const y1=TOP+.7,lo={x:0,y:1.3,w:2.5,h:3.6},up={x:0,y:G+.75,w:3,h:4.7},t=TR();wall(k,m,w,LOW,G,[lo]);wall(k,m,w,G,y1,[up],1);courses(k,m,w,[lo],.3,G-.1);courses(k,m,w,[up],G+.36,y1);k.box(m,0,LOW,.1,w+.3,.3-LOW,.3);win(k,lo);win(k,{x:0,y:G+.8,w:2.96,h:4.6},-.95,.42);k.mould(t,0,G,0,w+.2,BAND);

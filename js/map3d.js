@@ -8,7 +8,7 @@ import * as W from './world.js';
 import {LANDMARKS,covers} from './landmarks.js';
 
 const K={BLD:0,MAIN:1,LANE:2,WATER:3,PARK:4,RAIL:5,GROUND:6,HILL:7,SLAB:8,LAND:9},{H}=W,TILE=2000,CH=250,{max:mx,min:mn,hypot,abs:ab}=Math;
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,FOOD=/cafe|coffee|kopitiam|restaurant|food|bakery|dessert|eatery/;
+import {calm} from './comfort.js';const FOOD=/cafe|coffee|kopitiam|restaurant|food|bakery|dessert|eatery/;
 const clampN=(v,a,b)=>mx(a,mn(b,v)),ease=t=>1-(1-clampN(t,0,1))**3,smooth=t=>(t=clampN(t,0,1))*t*(3-2*t);
 
 // ---------- light and colour: written as they appear on the screen, day and night ----------
@@ -92,8 +92,8 @@ function landmark(B,l,C2){let rad=0;const n0=B.n;l.far?.updateMatrixWorld(true);
 // ---------- things that move: route of light, beacon, arrow, standing pins. One mesh, written anew for each picture ----------
 class Fx{constructor(n=9000){const g=this.g=new T.BufferGeometry();this.p=new Float32Array(n*3);this.c=new Float32Array(n*4);this.s=new Float32Array(n*4);for(const[k,a,z]of[['position',this.p,3],['aC',this.c,4],['aS',this.s,4]])g.setAttribute(k,new T.BufferAttribute(a,z).setUsage(T.DynamicDrawUsage));this.max=n;
     const m=new T.MeshBasicNodeMaterial({transparent:true,fog:false,side:T.DoubleSide,forceSinglePass:true}),S=attribute('aS','vec4'),col=attribute('aC','vec4');m.positionNode=pull(positionGeometry,S.w);
-    m.colorNode=Fn(()=>{const c=col.rgb.toVar(),u=S.x,v=S.y,k=floor(S.z.add(.5)),run=fract(u.sub(U.t.mul(calm?0:.55)));c.assign(select(k.equal(1),mix(vec3(.13,.11,.18),mix(c,vec3(1,.96,.80),run.mul(run).mul(run).mul(.95)),smoothstep(.74,.60,abs(v))),c));return c})();
-    m.opacityNode=Fn(()=>{const u=S.x,v=S.y,k=floor(S.z.add(.5)),run=fract(u.sub(U.t.mul(calm?0:.55))),halo=pow3(abs(v).oneMinus());return col.a.mul(select(k.equal(1),smoothstep(1,.86,abs(v)).mul(.95),select(k.equal(2),halo.mul(u.oneMinus()),select(k.equal(3),smoothstep(.55,.9,abs(v)).mul(smoothstep(1,.94,abs(v))),1))))})();
+    m.colorNode=Fn(()=>{const c=col.rgb.toVar(),u=S.x,v=S.y,k=floor(S.z.add(.5)),run=fract(u.sub(U.t.mul(.55)));c.assign(select(k.equal(1),mix(vec3(.13,.11,.18),mix(c,vec3(1,.96,.80),run.mul(run).mul(run).mul(.95)),smoothstep(.74,.60,abs(v))),c));return c})();
+    m.opacityNode=Fn(()=>{const u=S.x,v=S.y,k=floor(S.z.add(.5)),run=fract(u.sub(U.t.mul(.55))),halo=pow3(abs(v).oneMinus());return col.a.mul(select(k.equal(1),smoothstep(1,.86,abs(v)).mul(.95),select(k.equal(2),halo.mul(u.oneMinus()),select(k.equal(3),smoothstep(.55,.9,abs(v)).mul(smoothstep(1,.94,abs(v))),1))))})();
     this.mesh=new T.Mesh(g,m);this.mesh.frustumCulled=false;this.mesh.renderOrder=9;this.n=0}
   v(x,y,z,c,a,u=0,v=0,k=0,b=0){const i=this.n++;if(i>=this.max)return;this.p.set([x,y,z],3*i);this.c.set([c[0],c[1],c[2],a],4*i);this.s.set([u,v,k,b],4*i)}
   // flat shaded solid triangle, a quad as two
@@ -133,7 +133,7 @@ export function drawMini(canvas,o,s){if(!R||map.on||mini.bad)return!!mini.shown;
   // the model is made for 420 m around and made again after 110 m, a little in each frame
   let have=0;for(const t of W.mapTiles().values())if(t)have++;const off=m.at?hypot(o.x-m.at[0],o.z-m.at[1]):1e9;
   if(!m.job&&(off>110||have!=m.have)){m.have=have;m.far=off>300;m.at=[o.x,o.z];const i=v=>Math.floor(v/TILE),L=[];for(const[k,t]of W.mapTiles())if(t){const[a,b]=k.split(',').map(Number);if(a>=i(o.x-450)&&a<=i(o.x+450)&&b>=i(o.z-450)&&b<=i(o.z+450))L.push(t)}if(L.length)m.job=buildMini(o.x,o.z,L);else m.at=null}
-  const fr=mn(120,t0-(m.lt||t0));m.lt=t0;if(m.job){const ms=m.shown&&!m.far?mx(1.6,mn(5,fr*.08)):mx(6,mn(14,fr*.2));let r;do r=m.job.next();while(!r.done&&performance.now()-t0<ms);m.cost.build=mx(m.cost.build,performance.now()-t0);if(r.done){m.job=null;m.mesh.geometry.dispose();m.mesh.geometry=m.sh.geometry=r.value.geo;m.pins=r.value.pins;m.key='';}if(!r.done||!m.pins)return!!m.shown;return!!m.shown}
+  const fr=mn(120,t0-(m.lt||t0));m.lt=t0;if(m.job){const ms=m.shown&&!m.far?mx(1.6,mn(5,fr*.08)):mx(6,mn(m.shown?14:70,fr*.2));let r;do r=m.job.next();while(!r.done&&performance.now()-t0<ms);m.cost.build=mx(m.cost.build,performance.now()-t0);if(r.done){m.job=null;m.mesh.geometry.dispose();m.mesh.geometry=m.sh.geometry=r.value.geo;m.pins=r.value.pins;m.key='';}if(!r.done||!m.pins)return!!m.shown;return!!m.shown}
   if(!m.pins||m.busy)return!!m.shown;
   // moving: at most 15 pictures a second. Standing: only the light on the route moves, 5 a second
   const g=s.goal,key=[o.x*3|0,o.z*3|0,s.yaw*60|0,s.dir*30|0,s.path?.length,g?.x|0,g?.z|0,s.night*20|0,s.wide].join(),dt=t0-(m.t||0);if(dt<(key!=m.key?66:calm||!g?1e9:200))return true;
@@ -207,7 +207,8 @@ function hold(h){const n=M.now;for(let i=0;i<4;i++){pose();const[x,z]=hitAt(h.sx
 map.flyTo=(x,z,d,v={})=>{if(!M.now)return;const n=M.now,far=hypot(x-n.x,z-n.z),yaw=v.yaw??n.yaw,p=M.o.pad?.()||[0,0];d=clampN(d||mn(n.d,900),NEAR,wide());M.hold=M.glide=null;Object.assign(M.to,{x,z,d});M.fly={a:{...n},b:{x,z,d,yaw:n.yaw+turn(yaw-n.yaw),tilt:v.tilt??n.tilt,px:p[0],py:p[1]},t:0,T:calm?.01:v.T||clampN(.45+far/9000,.45,1.4),up:mx(0,far-n.d*1.2)*.45}};
 // all points in the free part of the screen
 map.fit=(P,v={})=>{const n=M.now,k={...n},xs=P.map(p=>p.x),zs=P.map(p=>p.z),x=(mn(...xs)+mx(...xs))/2,z=(mn(...zs)+mx(...zs))/2,p=M.o.pad?.()||[0,0],K=M.o.keep?.()||[],w=innerWidth,h=innerHeight;Object.assign(n,{x,z,y:H(x,z),yaw:v.yaw??n.yaw,tilt:TILT,px:p[0],py:p[1],d:v.min||620});
-  for(;n.d<wide();n.d*=1.12){lens();pose();if(P.every(q=>{tv.set(q.x,H(q.x,q.z),q.z).project(M.cam);const a=(tv.x*.5+.5)*w,b=(.5-tv.y*.5)*h;return a>30&&a<w-30&&b>50&&b<h-20&&!K.some(r=>a>r.x-24&&a<r.x+r.width+24&&b>r.y-14&&b<r.y+r.height+46)}))break}const d=n.d,yaw=n.yaw;Object.assign(n,k);if(v.jump)Object.assign(n,{x,z,y:H(x,z),d:calm?d:d*1.5,yaw,px:p[0],py:p[1]});lens();pose();map.flyTo(x,z,d,{yaw,tilt:TILT,...v})};
+  for(;n.d<wide();n.d*=1.12){lens();pose();if(P.every(q=>{tv.set(q.x,H(q.x,q.z),q.z).project(M.cam);const a=(tv.x*.5+.5)*w,b=(.5-tv.y*.5)*h;return a>30&&a<w-30&&b>50&&b<h-20&&!K.some(r=>a>r.x-24&&a<r.x+r.width+24&&b>r.y-14&&b<r.y+r.height+46)}))break}if(n.d>=wide()&&P.length<2)n.d=v.min||900;const d=n.d,yaw=n.yaw; // one place that hides behind a button is no reason to show all of Perak
+  Object.assign(n,k);if(v.jump)Object.assign(n,{x,z,y:H(x,z),d:calm?d:d*1.5,yaw,px:p[0],py:p[1]});lens();pose();map.flyTo(x,z,d,{yaw,tilt:TILT,...v})};
 map.north=()=>map.flyTo(M.now.x,M.now.z,M.now.d,{yaw:0,tilt:TILT,T:.4});
 map.zoom=f=>zoomAt(f,innerWidth/2+M.now.px,innerHeight/2+M.now.py);
 function zoomAt(f,sx,sy){M.fly=null;M.glide=null;const n=M.now,h=M.hold;M.to.d=clampN((h?.zoom?M.to.d:n.d)*f,NEAR,wide());if(!h||!h.zoom||hypot(h.sx-sx,h.sy-sy)>3)M.hold=grab(sx,sy);M.hold.zoom=1}

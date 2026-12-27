@@ -1,0 +1,4 @@
+// The ticket hall (js/sets/station_hall.js) imports nothing: here it gets the clock and the player, and the kiosk its goods.
+let A=null;const eat=(n,p,h,e,m,x)=>[n,p,h,e,m,'',x,'varies','',{social:2}];
+export default {name:'station',init(a){A=a;a.WARES.hallkiosk=[eat('White coffee',3,8,10,6,'In a glass, on a saucer, on the counter of a man who watches trains.'),eat('Curry puff',2,14,2,5,'Hot. The pastry has more layers than the station has rooms.'),eat('Kaya bun',2.5,16,2,5,'Soft bun, coconut jam. You will find some on your sleeve in Batu Gajah.'),eat('Iced lemon tea',3.5,4,4,4,'With three ice cubes. He counts.'),eat('Packet of peanuts',2,10,1,3,'Lasts exactly one stop.')]},
+  built(R){if(R?.set?.id=='station_hall')R.scene.userData.hall.api=A},tick(){const R=A.inside,u=R?.set?.id=='station_hall'&&R.scene.userData.hall;if(u&&!u.api)u.api=A}}; // tick: for a player who was in the hall before this file was ready

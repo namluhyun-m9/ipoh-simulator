@@ -3,7 +3,7 @@
 // Nothing is won by it: no mood, no friends, a little less breath. First somebody asks nicely; a paper of RM 50 only if one goes on beside a table, once a day at most.
 // More.each('smoked',{n,where}) after each one, More.each('stopped',{n}) when the packet is gone. ask(person): buying one at a counter with a shut cabinet (A.inside.shut.on)
 import {MORE} from '../more.js';
-const{hypot,random,min}=Math,pick=l=>l[random()*l.length|0],PACK=/^cigarettes/i,RM=17.4,FINE=50;
+const{hypot,random,min}=Math,pick=l=>l[random()*l.length|0],PACK=/^cigarettes/i,RM=18.2,FINE=50;
 let A=null,L=null,sv=null,run=null,still=0,tk=0,ask1=0;
 const NO=['“Outside, please. The fan brings it to everybody.”','“Not in here, boss. The sign is older than you.”','“Outside can. Inside, my wife can smell it from upstairs.”'],
  NEAR=['“Three metres from the tables, please. The yellow line.”','“People are eating here. Over there, can?”','“A bit further, boss. If the council comes, it’s my licence.”'],

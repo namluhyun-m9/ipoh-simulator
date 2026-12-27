@@ -67,7 +67,7 @@ const dimsum={id:'wf_dimsum',n:'Sifu Leong’s dim sum',for:[],kind:'restaurant'
 // ---------- the chip factory: three machines, a microscope with a screen, a trolley and a red rack
 export const MX=[-3.5,0,3.5];
 const chips={id:'wf_chips',n:'Line 3, bonding',for:[],kind:'factory',
- shell:{W:12,D:12,H:3.2,wall:0xe9eef0,dado:[1.1,0xd4dde0,0x7d8c92],floor:'fvinyl',tint:0xc6ced0,roof:'grid',cool:1,frame:0x7d8c92,age:0,front:[[0,0,1.5,2.3,'glass']],door:{c:0xd4dde0,p:0x7d8c92},fill:[[-2.5,2.8,-2,9],[2.5,2.8,2,9]],top:[0,-1,30],start:[0,4.9,0]},
+ shell:{W:12,D:12,H:3.2,wall:0xe9eef0,dado:[1.1,0xd4dde0,0x7d8c92],floor:'fvinyl',tint:0xc6ced0,roof:'grid',cool:1,frame:0x7d8c92,age:0,front:[[0,0,1.5,2.3,'glass']],door:{c:0xd4dde0,p:0x7d8c92},fill:[[-3,2.85,-2.4,24],[3,2.85,-2.4,24],[0,2.85,3,24]],top:[0,-1,40],start:[0,4.9,0]},
  snd:{room:'tile',amb:[['fan',0,-2,.8]]},
  build(k){const{at,bx,cy,la,tu,ball,add,panel,sign,words,clock,under,block,who,bentwood,shelf,X,Z,H}=k,Y=0xe3b92c;
   for(const z of[-.45,-3.0])bx('paint',Y,0,.001,z,10.6,.003,.07,0,0);for(const x of[-5.3,5.3])bx('paint',Y,x,.001,-1.72,.07,.003,2.6,0,0);bx('paint',Y,0,.001,2.4,10.6,.003,.07,0,0);

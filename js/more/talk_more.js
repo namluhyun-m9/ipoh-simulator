@@ -602,12 +602,12 @@ My tea is cold. Worth it.`);
 export const ASKS2=[
 ['If you could eat only one breakfast for a year, which?',['“Dim sum.”','Then you need friends who wake up at six.'],['“Roti canai.”','Good answer, it folds into any mood.'],['“Whatever is left from dinner.”','That’s wisdom. Cold curry is a philosophy.']],
 ['Do you sing when nobody is home?',['“Every day.”','Good. The walls like it.'],['“Never.”','Then the house must be sad. Start with one line.']],
-['Window or aisle?',['“Window.”','You like to see where you’ve been.'],['“Aisle.”','You like to get out first. I’ll remember that.']],
+['On the train: window or aisle?',['“Window.”','You like to see where you’ve been.'],['“Aisle.”','You like to get out first. I’ll remember that.']],
 ['What’s the oldest thing you own?',['“My grandmother’s recipe book.”','Then own it properly. Get oil on it.'],['“A T-shirt.”','With holes? Holes are how it breathes.'],['“This phone.”','Aiyo. That’s practically a museum.']],
 ['If I gave you a free Tuesday, what would you do?',['“Sleep.”','Honest people sleep. Good.'],['“Drive to the hills.”','Take water, take a friend, take the long road.'],['“Work, probably.”','Then the Tuesday stays with me. You’re not ready.']],
 ['You trust people quickly, or slowly?',['“Quickly.”','Then you’ll be cheated twice and loved ten times. Fair price.'],['“Slowly.”','Like good charcoal. Fine, I can wait.']],
 ['Did you ever get properly lost here?',['“Behind the market, as a child.”','Everybody was lost there once. We should have a badge.'],['“Never.”','Then you haven’t walked enough.'],['“Right now, a little.”','You mean the street, or the other kind? Both are fixable.']],
-['Can you whistle?',['“Yes.”','Not at night, my grandmother says. Something whistles back.'],['“Only when breathing in.”','That’s a rare skill and a useless one. I like it.']],
+['Can you whistle with your fingers?',['“Yes.”','Not at night, my grandmother says. Something whistles back.'],['“Only when breathing in.”','That’s a rare skill and a useless one. I like it.']],
 ['What’s the kindest thing somebody did for you this month?',['“Someone cooked for me.”','That’s the big one. The rest is decoration.'],['“I can’t think of one.”','Then I’m late. Here: you have a good face. That’s one.']],
 ['Do you keep old messages on your phone?',['“All of them.”','Me too. I never read them. I just like to know they’re there.'],['“I delete everything.”','Clean house, clean head. A bit cold, but clean.']],
 ['Would you rather be early or be missed?',['“Early.”','You’ll do a lot of waiting. Bring a book.'],['“Missed.”','Ha. Then arrive late, but with food.']],
@@ -618,7 +618,7 @@ export const ASKS2=[
 ['If this street had a smell, what would you call it?',['“Coffee and drains.”','Accurate. Don’t put it on a postcard.'],['“Home.”','Hm. Yes. I don’t have a joke for that.']],
 ['Have you forgiven somebody lately?',['“Working on it.”','That counts. Slow cooking is still cooking.'],['“Not yet.”','No hurry. But don’t carry it upstairs every night.'],['“Myself, a bit.”','That’s the hardest customer. Well done.']],
 ['Do you know your neighbours’ names?',['“All of them.”','Then you’re rich and also never alone. Good luck.'],['“Only the dog’s.”','Start with the dog. The dog knows everybody.']],
-['Lift or stairs?',['“Stairs.”','Show-off.'],['“Lift.”','And you hold the door for people? Then it’s fine.']],
+['Four floors up: lift or stairs?',['“Stairs.”','Show-off.'],['“Lift.”','And you hold the door for people? Then it’s fine.']],
 ['What do you do when you can’t sleep?',['“Walk.”','I thought I knew your shoes.'],['“Scroll.”','The phone is a bad pillow.'],['“Think about everything.”','At night everything is bigger. In the morning, measure again.']]
 ].map(([t,...a])=>({t,a:a.map(([t,r],i)=>[t,r,{trust:2+(i==0?1:0),mood:3}])}));
 // what the street says while you walk past

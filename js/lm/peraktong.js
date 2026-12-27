@@ -3,6 +3,8 @@
 import {Kit,mat,night,T} from './kit.js';
 import {positionWorld,positionLocal,normalLocal,normalWorldGeometry,texture,abs,cos,fract,fwidth,normalize,cross,dot,vec3,color,mix,smoothstep,mx_noise_float,mx_fractal_noise_float} from 'three/tsl';
 const F=6,R=97,OX=2888.3,OZ=-5206.2,RY=-2.518;
+// the small pavilion on the hill: js/places/caves.js opens it for whoever climbed the stair in the cave
+export const lookout={at:null};
 export const info={id:'peraktong',name:'Perak Tong Cave Temple',cat:'temple',x:OX,z:OZ,ry:RY,hide:46,clear:60,label:58,
   solid:[[0,-24,30,26],[-22.5,-22,20,24,.25],[22.5,-22,20,24,-.25],[0,-5.6,10.6,13],[0,-52,104,46],[-41.7,1.5,12.6,20.6],[35.5,-1,12.2,17.4],[38.5,14.2,7,6.8],[4.3,29.3,36.4,13.6],[15.8,44.6,16.6,10.6],[-6.8,44.9,16.4,10.4],
     [30.9,60,.9,.9],[23.7,60,.9,.9],[33.6,60,.9,.9],[21,60,.9,.9],[3,60,31,.5],[0,16,2.4,2.4]],enter:[0,4]};
@@ -19,10 +21,10 @@ const vn=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),u=sm(x-
 const pic=()=>mat.picture('peraktong',1024,1024,(c,w)=>{
   c.fillStyle='#8f1a14';c.fillRect(0,0,w,w);c.textAlign='center';c.textBaseline='middle';const serif='"Noto Serif TC","Noto Serif CJK TC","Songti TC","PMingLiU",SimSun,serif';
   // name board
-  const g=c.createLinearGradient(0,0,0,300);g.addColorStop(0,'#a5201a');g.addColorStop(1,'#7c130f');c.fillStyle=g;c.fillRect(0,0,1024,300);c.strokeStyle='#e8bb4a';c.lineWidth=16;c.strokeRect(16,16,992,268);c.lineWidth=4;c.strokeRect(36,36,952,228);
-  c.fillStyle='#f6cf62';c.font='900 210px '+serif;['霹','靂','洞'].forEach((t,i)=>c.fillText(t,212+i*300,156));
+  const g=c.createLinearGradient(0,0,0,300);g.addColorStop(0,'#faf6ea');g.addColorStop(1,'#ece4d0');c.fillStyle=g;c.fillRect(0,0,1024,300);c.strokeStyle='#a5201a';c.lineWidth=16;c.strokeRect(16,16,992,268);c.lineWidth=4;c.strokeRect(36,36,952,228);
+  c.fillStyle='#a5201a';c.font='900 210px '+serif;['霹','靂','洞'].forEach((t,i)=>c.fillText(t,212+i*300,156));
   // second line board
-  c.fillStyle='#f4eedd';c.fillRect(0,304,1024,132);c.strokeStyle='#a5201a';c.lineWidth=10;c.strokeRect(8,312,1008,116);c.fillStyle='#9c1c16';c.font='700 84px Georgia,serif';c.fillText('PERAK TONG',512,374,900);
+  c.fillStyle='#f4eedd';c.fillRect(0,304,1024,132);c.strokeStyle='#a5201a';c.lineWidth=10;c.strokeRect(8,312,1008,116);c.fillStyle='#9c1c16';c.font='700 84px Georgia,serif';c.fillText('PERAK CAVE TEMPLE',512,374,900);
   // painted beam
   const B=440;c.fillStyle='#1d5a63';c.fillRect(0,B,1024,120);for(let i=0;i<4;i++){const x=i*256;c.fillStyle='#f3ead2';c.beginPath();c.moveTo(x+30,B+60);c.lineTo(x+62,B+20);c.lineTo(x+194,B+20);c.lineTo(x+226,B+60);c.lineTo(x+194,B+100);c.lineTo(x+62,B+100);c.fill();c.strokeStyle='#d9a93a';c.lineWidth=6;c.stroke();
     c.fillStyle=i%2?'#7fa9b8':'#a9bf8c';c.beginPath();c.ellipse(x+128,B+92,56,26,0,Math.PI,0);c.fill();c.fillStyle='#c9524a';for(let j=0;j<5;j++){const a=j*1.257;c.beginPath();c.arc(x+128+Math.cos(a)*13,B+54+Math.sin(a)*13,10,0,7);c.fill()}c.fillStyle='#f2c14a';c.beginPath();c.arc(x+128,B+54,7,0,7);c.fill();
@@ -81,6 +83,8 @@ const at=(k,a,r,fn)=>k.at(r*Math.sin(a),F,75-r*Math.cos(a),-a,fn);
 const beam=(k,M,w,y,z,d=.4)=>{k.box(M.red,0,y,z,w,.72,d);face(k,M,'beam',0,y+.06,z+d/2+.012,w,.6,Math.max(1,Math.round(w/5)))};
 const bays=(w,n)=>Array.from({length:n+1},(_,i)=>-w/2+w*i/n);
 
+// white parapet of squared key pattern between posts, as on every floor of the middle building
+function fret(k,M,w,y,z,h){const n=Math.round(w/1.5)*2,p=w/n,b=.085,m=M.white;k.box(m,0,y,z,w,b,.12).box(m,0,y+h,z,w+.1,b*1.3,.2);for(let i=0;i<=n;i+=2)k.box(m,-w/2+i*p,y,z,.13,h,.16);for(let i=0;i<n;i++){const x=-w/2+(i+.5)*p,s=i%2?-1:1,q=p*.5;for(const[a,c,u,v]of[[-.62,.16,b,.68],[0,.16,1.24*q,b],[.62,.16,b,.42],[.12,.5,1.0*q,b],[-.36,.5,b,.3],[.1,.78,1.5*q,b]])k.box(m,x+s*a*q,y+c*h,z,u,v==b?b:v*h,.09)}}
 function centre(k,M){at(k,0,R,q=>{
   // ground floor: deep porch, five bays, open middle door
   const X=[-9.4,-5.8,-2.5,2.5,5.8,9.4];q.wall(M.white,0,0,0,19.6,5.6,[{x:0,y:0,w:4,h:4.5,arch:1},{x:-4.2,y:1.2,w:2.2,h:2.2},{x:4.2,y:1.2,w:2.2,h:2.2},{x:-7.6,y:.8,w:2.4,h:2.4,arch:1},{x:7.6,y:.8,w:2.4,h:2.4,arch:1}],.5);
@@ -95,12 +99,12 @@ function centre(k,M){at(k,0,R,q=>{
   // first floor: gallery with balustrade
   q.at(0,7.3,-3,0,t=>{t.box(M.white,0,0,-.4,15.4,4.6,7.4);for(const x of bays(14.6,5)){col(t,M,x,.3,4.2,3.7,.2);}t.box(M.red,0,.3,4.2,15,.2,.5);for(const x of[-5.84,-2.92,2.92,5.84])lat(t,M,x,1,3.31,1.8,2.4);t.mould(M.cream,0,4.35,3.3,15.4,[[.03,0],[.1,.1],[.2,.2]]);
     lat(t,M,-.62,.4,3.31,1.1,2.9,{key:'door',n:1});lat(t,M,.62,.4,3.31,1.1,2.9,{key:'door',n:1});beam(t,M,15,3.95,4.2,.36);
-    for(const x of bays(14.6,10)){t.box(M.white,x,.5,4.45,.12,.95,.12)}t.box(M.white,0,1.35,4.45,14.8,.13,.18).box(M.green,0,.62,4.45,14.6,.5,.07);
+    fret(t,M,14.7,.5,4.45,.95);
     t.at(0,4.9,0,0,u=>roof(u,M,.1,9.2,6,6,2.8,1.9,{wa:7.7,wb:4.4,back:0}))});
   // name board under the middle roof
   q.at(0,5.6,4.95,0,t=>{t.add(M.gold,new T.BoxGeometry(6.4,2.2,.2),0,1.3,0,0,.16);t.add(M.pic,(()=>{const g=new T.PlaneGeometry(6.1,1.9),u=g.attributes.uv;for(let j=0;j<4;j++)u.setXY(j,u.getX(j),u.getY(j)*.293+.707);return g})(),0,1.3,.125,0,.16)});
   // top tower with the dragon ridge
-  q.at(0,14,-3,0,t=>{t.box(M.white,0,-.4,0,9.6,4.8,5);for(const x of bays(9.2,3))col(t,M,x,.2,2.9,3.3,.18);for(const x of[-3.07,0,3.07])lat(t,M,x,.95,2.5,1.8,2.1);beam(t,M,9.6,3.35,2.9,.34);t.box(M.white,0,1.05,3.15,9.4,.12,.16).box(M.green,0,.45,3.15,9.2,.5,.06);t.at(0,4.3,0,0,u=>roof(u,M,.1,6.6,4.4,3.7,0,2.9,{wa:4.9,wb:2.9,lift:1.2,dragon:1.15}))});
+  q.at(0,14,-3,0,t=>{t.box(M.white,0,-.4,0,9.6,4.8,5);for(const x of bays(9.2,3))col(t,M,x,.2,2.9,3.3,.18);for(const x of[-3.07,0,3.07])lat(t,M,x,.95,2.5,1.8,2.1);beam(t,M,9.6,3.35,2.9,.34);fret(t,M,9.4,.3,3.15,.85);t.at(0,4.3,0,0,u=>roof(u,M,.1,6.6,4.4,3.7,0,2.9,{wa:4.9,wb:2.9,lift:1.2,dragon:1.15}))});
 })}
 function flank(k,M,s){at(k,s*.198,R,q=>{const w=15.6,X=[-5.2,0,5.2];
   q.wall(M.white,0,0,1.4,w,5.2,X.map(x=>({x,y:.02,w:3.5,h:4.1,arch:1})),.55);q.box(M.white,0,0,-5,w,9.8,9.6);
@@ -144,11 +148,13 @@ function cliff(k,M,nu,nt,full){const E=[];let W=0,px=0,pr=0;for(let i=0;i<=900;i
 const LC={p:[],n:[],u:[]},card=(c,X,Y,N,h)=>{const a=h?.52:.01,b=h?.99:.49,V=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[c.map((v,q)=>v+X[q]*i+Y[q]*j),[i<0?a:b,j<0?.01:.99]]);for(const i of[0,1,2,0,2,3]){LC.p.push(...V[i][0]);LC.u.push(...V[i][1]);LC.n.push(...N)}};
 const bush=(c,s,n=4)=>{for(let i=0;i<n;i++){const a=rnd()*6.283,t=(rnd()-.5)*1.1,w=s*(.8+rnd()*.5),C=Math.cos(a),S=Math.sin(a);card([c[0]+(rnd()-.5)*s*.5,c[1]+s*.35+(rnd()-.5)*s*.4,c[2]+(rnd()-.5)*s*.5],[C*w,0,S*w],[-S*Math.sin(t)*w,Math.cos(t)*w,C*Math.sin(t)*w],[C*.3-S*.25,.85,S*.3+C*.25+.2])}};
 const vine=(c,o,w,l)=>{const a=Math.atan2(o[0],o[2])+(rnd()-.5)*.7,C=Math.cos(a),S=Math.sin(a);card([c[0]+S*.55,c[1]-l/2+.3,c[2]+C*.55],[C*w/2,0,-S*w/2],[S*.3,l/2,C*.3],[S*.6,.55,C*.6],1)};
-function green(k,M,g,nt){const nu=g[0].length,nr=g.n,A=(j,i)=>{const q=j*nu+i;return[nr.getX(q),nr.getY(q),nr.getZ(q)]};let tr=0,vi=0;for(let q=0;q<26000;q++){const j=5+(rnd()*(nt-5)|0),i=rnd()*nu|0,a=g[j][i],n=A(j,i);if(a[1]<13&&n[2]>0||a[1]<4)continue;
+function green(k,M,g,nt){const nu=g[0].length,nr=g.n,A=(j,i)=>{const q=j*nu+i;return[nr.getX(q),nr.getY(q),nr.getZ(q)]};let tr=0,vi=0;for(let q=0;q<26000;q++){const j=5+(rnd()*(nt-5)|0),i=rnd()*nu|0,a=g[j][i],n=A(j,i);if(a[1]<13&&n[2]>0||a[1]<4||Math.hypot(a[0]-TOP[0],a[2]-TOP[2])<5.5||Math.abs(a[0]-TOP[0])<9&&a[2]>TOP[2]&&a[1]>TOP[1]-3.5)continue;
     if(j>nt*.8){if(n[1]>.25&&tr<225){tr++;bush([a[0],a[1]+.5,a[2]],1.7+rnd()*1.9,5)}}
     else if(n[1]>.42&&rnd()<.22)bush(a,.7+rnd()*1.2,4);else if(n[1]>.12&&rnd()<.03)bush(a,.5+rnd()*.6,3);
     else if(n[1]<-.12&&n[2]>0&&rnd()<.12&&a[1]>19){if(rnd()<.55){const h=1.2+rnd()*3.6;for(let m=0;m<2;m++)k.add(M.rock,new T.ConeGeometry(.16+rnd()*.38,h*(.5+rnd()*.6),5,1,true),a[0]+(rnd()-.5)*1.6,a[1]-h*.25,a[2]+(rnd()-.5)*.8,0,Math.PI)}else if(vn(a[0]*.11,a[1]*.09,5)>.12&&vi<90){vi++;vine([a[0],a[1]+1,a[2]],n,1.2+rnd()*1.6,2.5+rnd()*5)}}
     else if(j>nt*.62&&rnd()<.02&&n[2]>-.2&&vn(a[0]*.1,2,8)>.2&&vi<150){vi++;vine(a,n,1.4+rnd()*1.8,3+rnd()*6)}}}
+// the place of the small pavilion: the point of the upper edge with the freest look over the front, not under a higher rock
+let TOP=[0,0,0];function crown(g){let b=null,m=-1e9;const L=[];for(let j=36;j<47;j++)for(const q of g[j])L.push(q);for(const q of L){if(q[2]<-62||Math.abs(q[0])>40)continue;let hi=q[1],back=0;for(const o of L){const d=Math.hypot(o[0]-q[0],o[2]-q[2]);if(d<3.6)hi=Math.max(hi,o[1]);else if(o[2]>q[2]-1&&d<30)back=Math.max(back,o[1]-q[1])}const v=hi-3*(hi-q[1])-2.5*back+.12*q[2];if(v>m){m=v;b=[q[0],hi+.1,q[2]]}}return b}
 function pond(k,M,x,z,w,d,gaps=[]){let hi=-99,lo=99;for(const a of[-1,1])for(const b of[-1,1]){const g=G(x+a*w/2,z+b*d/2);hi=Math.max(hi,g);lo=Math.min(lo,g)}const y=hi+.25,b=lo-.6;
   for(const s of[-1,1])k.box(M.stone,x,b,z+s*(d/2-.25),w,y-b,.5).box(M.stone,x+s*(w/2-.25),b,z,.5,y-b,d-1);k.box(M.water,x,y-.6,z,w-.9,.3,d-.9);
   const e=(p,q)=>rail(k,M,p,q,2.1),X=w/2-.25,Z=d/2-.25,c=[[x-X,y,z-Z],[x+X,y,z-Z],[x+X,y,z+Z],[x-X,y,z+Z]];for(let i=0;i<4;i++)e(c[i],c[(i+1)%4]);
@@ -186,10 +192,11 @@ function court(k,M){const o=[],n=20,m=9,f=(i,j)=>{const x=-20.5+41*i/n,z=3+18.6*
   const w=[];for(let i=0;i<9;i++){const z0=36.2+i*3/9,z1=z0+3/9+.01,e=(x,z)=>[x,G(x,z)+.14,z];for(let j=0;j<12;j++){const a=-15+j*38/12,b=a+38/12;quad(w,e(a,z1),e(b,z1),e(b,z0),e(a,z0))}}k.add(M.pave,geoUV(w))}
 
 export function build(){seed=11;const k=new Kit(),M=P();LC.p=[];LC.n=[];LC.u=[];
-  const g=cliff(k,M,192,47,1);green(k,M,g,47);podium(k,M);centre(k,M);for(const s of[-1,1])flank(k,M,s);
+  const g=cliff(k,M,192,47,1);TOP=crown(g);green(k,M,g,47);podium(k,M);centre(k,M);for(const s of[-1,1])flank(k,M,s);
   wing(k,M,-41.7,1.5,20.6,12.4,-.7,Math.PI/2);wing(k,M,35.5,-1,17.2,12,3,-Math.PI/2);wing(k,M,38.5,14.2,6.6,6.6,-.1,-Math.PI/2);
   court(k,M);const y=pond(k,M,4.3,29.3,36,13.4,[[4.3,29.3]]);pond(k,M,15.8,44.6,16.2,10.4);pond(k,M,-6.8,44.9,16,10.2);hexa(k,M,4.3,y,29.3,2.5,3.6);
-  let p=[0,0,0];for(const q of g[39])if(q[2]<-30&&Math.abs(q[0]-24)<Math.abs(p[0]-24))p=q;for(const q of[...g[40],...g[43]])if(Math.hypot(q[0]-24,q[2]+38)<5&&q[1]>p[1])p=q;hexa(k,M,p[0],p[1]+.6,p[2],1.7,2.7,0);gateway(k,M);
+  // the round base goes down into the rock, the floor lies over the highest stone below it
+  hexa(k,M,TOP[0],TOP[1],TOP[2],2.5,3.8,0);k.cyl(M.stone,TOP[0],TOP[1]-9,TOP[2],3.4,7.6,3,6);lookout.at=[TOP[0],TOP[1]+.4,TOP[2]];gateway(k,M);
   {const o=geo(LC.p,LC.n);o.setAttribute('uv',new T.Float32BufferAttribute(LC.u,2));k.add(M.leaf,o)}return k.done()}
 export function far(){const k=new Kit(),M=P();cliff(k,M,19,5,0);const b=(a,r,w,h,d)=>at(k,a,r,q=>q.box(M.white,0,-6,-d/2,w,h+6,d));
   b(0,R-2,19,6,9);b(0,R-1,15,11.5,8);b(0,R,9.6,18,6);at(k,0,R,q=>q.hip(M.roof,0,5.6,-2.7,20,12,3).hip(M.roof,0,12,-3,15.4,9,2.6).hip(M.roof,0,18.2,-3,9.6,5.4,3.2,1.5));

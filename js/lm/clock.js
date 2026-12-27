@@ -1,7 +1,7 @@
 // Birch Memorial Clock Tower, Ipoh (opened 1909), as it stands today: white plaster with charcoal mouldings, four pointed pylons joined by low walls,
 // paved square, and the long white food-court arcade behind and beside it. Matched to recent photographs; sizes worked out from them and the map outline.
 // Local axes: +z is the door side, towards Jalan Dato Sagor and the state mosque. The arcade stands on -z and -x.
-import {Kit,mat,T,night} from './kit.js';import {lime,weeds} from './old.js';
+import {once as still} from '../lite.js';import {Kit,mat,T,night} from './kit.js';import {lime,weeds} from './old.js';
 import {texture,color,float,positionLocal,normalLocal,smoothstep,exp} from 'three/tsl';
 const Q=Math.PI/2,WHITE=0xf6f5f0,DARK=0x3d3f44,GROOVE=0x85868a;
 // the two food-court ranges: x, z of the middle of the front, turn, length, bays, depth
@@ -62,7 +62,7 @@ let dm;const dial=()=>dm??=(()=>{const c=document.createElement('canvas');c.widt
   q.beginPath();q.arc(0,0,208,0,7);q.arc(0,0,142,7,0,true);q.fill();const g=q.createLinearGradient(-90,-140,90,140);g.addColorStop(0,'#6f838c');g.addColorStop(1,'#465962');q.fillStyle=g;q.beginPath();q.arc(0,0,136,0,7);q.fill();
   q.fillStyle='#15171a';q.font='bold 68px Georgia,serif';q.textAlign='center';q.textBaseline='middle';'XII I II III IIII V VI VII VIII IX X XI'.split(' ').forEach((s,i)=>{q.save();q.rotate(i*Math.PI/6);q.translate(0,-175);q.scale(s.length>3?.46:s.length>2?.62:.8,1.2);q.lineWidth=7;q.strokeStyle='#15171a';q.strokeText(s,0,4);q.fillText(s,0,4);q.restore()});
   q.strokeStyle='#15171a';q.lineWidth=5;for(let i=0;i<12;i++){q.save();q.rotate(i*Math.PI/6+Math.PI/12);q.beginPath();q.moveTo(0,-210);q.lineTo(0,-60);q.stroke();q.restore()}q.lineWidth=6;for(const r of[146,60]){q.beginPath();q.arc(0,0,r,0,7);q.stroke()}
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const o=new T.MeshStandardNodeMaterial({roughness:.35});o.colorNode=texture(t);o.emissiveNode=texture(t).rgb.mul(color(0xffe7bd)).mul(night).mul(float(.9));return o})();
+  const t=still(new T.CanvasTexture(c));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const o=new T.MeshStandardNodeMaterial({roughness:.35});o.colorNode=texture(t);o.emissiveNode=texture(t).rgb.mul(color(0xffe7bd)).mul(night).mul(float(.9));return o})();
 
 // ---- rusticated base ----
 const Y0=.35,SP=4.3,TOP=6.42,B=2.33,RO=1.08,RI=.62; // platform, arch spring, underside of the first cornice, half width, arch radii

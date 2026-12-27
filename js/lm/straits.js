@@ -1,6 +1,6 @@
-// Straits Trading Building (1907), now a bank: Italian Renaissance block with a campanile corner tower, and the shop row that shares its street block.
-// Local axes: +z = north, the front on Jalan Dato Maharajalela; +x = west, the tower corner; the shop row runs away to -x.
-import {Kit,mat,T} from './kit.js';import {lime,pane,weeds} from './old.js';import {min,step,abs,mix,float} from 'three/tsl';
+// Straits Trading Building (1907), now a bank: Italian Renaissance block with a campanile corner tower, and the houses that share its street block (arlene.js).
+// Local axes: +z = north, the front on Jalan Dato Maharajalela; +x = west, the tower corner; the neighbours run away to -x.
+import {Kit,mat,T} from './kit.js';import {lime,pane,weeds} from './old.js';import {paints,arlene,brickBlock,farBlock} from './arlene.js';import {min,step,abs,mix,float} from 'three/tsl';
 export const info={id:'straits',name:'Straits Trading Building',cat:'bank',x:393.4,z:47.55,ry:2.857,hide:25,clear:24,label:24,
   solid:[[.85,-1.35,22.9,29.9],[-32.85,0,44.5,26.7],...[-10.4,-5.6,-.6,4.4].map(x=>[x,16,.9,.9]),...[-10.35,-5.6,.15,5.9].map(z=>[14.65,z,.9,.9]),[14.55,-15.9,1,1],[9.95,15.8,1.2,1.2],[14.4,15.8,1.3,1.3],[14.4,11.3,1.2,1.2]],enter:[-3.1,17.8]};
 const HP=Math.PI/2,ZF=16.35,XW=15,TW=5.6,VD=2.75,XE=-10.6,RX0=-58.1,RX1=-10.6,
@@ -8,7 +8,7 @@ const HP=Math.PI/2,ZF=16.35,XW=15,TW=5.6,VD=2.75,XE=-10.6,RX0=-58.1,RX1=-10.6,
  DIM=['sr',({x,y,z})=>{const own=step(XE,x),h=mix(y.div(4.8),mix(y.sub(5.2).div(4.4),y.sub(10).div(3.6),step(9.9,y)),step(5,y)).clamp(0,1).mul(.38).add(.66),e=min(float(XW).sub(x),float(ZF).sub(z)),r=min(x.sub(RX0),float(ZF).sub(abs(z)));
   return e.sub(.5).div(2.1).clamp(0,1).mul(own).mul(step(y,13.7)).mul(h).mul(.58).max(r.sub(.45).div(2.4).clamp(0,1).mul(own.oneMinus()).mul(step(y,3.92)).mul(h).mul(.6)).oneMinus()}],
  CREAM=()=>lime(0xeee7d2,{age:.24,ledges:[4.72,9.7,13.1],foot:.8,dim:DIM}),WHITE=()=>lime(0xf6f5f0,{age:.42,ledges:[4.7,9.66,13.68,18.85],foot:.7,dim:DIM}),GL=()=>pane({tone:0xcfc6b0,share:.36,cell:2.2,storey:4.85,base:.95,glow:.55}),RED=()=>mat.flat(0x8f1f1f,.55),BAL=()=>mat.flat(0x23332c,.5),GREY=()=>mat.stone(0xa9a496),ROOF=()=>mat.tile(0x7d4636),DARK=()=>mat.wood(0x4a3a2a),
- ROW=[()=>lime(0xe8cf96,{age:.62,ledges:[3.95,8.1,12.4],foot:1,dim:DIM}),()=>lime(0xc9d6cc,{age:.62,ledges:[3.95,8.1,12.4],foot:1,dim:DIM}),()=>lime(0xefe8da,{age:.5,ledges:[3.95,8.1,12.4],foot:1,dim:DIM})];
+ ROW=[()=>lime(0xe8cf96,{age:.62,ledges:[3.95,8.1,12.4],foot:1,dim:DIM}),()=>lime(0xc9d6cc,{age:.62,ledges:[3.95,8.1,12.4],foot:1,dim:DIM}),()=>lime(0xeadfc7,{age:.34,ledges:[3.95,4.62,9.25],foot:1,dim:DIM})];
 const MET=()=>mat.flat(0x2a2c2c,.8),PALE=()=>mat.flat(0xd8d6cc,.6),GLOW=()=>mat.lamp(0xffd9a0),FT=()=>mat.floorTile(0xc9bfa6,0x6d5a4c,0x39524d);
 // iron window grille with small scrolls
 function grille(k,x,y,w,h,z=-.12){const m=MET(),n=Math.round(w/.17);for(let i=0;i<=n;i++)k.box(m,x-w/2+i*w/n,y,z,.025,h,.025);for(const v of[.08,h*.5,h-.08])k.box(m,x,y+v,z,w,.035,.035);for(let i=0;i<n;i++)k.add(m,new T.TorusGeometry(.06,.011,3,8),x-w/2+(i+.5)*w/n,y+h*.5+.09,z)}
@@ -142,22 +142,15 @@ export function build(){const k=new Fast(),C=CREAM(),W=WHITE(),G=GREY(),R=ROOF()
     q.box(MET(),-sw/2+.3,.2,.07,.04,13.4,.04);for(const x of[2.9,3.8])q.cyl(mat.wood(0x2f5a4a),x,.06,.7,.27,.95,.31,12).cyl(MET(),x,1,.7,.33,.07,.33,12);q.wire([-sw/2,4.9,.35],[sw/2,4.7,.35],.18,0,0x2a2c2c)});
   // wall above the neighbours, roof behind the parapet, tank and cooling units
   k.box(W,XE+.2,0,-VD/2,.4,14.6,32.7-VD).box(G,XE+.2,14.6,-VD/2,.5,.1,32.7-VD);k.box(G,.7,13.9,-1.4,22.4,.16,29.4);k.at(.6,14.06,-3.5,HP,q=>q.hip(R,0,0,0,23,17.5,2.1,.2));for(const z of[-3,-1.6])k.box(PALE(),-9,14.06,z,.8,1,.9).cyl(MET(),-9,15.06,z,.3,.05,.3,12);
-  // shop row on the same block
-  const N=7,u=(RX1-RX0)/N,E=5,v=32.7/E,cx=(RX0+RX1)/2;
-  // the last two houses at the Jalan Sultan Yusuf corner are a storey higher
-  const TX=RX0+2*u,tw=TX-RX0,lw=RX1-TX,lx=(RX1+TX)/2,tx=(RX0+TX)/2;
-  for(let i=0;i<N;i++){k.at(RX1-(i+.5)*u,0,ZF,0,q=>shop(q,u,i,0,i==N-1?1:0,i>N-3));k.at(RX1-(i+.5)*u,0,-ZF,Math.PI,q=>shop(q,u,i+2,1,i==N-1?-1:0,i>N-3))}
-  for(let i=0;i<E;i++)k.at(RX0,0,ZF-(i+.5)*v,-HP,q=>shop(q,v,i+(i>2?4:3),0,i==0?-1:i==E-1?1:0,1));
-  k.box(G,cx,0,0,RX1-RX0+.3,.14,33).box(ROW[2](),lx,4,0,lw,4.6,31.9).box(G,lx,8.7,0,lw,.12,31.8).box(ROW[2](),tx+.2,4,0,tw-.4,9,31.9).box(G,tx+.1,13,0,tw-.6,.12,31.8);
-  for(let i=0;i<4;i++)k.window(TX+.02,9.6,-11+i*7.2,1.1,1.8,{frame:W,ry:HP});k.box(MET(),TX+.05,8.8,1,.1,4.2,.1);
-  for(const s of[1,-1]){k.hip(R,lx,8.85,s*8.2,lw-1,13.8,3.1,.25);k.box(R,lx,11.95,s*8.2,lw-14,.16,.34);for(let i=1;i<N-2;i++)k.box(ROW[2](),RX1-i*u,8.7,s*15.3,.28,1.15,1.3)}k.at(tx,13.15,0,HP,q=>{q.hip(R,0,0,0,29,tw-3,2.6,.3);q.box(R,0,2.6,0,29-tw+3,.16,.34)});
-  for(const[x,z]of[[-20,0],[-35,.3]])k.cyl(PALE(),x,8.8,z,.7,1.4,.65,14);k.wire([RX0-.2,7.9,ZF+.5],[-36,7.8,ZF+.5],.2,0,0x2a2c2c).wire([-36,7.8,ZF+.5],[RX1,8,ZF+.5],.25,0,0x2a2c2c);
-  for(const[x,y,z,n]of[[-9.9,5.3,16.5,1],[3.1,10.12,16.55,2],[14.9,13.75,-12,3],[-24.5,8.75,16.6,5],[-45.1,13.05,16.6,4],[-30.4,3.98,16.55,6]])weeds(k,x,y,z,1.5,n);
+  // the old narrow cream house next door, then the brick block, then Arlene House at the corner of Jalan Sultan Yusuf
+  const u=4.25,cx=RX1-u,C2=ROW[2]();for(const s of[1,-1])for(const j of[0,1])k.at(RX1-(j+.5)*u,0,s*ZF,s>0?0:Math.PI,q=>shop(q,u,j?5:2,s<0));
+  k.box(G,cx,0,0,2*u,.14,33).box(C2,cx,4,0,2*u,4.6,31.9).box(G,cx,8.7,0,2*u,.12,31.8);for(const s of[1,-1])k.at(cx,8.85,s*8.2,HP,q=>q.hip(R,0,0,0,13.8,2*u-1,2.4,.25));
+  paints(ROW[2],WHITE,GL);brickBlock(k);arlene(k);
+  for(const[x,y,z,n]of[[-9.9,5.3,16.5,1],[3.1,10.12,16.55,2],[14.9,13.75,-12,3],[-14.8,8.75,16.6,5]])weeds(k,x,y,z,1.5,n);
   return k.done()}
-export function far(){const k=new Kit(),C=CREAM(),W=WHITE(),R=ROOF(),g=GL(),bx=(XE+XW)/2,bw=XW-XE,tx=RX0+6.8,lx=(RX1+RX0+13.6)/2,lw=RX1-RX0-13.6;
+export function far(){const k=new Kit(),C=CREAM(),W=WHITE(),R=ROOF(),g=GL(),bx=(XE+XW)/2,bw=XW-XE;
   k.box(W,bx,0,0,bw,14.8,32.7).box(W,bx,4.75,0,bw+.8,.5,33.5).box(W,bx,9.7,0,bw+.6,.35,33.3).box(W,bx,13.7,0,bw+.8,.45,33.5).box(RED(),bx,3.92,0,bw+.7,.78,33.4);
   k.at(XW-TW/2,0,ZF-TW/2,0,q=>{q.box(W,0,14.8,0,TW,4.6,TW).box(W,0,19.2,0,TW+1.3,.75,TW+1.3).hip(R,0,19.95,0,TW+.6,TW+.6,1.75,.75);q.add(g,new T.CircleGeometry(.9,12),0,17,TW/2+.03).add(g,new T.CircleGeometry(.9,12),TW/2+.03,17,0,HP)});
   const D=mat.flat(0x55585a,.6,.4),V=mat.flat(0x858783,.95),pl=(m,x,y,w,h,side)=>k.add(m,new T.PlaneGeometry(w,h),side?XW+.06:x,y+h/2,side?x:ZF+.06,side?HP:0),fb=(XW-TW-XE)/4,wb=5.75;
   for(let i=0;i<5;i++){const x=i<4?XE+(i+.5)*fb:XW-TW/2,z=ZF-TW-(i+.5)*wb+(i>3?.8:0),w=i<4?fb-1.4:2.6,v=i<4?wb-1.4:2.6;for(const[y,h]of[[.1,3.6],[6.1,2.9],[10.9,1.9]]){pl(V,x,y,w,h);pl(V,z,y,v,h,1)}k.box(W,x+fb/2,14.8,ZF-.3,.5,1.2,.5).box(W,XW-.3,14.8,z-wb/2+(i>3?.9:0),.5,1.2,.5)}
-  k.box(ROW[2](),lx,0,0,lw,9.6,32.7).box(ROW[2](),tx,0,0,13.6,13.8,32.7).box(D,(RX0+RX1)/2,.1,0,RX1-RX0-.6,3.3,32.85).box(D,RX0,.1,0,.1,3.3,32).box(g,(RX0+RX1)/2,5.2,0,RX1-RX0-2,1.6,32.8);
-  k.hip(R,lx,9.6,8.2,lw-1,13.8,2.4,.2).hip(R,lx,9.6,-8.2,lw-1,13.8,2.4,.2).at(tx,13.8,0,HP,q=>q.hip(R,0,0,0,29,10.6,2,.3));return k.done(false)}
+  k.box(ROW[2](),RX1-4.25,0,0,8.5,9.6,32.7);pl(D,RX1-4.25,.1,8,3.3);pl(D,RX1-4.25,5.2,7,1.6);k.at(RX1-4.25,9.6,0,HP,q=>q.hip(R,0,0,0,30,7.5,1.9,.2));farBlock(k);return k.done(false)}

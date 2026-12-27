@@ -11,6 +11,7 @@ const hail=(d,p,t)=>{p.loud=40;d.say(p,t);p.loud=0};
 const meet=(who,L,x={})=>({k:'meet',who,L,...x});
 const walkClear=(a,b,q=1.1,r=.55)=>{const n=[];for(let l=a;l<=b;l+=3)n.push([l,q,r]);return n};
 
+export{L,o,any,come,hail,meet,walkClear}; // for deeds_list2.js
 export const LIST=[
 {id:'wallet',kind:'walk',sort:'find',h:[7,22],half:9,clear:walkClear(0,16),cast:{lim:{l:L('m_c3',.31),n:'The man in front',at:[3,1.1],face:'along'}},things:{w:{k:'dd_wallet',at:[0,1.05],r:.5}},
  *run(d){const p=d.ac.lim,w=d.th.w;w.g.visible=false;p.see=null;d.main={o:w.o,root:w.g};if(!(yield*come(d,17)))return;
@@ -89,7 +90,7 @@ export const LIST=[
 
 {id:'gas',kind:'walk',sort:'food',h:[10,20],road:[3,8],half:12,range:[26,44],clear:[[0,2.0,1.35],[-1,.9,.4],[1,.9,.4],[17,1.1,.5]],cast:{u:{l:L('m_co',.52),n:'The banana fritter uncle',at:[0,2.85],pose:'look'},c1:{l:L('f_c7',.18),n:'A customer',at:[-.5,.95],pose:'wait',face:'wall'},c2:{l:L('m_m1',.64),n:'A hungry man',at:[.7,.9],pose:'text',face:'wall'}},things:{s:{k:'dd_stall',at:[0,2.05]},g:{k:'dd_gas',at:[17,1.15]},t:{k:'dd_tinbox',at:[.95,2.0],y:.86}},
  *run(d){const u=d.ac.u,A=d.ac.c1,B=d.ac.c2,g=d.th.g;A.see=B.see=u;u.see='me';d.main=u;if(!(yield*come(d,14,150)))return;d.tone(90,.3,.05);hail(d,u,'Gas finished. In the middle of the banana.');const spot={x:d.at(.2,.95)[0],z:d.at(.2,.95)[1]};
-  let c=yield*d.choose([o('fetch','“I’ll fetch a full one.”',{at:u,r:3.2,say:'I’ll fetch a full one. Where?'}),o('mind','“You go. I’ll mind the stall.”',{at:u,r:3.2,say:'You go. I’ll mind the stall.'}),o('eat','“Sell me the raw ones.”',{q:1,at:u,r:3.2,say:'Sell me the raw ones.'})],{far:34,ttl:100,barks:[['c2','I’ve been smelling it for ten minutes.'],['u','The shop there has a cylinder. My knee does not.'],['c1','I can wait. I’ve told my boss I’m sick.']],gap:7,rep:2});
+  let c=yield*d.choose([o('fetch','“I’ll fetch a full one.”',{at:u,r:3.2,say:'I’ll fetch a full one. Where?'}),o('mind','“You go. I’ll mind the stall.”',{at:u,r:3.2,say:'You go. I’ll mind the stall.'}),o('eat','“Sell me the raw ones.”',{q:1,at:u,r:3.2,say:'Sell me the raw ones.'})],{far:34,ttl:100,barks:[['c2','I’ve been smelling it for ten minutes.'],['u','The shop there has a full cylinder. It is too heavy for me.'],['c1','I can wait. I’ve told my boss I’m sick.']],gap:7,rep:2});
   if(c=='eat'){yield*d.tell(u,'Raw? You’re a monkey or a food blogger?');return d.end('joke',{s:0,seen:0,fx:{mood:3}})}
   if(c=='fetch'){yield*d.tell(u,'Outside the hardware shop, the blue one. I’ve paid. Lift with the legs.');d.mark=[g,'The gas cylinder'];
    for(;;){c=yield*d.choose([o('lift','Lift the cylinder',{at:g,r:1.7,if:()=>!d.has('g')}),o('put','Put it behind the counter',{at:u,r:3.1,if:()=>d.has('g')}),o('down','Put it down for a moment',{at:any,if:()=>d.has('g')&&d.dist(u)>4}),{id:'stole',auto:()=>d.has('g')&&d.dist(u)>60}],{from:u,far:1e4,ttl:210});

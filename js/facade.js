@@ -1,6 +1,6 @@
 // Real facade geometry for buildings near the player: shophouse bays with a five-foot way, houses, flats, offices.
 // Everything is written into one vertex format and drawn with one material, one mesh per 50 m cell.
-import * as T from 'three';
+import {once as still} from './lite.js';import * as T from 'three';
 import {dFdx,dFdy,exp,Fn,If,Discard,screenCoordinate,uniform,texture,attribute,property,array,select,float,int,vec2,vec3,vec4,mix,step,smoothstep,fract,floor,abs,min,max,sin,cos,pow,mod,dot,cross,normalize,length,clamp,fwidth,reflect,positionWorld,cameraPosition,cameraViewMatrix,normalViewGeometry,normalWorldGeometry} from 'three/tsl';
 import {U,H,hash} from './world.js';
 import {ordinary} from './ordinary.js';
@@ -40,7 +40,7 @@ function atlas(){const c=document.createElement('canvas');c.width=1024;c.height=
   x.fillStyle='rgba(70,55,35,.10)';for(let i=0;i<500;i++)x.fillRect(hash(i,1)*1024,hash(i,2)*512,1+hash(i,3)*3,4+hash(i,4)*30);
   // white on black: the shader paints these on the wall and wears them off
   x.fillStyle='#000';x.fillRect(0,512,1024,192);x.fillRect(0,704,512,320);x.fillStyle=x.strokeStyle='#fff';x.lineWidth=4;GW.forEach((t,i)=>{const u=i%4*256,v=512+(i>>2)*96;t=T_(t);x.strokeRect(u+9,v+9,238,78);fit(t,212,46,800);x.fillText(t,u+128,v+50)});GV.forEach((t,i)=>{x.font=`700 54px ${F}`;[...t].forEach((q,j)=>x.fillText(q,i*64+32,740+j*72))});
-  homeMarks(x,F,ta);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=2;return t}
+  homeMarks(x,F,ta);const t=still(new T.CanvasTexture(c));t.colorSpace=T.SRGBColorSpace;t.anisotropy=2;return t}
 // what hangs by the doors of homes. The Chinese lines are old and known to everybody, first line on the right hand of who comes in; the rest is a greeting, a number or a drawing
 const HM={a1:[0,1024,40,256],a2:[40,1024,40,256],b1:[80,1024,40,256],b2:[120,1024,40,256],h0:[160,1024,160,40],h1:[160,1064,160,40],h2:[160,1104,160,40],fu:[160,1144,64,64],chun:[224,1144,64,64],salam:[160,1216,160,36],om:[320,1024,64,64],sky:[320,1088,56,112],earth:[376,1088,56,112],k0:[448,1024,128,128],k1:[576,1024,128,128],k2:[704,1024,128,128]};
 export const A_M=k=>cellT(...typeof k=='number'?[448+k%8*64,1152+(k>>3)%3*32,64,32]:HM[k]);
@@ -122,13 +122,36 @@ export const facadeMat=()=>surface({roughness:.9},o=>{
     }).Else(()=>{ // far away and on phones: curtains and dark panes on one plane
       cu.assign(step(.45,h1(id.x.add(sd.mul(77)))).mul(.6));cc.mulAssign(sin(q0.x.div(cell.x).mul(18)).mul(.3).add(.7).mul(.6));inn.assign(sky.add(vec3(1,.68,.36).mul(lit).mul(U.night).mul(q0.y.div(sz.y).mul(.5).add(.25))))});
     o.e.addAssign(inn.mul(m.oneMinus()));col.assign(mix(mix(vec3(.075,.09,.095),cc,cu),col.mul(smoothstep(0,.02,e0).mul(-.12).add(1)),m));o.r.assign(mix(mix(pane.mul(.10).add(.08),.8,cu),.6,m));lum.assign(0)})
-  .ElseIf(is(RS),()=>{const s=v.div(.082),lod=float(1).sub(smoothstep(.15,.45,fw.y.div(.082))).toVar();nn.y.addAssign(cos(s.mul(6.2832)).mul(lod).mul(.8));col.mulAssign(mix(.92,smoothstep(0,.25,fract(s)).mul(.24).add(.80),lod));col.assign(mix(col,vec3(.36,.21,.13),smoothstep(.56,.8,st.add(float(1).sub(smoothstep(0,.7,v)).mul(.2))).mul(.75)));lum.assign(mix(.24,.05,smoothstep(0,2.2,v)));/* a closed shutter only takes light from outside: the arcade tube, thrown back by the floor */o.r.assign(.5);o.m.assign(.25)
+  .ElseIf(is(RS),()=>{const s=v.div(.082),lod=float(1).sub(smoothstep(.15,.45,fw.y.div(.082))).toVar();nn.y.addAssign(cos(s.mul(6.2832)).mul(lod).mul(.8));col.mulAssign(mix(.92,smoothstep(0,.25,fract(s)).mul(.24).add(.80),lod));
+    // sun-bleached in patches, dents; rust as specks and thin runs, thickest on the lowest slats where the rain splashes
+    const ft=float(1).sub(smoothstep(0,.5,v)).toVar();col.assign(mix(col,vec3(dot(col,vec3(.33))).mul(1.08),smoothstep(.40,.72,n1).mul(.35)));nn.addAssign(vec2(spot.sub(.5),wear.sub(.5)).mul(near.mul(.5)));
+    col.assign(mix(col,vec3(.40,.27,.18),smoothstep(.60,.80,st).mul(smoothstep(.1,.6,fract(s))).mul(.22)));col.assign(mix(col,mix(vec3(.30,.17,.11),vec3(.46,.29,.18),spot),smoothstep(.60,.70,pe.add(ft.mul(.13)).add(step(fract(s),.16).mul(.025))).mul(.5)));lum.assign(mix(.24,.05,smoothstep(0,2.2,v)));/* a closed shutter only takes light from outside: the arcade tube, thrown back by the floor */o.r.assign(.5);o.m.assign(.25)
     // it hangs back in its guides: dark slot at the sides and under the box, a hard line of shade below that, dirt at the foot
     const ex=min(u,sz.x.sub(u)),et=sz.y.sub(v);col.mulAssign(smoothstep(.02,.16,ex).mul(.55).add(.45).mul(smoothstep(0,.42,et).mul(.50).add(.50)).mul(smoothstep(.0,.035,ex.min(v)).mul(.7).add(.3)))})
-  .ElseIf(is(TL),()=>{ // five-foot way floor: red cement, checker, patterned tile, plain tile or terrazzo by seed
-    const ty=floor(sd.mul(4.99)).toVar(),sz=select(ty.lessThan(1),.9,select(ty.lessThan(3),.2,select(ty.lessThan(4),.3,.6))).toVar(),t=q0.div(sz).toVar(),id=floor(t).toVar(),p=fract(t).sub(.5).toVar(),w=fw.div(sz).toVar(),lod=float(1).sub(smoothstep(.15,.5,max(w.x,w.y))).toVar(),e=smoothstep(vec2(.95).sub(w),vec2(1),abs(p).mul(2)),a=vec3(.47,.24,.18).toVar(),r=length(p);
-    If(ty.equal(1),()=>{a.assign(mix(vec3(.54,.43,.37),mix(vec3(.70,.67,.58),vec3(.38,.20,.16),mod(id.x.add(id.y).add(1e4),2)),lod))}).ElseIf(ty.equal(2),()=>{const b=mix(vec3(.72,.67,.56),vec3(.26,.37,.38),step(abs(p.x).add(abs(p.y)),.46)).toVar();b.assign(mix(b,vec3(.68,.58,.42),step(r,.24)));b.assign(mix(b,vec3(.45,.17,.13),step(abs(p.x.mul(p.y)),.006).mul(step(r,.36))));a.assign(mix(vec3(.52,.48,.40),b,lod))}).ElseIf(ty.greaterThan(2),()=>{a.assign(mix(vec3(.60,.58,.53),vec3(.51,.49,.45),h2(id)))});
-    a.mulAssign(h2(id.add(7)).mul(lod).mul(.2).add(.9));a.assign(mix(a,vec3(.25,.235,.21),max(e.x,e.y).mul(lod).mul(.7)));a.assign(mix(a,vec3(.34,.32,.29),smoothstep(.45,.8,wear).mul(.5)));col.assign(a);o.r.assign(mix(.42,.85,wear))})
+  .ElseIf(is(TL),()=>{ // floor of a five-foot way (X>50: v = metres out from the shop, -.42 at the street) or of a porch. Every shop has its own: 0 pigmented cement, 1 checker, 2 star tile, 3 plain tile, 4 terrazzo, 5 octagon and dot, 6 quarter rings
+    const out=step(50,X).toVar(),ty=select(X.greaterThan(50),mod(floor(sd.mul(255).add(.5)).mul(5),7),floor(sd.mul(4.99))).toVar(),pat=ty.equal(1).or(ty.equal(2)).or(ty.greaterThan(4.5)),sz=select(ty.lessThan(1),.75,select(ty.equal(5),.15,select(pat,.2,select(ty.lessThan(4),.3,.6)))).toVar(),t=q0.div(sz).toVar(),id=floor(t).toVar(),p=fract(t).sub(.5).toVar(),w=fw.div(sz).toVar(),lod=float(1).sub(smoothstep(.15,.5,max(w.x,w.y))).toVar(),jw=select(ty.lessThan(1),.984,select(ty.equal(4),.985,.955)),e=smoothstep(vec2(jw).sub(w),vec2(1),abs(p).mul(2)),R1=h1(sd.mul(91).add(3)).toVar(),a=vec3(.40,.215,.18).toVar(),r=length(p),s1=abs(p.x).add(abs(p.y)).toVar(),gt=vec3(.25,.235,.21).toVar();
+    // where people walk: a pale, polished band down the middle, dull dirt under the shutters and along the piers
+    const path=exp(v.add(1.22).div(.42).pow2().negate()).mul(out).mul(n1.mul(.5).add(.6)).toVar(),dirt=max(smoothstep(-.80,-.42,v),smoothstep(-1.75,-2.1,v)).mul(out).mul(spot.mul(.7).add(.3)).toVar(),soft=mix(select(ty.lessThan(1),.8,.35),1,lod);
+    If(ty.lessThan(1),()=>{ // red as in most of the old rows, sometimes green or bare grey
+      a.assign(select(R1.lessThan(.62),vec3(.405,.215,.18),select(R1.lessThan(.80),vec3(.27,.34,.29),vec3(.46,.44,.40))));a.mulAssign(spot.mul(.30).add(n1.mul(.16)).add(.76));
+      a.assign(mix(a,mix(vec3(dot(a,vec3(.34))),a,.55).add(.15),path.mul(smoothstep(.25,.62,wear)).mul(.85)));
+      const mend=smoothstep(.015,.0,max(abs(q0.x.sub(floor(q0.x.div(3.1)).add(.5).mul(3.1)).sub(R1.sub(.5))).sub(.36),abs(v.add(1.1)).sub(.30)).add(spot.mul(.05))).mul(step(.62,h1(floor(q0.x.div(3.1)).add(sd.mul(57))))).mul(out);a.assign(mix(a,vec3(.47,.455,.42).mul(spot.mul(.25).add(.82)),mend.mul(.9)));})
+    .ElseIf(ty.equal(1),()=>{a.assign(mix(vec3(.54,.43,.37),mix(vec3(.70,.67,.58),select(R1.lessThan(.6),vec3(.38,.20,.16),vec3(.20,.22,.21)),mod(id.x.add(id.y).add(1e4),2)),lod))})
+    .ElseIf(ty.equal(2),()=>{const b=mix(vec3(.72,.67,.56),vec3(.26,.37,.38),step(s1,.46)).toVar();b.assign(mix(b,vec3(.68,.58,.42),step(r,.24)));b.assign(mix(b,vec3(.45,.17,.13),step(abs(p.x.mul(p.y)),.006).mul(step(r,.36))));a.assign(mix(vec3(.52,.48,.40),b,lod))})
+    .ElseIf(ty.equal(5),()=>{a.assign(mix(vec3(.61,.59,.53),mix(vec3(.69,.67,.60),select(R1.lessThan(.5),vec3(.16,.25,.22),vec3(.36,.16,.13)),step(.80,s1)),lod))})
+    .ElseIf(ty.equal(6),()=>{const c=vec2(.5).sub(abs(p)).toVar(),q=select(mod(id.x.add(id.y).add(1e4),2).lessThan(.5),length(p.add(.5)),length(p.sub(.5))).toVar(),b=mix(vec3(.71,.66,.54),vec3(.34,.42,.33),step(abs(q.sub(.5)),.13)).toVar();b.assign(mix(b,vec3(.62,.44,.24),step(q,.20)));b.assign(mix(b,vec3(.45,.20,.15),step(abs(q.sub(.72)),.035)));b.mulAssign(step(.0,c.x).mul(.02).add(.98));a.assign(mix(vec3(.55,.52,.42),b,lod))})
+    .ElseIf(ty.equal(4),()=>{ // terrazzo: chips of marble in cement, thin strips between the fields
+      const g=q0.div(.021).toVar(),c=floor(g).toVar(),k1=h2(c.add(5)).toVar(),ch=step(length(fract(g).sub(.5).add(vec2(k1,h2(c.add(17))).sub(.5).mul(.5))),k1.mul(.30).add(.14)),nr=float(1).sub(smoothstep(.003,.017,max(fw.x,fw.y)));a.assign(select(R1.lessThan(.5),vec3(.56,.54,.49),vec3(.47,.50,.46)));a.assign(mix(a,mix(vec3(.74,.72,.67),select(R1.lessThan(.5),vec3(.33,.22,.18),vec3(.24,.25,.24)),step(.62,h2(c.add(29)))),ch.mul(nr).mul(.8)));gt.assign(vec3(.36,.31,.20))})
+    .Else(()=>{a.assign(mix(select(R1.lessThan(.5),vec3(.60,.58,.53),vec3(.56,.47,.38)),select(R1.lessThan(.5),vec3(.51,.49,.45),vec3(.50,.41,.33)),h2(id)))});
+    // a plain dark border in front of the patterned ones, and here and there a broken or replaced tile
+    const bd=smoothstep(-.625,-.615,v).mul(select(pat,1,0)).mul(out);a.assign(mix(a,select(R1.lessThan(.6),vec3(.36,.19,.155),vec3(.24,.27,.26)),bd));
+    a.assign(mix(a,vec3(.52,.505,.47),step(.965,h2(id.add(sd.mul(40)))).mul(select(ty.lessThan(1).or(ty.equal(4)),0,1)).mul(lod).mul(out).mul(.8)));
+    a.mulAssign(h2(id.add(7)).mul(lod).mul(select(ty.lessThan(1),.08,.17)).add(.91));a.assign(mix(a,gt,max(e.x,e.y).mul(soft).mul(lod.mul(.75))));a.mulAssign(path.mul(select(ty.lessThan(1),0,.07)).add(1));
+    a.assign(mix(a,vec3(.34,.32,.29),smoothstep(.45,.8,wear).mul(float(1).sub(path.mul(.7))).mul(.5)));a.assign(mix(a,vec3(.27,.255,.22),dirt.mul(.55)));
+    o.r.assign(mix(.42,.85,wear).sub(path.mul(.14)).add(dirt.mul(.2)));
+    // rain is blown in for half a metre, and feet carry it further
+    If(U.wet.greaterThan(.02),()=>{const wt=smoothstep(-1.15,-.62,v.add(spot.sub(.5).mul(.9))).max(path.mul(smoothstep(.45,.6,spot)).mul(.7)).mul(out).mul(U.wet).toVar();a.mulAssign(wt.mul(-.34).add(1));o.r.assign(mix(o.r,.16,wt))});
+    col.assign(a)})
   .ElseIf(is(ME),()=>{col.assign(mix(col,vec3(.35,.21,.13),smoothstep(.62,.8,spot).mul(.5)));o.r.assign(.5);o.m.assign(.2)})
   .ElseIf(is(VE),()=>{const p=abs(fract(q0.div(.085)).sub(.5));col.assign(mix(col.mul(.72),mix(col,vec3(.05),float(1).sub(smoothstep(.34,.40,p.x.add(p.y)))),float(1).sub(smoothstep(.2,.5,fw.x.div(.085)))))})
   .ElseIf(is(GO),()=>{ // stocked shelves: runs of equal goods

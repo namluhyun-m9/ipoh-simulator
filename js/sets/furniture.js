@@ -45,12 +45,32 @@ const yard={id:'furn_yard',n:'Maniam Barang Lama',for:[],geo:{desk:[3.7,4.6],
   at(G.desk[0],0,G.desk[1],-H,()=>{block(0,0,1.1,.6);bx('wood',0x7a5a3a,0,.7,0,1.1,.04,.6);for(const x of[-.5,.5])bx('wood',0x6a4a2c,x,0,0,.05,.7,.55);papers(-.2,.74,.05,3);cup(.3,.74,.1);bottle(.42,.74,-.12,0x8a1c16,-1,.2);bx('paint',0x2a2d31,.05,.745,.12,.09,.02,.15)});at(4.5,0,4.6,-H,()=>stool(0xc2261c));at(-2.7,0,4.9,0,()=>{bucket();block(0,0,.4,.4)});plant&&at(5.2,0,5.8,0,()=>plant(1.2));
   sign(4.2,.7,0,3.75,-Z+.03,0,words(['MANIAM BARANG LAMA','BUY · SELL · CARRY YOURSELF'],'#26463a','#f3e2b0',{size:.3}));sign(1.3,.8,X-.02,2.2,3.0,-H,words(['No refund.','No hurry.'],'#f3ead2','#7a2a1a',{size:.3}));clock(3.4,2.7,-Z+.01,0,.17);tube(-2.5,3.9,1,0);tube(2.5,3.9,-1.5,0);yard.lay?.(k,yard);jobs.push(put({g:'m',e:'i',a:'o',outfit:'shirt',hair:1},4.45,4.6,-H,'sit'))}};
 
+// what an old rented house has on its walls before anybody brings a chair: air bricks under the ceiling, the fuse box and its white trunking, switches with the fan regulator, square three-pin sockets, a water filter at the tap, and pencil lines.
+// All of it flat, or higher than a picture hangs, so that furniture finds its place as before
+const oldhouse=k=>{const{at,tilt,bx,cy,la,tu,X,Z,look}=k;
+  const air=(x,z,r)=>at(x,2.72,z,r,()=>{for(let i=-1;i<2;i++){bx('matte',0x15120e,i*.31,.01,.002,.27,.21,.004,0,0);for(const s of[-1,1])bx('matte',0xdccaa6,i*.31+s*.14,0,.012,.025,.23,.03,0,0);for(const y of[0,.205])bx('matte',0xdccaa6,i*.31,y,.012,.3,.025,.03,0,0);for(let j=1;j<4;j++)tilt(i*.31,j*.053,.012,.6,0,0,()=>bx('matte',0xd2bf9a,0,0,0,.26,.007,.036,0,0))}});
+  for(const x of[-2.61,2.61])air(x,Z,Math.PI);for(const z of[-1.55,1.6])air(-X,z,H);air(X,.2,-H);
+  const plate=(w,n)=>{bx('paint',0xf1eee2,0,-.043,.006,w,.086,.01,0,.003);for(let i=0;i<n;i++)bx('paint',0xe2ddcc,(i-(n-1)/2)*.034,-.018,.013,.022,.036,.007,0,.002)};
+  const plug=(x,y,z,r)=>at(x,y,z,r,()=>{plate(.146,0);for(const s of[-1,1]){for(const[a,b,w,h]of[[0,.012,.006,.012],[-.014,-.014,.011,.005],[.014,-.014,.011,.005]])bx('matte',0x1c1a18,s*.036+a,b-h/2,.0115,w,h,.002,0,0);bx('paint',0xd9d4c4,s*.02,.024,.013,.014,.012,.006,0,.002)}});
+  // beside the door, seen from inside: switches at the hand, the board above, the trunking between them and up to the ceiling
+  at(-1.0,0,Z,Math.PI,()=>{at(0,1.36,0,0,()=>plate(.15,4));at(.0,1.22,0,0,()=>{bx('paint',0xf1eee2,0,-.043,.006,.086,.086,.01,0,.003);tilt(0,0,.012,H,0,0,()=>la('paint',0xd8d2c0,0,0,0,[[0,0],[.027,0],[.024,.014],[0,.016]],16));bx('matte',0x8a2a22,0,.008,.028,.004,.014,.003,0,0)});
+    bx('paint',0xe9e5d6,0,1.4,.008,.024,.72,.014,0,.002);bx('paint',0xe9e5d6,0,2.4,.008,.024,.9,.014,0,.002);bx('paint',0xd5d6cd,0,2.12,.045,.34,.28,.09,0,.012);bx('glass',0x4a5250,0,2.17,.092,.28,.12,.004,0,0);for(let i=0;i<6;i++){bx('matte',0x202224,-.1+i*.04,2.19,.0905,.03,.075,.002,0,0);bx('paint',i==4?0xb8432f:0xe6e2d4,-.1+i*.04,2.215,.092,.012,.024,.004,0,0)}});
+  plug(-X,.34,2.72,H);plug(X,.34,1.62,-H);plug(-1.55,.34,-Z,0);plug(1.75,1.2,-Z+.02,0);
+  // the water filter: two blue-white candles in a row, a thin hose from the tap
+  at(3.0,1.02,-Z+.03,0,()=>{for(const s of[-1,1]){la('paint',0xf0f2ee,s*.065,0,.06,[[0,0],[.036,0],[.045,.02],[.045,.21],[.04,.23],[0,.235]],18);bx('paint',0x2f6f9a,s*.065,.2,.06,.095,.035,.095,0,.012);bx('gloss',0x3a7fae,s*.065,.09,.106,.05,.05,.002,0,0)}bx('paint',0x2f6f9a,0,.225,.035,.2,.03,.05,0,.006);tu('paint',0xdfe6e4,[[.11,.215,.06],[.2,.2,.08],[.27,.05,.06],[.31,.0,.06]],.005,6);tu('shine',0xc4c9cb,[[-.11,.215,.06],[-.15,.2,.09],[-.15,.12,.1]],.006,6)});
+  // a tea towel over a cupboard door
+  bx('cloth',0xe9e2cf,1.75,.46,-Z+.665,.26,.3,.008,0,.003);for(const y of[.5,.53,.69])bx('cloth',0xb5463a,1.75,y,-Z+.67,.262,.012,.003,0,0);
+  // the pencil lines, between the ice box and the calendar
+  at(X,0,-1.78,-H,()=>{let y=.71;for(const[i,d]of[.065,.05,.075,.055,.06,.045].entries()){y+=d;bx('matte',i%3?0x3c3a3a:0x2f4a78,(i%2)*.012,y+(y>1.05?.06:0),.0025,.13-(i%3)*.02,.004,.002,0,0);for(let j=0;j<4;j++)bx('matte',0x4a4644,.095+j*.012,y+(y>1.05?.06:0)+.004,.0025,.003,.009+(i*7+j*5)%4*.002,.002,0,0)}});
+  look(X-.7,-1.78,.85,'Look at the pencil lines','Somebody stood their children against this wall. Six lines, a year beside each, the last one from 1996. Whoever painted the house since then painted carefully round them.')};
+
 // the player's own home: only what is fixed to the house. The rest are pieces with a place in the save. Same size as the old room.
 const home={id:'my_home',n:'Your home',for:[],geo:{door:[0,4.23],counter:[2.61,-3.87,2.5,.62,.875],/* free top of the counter */top:[2.05,-3.85,1.3,.56,.875],ice:[3.83,-2.88],windows:[['l',-1.55,1.25],['f',-2.61,1.5],['f',2.61,1.5]],paper:[1.02,1.5]},
- shell:{W:8.42,D:8.45,H:3.3,wall:0xe4cda8,floor:'fterr',roof:'plank',age:.3,front:[[0,0,1.5,2.35],[-2.61,1,1.5,1.2,'grille',0x9fb8a8],[2.61,1,1.5,1.2,'grille',0x9fb8a8]],left:[[1.55,1.05,1.25,1.25,'grille',0xd8c9a0]],exit:'Go outside'},
+ shell:{W:8.42,D:8.45,H:3.3,wall:0xe9d7b4,dado:[1.08,0x9db9a4,0x5f8270],dadoK:'paint',skirt:[0x5a3c28],floor:'fterr',roof:'plank',age:.3,front:[[0,0,1.5,2.35],[-2.61,1,1.5,1.2,'grille',0x9fb8a8],[2.61,1,1.5,1.2,'grille',0x9fb8a8]],left:[[1.55,1.05,1.25,1.25,'grille',0xd8c9a0]],exit:'Go outside'},
  build(k){const{at,bx,cy,la,tu,add,panel,block,under,fan,wallFan,calendar,clock,bottle,tube,X,Z,act}=k,G=home.geo;
   at(X-1.6,0,-Z+.36,0,()=>{const w=2.5;under(w+.2,.95);block(0,0,w,.62);bx('matte',0x30302e,0,0,-.02,w-.04,.1,.5);for(let i=0;i<5;i++){bx('wood',0xc2cfba,-w/2+.25+i*.5,.1,0,.49,.72,.56,0,.01);bx('shine',0xb0b4b6,-w/2+.25+i*.5+(i%2?-.16:.16),.62,.29,.02,.09,.02)}bx('marble',0xe9e4da,0,.84,.01,w+.03,.035,.62,0,.01);add('wtile',0xf4efe0,panel(-w/2,.87,w/2,1.65,-.345));bx('steel',0xb8bcbe,.72,.872,.02,.62,.008,.42);bx('steel',0x5a6062,.72,.876,.02,.52,.006,.32,0,0);tu('shine',0xd0d3d5,[[.72,.87,-.2],[.72,1.1,-.2],[.72,1.16,-.12],[.72,1.1,-.04]],.012,7);for(let i=0;i<3;i++)bottle(1.12,.875,-.18+i*.1,[0x5a2a12,0xd8a83a,0x8a1c16][i],[4,13,12][i],.24);
    bx('wood',0xc2cfba,0,1.65,-.18,w,.62,.32,0,.01);for(let i=0;i<5;i++)bx('wood',0xcdd8c6,-w/2+.25+i*.5,1.68,-.012,.47,.56,.02,0,.01)});
   at(X-.38,0,-Z+1.35,-H,()=>{under(.9,.9);block(0,0,.66,.66);if(globalThis.__shop)return;/* js/more/shop_room.js puts a fridge there that opens */bx('paint',0xd8e2dc,0,.03,0,.64,1.62,.62,0,.05);bx('matte',0x7a8480,0,1.14,0,.644,.012,.625,0,0);for(const y of[.8,1.2])bx('shine',0xb8bcbe,.25,y,.325,.025,.26,.025);for(let i=0;i<6;i++)bx('gloss',[0xc4302a,0xe0b23c,0x2a5a9a,0x3a7a4a][i%4],-.2+(i*37%10)*.035,1.25+(i*53%10)*.028,.313,.045,.04,.01)});
-  calendar(X,1.85,-1.05,-H);wallFan(X,2.55,Z*.4,-H);fan(0,-.1,0x8a6a48);tube(-.8,3.02,-Z+.06,0,1.2);home.lay?.(k,home)}};
+  calendar(X,1.85,-1.05,-H);wallFan(X,2.55,Z*.4,-H);fan(0,-.1,0x8a6a48);tube(-.8,3.02,-Z+.06,0,1.2);
+  oldhouse(k);home.lay?.(k,home)}};
 export default [shop,yard,home];

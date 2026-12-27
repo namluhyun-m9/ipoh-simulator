@@ -28,6 +28,7 @@ const broom=k=>{k.bar(PALEW,[0,-.42,0],[0,.72,0],.012,8);for(let i=0;i<16;i++){c
  bench=(k,L=1.4)=>{for(const z of[-.12,0,.12])k.box(PALEW,0,.42,z,L,.03,.1);for(const s of[-1,1])k.bar(IRON,[s*(L/2-.12),.42,-.12],[s*(L/2-.08),0,-.15],.018).bar(IRON,[s*(L/2-.12),.42,.12],[s*(L/2-.08),0,.15],.018)};
 const papers=(S,k,x,z,n,ry=0)=>k.on(x,z,ry,q=>{for(let i=0;i<n;i++)q.box(c(i%5==4?0xb9b2a2:0xded8c8,.95),0,i*.035,0,.3-(i%3)*.006,.033,.38);q.bar(c(0x3a62b0),[-.15,n*.035+.002,0],[.15,n*.035+.002,0],.004)});
 const bike=(S,k,x,z,ry,hex)=>{k.on(x,z,ry,q=>moped(q,hex));for(const u of[-.55,0,.55])S.solid(x+sin(ry)*u,z+cos(ry)*u,.27)};
+export const hand={man,way,at,bike,broom,knife,bagP,glass,bowl,bench,helmet}; // for js/life2.js
 // ---------- scenes ----------
 const OT=['old town'],NT=['new town'],MK=['market'],KP=['kopitiam'],HM=['taman'],PK=['park'];
 const L=[

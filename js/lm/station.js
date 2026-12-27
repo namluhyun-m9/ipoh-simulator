@@ -22,7 +22,7 @@ class Quick extends Kit{
   done(shadow=true){const o=new T.Group();GEO.clear();for(const[m,l]of this.b){const g=new T.BufferGeometry();for(const[k,a,n]of[['position',l.p,3],['normal',l.q,3],['uv',l.u,2]])g.setAttribute(k,new T.BufferAttribute(a.slice(0,l.n*n),n));const q=new T.Mesh(g,m);q.castShadow=shadow;q.receiveShadow=true;o.add(q)}return o}}
 const range=(n,f)=>Array.from({length:n},(_,i)=>f(i)),piers=RUNS.flatMap(([a,n,b])=>range(n+1,i=>a+i*b));
 const walkCols=[[-46.2,-7.2,12],[5.7,42.1,11]].flatMap(([a,b,n])=>range(n+1,i=>a+(b-a)*i/n));
-export const info={id:'station',name:'Ipoh Railway Station',cat:'station',x:27.7,z:-6.9,ry:1.112,hide:41,clear:38,label:29,enter:[C,14],
+export const info={id:'station',name:'Ipoh Railway Station',cat:'station',x:27.7,z:-6.9,ry:1.112,hide:41,clear:38,label:29,enter:[C,-3.5],
   solid:[[23,-10.8,41,9.6],[-25.8,-10.8,43.6,9.6],[48.7,-10,10.6,11.2],[-52.4,-10,9.6,11.2],[57,-7.8,6.2,15.6],[-60.2,-7.8,6.2,15.6],[0,-34.4,120,8.8],[0,-53,120,9],[-60,7.6,5.8,5.6],...piers.map((x,i)=>[x,F-.1,2.5,1.5]),
     ...walkCols.map(x=>[x,W,1.1,1.1]),...[-1,1].flatMap(s=>[[C+s*4.2,14.9,3.3,1.7],[C+s*5.4,12.6,1,3],[C+s*5.4,6.8,1,2.6]]),...PAV.flatMap(([x,w,z])=>[-1,1].map(s=>[x+s*(w/2-1.35),z-.6,2.7,1.5])),
     ...LOG.map(l=>[l[0]-l[2]*.3,F-.4,2,2]),[C,33.2,17,3.2,0,1.2],[C,32.4,8.6,.5],...[-1,1].flatMap(s=>[...[5.62,8.72].flatMap(e=>[[C+s*e,36.6,.26,3.7,0,1.25],[C+s*e,38.5,.6,.6,0,1.35]]),...[-4,0,4].map(z=>[C+s*(z?9.3:10.3),46.6+z,z?1.9:.9,z?3.6:4.6,0,1.2])])],
@@ -35,7 +35,9 @@ const DIM=['st',({x,y,z})=>{const end=step(43.6,x).max(step(x,-47.7)),d=mix(floa
 const lit=(hex,age,joints,dirty)=>{const m=lime(hex,{age,ledges:dirty?[FL,L1+.6,L3+.4,TOP+1.2]:[FL-.1,L3+.85,5.45],course:joints?.48:0,block:joints?1.25:0,from:PL,foot:joints?0:1.2,dim:DIM});if(m.userData.lit)return m;m.userData.lit=1;const{x,y,z}=positionLocal,up=float(1).sub(normalLocal.y.max(0));
   const out=smoothstep(9.5,-.5,y).pow(1.4).mul(.6).add(smoothstep(15.5,FL,y).pow(1.4).mul(step(FL,y)).mul(.5)).add(smoothstep(30,TOP,y).mul(step(TOP,y)).mul(.42)).mul(smoothstep(-6.4,-5,z)),
   inn=smoothstep(4.95,4.5,z).mul(smoothstep(-16.2,-15.9,z)).mul(step(y,L3)).mul(smoothstep(-.3,5,y.mod(FL)).mul(.7).add(.3)).mul(x.sub(5.1).mul(1.95).cos().mul(-.25).add(.75)).mul(.75);m.emissiveNode=m.colorNode.mul(vec3(1,.68,.38)).mul(out.max(inn)).mul(up).mul(night);return m};
-const M=()=>({w:lit(0xf6f4ee,.3,1),t:lit(0xf8f6f0,.3),o:lime(0xf0e8d3,{age:.16,ledges:[27.6,20.4]}),h:lit(0xc9c4b6,.8,0,1),u:lit(0xb7b1a2,.95,0,1),v:mat.flat(0xb4b2a9,.95),k:mat.stone(0xc2c6c5),n:mat.stone(0x66777d),g:pane({hex:0x28343a,base:.45,storey:4.2,glow:.8}),j:mat.flat(0xeae5d3,.6),r:mat.tile(0xb9553a),q:mat.stone(0xb3aca0),s:mat.wood(0x6d4c32),
+// the domes stand in the same floodlight, strongest low down on their sides
+const domed=()=>{const m=lime(0xf0e8d3,{age:.16,ledges:[27.6,20.4]});if(!m.userData.lit){m.userData.lit=1;m.emissiveNode=m.colorNode.mul(vec3(1,.72,.44)).mul(normalLocal.y.clamp(-.2,1).oneMinus().mul(.3).add(.07)).mul(night)}return m};
+const M=()=>({w:lit(0xf6f4ee,.3,1),t:lit(0xf8f6f0,.3),o:domed(),h:lit(0xc9c4b6,.8,0,1),u:lit(0xb7b1a2,.95,0,1),v:mat.flat(0xb4b2a9,.95),k:mat.stone(0xc2c6c5),n:mat.stone(0x66777d),g:pane({hex:0x28343a,base:.45,storey:4.2,glow:.8}),j:mat.flat(0xeae5d3,.6),r:mat.tile(0xb9553a),q:mat.stone(0xb3aca0),s:mat.wood(0x6d4c32),
   f:mat.stone(0x9b9a92),m:mat.flat(0x9aa2a3,.6,.15),d:mat.flat(0x474c50,.6,.3),l:mat.lamp(0xffe9c4),y:mat.flat(0xf0bd2c,.55),b:mat.flat(0x1f4f8f,.55),e:mat.flat(0xb3201c,.5),c:mat.flat(0x2a8a62,.35)});
 // half ring (arch moulding) facing +z; a0..a1 in radians
 const ring=(k,m,x,y,z,r,w,d,a0=0,a1=PI,n=12)=>k.add(m,keep(['r',r,w,d,a0,a1,n]+'',()=>{const s=new T.Shape();s.absarc(0,0,r+w,a0,a1,false);s.absarc(0,0,r,a1,a0,true);s.closePath();return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:n})}),x,y,z);

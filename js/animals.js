@@ -2,11 +2,14 @@
 // const A=await makeAnimal({kind,look,size,collar,seed,tail:'normal|short|kink|bob',eartip:bool|'L'|'R',ears}); scene.add(A.root); root stands on the ground between the paws and looks along +z.
 // Each frame: A.root.position / rotation.y (atan2(dx,dz)), A.speed (m/s, negative = backwards), A.tick(dt, metres to the camera). Contract and names of acts: S/r4/animals.md.
 // Paws are locked to the world while they carry weight, so nothing slides whatever the caller does. Shapes: animals/*.bin, made from CC0 models (licences.txt).
-import * as T from 'three';import {LITE} from './lite.js';
+import * as T from 'three';import {LITE,TINY} from './lite.js';
 import {attribute,texture,uv,vec2,vec3,vec4,float,mix,smoothstep,step,max,min,abs,length,select,dFdx,dFdy,cross,dot,sign,normalize,sin,atan,pow,uniform,normalViewGeometry,positionView,positionViewDirection,Fn} from 'three/tsl';
 export const LOOKS={dog:['tan','black','black and tan','tan and white','white with patches','brindle','brown'],puppy:['tan','black','black and tan','tan and white','white with patches','brown'],
  cat:['ginger tabby','brown tabby','calico','black and white','grey','black','white with ginger','silver tabby'],kitten:['ginger tabby','brown tabby','calico','black and white','grey','black','white with ginger','silver tabby'],rabbit:['brown agouti','white','grey','black and white'],hamster:['golden','cream','grey']};
 export const ACTS='idle look sit lie rest side sleep cool pant eat gulp drink scratch groom groom2 stretch wag shake beg sniff bark growl meow jump pounce hiss crouch creep squeeze petted loaf rub knead annoyed stiff cower bow'.split(' ');
+const NEAR_=TINY?2.4:8; // m: closer than this an animal has its fur
+// 0 dry .. 1 soaked, one value per animal (A.wet): the coat turns dark and shines
+const wetOf=uniform(0).onObjectUpdate(({object:o})=>Math.sqrt(o.userData.wet||0));
 export const eyeLight=uniform(.2); // 0 bright day (cats: slit) .. 1 dark (wide pupils). The caller may set .value
 const EYES={dog:['#4a2b14','#3c2210','#4a2a12','#573618','#4a2e16','#573718','#644420'],cat:['#7d5f2a','#686a3c','#75673a','#677340','#80642e','#7d6e34','#786d3a','#697644'],rabbit:['#2c1a12','#5b2626','#241a18','#1c1512'],hamster:['#0c0908','#120d0b','#0c0908']};EYES.puppy=[0,1,2,3,4,6].map(i=>EYES.dog[i]);EYES.kitten=EYES.cat.map((c,i)=>i%3==1?'#7f93a0':c);
 const CAT={cat:1,kitten:1},DOG={dog:1,puppy:1},DIR='animals/',PI=Math.PI,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},cl=(x,a,b)=>x<a?a:x>b?b:x,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion();
@@ -28,7 +31,7 @@ async function load(kind){const r=await fetch(DIR+kind+'.bin');if(!r.ok)throw Er
     for(let i=0;i<c;i++){for(let j=0;j<3;j++)p[i*3+j]=h.lo[j]+q[i*3+j]/4095*(h.hi[j]-h.lo[j]);oct(nn,i,v).toArray(nr,i*3);if(D)oct(fd,i,v).toArray(D,i*3)}for(let i=0;i<uvs.length;i++)uvs[i]=Math.round(uvs[i]*65535/4095);return{c,t,p,n:nr,uv:uvs,si,sw,D,fl,ix}});
   h.P=h.bones.map((_,i)=>V(...h.J.slice(i*3,i*3+3)));h.id=Object.fromEntries(h.bones.map((n,i)=>[n,i]));if(GROW[kind])grow(h,...GROW[kind]);return h}
 // grows the extra parts onto the body: eyeballs, lids, tongue, teeth, whiskers, fur cards
-function dress(h,l){let cards=l?0:LITE?700:1400;const B=h.L[l],R=rng(77),p=[...B.p],n=[...B.n],u=[...B.uv],si=[...B.si],sw=[...B.sw],k=new Array(B.c*4).fill(0),ix=[...B.ix],E=[];let c=B.c;
+function dress(h,l){let cards=l?0:TINY?320:LITE?700:1400;const B=h.L[l],R=rng(77),p=[...B.p],n=[...B.n],u=[...B.uv],si=[...B.si],sw=[...B.sw],k=new Array(B.c*4).fill(0),ix=[...B.ix],E=[];let c=B.c;
   const add=(P,N,uu,b,K,w)=>{p.push(P.x,P.y,P.z);n.push(N.x,N.y,N.z);u.push(uu[0],uu[1]);if(w){si.push(...b);sw.push(...w)}else{si.push(b,0,0,0);sw.push(255,0,0,0)}k.push(...K);return c++},a=V(),b=V(),d=V();
   if(l<2)for(const[j,s]of[[0,'L'],[1,'R']]){const e=h.eyes[j],C=V(...e.slice(0,3)),ax=V(...e.slice(3,6)),out=V(...e.slice(6,9)),up=V(...e.slice(9,12)),r=e[12],gu=l?8:14,gv=l?3:6,rt=out.clone().multiplyScalar(j?-1:1); // eyeball: front cap
     const base=c;for(let i=0;i<=gv;i++)for(let q=0;q<gu;q++){const t=i/gv*1.25,f=q/gu*2*PI,x=Math.sin(t)*Math.cos(f),y=Math.sin(t)*Math.sin(f),z=Math.cos(t);d.copy(rt).multiplyScalar(x).addScaledVector(up,y).addScaledVector(ax,z);add(a.copy(C).addScaledVector(d,r*(1+.035*Math.max(0,z-.8)*5*.2)),d,[0,0],h.id['eye'+s],[85,(x*.5+.5)*255,(y*.5+.5)*255,0])}
@@ -66,6 +69,7 @@ const mat=(kind,look,l)=>mats[kind+look+'_'+Math.min(l,1)]??=(async()=>{const[C,
     // the hair picture as a bump: light runs along the strands
     m.normalNode=Fn(()=>{const N=normalViewGeometry.normalize().toVar(),dx=dFdx(uvv),dy=dFdy(uvv),g=step(pt,.1),h0=st,hx=texture(F,uvv.add(dx)).g.sub(h0),hy=texture(F,uvv.add(dy)).g.sub(h0),P=positionView,sx=dFdx(P),sy=dFdy(P),R1=cross(sy,N),R2=cross(N,sx),det=dot(sx,R1).toVar(),sc=float(h_(kind)*.0011).mul(fur).mul(g);const G=sign(det).mul(R1.mul(hx).add(R2.mul(hy))).mul(sc);return normalize(abs(det).mul(N).sub(G))})()}
   else m.normalNode=normalViewGeometry.normalize();
+  {const w=wetOf.mul(float(1).sub(eye));col=mix(col,mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.18).mul(.52),w);rough=mix(rough,float(.34).sub(st.sub(.5).mul(.5)),w.mul(.9))}
   m.colorNode=vec4(max(col,0),1);m.roughnessNode=rough;
   const cat2=eye.mul(smoothstep(.12,.05,length(e.sub(vec2(.20,.26))))).mul(.3);if(l<2)m.emissiveNode=vec3(1,.98,.94).mul(cat2).mul(float(1).sub(eyeLight.mul(.85)));
   m.name='animal '+kind;return m})();
@@ -85,7 +89,8 @@ const POSE={
  lie:{y:-.555,z:.02,pit:-.05,cp:-.02,nk:.0,az:.30,bz:.30,ap:-1.15,bp:-1.15,ax:-.02,bx:-.02,uz:.30,dz:.30,ux:.12,dx:.12,heel:1,tl:-.5,tc:.10},
  rest:{of:'lie',cp:.10,nk:1.22,hd:-.10,z:.0,lid:.35,ear:-.2,az:.42,bz:.42,nose:.05,nw:.6},
  cool:{of:'lie',y:-.60,az:.42,bz:.42,ax:.06,bx:.06,uz:-.98,dz:-.98,ux:.24,dx:.24,up:2.9,dp:2.9,heel:-1,nk:.15,jaw:.42,tng:1,lid:.15},
- side:{y:-.56,rol:1.42,cr:1.40,hr:1.30,body:1,nk:.35,hd:.10,az:.12,bz:.02,ay:.10,by:.02,uz:-.02,dz:.10,ap:.35,bp:.25,af:1,bf:1,uf:1,df:1,lid:1,ear:-.3,tl:-.5,tcy:.05,yaw:0},
+ // flat on its side: ribs, cheek and lower legs on the floor, the upper legs bent and laid down in front of the lower ones (straight legs in the air look dead)
+ side:{y:-.655,rol:1.50,cr:1.41,hr:1.30,body:1,nk:.35,hd:.10,az:.16,ay:.22,ax:-.21,bz:.03,by:.12,bx:-.05,uz:.04,uy:.16,ux:-.24,dz:.18,dy:.05,dx:-.05,ap:.5,bp:.35,af:1,bf:1,uf:1,df:1,lid:1,ear:-.3,tl:-.5,tcy:.05,yaw:0},
  sleep:{y:-.60,z:.0,pit:.0,yaw:-.95,rol:.30,cp:.06,cy:1.05,cr:.12,nk:1.05,ny:1.55,hd:.10,hy:.85,hr:.12,az:-.26,bz:-.22,ax:.10,bx:-.30,ap:1.3,bp:-1.1,uz:.42,dz:.44,ux:.20,dx:.02,heel:1,lid:1,ear:-.35,tl:-.62,ty:.85,tcy:.36,tc:.0},
  loaf:{y:-.57,z:.02,pit:-.02,cp:-.04,nk:.12,az:.13,bz:.13,ap:1.75,bp:1.75,ax:-.05,bx:-.05,uz:.34,dz:.34,ux:.04,dx:.04,heel:1,lid:.45,tl:-.62,ty:.75,tcy:.34},
  pant:{jaw:.42,tng:1,nk:-.05,ear:-.2},
@@ -105,7 +110,7 @@ const zero=()=>new Float32Array(NP);
 function poseOf(n,kind){const o=POSE[n]||POSE[ALIAS[n]]||{},p={...(o.of?POSE[o.of]:0),...o};
   if(CAT[kind]){if(n=='sit'||ALIAS[n]=='sit')Object.assign(p,{y:-.52,z:.20,pit:-.88,cp:-.60,uz:.56,dz:.56,ux:.02,dx:.02,az:-.04,bz:-.04,tl:-.80,ty:.85,tcy:.46,tc:.02});if(n=='sleep')Object.assign(p,{yaw:-1.05,cy:1.05,ny:1.65,hy:.75,ty:1.0,tcy:.42});if(n=='lie'||n=='rest')Object.assign(p,{y:-.56,ty:.5,tcy:.25});if(n=='bow')Object.assign(p,POSE.stretch);if(n=='hiss')Object.assign(p,{y:.05,tl:1.1,tc:.10});if(n=='idle'||n=='look')p.tl=(p.tl||0)}
   if(DOG[kind]&&n=='loaf')return poseOf('lie',kind);
-  const lift={puppy:{lie:.08,rest:.08,sleep:.11,side:.06,cool:.06},kitten:{loaf:.12,lie:.12,rest:.12,sleep:.14,side:.08,cool:.1},cat:{loaf:.035,lie:.035,rest:.035,sleep:.06,side:.04},dog:{sleep:.01}}[kind]?.[n];if(lift)p.y+=lift;
+  const lift={puppy:{lie:.08,rest:.08,sleep:.11,side:.09,cool:.06},kitten:{loaf:.12,lie:.12,rest:.12,sleep:.14,side:.11,cool:.1},cat:{loaf:.035,lie:.035,rest:.035,sleep:.06,side:.055},dog:{sleep:.01}}[kind]?.[n];if(lift)p.y+=lift;
   if(kind=='rabbit'||kind=='hamster'){const lowp={sit:'idle',lie:'idle',rest:'idle',loaf:'idle',sleep:'idle',side:'idle',cool:'idle',crouch:'idle',squeeze:'idle',stiff:'idle',bow:'idle',scratch:'idle',groom:'beg',groom2:'idle',creep:'idle',hiss:'idle',cower:'idle',stretch:'idle',knead:'idle'}[n],q={...(lowp=='beg'?0:lowp?{}:p)};
     if(['sleep','rest','lie','loaf','side','crouch','cower'].includes(n))Object.assign(q,{y:kind=='rabbit'?-.035:-.02,nk:kind=='rabbit'?.22:.10,flat:kind=='rabbit'?.75:.3,lid:n=='sleep'||n=='side'?1:n=='rest'?.4:0});
     if(n=='beg'||n=='groom')Object.assign(q,kind=='rabbit'?{y:.05,z:-.10,pit:-.62,cp:-.95,nk:-.75,hd:-.10,af:1,bf:1,ay:.62,by:.62,az:-.12,bz:-.12,ap:1.2,bp:1.2}:{y:.10,z:-.18,pit:-.75,cp:-1.0,nk:-.75,hd:-.15,af:1,bf:1,ay:.62,by:.62,az:.10,bz:.10,ax:-.16,bx:-.16,ap:.9,bp:.9});
@@ -132,10 +137,10 @@ export async function makeAnimal({kind='dog',look=0,size=1,collar=0,seed=0,tail,
   const fold=DOG[kind]?(ears??(kind=='puppy'?0:[1.55,.05,1.7,.1,1.2,.9,1.6][look]))*(kind=='dog'?1:0):0,tk=tail??(CAT[kind]?['normal','normal','kink','short','normal','kink','bob','short'][(look*3+(R()*3|0))%8]:'normal'),curl=DOG[kind]?(kind=='dog'?[.42,.20,.30,.52,.38,.18,.46][look]:.16):0,tlift=DOG[kind]?(kind=='dog'?.55:.15):0,cut={short:3,bob:2}[tk]||0,tip=CAT[kind]&&kind=='cat'&&(eartip??R()<.3)?(eartip==='R'?'R':'L'):'',waist=kind=='dog'?[.95,.86]:[1,1];
   const cur=zero(),osc=zero(),legs=h.legs.map((l,i)=>({...l,w:V(),from:V(),to:V(),pos:V(),step:-1,dur:.2,air:0,pit:0,ph:0,y:0,plant:true,flex:0})),Gq=h.bones.map(Q),Gp=h.bones.map(()=>V());
   const mood={ears:0,tail:0,tense:0},mc={ears:0,tail:0,tense:0};let act='idle',at=0,t=R()*50,phase=R(),blink=1+R()*3,bl=0,slow=0,twL=0,twR=0,twT=1,eyeT=null,eyeP=V(),ly=0,lp=0,gx=0,gy=0,gT=0,hearT=0,hearP=V(),wag=0,tlag=0,yawV=0,py=0,noseK=0,first=true,acc=0,vis=-1,tiltT=0,tilt=0,spd=0,mouth=0,hop=null,lastP=V(),wx=0,wy=0,wT=0,leapV=0,gw=0;
-  const A={root,kind,look,name:LOOKS[kind][look],h:H*size,size,collar,act,speed:0,mood,tailKind:tk,bones:h.id,skeleton:sk,ground:null,leap:0,
+  const A={root,kind,look,name:LOOKS[kind][look],h:H*size,size,collar,act,speed:0,mood,tailKind:tk,bones:h.id,skeleton:sk,ground:null,leap:0,set wet(v){for(const m of mesh)m.userData.wet=v},
    set(a){if(!ACTS.includes(a))a='idle';if(a==act)return;act=A.act=a;at=0},lookAt(v){if(v)(eyeT??=V()).copy(v);else eyeT=null},hear(v){hearP.copy(v);hearT=1.5},tilt(p){tiltT=p},blink(s){bl=1;slow=s?1:0},mouth(v){mouth=v},hop(height=1,dist=.6,sec=.55){hop={t:0,h:height,d:dist,s:sec,pre:height>.1?.22:.14}},
    dispose(){root.removeFromParent();ring?.geometry.dispose();ring?.material.dispose();sk.dispose?.()},
-   tick(dt,near=0){dt=Math.min(dt,.1);A.leap=0;const lv=near>70?3:near>22?2:near>8?1:0;if(lv!=vis){vis=lv;mesh.forEach((m,i)=>m.visible=i==lv);if(ring)ring.visible=lv<2;root.visible=lv<3}if(lv==3){first=true;return 0}acc+=dt;if(lv==2&&acc<.05)return 0;if(lv==1&&acc<.02)return 0;const d=acc;acc=0;move(d,lv);return A.leap}};
+   tick(dt,near=0){dt=Math.min(dt,.1);A.leap=0;const lv=near>70?3:near>22?2:near>NEAR_?1:0;if(lv!=vis){vis=lv;mesh.forEach((m,i)=>m.visible=i==lv);if(ring)ring.visible=lv<2;root.visible=lv<3}if(lv==3){first=true;return 0}acc+=dt;if(lv==2&&acc<.05)return 0;if(lv==1&&acc<.02)return 0;const d=acc;acc=0;move(d,lv);return A.leap}};
   const place=()=>{root.updateWorldMatrix(true,false)};
   function move(dt,lv){t+=dt;at+=dt;place();const W=root.matrixWorld,k=s=>1-Math.exp(-dt/s),v=A.speed;spd+=(v-spd)*k(.10);if(Math.abs(v)<.01&&Math.abs(spd)<.02)spd=0;
     const go=Math.abs(spd)>.03,walkAct=go&&!['creep','squeeze','sniff','bark','growl','stiff','cower','rub','pant','wag','look','hiss','annoyed'].includes(act)?'idle':act;

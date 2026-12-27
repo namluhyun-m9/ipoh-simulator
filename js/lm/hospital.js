@@ -108,6 +108,19 @@ function ground(k){const R=Math.PI,H2=R/2,cn=C.con();
   [-46,-37,-30.5,22,38,47,63].forEach((x,i)=>{palm(k,x,55.6+i%2*.8,6.4+i%3*.9,i)});for(const x of[-47,29,51])hedge(k,x,56.8,13);
   [[-46,38],[-52,33],[-57,28]].forEach(([x,z],i)=>palm(k,x,z,5.6+i*.5,i+9));for(let i=0;i<7;i++)bush(k,-46-i*1.5,.35,29.5+i%2,.7+.2*rnd(i,4),i);
   note(k,'PINTU UTAMA  >',-31,1.9,52.6,2.6,.5,0);for(const x of[-32.1,-29.9])k.box(C.metal(),x,-.5,52.5,.07,3,.07)}
+// the crown of the front, as in the pictures of the finished complex: a long name beam over the wards, slatted screens behind it, and in the middle two big wings
+// that bend away from each other like an open book, with a round disc between them (sizes measured on one photograph against the width of the front)
+const wingShape=(a,w,h,t)=>{const p=[],q=[];for(let i=0;i<=14;i++){const e=i/14*Math.PI/2;p.push(new T.Vector2(a-a*Math.cos(e),h*Math.sin(e)));q.push(new T.Vector2(a-(a-t)*Math.cos(e),(h-t)*Math.sin(e)))}p.push(new T.Vector2(w,h));q.push(new T.Vector2(w,h-t));return new T.Shape([...p,...q.reverse()])};
+function crown(k,full){const W=C.white(),y=TOP+2.7,X=7.8,A=6.4,Wd=14,Ht=10,L=C.lit();
+  k.box(W,8.15,TOP-.1,25.5,121,2.8,1.4);if(full){k.box(C.grey(),8.15,TOP+2.7,25.5,121.4,.18,1.7);k.box(C.blue(),8.15,TOP-.32,25.5,121.2,.22,1.6);pic(k,[0,258,2048,122],-24,TOP+1.3,26.22,46,2.3);pic(k,[0,2,2048,122],41,TOP+1.3,26.22,41,2.3);for(let i=0;i<12;i++)k.box(C.lamp(),-46+i*10,TOP-.42,26,1.6,.08,.2)}
+  for(const s of[-1,1]){const g=new T.ExtrudeGeometry(wingShape(A,Wd,Ht,.75),{depth:2.6,bevelEnabled:false,curveSegments:1});if(s<0){g.scale(-1,1,1);const I=g.index?.array,P=g.attributes.position.array,U=g.attributes.uv.array;if(I)for(let i=0;i<I.length;i+=3){const t=I[i];I[i]=I[i+1];I[i+1]=t}else for(let i=0;i<P.length/3;i+=3){for(let j=0;j<3;j++){const t=P[3*i+j];P[3*i+j]=P[3*i+3+j];P[3*i+3+j]=t}for(let j=0;j<2;j++){const t=U[2*i+j];U[2*i+j]=U[2*i+2+j];U[2*i+2+j]=t}}g.computeVertexNormals()}
+    k.add(L,g,X+s*2.2,y,23.4);k.box(W,X+s*(2.2+Wd-.35),y,24.7,.7,Ht,2.6);
+    const n=full?17:6;for(let i=0;i<n;i++){const v=(i+.4)*(Ht-.8)/n,e=Math.asin(v/Ht),x0=A-A*Math.cos(e)+.4,l=Wd-.6-x0;k.box(C.grey(),X+s*(2.2+x0+l/2),y+v,24.4,l,full?.3:.8,.5)}
+    // the two thin blades run down between the wards
+    k.box(L,X+s*2.35,TOP-8,25.5,.5,10.8,1.5);
+    // slatted screens out to both ends, on posts with braces
+    const l0=2.2+Wd,l1=s>0?58.5:58,l=l1-l0,c=X+s*(l0+l/2);if(full){for(let i=0;i<9;i++)k.box(C.grey(),c,y+.4+i*.5,23.6-i*.28,l,.2,.34);const m=6;for(let i=0;i<=m;i++){const x=X+s*(l0+l*i/m);k.box(W,x,y,23.8,.35,5.2,.5);if(i<m)k.add(W,new T.BoxGeometry(.22,Math.hypot(l/m,4.6),.22),X+s*(l0+l*(i+.5)/m),y+2.4,22.4,0,0,(i%2?-1:1)*Math.atan2(l/m,4.6))}}else k.box(C.grey(),c,y,23,l,4.4,.4);k.box(W,c,y+4.9,21.2,l+.4,.4,3.4)}
+  k.add(L,new T.CylinderGeometry(1.75,1.75,.7,full?28:10),X,y+1.5,25.2,0,Math.PI/2);if(full){k.add(C.blue(),new T.CylinderGeometry(1.35,1.35,.1,28),X,y+1.5,25.6,0,Math.PI/2);k.box(C.glass(),X,TOP-8,25.35,4.2,7.8,.2);for(let i=0;i<5;i++)k.box(W,X,TOP-8+i*1.95,25.5,4.3,.3,.3)}}
 export function build(){turn=0;const k=new Kit(),R=Math.PI,H2=R/2,tf=5*FT;
   // rear ward bar, ten floors
   front(k,7.8,0,-37,R,132.7,5,FH,30,{blue:[10,20],ac:.1,pipe:4});front(k,7.8,P,-37,R,132.7,5,FT,30,{blue:[10,20],ac:.05,pipe:4});
@@ -129,12 +142,11 @@ export function build(){turn=0;const k=new Kit(),R=Math.PI,H2=R/2,tf=5*FT;
   front(k,-58.7,0,-6.6,-H2,12,5,FH,3,{hood:1});k.box(C.dark(),-43.5,P-.4,-6.6,30,.3,12.6);k.box(C.white(),-58.55,P-.2,-6.6,.3,1.4,12.4);k.box(C.white(),-55,0,-.4,7.6,P+1.2,.4);k.box(C.white(),-58.6,0,-13,.5,P+1.2,.6);
   // roofs, plant rooms, water tanks, lift tower
   roof(k,7.8,TOP,-24.7,132.7,24.6);roof(k,8.15,TOP,11.4,118.9,27);k.box(C.dark(),7.8,TOP-.2,-7.2,72,.25,11.5);
-  plant(k,-30,TOP,-25,30,11,3.6);plant(k,48,TOP,-25,30,11,3.6);plant(k,-26,TOP,9,26,12,3.6);plant(k,44,TOP,9,26,12,3.6);
+  plant(k,-30,TOP,-25,30,11,3.6);plant(k,48,TOP,-25,30,11,3.6);plant(k,-26,TOP,7,26,12,3.6);plant(k,44,TOP,7,26,12,3.6);
   k.box(C.white(),7.8,TOP-.2,-7.2,30,8.8,17);for(const s of[-1,1]){for(let i=0;i<6;i++)k.box(C.blue(),7.8-12.5+i*5,TOP+1.6,-7.2+s*8.55,2.6,5.4,.12);k.box(C.grey(),7.8+s*15,TOP+1,-7.2,.2,6.6,13)}k.box(C.grey(),7.8,TOP+8.6,-7.2,32,.4,19);
   for(let i=0;i<4;i++)k.cyl(C.metal(),-2+i*4.4,TOP,-25,1.7,2.8,1.7,14);
   k.cyl(C.metal(),16,TOP+9,-9,.09,8,.04,6).cyl(C.metal(),0,TOP+9,-5,.07,5,.04,6);
-  // raised name board on the front parapet
-  k.box(C.white(),8.15,TOP-.1,25.05,52,3.7,.5);k.box(C.blue(),8.15,TOP-.35,25.2,52.6,.28,.7);k.box(C.grey(),8.15,TOP+3.6,25.05,52.8,.22,.9);pic(k,[0,0,2048,128],8.15,TOP+1.8,25.36,49,3.06);
+  crown(k,1);
   // curved podium: white bands, set-back glass, blue-grey blades
   const c=curve(72),w=new Q,g=new Q,gr=new Q,b=new Q;const lob=p=>p.x>-14&&p.x<6;for(let i=0;i<c.length-1;i++){const p=c[i],t=c[i+1],y=lob(p)&&lob(t)?FH-.6:-.5;g.q(off(t,-.75,y),off(p,-.75,y),off(p,-.75,P),off(t,-.75,P));if(y<0){b.q(off(t,-.45,-.5),off(p,-.45,-.5),off(p,-.45,.45),off(t,-.45,.45)).q(off(t,-.45,.45),off(p,-.45,.45),off(p,-.8,.45),off(t,-.8,.45))}}
   for(let j=1;j<=5;j++){const y=j*FH;band(w,c,.05,-.8,y-(j>4?.75:.7),y+(j>4?1.25:.75));if(j<5)band(gr,c,.42,0,y+.75,y+.9)}band(gr,c,.4,-.5,P+1.25,P+1.42);strip(w,c.map(p=>({...p,nx:-p.nx,nz:-p.nz})).reverse(),.3,P,P+1.3);
@@ -160,9 +172,9 @@ export function build(){turn=0;const k=new Kit(),R=Math.PI,H2=R/2,tf=5*FT;
     [[-14.5,0],[-12,1],[12,0],[14.5,1]].forEach(([x,f])=>{k.cyl(C.white(),x,-.6,-1.4,.07,10.6,.045,8).box(C.pave(),x,-.6,-1.4,.7,.85,.7);k.add(C.metal(),new T.SphereGeometry(.12,8,6),x,10.05,-1.4);pic(k,f?[702,601,636,334]:[1,601,638,334],x+1.2,9.1,-1.4,2.3,1.2,0,1)})});
   ground(k);return k.done()}
 export function far(){const k=new Kit(),W=C.white(),G=C.glass(),R=(z,y0,h,w,d,x)=>k.box(W,x,y0,z,w,h,d);
-  R(-24.7,0,TOP+1.2,132.7,24.6,7.8);R(-7,0,TOP,72,12,7.8);R(11.4,0,TOP+1.2,118.9,27,8.15);R(11.6,0,TOP+2.6,5,16,-53.8);R(-6.6,0,P+1.2,30,12.6,-43.5);k.box(W,7.8,TOP,-7.2,31,9,18).box(W,8.15,TOP,25.05,52,3.7,.5).box(C.grey(),-4,5.4,39,33.8,1.2,13);
+  R(-24.7,0,TOP+1.2,132.7,24.6,7.8);R(-7,0,TOP,72,12,7.8);R(11.4,0,TOP+1.2,118.9,27,8.15);R(11.6,0,TOP+2.6,5,16,-53.8);R(-6.6,0,P+1.2,30,12.6,-43.5);k.box(W,7.8,TOP,-7.2,31,9,18).box(C.grey(),-4,5.4,39,33.8,1.2,13);
   for(const x of[-28,46])for(const z of[-25,9])k.box(C.metal(),x,TOP+1,z,28,2.7,11.5);
   const c=curve(9),w=new Q,g=new Q;strip(g,c,-.1,0,P);for(let j=1;j<=5;j++)strip(w,c,.1,j*FH-.7,j*FH+(j>4?1.3:.8));ring(w,c,-7,.1,P+1.3,1);k.add(W,w.geo()).add(G,g.geo());
   for(let j=0;j<5;j++){const y=P+j*FT+2;for(const[x,z,l,r]of[[8.15,24.95,117,0],[7.8,-37.05,130,Math.PI]])k.add(G,new T.PlaneGeometry(l,1.5),x,y,z,r);k.add(G,new T.PlaneGeometry(130,1.5),7.8,j*FH+2,-37.05,Math.PI)}
   k.add(G,new T.PlaneGeometry(3.4,TOP),67.7,TOP/2,11.4,Math.PI/2).add(G,new T.PlaneGeometry(3.4,TOP),74.2,TOP/2,-24.7,Math.PI/2).add(G,new T.PlaneGeometry(13,TOP),-56.4,TOP/2,11.6,-Math.PI/2);
-  return k.done(false)}
+  crown(k,0);return k.done(false)}

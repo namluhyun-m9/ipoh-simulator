@@ -1,6 +1,6 @@
 // The player's screen as a glass visor with real depth. No extra 3D context and nothing blurred behind it, so it costs almost nothing:
 // small solid shapes are worked out here (turned, lit, sorted, drawn on their own little canvas), plates and drums are moved by the browser's compositor.
-const {sin,cos,min,max,abs,PI,round,hypot,atan2}=Math,$=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const {sin,cos,min,max,abs,PI,round,hypot,atan2}=Math,$=i=>document.getElementById(i);import {calm as still} from './comfort.js';
 
 // ---------- small solid shapes ----------
 const L=(()=>{const v=[-.45,.8,.55],l=hypot(...v);return v.map(a=>a/l)})();
@@ -30,12 +30,46 @@ export function needs(e,names,val){if(!e._n){e._n={};for(const k in names){const
 // ---------- compass: a band bent round the player ----------
 let band=null,goalTag=null;function compass(){const e=$('comp');band=document.createElement('i');const put=(d,t,c)=>{const b=document.createElement('b');b.textContent=t;b.className=c;b.style.transform=`rotateY(${-d}deg) translateZ(-430px)`;band.append(b);return b};for(let d=0;d<360;d+=15)put(d,d%45?'':['N','NE','E','SE','S','SW','W','NW'][d/45],d%90?d%45?'t':'s':'m');goalTag=put(0,'','g');e.replaceChildren(band)}
 
+// With touch buttons the map and the street stand under the goal, however long its words and large its letters are: --gb is where the goal ends, --sb where the street ends (game.css)
+export function underGoal(){const g=$('goal'),s=$('spot'),b=document.body,z=Math.round(g.getBoundingClientRect().width/(g.offsetWidth||1)*20)/20||1,gb=round(max(innerWidth<=600?56*z:10,(g.offsetTop+g.offsetHeight)*z+8)),k=gb+','+(gb+s.offsetHeight*z+10|0);if(b._gb!==k){b._gb=k;const[p,q]=k.split(',');b.style.setProperty('--gb',p+'px');b.style.setProperty('--sb',q+'px')}}
+
+// Bottom of the screen on a computer, middle column of a phone on its side: radio, buttons for what one can do, first-steps tip and heard words stand above each other, measured, whatever their length,
+// the letters and the window are. --bt: top of the page buttons, so that the speed stands above them; --pb: where the money plate ends, so that the speed stands under it (game.css). Works only when something changed
+let Sk='',Rh=0;const px=v=>v==null?'':Math.round(v)+'px',at=(e,o)=>{for(const k in o){const v=px(o[k]);if(e.style[k]!=v)e.style[k]=v}};
+export function stack(){const b=document.body,t=b.classList.contains('touch'),R=$('rad'),W=$('low'),T=$('tip'),H=$('heard'),O=$('toast'),B=$('bar'),C=$('corner'),G=$('goal'),M=$('purse'),vw=innerWidth,vh=innerHeight,ra=!!R&&!R.hidden;Rh=ra?max(Rh,R.offsetHeight):0;
+  const says=H.classList.contains('on')&&H.getAnimations().some(a=>a.playState=='running'),key=()=>[vw,vh,b.className,Rh,W.offsetHeight,T.hidden?0:T.offsetHeight,says,B.offsetWidth,B.offsetHeight,C.offsetWidth,C.offsetHeight,G.offsetWidth,G.offsetHeight,M.offsetWidth,M.offsetHeight,O.offsetHeight,H.style.bottom,b.style.getPropertyValue('--rb')].join();if(key()==Sk)return;
+  for(const e of[W,T,H,O])at(e,{bottom:null,top:null});at(T,{left:null,right:null});T.style.visibility='';if(R){at(R,{left:null,right:null,bottom:null});R.style.visibility=''}at(O,{left:null,maxWidth:null});
+  if(t)b.style.setProperty('--pb',px((10+M.offsetHeight)*(M.getBoundingClientRect().width/(M.offsetWidth||1)||1)+6));
+  if(t&&vh>480){Sk=key();return} // a phone held upright or a tablet: game.css alone
+  const z=Math.round(W.getBoundingClientRect().width/(W.offsetWidth||1)*50)/50||1,box=e=>e.getBoundingClientRect(),meet=(p,q)=>p.left<q.right&&p.right>q.left;let top=0; // top: how far up from the lower edge the column is taken
+  if(t){const pl=vw-(12+M.offsetWidth)*z,gr=(12+G.offsetWidth)*z;let y=(parseFloat(b.style.getPropertyValue('--gb'))||98);const pb=(10+M.offsetHeight)*z+6,lf=max(306,20+C.offsetWidth);
+    if(W.offsetHeight)top=vh-box(W).top;const rt=v=>b.style.setProperty('--rt',px(v)),y0=y;
+    const rl=y<Rh+14?max(gr+10,lf):gr+10;if(ra){if(pl-rl>=240){rt(10);at(R,{left:rl,right:vw-pl+10});y=max(y,Rh+18)}else{rt(y);at(R,{left:lf});y+=Rh+8;if(y+max(T.hidden?0:T.offsetHeight*z,O.offsetHeight)>vh-max(top,64)-6){R.style.visibility='hidden';y=y0}}} // no room for both: the voice goes on, its words wait
+    at(O,{top:y});at(T,{top:y/z,left:lf/z,right:y<pb?(vw-pl+10)/z:null});if(!T.hidden&&y+T.offsetHeight*z>vh-max(top,64)-4)T.style.visibility='hidden'} // what one can do now comes before the lesson
+  else{if(vw<1100){const l=(22+G.offsetWidth)*z+10,r=vw-(22+M.offsetWidth)*z-10;at(O,{left:(l+r)/2,maxWidth:min(400,r-l)})}
+    b.style.setProperty('--bt',px((26+B.offsetHeight)*z+8));
+    if(ra){if(!b.style.getPropertyValue('--rb')){const w=R.offsetWidth,l=(22+C.offsetWidth)*z+10,r=vw-(22+B.offsetWidth)*z-10,mid=(a,c)=>max(a+w/2,min(c-w/2,vw/2));
+        if(r-l>=w)at(R,{left:mid(l,r),bottom:14});else if(vw-10-l>=w)at(R,{left:mid(l,vw-10),bottom:(26+B.offsetHeight)*z+10});else at(R,{left:vw/2,bottom:(22+max(C.offsetHeight,B.offsetHeight+4))*z+10})}
+      const q=box(R);top=vh-q.bottom+Rh;if(meet(box(W),q)&&vh-box(W).bottom<top+8)at(W,{bottom:(top+8)/z})}
+    if(W.offsetHeight)top=max(top,vh-box(W).top)}
+  if(!T.hidden){if(says&&vh<640)T.style.visibility='hidden';else if(!t){if(vw<1100){if(top&&vh-box(T).bottom<top+8)at(T,{bottom:(top+8)/z});const q=box(T),g=box(G);if(meet(q,g)&&q.top<g.bottom)T.style.visibility='hidden';else top=vh-q.top}}}
+  if(says&&!t)for(const e of[C,B])if(meet(box(H),box(e))&&vh-box(H).bottom<vh-box(e).top)top=max(top,vh-box(e).top);
+  if(says&&top){const q=box(H);if(vh-q.bottom<top+16)at(H,{bottom:top+18})}
+  Sk=key()}
+
+// ---------- notices ----------
+// A computer has room for three at once. A phone shows one at a time, under the street plate, each for at least 2.4 s; it waits while a message or a call lies there
+const few=()=>document.body.classList.contains('touch')&&(innerWidth<=600||innerHeight<=480),Nq=[];let Nt=0,Ns=0;
+const put=t=>{const d=document.createElement('div');d.textContent=t;$('toast').append(d);while($('toast').children.length>3)$('toast').firstChild.remove();setTimeout(()=>d.remove(),4600)};
+function turnOf(){const now=performance.now();if(!Nq.length&&!$('toast').children.length){clearInterval(Nt);Nt=0;document.body.classList.remove('note');return}if(!Nq.length||now-Ns<2400||document.querySelector('#phban,#phring'))return;Ns=now;$('toast').replaceChildren();put(Nq.shift());document.body.classList.add('note')}
+export function notice(t){if(!few()&&!Nt)return put(t);if(Nq.at(-1)==t)return;Nq.push(t);if(Nq.length>5)Nq.shift();Nt||=setInterval(turnOf,200);turnOf()}
+
 // ---------- every frame ----------
 const Q={x:0,y:0,vx:0,vy:0,yaw:0,pitch:0,t:0,a:0,shown:''},PL=[['goal',13,1],['purse',-13,-1],['corner',11,1],['bar',-11,-1]];
 // s = {yaw,pitch,arrow,goal:bearing of the goal in rad or null,run:0..1,dt,on}
 export function visor(s){if(!band)compass();const dt=min(.05,s.dt);Q.t+=dt;let dy=s.yaw-Q.yaw;dy=atan2(sin(dy),cos(dy));const dp=s.pitch-Q.pitch;Q.yaw=s.yaw;Q.pitch=s.pitch;
   // the plates lag a little behind the head, like something with weight
-  if(!still){Q.vx+=(-Q.x*70-Q.vx*13)*dt+dy*150;Q.vy+=(-Q.y*70-Q.vy*13)*dt+dp*120;Q.x=max(-9,min(9,Q.x+Q.vx*dt));Q.y=max(-7,min(7,Q.y+Q.vy*dt));const bob=s.run*sin(Q.t*9)*1.6,k=`${Q.x.toFixed(1)},${(Q.y+bob).toFixed(1)}`;if(k!=Q.shown){Q.shown=k;for(const[i,r,g]of PL)$(i).style.transform=`perspective(900px) translate3d(${(Q.x*1.6).toFixed(1)}px,${(Q.y*1.4+bob).toFixed(1)}px,0) rotateY(${(r+Q.x*.9).toFixed(1)}deg) rotateX(${(-Q.y*.8).toFixed(1)}deg)`}}
+  if(!still){Q.vx+=(-Q.x*70-Q.vx*13)*dt+dy*150;Q.vy+=(-Q.y*70-Q.vy*13)*dt+dp*120;Q.x=max(-9,min(9,Q.x+Q.vx*dt));Q.y=max(-7,min(7,Q.y+Q.vy*dt));const bob=s.run*sin(Q.t*9)*1.6,k=`${Q.x.toFixed(1)},${(Q.y+bob).toFixed(1)}`;if(k!=Q.shown){Q.shown=k;const lean=document.body.classList.contains('touch')?0:1;for(const[i,r,g]of PL)$(i).style.transform=`perspective(900px) translate3d(${(Q.x*1.6).toFixed(1)}px,${(Q.y*1.4+bob).toFixed(1)}px,0) rotateY(${(r*lean+Q.x*.9).toFixed(1)}deg) rotateX(${(-Q.y*.8).toFixed(1)}deg)`}}
   const h=round(-s.yaw*1800/PI)/10;if(h!=Q.h){Q.h=h;band.style.transform=`rotateY(${h}deg)`}if(Q.off!=(s.goal==null)){Q.off=s.goal==null;goalTag.style.visibility=Q.off?'hidden':''}if(s.goal!=null){const g=round(s.goal*180/PI);if(g!=Q.g){Q.g=g;goalTag.style.transform=`rotateY(${-g}deg) translateZ(-428px)`}}
   // the shapes turn 30 times a second at most
   if((Q.a+=dt)<.033)return;Q.a=0;const da=atan2(sin(s.arrow-(Q.ar??s.arrow)),cos(s.arrow-(Q.ar??s.arrow)));Q.ar=(Q.ar??s.arrow)+da*.35;paint($('way').firstElementChild,ARROW,Q.ar,.95,still?46:46+sin(Q.t*3.2)*2.5);const m=$('mark');if(!m.hidden)paint(m.firstElementChild,GEM,still?.4:Q.t*1.9,.16,25,still?0:sin(Q.t*2.6)*4)}

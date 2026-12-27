@@ -16,7 +16,7 @@ const done=new Set;function tell(who,t,ask){const p=ph();
   // one question in three hours may ring; the others wait in the app. The picker stands in the shop now, so she may always ask
   if(ask?.a&&ask.k!='pick'){if(A.abs()-(s.bz??-999)<180){p?.refresh?.('shop');return}s.bz=A.abs()}
   const q=ask?.a?ask.a.slice(0,4).map(([k,x])=>({t:x,f:`pt_${ask.k}_${ask.id}_${k}`,do:()=>{done.add(`pt_${ask.k}_${ask.id}_${k}`);answer(ask,k);return undefined}})):undefined;
-  if(ask?.k=='photo'){const o=s.o.find(o=>o.id==ask.id);if(o&&PC&&o.st=='pot')return PC.pot(o,A.S.name,u=>{ph()?.photo?.(u,{cap:'Behind the flower pot, says '+RIDER[o.rider].n,at:A.clock12(A.S.min)});p?.msg?p.msg(who,t,undefined,{img:u}):A.toast(who+': '+t)})}
+  if(ask?.k=='photo'){const o=s.o.find(o=>o.id==ask.id);if(o&&PC&&o.st=='pot')return PC.pot(o,A.S.name,u=>{const id=ph()?.photo?.(u,{cap:'Behind the flower pot, says '+RIDER[o.rider].n,at:A.clock12(A.S.min)});p?.msg?p.msg(who,t,undefined,{img:id?String(id):undefined}):A.toast(who+': '+t)})}
   if(ask?.k=='voice'&&p?.ring&&!A.busy&&A.mode=='play'){p.ring(who,{missed:'You missed a call from a number you do not know. Good.',run:async c=>{await c.say('This is the court. There is a case against you. Do not tell anybody.');await c.say('Move your money to a safe account in ten minutes.');const[,i]=await c.ask(ask.a.map(a=>a[1]));answer(ask,ask.a[i]?.[0]||'no');c.end()}});return}
   if(p?.msg)p.msg(who,t,q);else A.toast(`${who}: ${t}`);ph()?.refresh?.('shop')}
 function answer(k,a){const c=C(),b=k.k=='pick'?W.answer(c,k.id,a):k.k=='sell'?W.haggle(c,k.id,a):k.k=='stop'?W.stopCard(c):W.trickAnswer(c,a);A.save();ph()?.refresh?.('shop');if(k.k=='sell'){const x=s.sell.find(x=>x.id==k.id);if(x?.st=='meet'&&DO){const p=DO.station();ph()?.note?.(`Petrol station: ${GOODS[x.i].n.split(',')[0]}, ${A.clock12(x.meet%D)}`,{x:p.x,z:p.z,done:()=>!s.sell.includes(x)})}}return b}
@@ -51,7 +51,7 @@ export default {name:'shop',G,
   near(o){if(!ready())return null;const r=DO.near(o)||H.near(o);if(r)return r;if(!A.inside&&!A.car&&open()&&Math.hypot(o.x-MK.x,o.z-MK.z)<7)return['E','Buy fresh things at Pasar Besar',stall,{first:1}];return null},
   key(c){if(c=='KeyX'&&ready()){const r=H.near2();if(r){r[2]();return true}}return false},
   act(a){if(a.t=='cook'&&a.by!='ricecooker'&&ready()&&H.R&&H.stove()){CK.cookAct();return true}return false},
-  built(i){if(!ready())return;H.room(i);if(!H.R)return;const m=W.smell(C());if(m&&s.smd!=A.S.day){s.smd=A.S.day;setTimeout(()=>{A.toast(m=='durian'?'The durian says hello before you have found the light.':'Something in the fridge wants to talk to you.');A.apply({mood:m=='durian'?2:-3})},1800)}},left(){H?.left()},
+  built(i){if(!ready())return;H.room(i);if(!H.R)return;const m=W.smell(C());if(m&&s.smd!=A.S.day){s.smd=A.S.day;setTimeout(()=>{A.toast(m=='durian'?'The whole room smells of durian before you have found the light.':'Something in the fridge wants to talk to you.');A.apply({mood:m=='durian'?2:-3})},1800)}},left(){H?.left()},
   app:{n:'Pintu',icon:'M5 21V4l9-2v19M14 5h5v16M3 21h18M11 12v1.500',html:(...a)=>U?U.html(...a).replace(/data-a="(?!go:|back)/g,'data-a="pt_'):'',live:4,badge:()=>U&&s?U.badge():0},
   phone:()=>ph()?.go?'':`<div class="row"><button id="pintu">Pintu: shop, groceries, parcels</button></div>`,wire(){const b=A.$('pintu');if(b)b.onclick=()=>U?.panel('')},
   // for a friend who comes to visit and opens the fridge, as friends do: what he says, or ''

@@ -20,11 +20,11 @@ export class Scene{
  // f(k) runs from 0 to 1 in s seconds
  tween(s,f){return new Promise(r=>{let t=0;const off=this.every(dt=>{t+=dt;const k=Math.min(1,t/s);f(ease(k),k);if(k>=1){off();r()}})})}
  say(who,t){this.q('p').innerHTML=t?(who?`<b>${A.esc(who)}</b>`:'')+A.esc(t):'';return this}
- hint(t=''){this.q('.h').textContent=t;return this}
+ hint(t=''){this.q('.h').textContent=globalThis.padSay?.(t)??t;return this}
  ask(L){return new Promise(r=>{const b=this.q('.b');b.innerHTML=L.map((t,i)=>`<button>${A.esc(t)}<kbd>${i+1}</kbd></button>`).join('');[...b.children].forEach((e,i)=>e.onclick=()=>{b.innerHTML='';A.Snd.ui();r(i)})})}
  more(t,f){const b=this.q('.b');b.innerHTML=t?`<button>${A.esc(t)}<kbd>1</kbd></button>`:'';if(t)b.firstChild.onclick=()=>{A.Snd.ui();b.innerHTML='';f()}}
  // sign with the finger
- sign(){return new Promise(r=>{const x=this.q('.sg');x.innerHTML='<div class="pp"><canvas width="560" height="170" style="width:min(280px,76vw);height:85px"></canvas><small>Sign here with your finger</small></div>';const c=x.querySelector('canvas'),g=c.getContext('2d');g.lineWidth=5;g.lineCap=g.lineJoin='round';g.strokeStyle='#26304f';let ink=0,l=null;const at=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/b.width*560,(e.clientY-b.top)/b.height*170]};const fin=k=>{x.innerHTML='';this.q('.b').innerHTML='';r(k)};
+ sign(){return new Promise(r=>{const x=this.q('.sg');x.innerHTML='<div class="pp"><canvas width="560" height="170" style="width:min(280px,76vw);height:85px"></canvas><small>Sign here with your finger</small></div>';const c=x.querySelector('canvas'),g=c.getContext('2d');g.lineWidth=5;g.lineCap=g.lineJoin='round';g.strokeStyle='#26304f';let ink=0,l=null;const at=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/b.width*560,(e.clientY-b.top)/b.height*170]};const fin=k=>{removeEventListener('keydown',kk);x.innerHTML='';this.q('.b').innerHTML='';r(k)};
   c.onpointerdown=e=>{c.setPointerCapture?.(e.pointerId);l=at(e);e.stopPropagation()};c.onpointermove=e=>{if(!l)return;const p=at(e);g.beginPath();g.moveTo(...l);g.lineTo(...p);g.stroke();ink+=Math.hypot(p[0]-l[0],p[1]-l[1]);l=p;if(ink>160&&!this.q('.b').children.length)this.more('Done',()=>fin(ink))};c.onpointerup=()=>l=null;
   // no finger, no mouse: the name is written for you
   const kk=e=>{if(e.code!='Enter'||ink>160)return;removeEventListener('keydown',kk);g.font='italic 64px Georgia,serif';g.fillStyle='#26304f';g.fillText((A.S.name||'Me').slice(0,14),40,110);ink=999;this.wait(.8).then(()=>fin(999))};addEventListener('keydown',kk);this.hint(A.touch?'':'Enter writes your name')})}

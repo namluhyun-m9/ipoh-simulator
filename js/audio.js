@@ -1,17 +1,16 @@
 // Sound: the switch, the radio, cups and voices of the food shops. All other sounds, rooms and engines are in js/snd.js; js/more/sounds.js decides what is heard where.
 import * as E from './snd.js';
-const SEG={cup:[[0.0,0.5],[0.62,0.26],[1.0,0.23],[1.35,0.72],[2.19,0.33],[2.64,0.4]],spoon:[[3.16,0.51],[3.79,0.2],[4.11,1.61],[5.84,0.3],[6.26,0.24]],plate:[[6.62,0.79],[7.53,0.77],[8.42,0.64],[9.18,0.25],[9.55,1.21],[10.88,0.24]],stool:[[11.24,1.09],[12.45,1.31],[13.88,0.78],[14.78,0.76]],wok:[[15.66,1.69],[17.47,2.5],[20.09,2.61]],pour:[[22.82,1.83],[24.77,2.61]],coin:[[27.5,0.72],[28.34,0.27]],till:[[28.73,0.23]],bike:[[29.08,4.34],[33.54,4.97]],talk:[[38.63,2.144],[40.894,1.748],[42.762,2.762],[45.644,2.878],[52.654,3.21],[62.211,3.514],[65.845,2.976]],call:[[50.679,1.855],[55.983,2.181],[58.284,1.68]],koel:[[68.941,5.45],[74.511,5.45]],gecko:[[80.081,1.17]]};
 let A,m,N={},H={on:true,mus:true};try{Object.assign(H,JSON.parse(localStorage.getItem('ipoh-snd')))}catch{}
 export let on=H.on,music=H.mus;const keep=()=>{try{localStorage.setItem('ipoh-snd',JSON.stringify({on,mus:music}))}catch{}},rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const pan=v=>{const p=A.createStereoPanner?.();if(!p)return A.createGain();p.pan.value=Math.max(-1,Math.min(1,v));return p};
 export function start(){if(!A)try{A=new(window.AudioContext||window.webkitAudioContext)();m=A.createGain();m.gain.value=on?.7:0;const c=A.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=6;m.connect(c).connect(A.destination);N.out=c;E.open(A,m,hit);
     document.addEventListener('visibilitychange',()=>{if(document.hidden){song?.pause();A.suspend()}else if(on){A.resume();if(playing&&music)song.play().catch(()=>{})}});radio()}catch{A=null;return}
   if(on&&!document.hidden)A.resume()?.catch?.(()=>{})}
+// Safari and phones put the sound to sleep after a call or another app: the next tap wakes it
+export const wake=()=>{if(A&&on&&A.state!='running'&&!document.hidden)start()};
 export function mute(v){on=!v;keep();if(m)m.gain.setTargetAtTime(v?0:.7,A.currentTime,.03);if(v)song?.pause();else{start();if(playing&&music)song?.play().catch(()=>{})}}
-// ---------- recordings: decoded at 24 kHz, half the memory ----------
-const max0=v=>v>0?v:0,B={};function need(k){if(!(k in B)){B[k]=null;fetch(`snd/${k}.m4a`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(d=>new Promise((y,n)=>new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000).decodeAudioData(d,y,n))).then(b=>{B[k]=b}).catch(e=>console.warn('snd',k,e))}return B[k]}
 // one sound out of the big file; p = left to right, d = metres away
-export function hit(g,v=.3,p=0,d=2){if(!A||!on||A.state!='running')return;const L=SEG[g];if(!L)return E.has(g)?E.fx(g,{v:v/.3/(1+max0(d-2)*.22),pan:p}):undefined;const b=need('fx');if(!b)return null;const L2=L.length>1?L.filter(x=>x!=hit[g]):L,[t,l]=hit[g]=pick(L2),s=A.createBufferSource(),q=A.createGain(),f=A.createBiquadFilter();s.buffer=b;s.playbackRate.value=/talk|call|koel/.test(g)?rnd(.97,1.03):rnd(.9,1.12);q.gain.value=v*rnd(.7,1.1)/(1+d*.22);f.frequency.value=Math.max(1400,11000-d*900);s.connect(f).connect(q);const w=pan(p);q.connect(w).connect(m);s.start(0,t,l);return{s,w,q,l,end:()=>q.gain.setTargetAtTime(0,A.currentTime,.06)}}
+const max0=v=>v>0?v:0;export function hit(g,v=.3,p=0,d=2){if(!A||!on||A.state!='running')return;if(g=='bike')g='bike_by';if(!E.has(g))return;return/^(cup|spoon|plate|stool|wok|pour|coin|till|talk|call|gecko|bike_by)$/.test(g)?E.fx(g,{v:v/.27/(1+d*.22),pan:p}):E.fx(g,{v:v/.3/(1+max0(d-2)*.22),pan:p})}
 // what the rest of the game calls (names: S/r4/sounds.md). Silent and harmless while the sound is off
 const live=()=>A&&on&&A.state=='running';
 export const fx=(n,o)=>live()?E.fx(n,o):null,amb=(n,o)=>E.amb(n,o),walk=o=>{if(live())E.walk(o)},crowd=yes=>{if(live()){E.fx(yes?'cheer':'laugh',{v:.8});if(yes)E.fx('clap',{v:.7,wait:.2})}},graph=()=>({A,m,out:N.out}),state=()=>({on,music,playing,...E.state()});
@@ -23,13 +22,24 @@ export function setMusic(v){music=v;keep();if(!A)return start();if(!v)song.pause
 export function tone(f,d=.5,v=.1,ty='triangle',at=0){if(!A||!on)return;if(ty=='square'&&f<80)return void E.fx('crash',{v:f<60?1:.55});const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+at;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(m);o.start(t);o.stop(t+d+.05)}
 export const ui=()=>fx('tick',{v:.8,out:false}),good=()=>fx('mallet_g',{v:.8,out:false}),bad=()=>fx('mallet_b',{v:.8,out:false}),step=r=>{if(live())E.step(r)};
 // sounds of a side story by their name in js/content.js; they come from somewhere around the player, not from the middle of the head
-const SP={koel:()=>hit('koel',.16,rnd(-.9,.9),4),cups:()=>{hit('cup',.2,rnd(-.6,.6),4);hit('spoon',.14,rnd(-.6,.6),4)},order_call:()=>hit('call',.3,rnd(-.6,.6),5),chopper:()=>[0,.17,.35,.6].forEach(w=>far('chop',5,{wait:w})),school_bell:()=>far('bell_school',40),icecream:()=>far('bell_bike',18),bread_horn:()=>far('horn_bike',26,{v:.6}),honks:()=>far('horn',34,{v:.6}),train_horn:()=>far('train',150),mynas:()=>far('mynah',9),fan:()=>1,temple_bell:()=>far('bell_temple',22),mamak:()=>{hit('spoon',.2,rnd(-.6,.6),4);hit('pour',.12,rnd(-.6,.6),5)}};
+const SP={koel:0,cups:0,order_call:0,chopper:()=>[0,.17,.35,.6].forEach(w=>far('chop',5,{wait:w})),school_bell:0,icecream:()=>far('bell_bike',18,{v:.7}),bread_horn:()=>far('horn_bike',26,{v:.6}),honks:()=>far('horn',34,{v:.4}),train_horn:0,mynas:()=>far('mynah',9),fan:0,temple_bell:0,mamak:()=>{hit('spoon',.2,rnd(-.6,.6),4);hit('pour',.12,rnd(-.6,.6),5)}};
 let me={x:0,z:0};const far=(n,d,o)=>{const a=Math.random()*6.3;return fx(n,{at:[me.x+Math.cos(a)*d,me.z+Math.sin(a)*d],own:1,...o})};
-export const spot=id=>SP[id]?(SP[id](),true):false;
-const T={cup:3,spoon:3.5,plate:5,stool:9,wok:6,pour:11,coin:16,till:30,call:9,talk:13},due={};let kopi=null,off=0;
+// main.js asks every few seconds. The same sound comes again after minutes, not after seconds; 0: js/more/sounds.js and sounds_far.js play it at its own hour, or the kopitiam below does
+const GAP={chopper:[35,90],icecream:[150,320],bread_horn:[150,320],honks:[25,70],mynas:[20,60],mamak:[30,80]},ready={};
+export const spot=id=>{if(!(id in SP))return false;const t=performance.now()/1e3;if(SP[id]&&live()&&t>(ready[id]??0)){const[a,b]=GAP[id]||[60,150];ready[id]=t+rnd(a,b);SP[id]()}return true};
+// the songs wait while the call to prayer is heard
+let still=0;export const hush=v=>{still=v},still_=()=>!!still;
+// ---------- what is done in a food shop: [about every n seconds, loudness, c at the counter / p at somebody's table, from hour, to hour]. No two shops alike: each does some of it more often, some of it seldom, and has its own voices ----------
+const DO={cafe:{cup:[6,.9,'p'],spoon:[13,.8,'p'],stir:[7,1,'c'],saucer:[8,.9,'p'],plate:[11,.85,'p'],stool:[15,.75,'p'],pour:[13,.85,'c'],coin:[27,.9,'c'],till:[70,.8,'c'],call:[34,1.4,'c'],talk:[40,1.4,'p'],toast:[19,.9,'c',0,11.5],egg:[24,.9,'p',0,11],wok:[13,.65,'c',10.5,21],chop:[21,.5,'c',10.5,15],ice:[25,.7,'c',10.5,24],page:[38,.8,'p',0,12],broom:[30,.6,'p',16.3,24]},
+  restaurant:{cup:[9,.8,'p'],spoon:[8,.9,'p'],bowl:[13,.8,'p'],plate:[8,.9,'p'],stool:[16,.75,'p'],wok:[8,.7,'c'],pot:[19,.6,'c'],pour:[24,.8,'c'],coin:[33,.8,'c'],till:[48,.9,'c'],call:[33,1.4,'c'],talk:[36,1.4,'p'],chopsticks:[15,.8,'p'],ice:[31,.6,'c']},
+  coffee:{cup:[7,.8,'p'],spoon:[10,.8,'p'],saucer:[9,.9,'c'],plate:[21,.7,'p'],pour:[20,.8,'c'],card:[45,.6,'c'],page:[30,.6,'p'],stool:[25,.6,'p'],steam:[28,.35,'c']},bar:{bottle:[11,.8,'c'],ice:[14,.8,'c'],pour:[19,.7,'c'],stool:[25,.6,'p'],laugh:[45,.5,'p'],coin:[50,.7,'c']}};
+// a room of kind cafe is a kopitiam, or a modern cafe when its room says coffee
+const sort=R=>R.room=='coffee'?'coffee':R.kind;let due={},own={},shop=null;const word=s=>{let h=7;for(const c of String(s))h=h*31+c.charCodeAt(0)|0;return h>>>0},odd=(a,b)=>{const s=Math.sin(a%9973*12.9+b*78.2)*43758.5;return s-Math.floor(s)};let kopi=null,off=0;
+// how often this shop does a thing: 0.5 to 2 times the usual pause. Its voices: a little higher or lower than next door
+export const manner=(name,kind,D=DO[kind]||DO.cafe)=>{const w=word(name),o={};Object.keys(D).forEach((g,i)=>{o[g]=2**(2*odd(w,i)-1)});return{every:o,voice:.93+.14*odd(w,99)}};
 // s: indoor, night, rain, car, v, calm, room (js/interior.js), o (player), yaw, hr, talk
-export function update(t,s){if(!A||!on||A.state!='running')return;const k=A.currentTime,set=(n,v,c=.4)=>N[n]&&N[n].gain.setTargetAtTime(v,k,c);me=s.o||me;E.ears(me.x,me.z,s.yaw||0,s.indoor);E.duck(s.talk?.65:1);E.tick();const R=s.room,food=!!R&&/^(cafe|restaurant|coffee|bar)$/.test(R.kind),hush=s.talk?.55:1,h=s.hr??12;
-  set('dry',!music?0:(s.calm&&!s.talk?.26:s.car&&!food?.12:0)*(s.talk?.45:1),.5);set('wet',music&&food?.14*(s.talk?.4:1):0,.5);
+export function update(t,s){if(!A||!on||A.state!='running')return;const k=A.currentTime,set=(n,v,c=.4)=>N[n]&&N[n].gain.setTargetAtTime(v,k,c);me=s.o||me;E.ears(me.x,me.z,s.yaw||0,s.indoor);E.duck(s.talk?.65:1);E.tick();const R=s.room,food=!!R&&/^(cafe|restaurant|coffee|bar)$/.test(R.kind),hush=s.talk?.85:1,h=s.hr??12;
+  set('dry',!music||still?0:(s.calm&&!s.talk?.26:s.car&&!food?.12:0)*(s.talk?.45:1),.5);set('wet',music&&!still&&food?.14*(s.talk?.4:1):0,.5);
   // a song is only heard where a radio stands: the title, a car, the little speaker over the counter. Elsewhere the town is enough
   const air=food||s.car||s.calm;if(playing&&music&&song){if(!air){if((off+=1)==90)song.pause()}else{if(off>=90)song.play().catch(()=>{});off=0}}
   if(air&&music&&!playing&&performance.now()>nextT&&!document.hidden){const w=s.calm&&!s.talk?'title':h>=17.5||h<5?'market':h<12?'morning':pick(['morning','market','title']);play(w==last?pick(['title','morning','market'].filter(x=>x!=last)):w)}
@@ -37,9 +47,10 @@ export function update(t,s){if(!A||!on||A.state!='running')return;const k=A.curr
   const P=food?(R.people||[]).filter(p=>p.root?.visible!==false):[],n=P.length,late=h>20.5||h<6.3?.45:h>14.5&&h<17?.75:1,full=Math.min(1,.45+n*.08)*late;if(food&&!R.set?.snd?.amb){if(!kopi||kopi.dead)kopi=E.amb('kopi',{v:0,out:false});kopi.set(.85*full)}else if(kopi){kopi.end(1);kopi=null}
   const at=(x,z)=>{const dx=x-(s.o?.x||0),dz=z-(s.o?.z||0),d=Math.hypot(dx,dz)||1;return[(dx*Math.cos(s.yaw||0)-dz*Math.sin(s.yaw||0))/d*.85,d]};
   if(food){const c=at(0,-(R.D||8)/2+1);if(N.rp.pan)N.rp.pan.setTargetAtTime(c[0]*.7,k,.2);
-    for(const g in T){due[g]??=t+rnd(.2,T[g]);if(t<due[g])continue;due[g]=t+rnd(.35,1.7)*T[g]/Math.max(.3,full);if((g=='talk'||g=='call')&&(s.talk||n<2))continue;const q=/wok|pour|till|coin|call/.test(g)||!n?c:(({x,z})=>at(x,z))(pick(P).root.position);hit(g,(g=='talk'||g=='call'?.42:g=='wok'?.2:g=='stool'?.22:.27)*hush,q[0],q[1])}}
-  if(t>4)need('fx')}
-window.__snd=()=>({A,N,B,m,song,playing,state:A?.state,E}); // for tests
+    if(shop!==R){shop=R;due={};own=manner(R.name||R.b?.seed||R.W,sort(R))}const L=DO[sort(R)]||DO.cafe;
+    for(const g in L){const[e,v,w,a=0,b=24]=L[g],pause=e*own.every[g];due[g]??=t+rnd(.1,1)*pause;if(t<due[g])continue;due[g]=t+rnd(.35,1.7)*pause/Math.max(.3,full);const say=g=='talk'||g=='call';if(h<a||h>=b||say&&(s.talk||n<2)||w=='p'&&!n)continue;const q=w=='p'?pick(P).root.position:{x:rnd(-1,1),z:-(R.D||8)/2+1};E.fx(g,{v:v*hush,at:[q.x,q.z],out:false,rate:say?own.voice:1,late:t>9?undefined:1})}}
+  if(t>4)E.need('fx')}
+window.__snd=()=>({A,N,m,song,playing,state:A?.state,E}); // for tests
 const noise=()=>{const b=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*7}const s=A.createBufferSource();s.buffer=b;s.loop=true;return s};
 // voices of animals, made here: 'bark' 'meow' 'purr' (purr goes on until end()). v loudness, p left to right, d metres away
 export function beast(n,v=1,p=0,d=2){if(!live())return null;if(n=='meow'){const r=E.fx('cat',{v:v*.8/(1+d*.13),pan:p,late:1});if(r)return r}const t=A.currentTime,g=A.createGain(),f=A.createBiquadFilter(),w=pan(p),o=A.createOscillator(),lp=A.createBiquadFilter(),far=1/(1+d*.13);lp.frequency.value=Math.max(500,7000-d*70);g.gain.value=0;g.connect(lp).connect(w).connect(m);

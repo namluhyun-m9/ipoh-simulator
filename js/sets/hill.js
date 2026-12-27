@@ -42,7 +42,6 @@ export default [{id:'rd_hill',n:'The hill',for:[],shell:{air:{lo:[.98,.78,.56],h
   for(const[x,z,s]of[[-3.4,-2.9,1.1],[6.0,-5.4,1.35],[-8.2,-7.8,1.5]])at(x,up(x,z),z,x,()=>{const L=[];tu('wood',0x8a8274,[[0,-.1,0],[.05,.7*s,.03],[.0,1.25*s,0]],.10*s,9);for(let i=0;i<6;i++){const a=i*1.05,p=[cos(a)*.75*s,(1.75+.2*(i%2))*s,sin(a)*.75*s];tu('wood',0x8a8274,[[0,1.2*s,0],[cos(a)*.45*s,1.4*s,sin(a)*.45*s],p],.05*s,7);for(const q of[-.5,.5]){const b=a+q,e=[p[0]+cos(b)*.42*s,p[1]+.30*s,p[2]+sin(b)*.42*s];tu('wood',0x8a8274,[p,e],.03*s,6);L.push(e)}}for(const[n,e]of L.entries()){for(let j=0;j<11;j++)at(e[0],e[1],e[2],j*2.4+n,()=>tilt(0,0,0,.95-.05*j,0,0,()=>add('leaf',j%2?0x4a7034:0x5f8440,sheet(2,4,(u,v)=>[(u-.5)*.13*s*sin(PI*min(1,v*.92+.06)),.42*s*v,-.10*v*v]))));for(let j=0;j<4;j++)dot(k,'cloth',0xfbf3df,e[0]+.07*cos(j*1.7),e[1]+.10*s,e[2]+.07*sin(j*1.7),.035,.02,.035)}});
   palm(k,-10,5,8,1.1);palm(k,11,2.5,9,1.1);
   // the valley: mist, trees, and the limestone that is always there
-at(0,-13,0,0,()=>{karst(k,-40,92,15,34,3,AIRC,.66);karst(k,10,112,22,42,6,AIRC,.74);karst(k,50,88,13,29,9,AIRC,.66);karst(k,-12,128,18,30,2,AIRC,.80);karst(k,-46,-84,20,44,4,AIRC,.70);karst(k,44,-92,22,40,7,AIRC,.74)});
-  at(0,-10,0,0,()=>{horizon(k,46,5,0x6a7a4a,AIRC,.50);horizon(k,74,9,0x6a7a4a,AIRC,.72)});
+  k.vista('fields',{r:95,h:100,y:-7-100*.26,a:Math.PI*.75,dim:.95});
   block(0,-1.7,.9,.5);block(-2.2,-1.7,1.4,.6);block(-4.4,-1.7,1.4,.6);block(4.6,-1.7,1.4,.6);if(fresh)block(1.72,-1.0,1.3,1.6);block(0,-2.9,12,.5);block(0,4.6,12,.4);block(-3.4,-2.6,.5,.5)
  }}];

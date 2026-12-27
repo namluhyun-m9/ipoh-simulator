@@ -1,6 +1,7 @@
 // The cousin abroad. A video call with the phone's own camera (phone.js: ring, cam; phone_cam.js: sees): what is really in the picture is what the cousin talks about.
 // Then one wish (to hear the rain on the five-foot way), and one day, when nobody expects it, "turn round".
-import {CITY,PLACES,kin,days} from './friends_people.js';
+import {CITY,PLACES,kin,days} from './friends_people.js';import * as X from './friends_words.js';
+const say1=(L,o)=>A.said?.H?A.said.H.pick(L,o):L[0]; // never heard first (js/heard.js)
 const {min,max,hypot,floor}=Math,wait=s=>new Promise(r=>setTimeout(r,s*1e3));let A,F,K,CM=null,W=null;
 export const setup=(a,f,k)=>{A=a;F=f;K=k};export const cz=()=>F.cz??={city:0,n:0,said:{}};
 export const there=()=>{const c=CITY[cz().city],h=((A.hr()+c.tz(A.S.cal?.m||6))%24+24)%24;return{n:c.n,h,sleep:h<7.2||h>=23.5,work:h>=9&&h<17.5&&A.S.day%7>0&&A.S.day%7<6}};
@@ -15,7 +16,7 @@ const LINE={
  car:['Your little red car! It’s cleaner than mine. I don’t have one.'],rain:['It’s raining? No, don’t go in. Stay.'],sky:['Look at that. It’s the same sun, I know. It had more to do there.','They don’t have this colour here. I asked.'],me:['There you are. Turn a bit. You look like you slept.','You look like your mother when she’s about to say something.']};
 const NAMED={thina:'Is that Thina? With the bottle? Shout FIVE MINUTES at him. Go on.',huimin:'Hui Min! She lent me an umbrella in 2015. Don’t show her my face.',faiz:'That’s Faiz. Hide. He’ll make a plan.',joan:'Isn’t that Joan? She wrote that she’s at home.',latif:'That’s the railway uncle. He blew the whistle when I left. A bit longer than he had to, I think.'};
 const MORE={wall:['That’s a wall. A nice wall. I miss walls with that much weather on them.'],ground:['I can see your shoes. Very good. Now the world, please.'],up:['Sky. Wires. More wires. Yes. That’s home.'],still:['You can stay like this. I’m only looking.'],run:['Slowly, slowly! I’m getting seasick at my own desk.'],inside:['Where’s this? Put me on the table. I want to feel like I’m sitting there.'],night:['The yellow lamps. Here they’re white. You can’t be sentimental under white.'],drive:['Watch the road. Not me. The road.'],home:['Stop. That’s the corner. That’s our corner. …Okay. Go on.'],bad:['You froze. No, you’re just standing very well.']};
-const text=(k,n,id)=>{const s=cz().said,own=NAMED[id]?[NAMED[id]]:LM[id];if(own&&(s[id]||0)<own.length)return own[(s[id]=(s[id]||0)+1)-1];const L=LINE[k]||MORE[k];return L?L[((s[k]=(s[k]||0)+1)-1)%L.length].replace('{n}',n):null};
+const text=(k,n,id)=>{const s=cz().said,own=NAMED[id]?[NAMED[id]]:LM[id];if(own&&(s[id]||0)<own.length)return own[(s[id]=(s[id]||0)+1)-1];const L=LINE[k]||MORE[k];return L?say1([...L,...(X.LINE2[k]||[])],{wait:60})?.replace('{n}',n)??null:null};
 // what is in the picture now, and for how long: nothing is said about a thing that was not at least 1.2 seconds in view. Used by the proof as well
 export function watcher(){const T=new Map,done=new Set,num={};let gap=0;return{T,done,step(L,dt,x={}){gap-=dt;const on=new Set;for(const s of L){if(!/^(rain|sky|crowd|me)$/.test(s.k)&&(s.mid<.3||s.size<.05))continue;if(s.k=='car'&&s.id!='mine')continue;const k=s.k=='place'&&/cafe|coffee|kopitiam|restaurant|eatery/.test(s.t2||'')?'kopi':s.k,q=k+':'+(s.id||s.n);on.add(q);const t=T.get(q)||{t:0,k,s};t.t+=dt;t.s=s;T.set(q,t)}
     for(const k in x)if(x[k]){on.add(k);const t=T.get(k)||{t:0,k,s:{n:'',id:'',size:.1,mid:.5}};t.t+=dt;T.set(k,t)}for(const[q,t]of T)if(!on.has(q))T.delete(q);
@@ -46,11 +47,11 @@ function clean(){const v=V;V=null;if(!v)return;v.cv.remove();setTimeout(()=>{v.r
 function behind(){const o=A.P.o,y=A.yaw;for(const d of[3.6,3,4.6,2.4])for(const a of[0,.5,-.5,.9,-.9]){const q={x:o.x+Math.sin(y+a)*d,z:o.z+Math.cos(y+a)*d};if(!A.W.collide({...q},.35))return q}return{x:o.x+Math.sin(y)*2.5,z:o.z+Math.cos(y)*2.5}}
 export const homeReady=()=>{const c=cz();return!c.home&&!c.gone&&c.n>=3&&A.S.day>=(c.first||0)+4&&(c.rain||c.n>=5)&&A.hr()>9&&A.hr()<19.5&&!A.inside&&!A.car};
 export async function ring(mine){const P=A.more.MORE.phone,c=cz();if(!P?.ring||!P.cam||live||c.home)return false;CM??=await import('./phone_cam.js').catch(()=>null);if(!CM?.sees)return false;const l=there(),kind=homeReady()?'home':'';if(kind)c.back=1;
-  const ok=await P.ring('cz',{video:1,missed:one(c.n,['You’re busy. Good. Be busy. I only wanted to see the street.','I called. Then I thought, it’s hot there, you’re asleep. Lucky.']),run:async q=>{c.n++;c.first??=A.S.day;c.day=A.S.day;const h=floor(l.h),at=`${h%12||12} ${h<12?'in the morning':h<18?'in the afternoon':'at night'}`;
-    await q.say(kind?'Hello! Bad line? I’m on a train. Work. Don’t ask.':l.sleep?`It’s ${at} here. I couldn’t sleep. Speak normally, I’ll be the quiet one.`:l.work?'(whispering) I’m in the stairwell. Officially I’m looking for a printer.':[`Hello! It’s ${at} in ${l.n}. I have rice on and nobody to complain to.`,'You again! I told my flatmate you’d call. She asked if it’s an emergency. I said, a small one.',`${l.n} is fine. It’s fine. Everything works. That’s what is wrong with it.`][(c.n-1)%3]);if(!q.on)return;
-    const[a,i]=await q.ask(['Turn the camera round','I can’t now']);if(!a||!q.on)return;if(i==1){await q.say('Okay. Then just walk, and leave me in your pocket. …I’m joking. Bye.');return q.end()}
-    const r=await showing(kind);if(kind&&r.a){q.end();P.hide?.();return}if(kind)c.back=0;if(!q.on)return;A.apply({social:14,mood:12});await q.say(r.said>5?'That was a good walk. I didn’t do a single step.':r.said?'Okay. My rice is burning. Same time next week? Any time. Whenever.':'You didn’t show me anything. It was nice anyway.');q.end();A.save()},over(){}});return ok}
-const one=(n,L)=>L[n%L.length];
+  const ok=await P.ring('cz',{video:1,own:mine,missed:one(X.MISS_CZ),run:async q=>{c.n++;c.first??=A.S.day;c.day=A.S.day;const h=floor(l.h),at=`${h%12||12} ${h<12?'in the morning':h<18?'in the afternoon':'at night'}`;
+    await q.say(kind?'Hello! Bad line? I’m on a train. Work. Don’t ask.':l.sleep?`It’s ${at} here. I couldn’t sleep. Speak normally, I’ll be the quiet one.`:l.work?'(whispering) I’m in the stairwell. Officially I’m looking for a printer.':one(X.HI_CZ).replace('{at}',at).replace('{l}',l.n));if(!q.on)return;
+    const[a,i]=await q.ask(['Turn the camera round','I can’t now']);if(!a||!q.on)return;if(i==1){await q.say(one(X.LATER_CZ));return q.end()}
+    const r=await showing(kind);if(kind&&r.a){q.end();P.hide?.();return}if(kind)c.back=0;if(!q.on)return;A.apply({social:14,mood:12});await q.say(one(r.said>5?X.END_CZ:r.said?X.MID_CZ:X.NO_CZ));q.end();A.save()},over(){}});return ok}
+const one=L=>say1(L,{any:1,wait:75});
 // ---------- three days at home ----------
 export const PLAN=days('7.2-8.8 dim eat;9.5-11 lane look;11.5-14.2 f_gran sit;16.8-18.6 f_sun sit;19-20.8 gm eat;21-22.4 timah sit');
 export const GO=17.5; // the train

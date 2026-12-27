@@ -1,13 +1,13 @@
 // What Lorong leaves behind in the three months. The seeds net_*_n are counted by js/more/net.js: posts, cats, known in the street, sold a word, said the truth about a gift, a storm. Format: js/road.js.
-const ill=has=>has('hosp','home','above');
+const ill=has=>has('hosp','home','above')&&!has('gran_stays'); // from day 89 on she is up again, or gone
 export default [
-{id:'nt_gran1',t:'The fish man’s phone',at:'home',h:[8,21],day:[8,66],lane:'gran',who:'gran',when:(S,has)=>has('net_post_n')>=4,
+{id:'nt_gran1',t:'The fish man’s phone',at:'kopi',h:[8,21],day:[8,66],lane:'gran',who:'gran',when:(S,has)=>has('net_post_n')>=4,
  l:(S,has)=>[['gran','The fish man showed me you. On his phone. This small.'],['*',has('net_cat_n')?'She shows how small, with two fingers. The cat, she says, was smaller.':'She shows how small, with two fingers.'],['gran','He asked if you are famous. I said, the cup is still in the sink.']],
  c:[{t:'Show her on your own phone, slowly.',m:'warm',s:'net_gran',next:'nt_gran2',in:26,fx:{gran:4,mood:6},r:'She watches the whole of it with her face near the glass. Then she looks behind the phone, to see where it goes.'},
   {t:'“What did the fish man say?”',m:'playful',s:'net_gran',next:'nt_gran2',in:26,fx:{mood:4},r:'“That the light was good. Then he gave me the wrong fish.”'},
   {t:'Wash the cup.',m:'quiet',s:'net_cup',fx:{gran:3},r:'She dries it, which she never does. She puts it back in front of you, and pours.'}]},
-{id:'nt_gran2',t:'One heart for everybody',at:'home',h:[8,21],day:[36,90],lane:'gran',who:'gran',when:(S,has)=>has('net_gran'),
- l:(S,has)=>ill(has)?[['*','The phone lies on the blanket. She pushes it to you with one finger.'],['gran',has('net_cat_n')?'The one with the cat. Again.':'The one where you walk. Again.'],['*','It’s eleven seconds long. You hold it for her. You hold it nine times.']]
+{id:'nt_gran2',t:'One heart for everybody',/* no at: where she is, the shop, the ward or your home */h:[8,21],day:[36,90],lane:'gran',who:'gran',when:(S,has)=>has('net_gran')&&!has('gran_stays'),
+ l:(S,has)=>ill(has)?[['*','The phone lies on the blanket. She pushes it to you with one finger.'],['gran',has('net_cat_n')?'The one with the cat. Again.':'The one where you walk. Again.'],['*','It’s eight seconds long. You hold it for her. You hold it nine times.']]
   :[['gran','I pressed the heart. On you. On the next one also, so he isn’t sad.'],['*','She has given a heart to forty-one people, a curtain shop and a photo of a drain.']],
  c:[{t:'Look at it with her once more.',m:'warm',s:'net_grantwo',fx:{gran:4,mood:3},r:(S,has)=>ill(has)?'“That’s our road,” she says, and names the shops from left to right. Two of them are gone. You don’t say which.':'“That drain is behind the market,” she says. “Your grandfather fell into it. Twice.”'},
   {t:'“You don’t have to like everything.”',m:'blunt',r:'“They went out and took a photo,” she says. “It costs me nothing.”'},
@@ -17,7 +17,7 @@ export default [
  c:[{t:'Open it and drink it. All of it.',m:'playful',s:'net_drank',fx:{wei:4,mood:-3},r:'He watches you to the last mouthful. “Okay,” he says. “Now we’re even. Your teeth are blue.”'},
   {t:'“I needed the money.”',m:'blunt',s:'net_needed',r:'“I know,” says Wei. “So does she. She’s got two cartons.”'},
   {t:'“I’ll buy them back from her.”',m:'warm',s:'net_bought',fx:{wei:7,money:-48},r:'She keeps one can. She says it’s good for the drain, and she writes that under your film.'}]},
-{id:'nt_true',t:'Soap, he said',at:'street',h:[9,20],day:[14,84],lane:'friend',who:'devan',when:(S,has)=>has('net_trueblue_n'),
+{id:'nt_true',t:'Soap, he said',at:'street',h:[9,20],day:[14,84],lane:'friend',who:'devan',when:(S,has)=>has('net_trueblue_n')&&!S.seen?.e2/* then he works in Singapore */,
  l:()=>[['devan','You told them it’s bad. They sent you money and you told them it’s bad.'],['devan','My mother has asked me what else you know. She has a list. There’s a rice cooker on it.']],
  c:[{t:'Go through the list with her.',m:'warm',s:'net_list',fx:{devan:6,social:10},r:'It takes until the tea is cold. On four things you say “I don’t know”. Those are the four she underlines.'},
   {t:'“I only drank one can.”',m:'playful',fx:{devan:3,mood:4},r:'“That’s more than most people do before they talk,” he says.'}]},
@@ -25,4 +25,19 @@ export default [
  l:(S,has)=>[['aisyah','A girl in the queue asked me if I’m the one who’s sometimes at the edge of your films.'],['aisyah','The elbow, she said. I’m the elbow.'],...(has('net_cold_n')?[['aisyah','She also asked if you’re really like that. I said, like what. She went red.']]:[])],
  c:[{t:'“You can be in the middle.”',m:'warm',s:'net_middle',fx:{aisyah:5,mood:4},r:'“No, no,” she says. “The elbow has privacy.”'},
   {t:'“I can leave you out.”',m:'practical',s:'net_leftout',fx:{aisyah:3},r:'She thinks about it longer than you expected. “Out of the films,” she says. “Not out of the lunch.”'},
-  {t:'Put the phone away for today.',m:'quiet',s:'net_away',fx:{aisyah:6,mood:6},r:'It’s an ordinary hour. You couldn’t tell anybody afterwards what was in it.'}]}];
+  {t:'Put the phone away for today.',m:'quiet',s:'net_away',fx:{aisyah:6,mood:6},r:'It’s an ordinary hour. You couldn’t tell anybody afterwards what was in it.'}]},
+{id:'nt_rest',t:'Both hands',at:'street',h:[15,22],day:[10,88],lane:'friend',who:'wei',when:(S,has)=>has('net_rest_n')||has('net_quit_n'),
+ l:()=>[['wei','You’ve got both hands on the table.'],['*','He looks for the phone beside your cup, and then under it.']],
+ c:[{t:'“I put it away.”',m:'warm',s:'net_hands2',fx:{wei:4,mood:4},r:'“Huh.” Wei turns his own over and slides it under the napkin. It stays there for nine minutes. He tells you the number himself.'},
+  {t:'“It was getting heavy.”',m:'playful',fx:{wei:3,mood:3},r:'“Two hundred grams,” he says. “I looked it up.” Then he hears what he said.'},
+  {t:'Drink your coffee.',m:'quiet',fx:{mood:5},r:'It’s still hot. You can’t remember when it was last still hot.'}]},
+{id:'nt_fish',t:'The good fish',at:'home',h:[8,20],day:[10,90],lane:'gran',who:'gran',when:(S,has)=>has('net_quit_n')&&!ill(has),
+ l:()=>[['gran','The fish man can’t find you on his phone any more. He thought something had happened. He gave me the good one.'],['*','It lies on the board, bigger than usual, with its mouth open.']],
+ c:[{t:'“Tell him I’m well.”',m:'playful',s:'net_fish',fx:{gran:3,mood:5},r:'“Next week,” she says. “Let him worry until Friday. On Friday he has prawns.”'},
+  {t:'“I closed it.”',m:'blunt',fx:{gran:3},r:'She nods. “A shop has a shutter,” she says. “It goes up again, if you want. That’s what it’s for.”'},
+  {t:'Scale the fish.',m:'quiet',s:'net_fish',fx:{gran:4,mood:4},r:'You do it badly, by the window. She corrects your thumb and nothing else.'}]},
+{id:'nt_shop',t:'What does a film cost',at:'street',h:[9,20],day:[14,88],lane:'work',who:'devan',when:(S,has)=>has('net_shop_n'),
+ l:()=>[['devan','Boss at the garage is asking what you take for a film. The peanut people say you take nothing.'],['*','He has oil on his chin and doesn’t know it.']],
+ c:[{t:'“A cup of tea.”',m:'warm',s:'net_tea',fx:{devan:4},r:'“He’ll say that’s too much,” says Devan. “Then he’ll make two.”'},
+  {t:'“Tell him to wait until you’ve washed.”',m:'playful',fx:{devan:4,mood:4},r:'He wipes the wrong side. You let him.'},
+  {t:'“I’d rather not.”',m:'blunt',r:'“Good,” he says. “He’s been practising a smile since Monday. It’s frightening the customers.”'}]}];

@@ -4,15 +4,15 @@
 import {Kit,mat,night,T} from './kit.js';
 import {modelWorldMatrix,texture,uv,positionWorld,normalWorld,vec2,vec3,color,mix,smoothstep,mx_noise_float,mx_fractal_noise_float} from 'three/tsl';
 export const info={id:'kallumalai',name:'Kallumalai Arulmigu Subramaniar Temple',cat:'temple',x:1237.7,z:-1223.3,ry:-.848,hide:6,clear:30,label:24,
-  solid:[[0,-3.6,14.4,32.2],[-3.6,16.1,4.2,7.2],[3.6,16.1,4.2,7.2],[-18.6,30,6.6,15.2],[20.5,2.6,4.4,8],[-62,-13,37,108],[-9.6,54,1.4,1.4],[3.6,54,1.4,1.4]],enter:[0,22]};
+  solid:[[0,-3.6,14.4,32.2],[-4.7,16.1,6.2,8],[4.7,16.1,6.2,8],[-18.6,30,6.6,15.2],[20.5,2.6,4.4,8],[-62,-13,37,108],[-9.6,54,1.4,1.4],[3.6,54,1.4,1.4]],enter:[0,22]};
 // ---- colours: one small swatch picture, so the whole painted tower is a single draw call
-const C={cream:0xf1e6cb,white:0xf5f1e6,sky:0x6fb4cf,blue:0x2f6fae,navy:0x27457f,pink:0xe58f9c,rose:0xbf566b,red:0xa8332d,orange:0xd98a45,yellow:0xe8c566,gold:0xcb9b3a,green:0x4a8c62,mint:0x9ac8aa,teal:0x3f8b8e,purple:0x7a4f97,brown:0x8a5638,skin:0xd9a679,skin2:0xb67a4e,skin3:0x6d9cc4,dark:0x2a1d1a,stone:0xa8a294,maroon:0x7d2a2c,
+const C={sea:0x7db2ae,sea2:0x5b9896,pale:0xbcd6cb,cream:0xf1e6cb,white:0xf5f1e6,sky:0x6fb4cf,blue:0x2f6fae,navy:0x27457f,pink:0xe58f9c,rose:0xbf566b,red:0xa8332d,orange:0xd98a45,yellow:0xe8c566,gold:0xcb9b3a,green:0x4a8c62,mint:0x9ac8aa,teal:0x3f8b8e,purple:0x7a4f97,brown:0x8a5638,skin:0xd9a679,skin2:0xb67a4e,skin3:0x6d9cc4,dark:0x2a1d1a,stone:0xa8a294,maroon:0x7d2a2c,
     // small painted things (pipes, chairs, bins, plants, wood) go into the same swatch picture
     ...Object.fromEntries([0xe6d8b4,0x2a2c2c,0xd8d6cc,0x3a2418,0xcfc8b8,0xb0372c,0x2f6fae,0xf2efe2,0xe8dfae,0xc9dbe6,0x2f5d4a,0x2b2b2e,0x8a4a2a,0x35602c,0x5a3a24,0x55585a,0x1a1a1a].map(h=>[h.toString(16).padStart(6,'0'),h]))},
   CN=Object.keys(C),ID=Object.fromEntries(CN.map((n,i)=>[n,i]));
-let PM,RM,WM;
+let PM,RM,WM={};
 // the kit's plaster with a soft warm wash at night, as if lit by the lamps on the walls
-const wallMat=()=>WM??=(()=>{const a=mat.plaster(0xf0e2bd,.4),m=new T.MeshStandardNodeMaterial();m.colorNode=a.colorNode;m.normalNode=a.normalNode;m.roughnessNode=a.roughnessNode;m.emissiveNode=a.colorNode.mul(vec3(1,.7,.4)).mul(night).mul(smoothstep(5.5,1,positionWorld.y.sub(modelWorldMatrix.element(3).y)).mul(.1).add(.06));return m})();
+const wallMat=(hex=0xf0e2bd)=>WM[hex]??=(()=>{const a=mat.plaster(hex,.4),m=new T.MeshStandardNodeMaterial();m.colorNode=a.colorNode;m.normalNode=a.normalNode;m.roughnessNode=a.roughnessNode;m.emissiveNode=a.colorNode.mul(vec3(1,.7,.4)).mul(night).mul(smoothstep(5.5,1,positionWorld.y.sub(modelWorldMatrix.element(3).y)).mul(.1).add(.06));return m})();
 const palMat=()=>PM??=(()=>{const c=document.createElement('canvas');c.width=CN.length*4;c.height=4;const x=c.getContext('2d');CN.forEach((n,i)=>{x.fillStyle='#'+C[n].toString(16).padStart(6,'0');x.fillRect(i*4,0,4,4)});const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=T.LinearFilter;
   const m=new T.MeshStandardNodeMaterial({roughness:.8}),p=positionWorld,n=mx_fractal_noise_float(vec3(p.x.mul(1.1),p.y.mul(.35),p.z.mul(1.1)),3).mul(.5).add(.5),s=mx_fractal_noise_float(vec3(p.x.mul(3.2),p.y.mul(.3),p.z.mul(3.2)),2).mul(.5).add(.5),f=mx_noise_float(p.mul(9)).mul(.5).add(.5),k=texture(t,vec2(uv().x,.5)).rgb,g=k.dot(vec3(.3,.6,.1));
   // sun-faded paint, dark rain streaks, and dirt in the corners (uv.y holds the corner shade)
@@ -59,52 +59,52 @@ const ring=(w,d,n,off=.5)=>Array.from({length:n},(_,i)=>{let t=((i+off)/n)*2*(w+
 const CLOTH=['red','yellow','blue','green','orange','rose','purple','teal','white','pink'],SKIN=['skin','skin','skin2','skin3','skin'];
 const figure=(P,r,x,y,z,h,ry)=>{const a=h*(.92+r()*.16);P.shade(.6,1.02).put(['fig','fig','wave','sit'][r()*4|0],x,y,z,a*1.2,a,a*1.05,[CLOTH[r()*CLOTH.length|0],SKIN[r()*SKIN.length|0],'gold'],ry).shade()};
 // ---- the seven-tier tower. 528 small figures, as on the real one
-const TW=[10.2,9.35,8.5,7.7,6.95,6.2,5.5],TD=[6.6,6,5.4,4.85,4.3,3.8,3.3],TH=[2,1.92,1.82,1.72,1.62,1.52,1.42],FIG=[98,92,84,78,70,58,48],
-  BODY=['sky','pink','mint','yellow','sky','pink','mint'],LIP=['rose','teal','yellow','blue','rose','green','blue'],BASE=5.3;
+const TW=[13.8,13.1,12.4,11.7,11,10.3,9.6],TD=[7.6,7,6.4,5.8,5.2,4.6,4],TH=[2,1.92,1.82,1.72,1.62,1.52,1.42],FIG=[98,92,84,78,70,58,48],
+  BODY=['sea','sea2','sea','sea2','sea','sea2','sea'],LIP=['teal','rose','teal','blue','teal','rose','teal'],BASE=5.3;
 function tower(P,k){const r=rnd(77);let y=BASE;
   for(let i=0;i<7;i++){const w=TW[i],d=TD[i],h=TH[i],b=BODY[i],l=LIP[i],hb=h*.62;
-    P.box(0,y,0,w,.16,d,'cream');P.shade(.8,.42).box(0,y+.16,0,w-.9,hb+.1,d-.9,b).shade();
+    P.box(0,y,0,w,.16,d,'sea2');P.shade(.8,.42).box(0,y+.16,0,w-.9,hb+.1,d-.9,b).shade();
     for(const s of[1,-1]){ // middle bay with a doorway, on both long sides
-      P.box(0,y+.16,s*(d/2-.42),w*.2,hb,.5,'cream');P.put('arch',0,y+.16+hb*.62,s*(d/2-.14),w*.21,h*.42,.12,l,s>0?0:Math.PI);P.put('arch',0,y+.16+hb*.72,s*(d/2-.08),w*.12,h*.24,.1,'gold',s>0?0:Math.PI);
+      P.box(0,y+.16,s*(d/2-.42),w*.17,hb,.5,'pale');P.put('arch',0,y+.16+hb*.62,s*(d/2-.14),w*.18,h*.42,.12,l,s>0?0:Math.PI);P.put('arch',0,y+.16+hb*.72,s*(d/2-.08),w*.12,h*.24,.1,'gold',s>0?0:Math.PI);
       k.box(DOOR,0,y+.2,s*(d/2-.17),w*.1,hb*.8,.05);for(const q of[-1,1])P.put('pin',q*w*.075,y+.16,s*(d/2-.14),.11,hb*.86,.11,'gold')}
-    for(const[x,z,a]of ring(w-.8,d-.8,Math.round(w*2.6),.5))if(Math.abs(x)>w*.12||Math.abs(z)<d/2-.6)P.put('pin',x,y+.16,z,.15,hb,.15,i%2?'white':'cream',a);
+    for(const[x,z,a]of ring(w-.8,d-.8,Math.round(w*2.6),.5))if(Math.abs(x)>w*.12||Math.abs(z)<d/2-.6)P.put('pin',x,y+.16,z,.15,hb,.15,i%2?'pale':'sea',a);
     // eave, with small horseshoe arches
-    const e=y+.16+hb;P.shade(.5,.95).put('cor',0,e,0,w-.15,.16,d-.15,l).shade();P.put('cor',0,e+.16,0,w+.12,.1,d+.12,'cream');
+    const e=y+.16+hb;P.shade(.5,.95).put('cor',0,e,0,w-.15,.16,d-.15,l).shade();P.put('cor',0,e+.16,0,w+.12,.1,d+.12,'pale');
     const m=Math.round((w+d)*1.05)*2;for(const[x,z,a]of ring(w-.05,d-.05,m))P.put('bud',x,e+.02,z,.3,.34,.14,m*x%2>1?'gold':'yellow',a);
     for(const[x,z]of ring(w+.2,d+.2,Math.round((w+d)*1.5)))k.box(mat.lamp(),x,e+.1,z,.05,.05,.05);for(const[x,z,a]of ring(w-.6,d-.6,Math.round((w+d)*.9)))P.shade(.55).put('bud',x,e-.22,z,.3,-.01-.2,.16,'gold',a).shade();
     // parapet of tiny shrines
-    const t=e+.26,ph=h*.42,W=w-.55,D=d-.55;for(const sx of[-1,1])for(const sz of[-1,1]){P.box(sx*(W/2-.15),t,sz*(D/2-.15),.62,ph*.5,.62,'cream');P.put('dome',sx*(W/2-.15),t+ph*.5,sz*(D/2-.15),.74,ph*.85,.74,[i%2?'teal':'rose','gold'])}
-    for(const sz of[-1,1])for(const q of[-.25,.25]){P.box(q*W,t,sz*(D/2-.15),w*.13,ph*.45,.5,b=='sky'?'yellow':'sky');P.put('arch',q*W,t+ph*.4,sz*(D/2-.12),w*.15,ph*.85,.42,l,sz>0?0:Math.PI);P.put('arch',q*W,t+ph*.42,sz*(D/2+.12),w*.08,ph*.5,.06,'gold',sz>0?0:Math.PI)}
+    const t=e+.26,ph=h*.42,W=w-.55,D=d-.55;for(const sx of[-1,1])for(const sz of[-1,1]){P.box(sx*(W/2-.15),t,sz*(D/2-.15),.62,ph*.5,.62,'sea');P.put('dome',sx*(W/2-.15),t+ph*.5,sz*(D/2-.15),.74,ph*.85,.74,['sea2','gold'])}
+    for(const sz of[-1,1])for(const q of[-.25,.25]){P.box(q*W,t,sz*(D/2-.15),w*.13,ph*.45,.5,i%2?'sea':'pale');P.put('arch',q*W,t+ph*.4,sz*(D/2-.12),w*.15,ph*.85,.42,l,sz>0?0:Math.PI);P.put('arch',q*W,t+ph*.42,sz*(D/2+.12),w*.08,ph*.5,.06,'gold',sz>0?0:Math.PI)}
     // figures: a tall row on the ledge, a small row on the eave
-    const n=FIG[i],a=Math.round(n*.5),B=n-a;for(const[x,z,f]of ring(w-.24,d-.24,a,.5))figure(P,r,Math.abs(x)<w*.07&&Math.abs(z)>d/2-.3?(x<0?-1:1)*w*.095:x,y+.16,z,hb*.86,f);
+    for(const q of[-.4,-.12,.12,.4])for(const sz of[-1,1])P.put('dome',q*W,t,sz*(D/2-.15),.6,ph*.9,.5,[q*q>.1?'sea':'mint','gold']);const n=FIG[i],a=Math.round(n*.5),B=n-a;for(const[x,z,f]of ring(w-.24,d-.24,a,.5))figure(P,r,Math.abs(x)<w*.07&&Math.abs(z)>d/2-.3?(x<0?-1:1)*w*.095:x,y+.16,z,hb*.86,f);
     for(const[x,z,f]of ring(w-.3,d-.3,B,.3))figure(P,r,x,t,z,ph*.92,f);
     y+=h}
   // barrel roof with fan-shaped ends and seven gold finials
-  const w=4.7,d=2.5;P.box(0,y,0,w,.5,d*.86,'sky');P.put('cor',0,y+.45,0,w+.35,.16,d+.1,'rose');
-  P.put('arch',0,y+.55,0,d*1.12,1.95,w,'teal',Math.PI/2);for(let i=0;i<9;i++)P.put('arch',-w/2+.25+i*(w-.5)/8,y+.55,0,d*1.17,2,.09,i%2?'yellow':'gold',Math.PI/2);
-  for(const s of[-1,1]){P.put('arch',s*(w/2+.12),y+.35,0,d*1.36,2.5,.2,'rose',s*Math.PI/2);P.put('arch',s*(w/2+.2),y+.45,0,d*1.1,2.1,.2,'yellow',s*Math.PI/2);P.put('arch',s*(w/2+.28),y+.55,0,d*.75,1.5,.2,'blue',s*Math.PI/2);figure(P,r,s*(w/2+.44),y+.55,0,.8,s*Math.PI/2);
-    P.put('arch',0,y+.5,s*d*.56,1.5,1.5,.2,'rose',s>0?0:Math.PI);P.put('arch',0,y+.55,s*d*.62,1.1,1.1,.16,'yellow',s>0?0:Math.PI)}
-  for(let i=0;i<7;i++)k.lathe(mat.gold(),-1.95+i*.65,y+2.5,0,[[.16,0],[.09,.12],[.24,.32],[.2,.46],[.06,.58],[.1,.66],[.001,1.02]],8)}
+  const w=8.7,d=2.9;P.box(0,y,0,w,.5,d*.86,'sea');P.put('cor',0,y+.45,0,w+.35,.16,d+.1,'rose');
+  P.put('arch',0,y+.55,0,d*1.02,1.3,w,'sea2',Math.PI/2);for(let i=0;i<15;i++)P.put('arch',-w/2+.25+i*(w-.5)/14,y+.55,0,d*1.06,1.35,.09,i%2?'pale':'gold',Math.PI/2);
+  for(const s of[-1,1]){P.put('arch',s*(w/2+.12),y+.35,0,d*1.22,1.95,.2,'sea',s*Math.PI/2);P.put('arch',s*(w/2+.2),y+.45,0,d*1,1.6,.2,'gold',s*Math.PI/2);P.put('arch',s*(w/2+.28),y+.55,0,d*.7,1.15,.2,'blue',s*Math.PI/2);figure(P,r,s*(w/2+.44),y+.55,0,.8,s*Math.PI/2);
+    for(const x of[-2.9,0,2.9]){P.put('arch',x,y+.5,s*d*.5,1.4,1.1,.2,x?'sea':'rose',s>0?0:Math.PI);P.put('arch',x,y+.55,s*d*.56,1,.8,.16,'gold',s>0?0:Math.PI)}}
+  for(let i=0;i<7;i++)k.lathe(mat.gold(),-3.75+i*1.25,y+1.84,0,[[.16,0],[.09,.12],[.24,.32],[.2,.46],[.06,.58],[.1,.66],[.001,1.02]],8)}
 const DOOR=mat.glass(0x2a1a14,.9);
 // gopuram base with the way through
-function gate(P,k){const w=11,d=7.2,h=BASE,g=wallMat();
-  for(const s of[-1,1]){k.box(mat.stone(),s*3.65,0,0,3.9,.5,d+.3);k.box(g,s*3.55,.5,0,3.9,h-.5,d);P.box(s*3.55,1.35,0,4.02,.14,d+.12,'rose');P.box(s*3.55,1.02,0,4.06,.12,d+.16,'yellow');
-    for(const z of[-1,1])for(const x of[1.85,2.7,4.45,5.3]){P.box(s*x,1.5,z*d/2,.32,2.7,.3,x<2||x>5?'cream':'mint');P.put('cor',s*x,4.2,z*d/2,.56,.3,.52,'gold')}
+function gate(P,k){const w=15.4,d=7.9,h=BASE,g=wallMat(0x86aeab);
+  for(const s of[-1,1]){k.box(mat.stone(),s*4.72,0,0,6,.5,d+.3);k.box(g,s*4.7,.5,0,6,h-.5,d);P.box(s*4.7,1.35,0,6.12,.14,d+.12,'sea2');P.box(s*4.7,1.02,0,6.16,.12,d+.16,'pale');
+    for(const z of[-1,1])for(const x of[1.9,2.7,3.5,5.5,6.45,7.4]){P.box(s*x,1.5,z*d/2,.32,2.7,.3,x<2||x>7?'pale':'sea');P.put('cor',s*x,4.2,z*d/2,.56,.3,.52,'gold')}
     // a niche with a large soft guardian shape on each side of the way in
-    P.box(s*3.57,1.55,d/2+.02,1.25,2.5,.12,'blue');P.put('arch',s*3.57,3.42,d/2+.08,1.62,.95,.2,'rose');P.put('arch',s*3.57,3.5,d/2+.15,1.1,.65,.2,'yellow');P.put('arch',s*3.57,3.56,d/2+.21,.6,.38,.2,'teal');P.put(s>0?'waveL':'figL',s*3.57,1.62,d/2+.3,1.95,1.72,1.6,['red',s>0?'skin':'skin3','gold']);
-    for(const z of[-2.2,0,2.2]){P.box(s*(w/2+.02),1.55,z,.12,2.3,1.1,'sky');P.put('arch',s*(w/2+.06),3.6,z,1.4,.8,.16,'rose',s*Math.PI/2)}
+    P.box(s*4.5,1.55,d/2+.02,1.25,2.5,.12,'sea2');P.put('arch',s*4.5,3.42,d/2+.08,1.62,.95,.2,'rose');P.put('arch',s*4.5,3.5,d/2+.15,1.1,.65,.2,'yellow');P.put('arch',s*4.5,3.56,d/2+.21,.6,.38,.2,'teal');P.put(s>0?'waveL':'figL',s*4.5,1.62,d/2+.3,1.95,1.72,1.6,['red',s>0?'skin':'skin3','gold']);
+    for(const z of[-2.2,0,2.2]){P.box(s*(w/2+.02),1.55,z,.12,2.3,1.1,'sea2');P.put('arch',s*(w/2+.06),3.6,z,1.4,.8,.16,'teal',s*Math.PI/2)}
     k.at(s*1.5,.2,d/2-.9,s*1.25,q=>{q.box(mat.wood(),0,0,0,1.5,3.7,.1);for(let i=0;i<5;i++)for(const u of[-.4,.4])q.box(mat.gold(),u,.35+i*.7,.06,.34,.34,.05)});
     // side walls of the way through
     for(const z of[-2.4,0,2.4]){P.shade(.75,.9).box(s*1.6,1.1,z,.08,2.2,1.3,'sky');P.put('arch',s*1.57,3.2,z,1.5,.6,.1,'rose',-s*Math.PI/2).shade()}P.box(s*1.62,.2,0,.1,.7,d-.3,'maroon');
-    for(const z of[-1,1]){P.box(s*3.55,.5,z*d/2,3.98,.18,.24,'teal');P.shade(.9,.6).put('cor',s*3.55,.7,z*d/2,3.94,.2,.2,'cream').shade();for(let i=0;i<9;i++)P.put('bud',s*(1.95+i*.4),1.14,z*(d/2+.07),.3,.24,.1*z,i%2?'rose':'gold')}
+    for(const z of[-1,1]){P.box(s*4.7,.5,z*d/2,6.08,.18,.24,'teal');P.shade(.9,.6).put('cor',s*4.7,.7,z*d/2,6.04,.2,.2,'sea').shade();for(let i=0;i<14;i++)P.put('bud',s*(1.95+i*.42),1.14,z*(d/2+.07),.3,.24,.1*z,i%2?'rose':'gold')}
     // brass oil lamps
     k.lathe(mat.gold(),s*2.35,0,d/2+1.9,[[.34,0],[.3,.1],[.07,.22],[.06,.7],[.12,.76],[.05,.84],[.05,1.3],[.3,1.42],[.24,1.48],[.04,1.5],[.001,1.8]],12);k.cyl(mat.lamp(),s*2.35,1.5,d/2+1.9,.13,.1,.05,8)}
   k.box(g,0,4.35,0,3.4,h-4.35,d);P.put('arch',0,3.9,d/2+.12,3.5,1.35,.3,'rose');P.put('arch',0,3.95,d/2+.2,2.7,1.05,.3,'yellow');P.put('arch',0,4,d/2+.3,1.9,.8,.2,'teal');
   for(const s of[-1,1]){P.box(s*1.78,.2,d/2+.05,.3,3.9,.3,'gold');}
-  P.put('cor',0,h-.62,0,w+.1,.3,d+.2,'teal');P.put('cor',0,h-.32,0,w+.7,.32,d+.8,'cream');for(const[x,z,a]of ring(w+.6,d+.7,40))P.put('bud',x,h-.36,z,.52,.48,.16,'yellow',a);
+  P.put('cor',0,h-.62,0,w+.1,.3,d+.2,'teal');P.put('cor',0,h-.32,0,w+.7,.32,d+.8,'pale');for(const[x,z,a]of ring(w+.6,d+.7,48))P.put('bud',x,h-.36,z,.52,.48,.16,'yellow',a);
   // string of mango leaves over the door, bells and lights
   for(let i=0;i<17;i++)P.put('bud',-1.6+i*.2,3.92-.18*(1-((i-8)/8)**2),d/2+.32,.13,-.36,.05,i%4==2?'orange':'green');for(const x of[-1.1,1.1])k.box(mat.lamp(),x,4.28,d/2-.6,.8,.06,.12);
-  for(const s of[-1,1]){k.cyl(mat.steel(),s*5.3,4.55,d/2+.35,.13,.3,.17,10);k.box(mat.lamp(),s*3.57,4.45,d/2+.3,.7,.07,.1)}
+  for(const s of[-1,1]){k.cyl(mat.steel(),s*7.4,4.55,d/2+.35,.13,.3,.17,10);k.box(mat.lamp(),s*4.5,4.45,d/2+.3,.7,.07,.1)}
   for(let i=0;i<3;i++)k.box(mat.stone(),0,0,d/2+1.05-i*.35,4.2,.07*(i+1),.4+i*.01);k.box(mat.stone(),0,0,0,3.4,.2,d)}
 // small stepped shrine tower
 function vimana(P,k,x,y,z,s,n){const r=rnd(x*31+z*17+999|0||5);P.box(x,y,z,s,.5,s,'cream');let q=y+.5,w=s*.94;for(let i=0;i<n;i++){const h=s*.24;P.box(x,q,z,w*.86,h,w*.86,BODY[(i+2)%7]);
@@ -205,5 +205,5 @@ function plants(k){const r=rnd(321),p=[],n=[],uv=[];for(let i=0;i<1250;i++){cons
   for(let i=0;i<20;i++){const u=.05+r()*.9,q=rockAt(u,.2),s=.4+r()*1.3,b=new T.IcosahedronGeometry(1,1),a=b.attributes.position;for(let j=0;j<a.count;j++){const f=.8+.45*(ns(a.getX(j)*2+i,a.getZ(j)*2+a.getY(j)*3)+.3);a.setXYZ(j,a.getX(j)*f*s*1.2,a.getY(j)*f*s*.8,a.getZ(j)*f*s)}b.computeVertexNormals();k.add(rockMat(),b,Math.min(q[0]+1.2,-39),.1,q[2])}}
 export function build(){const k=new Kit(),P=new Pal();
   k.at(0,0,16.1,0,q=>{P.at(0,0,16.1);tower(P,q);gate(P,q)});P.at(0,0,0);hall(P,k);grounds(P,k);P.flush(k);cliff(k,80,31);plants(k);globalThis.KT=[...k.b].map(([m,l])=>[m.color?.getHexString(),l.reduce((a,g)=>a+g.attributes.position.count/3,0)]);return k.done()}
-export function far(){const k=new Kit(),P=new Pal();let y=BASE;P.box(0,0,16.1,11,BASE,7.2,'cream');for(let i=0;i<7;i++){P.box(0,y,16.1,TW[i]-.3,TH[i],TD[i]-.3,['sky','rose','mint','orange','sky','pink','teal'][i]);y+=TH[i]}P.put('arch',0,y,16.1,3,2.6,4.8,'yellow',Math.PI/2);
+export function far(){const k=new Kit(),P=new Pal();let y=BASE;P.box(0,0,16.1,15.4,BASE,7.9,'sea');P.box(0,.2,20.06,3.4,4,.1,'dark');for(let i=0;i<7;i++){P.box(0,y,16.1,TW[i]-.3,TH[i],TD[i]-.3,i%2?'sea2':'sea');y+=TH[i]}P.put('arch',0,y,16.1,2.9,1.7,8.7,'sea2',Math.PI/2);
   P.box(0,0,-3.6,14.6,6,32.2,'cream');P.box(0,6,-14.2,4.6,3.4,4.6,'pink');P.put('tap',0,9.4,-14.2,3.4,2.6,3.4,'sky');P.box(-18.6,0,30,6.6,4.6,15.2,'cream');P.box(20.5,3,2.6,5.2,1,50,'maroon');cliff(k,12,7);P.flush(k);return k.done(false)}

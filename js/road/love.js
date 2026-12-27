@@ -5,9 +5,25 @@ const KM={kahmun:{n:'Kah Mun',l:{g:'f',e:'c',a:'y',wear:1,seed:.71}}},
  AU={lv_aunt:{n:'Aunty Soh Eng',l:{g:'f',e:'c',a:'o',outfit:'office',hair:1}}},
  STAD=[3458.4,-1276.1],SONG=[1214.6,201.5],TRAIN=[104,44],LAKE=[1912.5,-3293],RIVER=[806,-690],LI=[333.3,442.2];
 
+// Two at once: the name you told her in lv_two, 'nobody' when you did not know (js/road/love2.js keeps the same lines). free = a yes is still yours to say
+const WITH=[['lv_hand','Kah Mun'],['lv_j_ear','Joan'],['lv_kg_hand','Kugan'],['lv_kv_next','Kelvin']],
+ chosen=h=>{const L=WITH.filter(q=>h(q[0])&&h(q[0])<=h('lv_two'));return h('lv_two_a')?L[0][1]:h('lv_two_b')?L[1][1]:h('lv_two_none')?'nobody':h('lv_only')&&!h('lv_km_friend')?'Kah Mun':''},
+ elsewhere=(h,me)=>{const c=chosen(h);return c&&c!='nobody'&&c!=me?c:''},free=(h,me)=>(!chosen(h)||chosen(h)==me)&&!['lv_km_yes','lv_kg_kiss','lv_kv_kiss','lv_j_yes'].some(k=>h(k));
+
+// Kugan is in town from Friday evening to Sunday evening: wd(S,5,6) = Saturday or Sunday (0 is Monday). sun = a scene waits until Sunday and no longer. What does not fit this weekend waits for the next (again, soon: js/road.js)
+const wd=(S,...d)=>d.includes((S.day-1)%7),sun=S=>7-(S.day-1)%7;
+
+// two places of their own: her mother's car (js/sets/night.js, nt_car) and the boat (js/sets/chapters.js, ch_boat). H = a hand on something, in the metres of the set: place of the palm, where fingers and thumb point, how closed
+const H=(x,y,z,f,u,c)=>({p:{x,y,z},f,u,c}),WHEEL=s=>H(.36+s*.17,.83,-.51,[-s*.2,.45,-.9],[-s*.3,.9,.3],.8),HERS=H(0,.592,.03,[0,.05,-1],[-1,.1,0],.22),
+ car={in:'nt_car',waits:1,do:'Get into the car with Kah Mun',stage:{me:[-.36,.02,Math.PI,'sit'],kahmun:[.36,.02,Math.PI,'sit']},first:'front',prep:c=>{const k=c.A.kahmun;k.over='place';k.hands={L:WHEEL(-1),R:WHEEL(1)}},
+  cam:{front:[[.16,1.30,-2.15],[0,1.02,0],40,[.06,1.24,-1.85],[0,1.02,0],14],back:[[-.04,1.20,1.02],[.05,1.02,-4],58,[-.02,1.22,.92],[.05,1.12,-4],14],her:[[.10,1.19,-.72],[.35,1.13,.06],44],hand:[[-.20,1.02,-.44],[.0,.62,.0],38,[-.16,.99,-.40],[.0,.62,.0],9]}},
+ OAR=(s,q)=>H(s*(q?.24:.17),q?.685:.705,.40,[s*.5,0,.86],[-s*.8,.1,.5],.8),
+ boat={in:'ch_boat',waits:1,do:'Get into the boat with Kah Mun',stage:{me:[.26,-.04,0,'sit'],kahmun:[-.26,-.04,0,'sit']},first:'wide',prep:c=>{for(const[p,s,k]of[[c.P,1,'R'],[c.A.kahmun,-1,'L']]){p.over='place';p.hands={[k]:OAR(s),[k=='R'?'L':'R']:OAR(s,1)}}},
+  cam:{wide:[[2.3,1.45,3.5],[0,.75,0],42,[1.7,1.35,3.7],[0,.78,0],15],back:[[-.15,1.75,-2.5],[1.1,.95,12],46,[.05,1.65,-2.2],[1.4,.95,12],14],her:[[.42,1.22,1.22],[-.24,1.10,0],40],both:[[.25,1.28,1.95],[0,1.02,0],36,[.12,1.25,1.8],[0,1.03,0],12]}};
+
 export default [
 // ---------- Kah Mun ----------
-{id:'lv_screen',t:'A cracked screen',day:[5,15],at:'mall',h:[10,21],who:'kahmun',lane:'love',cast:KM,
+{id:'lv_screen',t:'A cracked screen',day:[5,30],at:'mall',h:[10,21],who:'kahmun',lane:'love',cast:KM,
  l:()=>[['*','Your phone met the floor of the car park. It still works, if you read around the crack.'],['kahmun','Wah. Who won, you or the floor?'],['kahmun','Twenty minutes. Only the glass is broken. Inside it’s fine.'],['kahmun','Case or no case? Be honest. I’ve seen how you hold things.']],
  c:[{t:'“You choose one.”',s:'lv_case',fx:{money:-15,mood:4},r:'She takes a yellow one with a duck on it and puts it on before you can look. “Now nobody will steal it.” Her number is on the receipt, for emergencies.',next:'lv_coupon',in:8},
   {t:'“Plain black, please.”',s:'lv_black',fx:{money:-15},r:'“Very serious,” she says to the till. “Somebody has a serious pocket.” She writes her number on the receipt, in case the pocket has a question.',next:'lv_coupon',in:8},
@@ -31,7 +47,7 @@ export default [
   {t:'“Something came up with {gran}.”',r:'She asks at once if {gran} is all right, and which hospital, and whether she likes oranges. If it wasn’t true, you’ll be thinking about the oranges.'},
   {t:'Send her a photo of noodles.',s:'lv_sorry',r:'She sends back one fishball. You’re even.'}]},
 
-{id:'lv_case2',t:'What is that bird?',day:[24,44],at:'home',h:[7,22],who:'gran',lane:'love',when:(S,has)=>has('lv_case'),
+{id:'lv_case2',t:'What is that bird?',day:[24,44],at:'kopi',h:[7,22],who:'gran',lane:'love',when:(S,has)=>has('lv_case'),
  l:()=>[['gran','What is that on your telephone?'],['*','You tell her it’s a duck.'],['gran','I can see it’s a duck. Who chose it?']],
  c:[{t:'“Somebody who sells phones.”',s:'lv_duck_open',fx:{gran:3},r:'She turns the phone over twice. “A person who chooses a duck isn’t stingy,” she says, and gives it back with both hands.'},
   {t:'“Nobody. It was cheap.”',s:'lv_duck_shut',r:'She peels an orange and gives you the smaller half. That’s what a lie costs here.'},
@@ -44,18 +60,18 @@ export default [
   {t:'“Let’s go somewhere. Nowhere.”',s:'lv_nowhere',need:['dare',55],fx:{hunger:20,money:-9,mood:6},r:'“Now?” She has her bag already. Then she looks at the clock and puts it down. “Not tonight, my mother has the car. Keep the idea. Don’t give it to anybody.”',next:'lv_drive',in:2},
   {t:'“It’s late. I should go home.”',fx:{hunger:20,money:-9},r:'“Go, go. {gran} counts the stairs, I’m sure.” She stays with her tea and a quarrel at the next table that she’s enjoying.'}]},
 
-{id:'lv_drive',t:'Driving nowhere',at:'street',h:[20,1],who:'kahmun',lane:'love',cast:KM,ask:'Kah Mun has her mother’s car tonight',
- l:(S,has)=>[['*','Her mother’s car smells of oranges and has one working speaker.'],['kahmun',has('lv_nowhere')?'You wanted nowhere. I know a very good one.':has('lv_piece')?'You gave me your last piece. So you get my best road.':'Left or right? Don’t think.'],['*','Past the last traffic light she stops and turns off the lamps. The hills are where there are no stars.'],['kahmun','I come here on days when I’ve said sorry to forty customers.'],['*','Her hand lies between the seats, open.']],
- c:[{t:'Take her hand.',s:'lv_hand',fx:{mood:10},r:'She looks straight ahead, very carefully, at nothing. “Okay,” she says after a while. “Okay, okay.”',next:'lv_sgp',in:5},
-  {t:'Turn up the one speaker.',s:'lv_speaker',fx:{mood:6},r:'It’s an old song. She knows every word except the chorus. On the way back all the lights are green, and she’s annoyed about it.',next:'lv_sgp',in:5},
+{id:'lv_drive',t:'Driving nowhere',at:'street',h:[20,1],who:'kahmun',lane:'love',cast:KM,ask:'Kah Mun has her mother’s car tonight',...car,
+ l:(S,has)=>[['*','Her mother’s car smells of oranges and has one working speaker.',{cam:'front'}],['kahmun',has('lv_nowhere')?'You wanted nowhere. I know a very good one.':has('lv_piece')?'You gave me your last piece. So you get my best road.':'Left or right? Don’t think.',{cam:'her'}],['*','Past the last traffic light she stops and turns off the lamps. The hills are where there are no stars.',{cam:'back',run:c=>{c.room.scene.userData.lampsOff=1}}],['kahmun','I come here on days when I’ve said sorry to forty customers.',{cam:'her'}],['*','Her hand lies between the seats, open.',{cam:'hand',run:c=>{c.A.kahmun.hands={L:HERS}}}]],
+ c:[{t:'Take her hand.',cam:'hand',act:c=>{c.P.over='place';c.P.hands={R:H(0,.628,.03,[.1,-.05,-1],[-1,-.1,0],.45)};c.A.kahmun.hands={L:{...HERS,c:.45}};c.lookAt(c.A.kahmun,{x:.36,y:1.15,z:-9})},s:'lv_hand',fx:{mood:10},r:'She looks straight ahead, very carefully, at nothing. “Okay,” she says after a while. “Okay, okay.”',next:'lv_sgp',in:5},
+  {t:'Turn up the one speaker.',cam:'front',act:c=>{c.gesture(c.P,'give',{at:{x:-.08,y:.63,z:-.60},seconds:2.4})},s:'lv_speaker',fx:{mood:6},r:'It’s an old song. She knows every word except the chorus. On the way back all the lights are green, and she’s annoyed about it.',next:'lv_sgp',in:5},
   {t:'“I like this. Being your friend.”',s:'lv_km_friend',fx:{mood:5},r:'“Good,” she says. It takes her two streets. Then she kicks off her shoes under the pedals. “Good. For friends I don’t need to be tall.”',next:'lv_sgp',in:6}]},
 
 {id:'lv_sgp',t:'The paper in her bag',at:'mall',h:[10,21.5],who:'kahmun',lane:'love',cast:KM,
  l:(S,has)=>[['kahmun','Here. Read. Phone company, Singapore. My own desk. My own chair.'],['*','The paper has been folded so often that it opens by itself.'],['kahmun',has('lv_asked')?'You asked, at supper. This is the why.':'I can do the sum. The money is good. It’s the other sum I can’t do.'],['kahmun',has('lv_hand')?'And now there’s you. Terrible timing. I’d like to complain to somebody.':has('lv_speaker')?'There’s no music in here, so you have to say something.':'So you say something. Everybody else will only shout.']],
- c:[{t:'“Go. I’ll learn the bus times.”',s:'lv_go',fx:{mood:-3},r:'“It’s eight hours,” she says. “You’ll learn them very well.” She smooths the paper flat on the glass.',next:'lv_km_end',in:14},
-  {t:'“I’d like you to stay.”',s:'lv_staykm',fx:{mood:2},r:'She nods several times. “Nobody has said that,” she says. “They all said congratulations.”',next:'lv_km_end',in:14},
-  {t:'“What would you do if nobody was watching?”',s:'lv_watch',r:'She opens her mouth, and a man asks about a charger. She sells him three. When he’s gone she’s still thinking.',next:'lv_km_end',in:14},
-  {t:'“I don’t know either.”',s:'lv_dunno',r:'“Good. Then we’re two.” The paper goes back into the bag, under the lunch box.',next:'lv_km_end',in:14}]},
+ c:[{t:'“Go. I’ll learn the bus times.”',s:'lv_go',fx:{mood:-3},r:'“It’s eight hours,” she says. “You’ll learn them very well.” She smooths the paper flat on the glass.',next:'lv_mother',in:4},
+  {t:'“I’d like you to stay.”',s:'lv_staykm',fx:{mood:2},r:'She nods several times. “Nobody has said that,” she says. “They all said congratulations.”',next:'lv_mother',in:4},
+  {t:'“What would you do if nobody was watching?”',s:'lv_watch',r:'She opens her mouth, and a man asks about a charger. She sells him three. When he’s gone she’s still thinking.',next:'lv_mother',in:4},
+  {t:'“I don’t know either.”',s:'lv_dunno',r:'“Good. Then we’re two.” The paper goes back into the bag, under the lunch box.',next:'lv_mother',in:4}]},
 
 {id:'lv_intro',t:'Three questions and an egg',day:[47,64],at:'kopi',h:[8,18],who:'gran',lane:'love',cast:KM,when:(S,has)=>has('share','lendum'),
  l:(S,has)=>[['*','Kah Mun stands in the door of the shop with a bag of oranges and your charger.'],['gran',has('lv_duck_open')?'You’re the duck.':has('lv_duck_shut')?'So this is nobody.':has('lv_duck_two')?'Mine is brown. Sit.':'Who is this? In or out, the heat comes in.'],['kahmun','Kah Mun. I sell phones. I also repair them, but I’m better at selling.'],['gran','What do they pay you? Does your mother cook? Can you carry a tray?'],['kahmun','Not enough. Too much. One tray, yes.']],
@@ -63,86 +79,87 @@ export default [
   {t:'“This is Kah Mun.”',s:'lv_intro_name',fx:{gran:4,mood:3},r:'You leave the sentence there. {gran} listens to how short it is. Then she boils an egg.'},
   {t:'Leave them to it and wash the cups.',s:'lv_intro_cups',fx:{gran:3},r:'When you come back they’re quarrelling about the price of eggs. One has been eaten. It’s going well.'}]},
 
-{id:'lv_gran_km',t:'The loud one',day:[68,77],at:'home',h:[8,20],who:'gran',lane:'love',cast:KM,when:(S,has)=>has('lv_intro_fr','lv_intro_name','lv_intro_cups'),
+{id:'lv_gran_km',t:'The loud one',day:[68,77],at:'kopi',h:[8,20],who:'gran',lane:'love',cast:KM,when:(S,has)=>has('lv_intro_fr','lv_intro_name','lv_intro_cups')&&!has('lv_km_end'),
  l:(S,has)=>[['gran','That girl. The loud one, with the shoes.'],['*','She looks for the name on the table, among the cups.'],['gran','Egg, two minutes. Soy sauce, no pepper. Is she coming?'],...(has('lv_intro_fr')?[['gran','You said “friend”. I heard you.']]:[])],
  c:[{t:'“Kah Mun. She’s coming.”',s:'lv_comes',fx:{gran:5,mood:4},r:'You send a message under the table. Half an hour later she’s there, out of breath, in two different shoes, and sits down to her egg.'},
   {t:'Only say the name.',s:'lv_written',fx:{gran:4},r:'“Kah Mun,” she says. “Kah Mun. Egg, two minutes.” She writes it on the wall calendar, on tomorrow.'},
   {t:'“Not today.”',r:'“Then you eat it,” says {gran}. It’s already boiled.'}]},
 
-{id:'lv_lang',t:'Once round the lake',day:[58,76],at:LAKE,h:[18,20.5],who:'kahmun',lane:'love',cast:KM,when:(S,has)=>has('lv_hand'),ask:'Kah Mun asked: the lake, before dark',
- l:(S,has)=>[['kahmun','I can’t swim. I’m telling you now, so it’s not a surprise later.'],['*','The boat turns left, whatever you do.'],['kahmun',has('both')?'First date, a clinic. Second date, a boat with a problem. I’m not complaining.':has('withgran')?'You were at the clinic that Saturday. So today you owe me one lake.':has('lv_unsure')?'I said I’m not a waiting room. This is a boat. It’s different.':'My mother thinks I’m counting stock.'],['*','On the far side, where nobody can walk, a torch goes on and off. Three times.']],
- c:[{t:'Kiss her on the cheek.',s:'lv_cheek',fx:{mood:12},r:'“Do that again when we’re going straight,” she says. You never go straight.'},
-  {t:'Answer with your phone. Three times.',s:'lv_torch',fx:{mood:9},r:'Nothing. Then, very small, three times back. She holds your sleeve with both hands and tells the lake to be quiet.'},
-  {t:'“Give me the other oar.”',fx:{mood:6,energy:-6},r:'A man on the jetty shouts advice in two languages. You land backwards. He claps, and charges you for an hour.'}]},
+{id:'lv_lang',t:'Once round the lake',day:[58,76],at:LAKE,h:[18,20.5],who:'kahmun',lane:'love',cast:KM,when:(S,has)=>has('lv_hand')&&!has('lv_km_end'),ask:'Kah Mun asked: the lake, before dark',...boat,
+ l:(S,has)=>[['kahmun','I can’t swim. I’m telling you now, so it’s not a surprise later.',{cam:'her'}],['*','The boat turns left, whatever you do.',{cam:'wide'}],['kahmun',has('both')?'First date, a clinic. Second date, a boat with a problem. I’m not complaining.':has('withgran')?'You were at the clinic that Saturday. So today you owe me one lake.':has('lv_unsure')?'I said I’m not a waiting room. This is a boat. It’s different.':'My mother thinks I’m counting stock.',{cam:'her'}],['*','On the far side, where nobody can walk, a torch goes on and off. Three times.',{cam:'back',run:c=>{c.room.scene.userData.flash=3}}]],
+ c:[{t:'Kiss her on the cheek.',cam:'both',do:'cheek',s:'lv_cheek',fx:{mood:12},r:'“Do that again when we’re going straight,” she says. You never go straight.'},
+  {t:'Answer with your phone. Three times.',cam:'back',act:c=>{c.room.scene.userData.flash=6},s:'lv_torch',fx:{mood:9},r:'Nothing. Then, very small, three times back. She holds your sleeve with both hands and tells the lake to be quiet.'},
+  {t:'“Give me the other oar.”',cam:'wide',fx:{mood:6,energy:-6},r:'A man on the jetty shouts advice in two languages. You land backwards. He claps, and charges you for an hour.'}]},
 
-{id:'lv_jeal',t:'Kah Mun has a cousin',day:[47,75],at:'mall',h:[10,21.5],who:'kahmun',lane:'love',cast:KM,when:(S,has)=>has('lv_ex_walk','lv_kg_hand')&&has('share','lendum'),
+{id:'lv_jeal',t:'Kah Mun has a cousin',day:[47,75],at:'mall',h:[10,21.5],who:'kahmun',lane:'love',cast:KM,when:(S,has)=>has('lv_ex_walk','lv_kg_hand')&&has('share','lendum')&&!has('lv_two','lv_km_friend'),
  l:(S,has)=>[['kahmun',has('lv_kg_hand')?'My cousin was by the river. She saw you holding a hand. I checked, it wasn’t mine.':'My cousin saw you walking round town with somebody. Very clean shoes, she said. From KL, she said.'],['kahmun','I’m not asking. I’m only telling you that I have a cousin.'],['*','She wipes the same phone a third time.']],
  c:[{t:'“It’s you I came to see.”',s:'lv_only',fx:{mood:5},r:'“I know,” she says. “I wanted to hear how you’d say it.” She rings the cousin and makes you say it again on speaker.'},
   {t:'“I don’t know yet what it is.”',s:'lv_unsure',fx:{mood:-3},r:'She thinks about that. “Okay. But I’m not a waiting room,” she says, quite kindly, and sells you a cable you don’t need.'},
   {t:'“You’re jealous.”',r:'“Of shoes? Always.” She laughs first. Then she goes to the back for a box, and it takes her a long time to find it.'}]},
 
-{id:'lv_km_end',t:'What she did with it',day:[74,91],at:'kopi',h:[7,20],who:'kahmun',lane:'love',cast:KM,when:(S,has)=>has('lv_go','lv_staykm','lv_watch','lv_dunno'),
- l:(S,has)=>[['kahmun',has('lv_go')?'I signed. The bus goes on Sunday night. My mother has cooked for the whole bus.':has('lv_staykm')?'I wrote to them. Thank you, and no. Then I ate four slices of toast.':has('lv_watch')?'Nobody was watching, so I signed. Three months, to try. If the chair is bad, I come home.':'They’ve given me until June. So we can both go on not knowing.'],
+{id:'lv_km_end',t:'What she did with it',day:[72,88],at:'kopi',h:[7,20],who:'kahmun',lane:'love',cast:KM,when:(S,has)=>has('lv_go','lv_staykm','lv_watch','lv_dunno')&&!has('gran_goes')&&(has('miss_lv_mother','miss_lv_kmq')||1),/* named here, so that a missed dinner or quarrel still leads to this */
+ l:(S,has)=>[...(has('ill')?[['*','The shutter is half up. Your grandmother’s chair is empty. Kah Mun has put an egg in front of it anyway.']]:[]),['kahmun',has('lv_go')?'I signed. The bus goes on Sunday night. My mother has cooked for the whole bus.':has('lv_staykm')?'I wrote to them. Thank you, and no. Then I ate four slices of toast.':has('lv_watch')?'Nobody was watching, so I signed. Three months, to try. If the chair is bad, I come home.':'They’ve given me until June. So we can both go on not knowing.'],
   ...(has('lv_written')?[['*','On the calendar behind her it still says, in {gran}’s hand: Kah Mun, egg, two minutes.']]:has('lv_comes')?[['*','She has boiled the egg herself. Two minutes. She looked at the clock the whole time.']]:[]),
   ...(has('lv_case')?[['*','Your phone lies between you. The duck has lost an eye.']]:[]),
   ...(has('lv_torch')?[['*','She knocks on the table, three times, and waits.']]:[]),
-  ['kahmun',has('lv_unsure')?'And you? Do you know yet? I’m only checking the stock.':has('lv_km_friend')?'You’re the only one who didn’t make a speech. Please don’t start.':has('lv_cheek')?'That boat never did go straight. I’ve thought about it a lot.':'Now you say something. Not too nice, I have to work today.']],
- c:[{t:'“I want to try. Wherever your chair is.”',s:'lv_km_yes',when:(S,has)=>!has('lv_km_friend'),fx:{mood:12},r:'“Louder,” says Kah Mun. “I’m a loud person.” So you say it louder, and the front table puts down its cups.'},
-  {t:'“Message me when you’ve eaten. Every day.”',fx:{mood:6},r:'“Only that?” “Only that.” The first one comes from the door. It says: eaten.'},
-  {t:'“I like us like this. As friends.”',fx:{mood:3},r:'“Then don’t change,” she says, and eats your toast as well.'}]},
+  ...(has('lv_kq_ask')?[['kahmun','Good at something, on a chair, and loud at home. I’ve said that to four people now. I got it from you.']]:has('lv_kq_right','lv_kq_left')?[['kahmun','We never finished that quarrel. I’ve kept your half. You can have it back when you’re old.']]:has('lv_kq_sorry')?[['kahmun','I told my mother myself. Loudly. She’d ironed the paper.']]:[]),
+  ['kahmun',elsewhere(has,'Kah Mun')?'And I know about '+elsewhere(has,'Kah Mun')+'. You told me yourself, that was decent. I sold eleven chargers that day, out of anger.':chosen(has)=='nobody'?'And you’re still counting. I’m not. I sell things, I know when somebody only looks.':has('lv_unsure')?'And you? Do you know yet? I’m only checking the stock.':has('lv_km_friend')?'You’re the only one who didn’t make a speech. Please don’t start.':has('lv_cheek')?'That boat never did go straight. I’ve thought about it a lot.':'Now you say something. Not too nice, I have to work today.']],
+ c:[{t:'“I want to try. Wherever your chair is.”',s:'lv_km_yes',when:(S,has)=>!has('lv_km_friend')&&free(has,'Kah Mun'),fx:{mood:12},r:(S,has)=>'“Louder,” says Kah Mun. “I’m a loud person.” So you say it louder, and '+(has('ill')?'outside somebody stops sweeping.':'the front table puts down its cups.')},
+  {t:'“Message me when you’ve eaten. Every day.”',s:'lv_km_eaten',fx:{mood:6},r:'“Only that?” “Only that.” The first one comes from the door. It says: eaten.'},
+  {t:'“I like us like this. As friends.”',s:'lv_km_friend',fx:{mood:3},r:'“Then don’t change,” she says, and eats your toast as well.'}]},
 
 // ---------- Kugan ----------
-{id:'lv_wrong',t:'A wrong number',day:[2,16],at:'phone',h:[17,23],who:'kugan',lane:'love',
+{id:'lv_wrong',t:'A wrong number',day:[2,34],at:'phone',h:[17,23],who:'kugan',lane:'love',
  l:()=>[['*','A number you don’t know.'],['kugan','Ma, I’m on the train. Please don’t come with food. People look'],['kugan','Okay come with food. But not the big box']],
  c:[{t:'“Wrong number. How big is the big box?”',s:'lv_box',fx:{mood:5},r:'“oh no. sorry. it once had its own seat,” he writes. You work it out together: his mother ends in four, you end in seven.',next:'lv_wrong2',in:7},
   {t:'“Wear a jacket. The train is cold.”',s:'lv_ma',fx:{mood:6},r:'“ok ma.” A long time later: “you’re not my mother, are you. she’d have asked what I ate”',next:'lv_wrong2',in:7},
   {t:'“Wrong number.”',s:'lv_curt',r:'“Sorry! Sorry. Good night.” You’re both extremely polite.',next:'lv_wrong2',in:9},
   {t:'Don’t answer.',s:'lv_curt',r:'After half an hour: “ma??” Then a photo through a train window, dark blue hills. Then nothing.',next:'lv_wrong2',in:9}]},
 
-{id:'lv_wrong2',t:'On purpose this time',at:'phone',h:[10,22.5],who:'kugan',lane:'love',
+{id:'lv_wrong2',t:'On purpose this time',again:1,at:'phone',h:[10,22.5],who:'kugan',lane:'love',
  l:(S,has)=>[['kugan',has('lv_curt')?'Hello, wrong number here. On purpose this time. I’m Kugan':has('lv_ma')?'Kugan here. The wrong number. I wore the jacket':'Kugan here, the wrong number. Report: this week the box got two seats'],['kugan','We play badminton and we’re three. Three is very sad for doubles'],['kugan','Do you own shoes?']],
  c:[{t:'“I own shoes. I can’t play.”',r:'“perfect, that’s our level,” he writes, and sends the name of a hall.',next:'lv_court1',in:3},
   {t:'“Is there food afterwards?”',r:'“the food is the reason. the badminton is what we tell people”',next:'lv_court1',in:3},
   {t:'“Not for me. But thanks.”',s:'lv_nocourt',r:'“no problem. if your knees change their mind, this number works. it’s been tested”'}]},
 
-{id:'lv_court1',t:'Twenty-one to six',at:STAD,h:[19.5,23],who:'kugan',lane:'love',ask:'Kugan asked: badminton, then food',
+{id:'lv_court1',t:'Twenty-one to six',at:STAD,h:[19.5,23],who:'kugan',lane:'love',stay:sun,again:2,soon:1,when:(S,has)=>has('lv_wrong2')&&!has('lv_nocourt')&&wd(S,4,5,6),ask:'Kugan asked: badminton, then food',
  l:()=>[['*','You lost, 21 to 6. One of the six was an accident.'],['kugan','You hit me on the forehead in the first minute. That’s when I knew you’d fit in.'],['*','Four glasses of lime juice, no sugar, because Coach Bal is watching.'],['kugan','I say I come home for my mother. It’s also for this.']],
  c:[{t:'“Same time next week?”',s:'lv_regular',fx:{mood:7,energy:-12},r:'“You said it first,” says Kugan. “In this group that means you book the court.”'},
   {t:'Pay for the lime juice.',s:'lv_regular',fx:{money:-12,mood:6,energy:-12},r:'They all shout no, and nobody gets up. “Now you have to come back,” says Kugan. “Or we owe you for life.”'},
   {t:'“Once was enough. My arm has resigned.”',s:'lv_once',fx:{energy:-12},r:'He shakes your other hand. “It was a good once,” he says.'}]},
 
-{id:'lv_station',t:'You’re not my mother',day:[47,47],at:TRAIN,h:[20,23],who:'kugan',lane:'love',when:(S,has)=>has('lv_regular','lv_once','lv_nocourt'),ask:'Kugan’s mother asked: the station, tonight, with the box',
+{id:'lv_station',t:'You’re not my mother',day:[47,47],at:TRAIN,h:[20,23],who:'kugan',lane:'love',when:(S,has)=>has('lv_wrong'),ask:'Kugan’s mother asked: the station, tonight, with the box',
  l:(S,has)=>[['*','His mother found your number, one digit from her own. She has a wedding to thread for tomorrow. Could you take the box to the train?'],['*','It’s heavy and still warm. The doors open.'],['kugan','You’re not my mother.'],['kugan',has('lv_ma')?'Although you did tell me to wear a jacket.':has('lv_nocourt')?'And you don’t even play badminton.':has('lv_box')?'So now you know how big it is.':'And that’s the big box.']],
  c:[{t:'“I’m the box. She’s at work.”',s:'lv_boxme',fx:{hunger:35,mood:8},r:'You eat on the bench, straight from the lid. Three curries. At the second one he closes his eyes.',next:'lv_marry',in:6},
   {t:'“How was the week?”',s:'lv_week',fx:{mood:5},r:'He thinks about it as far as the taxis. “I pressed a button,” he says. “Nobody asks on a Friday. They ask about the traffic.”',next:'lv_marry',in:6},
   {t:'Give him the box and wave.',s:'lv_wave',fx:{mood:3},r:'At the corner he turns round and lifts the box over his head with both arms, for the whole car park.',next:'lv_marry',in:7}]},
 
-{id:'lv_marry',t:'Hold this thread',day:[49,62],at:LI,h:[14,19],who:'kugan',lane:'love',when:(S,has)=>has('lv_regular','lv_boxme','lv_week','lv_wave'),
+{id:'lv_marry',t:'Hold this thread',day:[49,69],at:LI,h:[14,19],who:'kugan',lane:'love',stay:sun,again:2,soon:1,when:(S,has)=>has('lv_regular','lv_boxme','lv_week','lv_wave')&&wd(S,5,6)&&S.day<70,
  l:(S,has)=>[['vani',has('lv_boxme','lv_week','lv_wave')?'Hold this thread. Good. You’re the one who brought the box.':has('miss_lv_station')?'You’re the one who couldn’t come to the station. Never mind. The curry waited. Hold this.':'Hold this thread. So you’re the badminton.'],['vani','My son is twenty-nine. When I was twenty-nine, he could read.'],['kugan','Ma.'],['vani','I’m not asking. I’m counting. You ask him when.']],
- c:[{t:'“When the train is on time.”',s:'lv_joke',fx:{mood:6},r:'She laughs until she loses the thread. Behind the jasmine Kugan says thank you without any sound.',next:'lv_river',in:5},
-  {t:'“He’s good company. That’s rarer than married.”',s:'lv_company',need:['heart',50],fx:{mood:6},r:'Nobody says anything. She makes the garland a hand longer and hangs it on your bag.',next:'lv_river',in:5},
-  {t:'“Please don’t ask me next.”',s:'lv_notme',fx:{mood:4},r:'“You are next,” she says. “He was only practice.” Kugan pulls you out by the sleeve.',next:'lv_river',in:5}]},
+ c:[{t:'“When the train is on time.”',s:'lv_joke',fx:{mood:6},r:'She laughs until she loses the thread. Behind the jasmine Kugan says thank you without any sound.',next:'lv_river',in:1},
+  {t:'“He’s good company. That’s rarer than married.”',s:'lv_company',need:['heart',50],fx:{mood:6},r:'Nobody says anything. She makes the garland a hand longer and hangs it on your bag.',next:'lv_river',in:1},
+  {t:'“Please don’t ask me next.”',s:'lv_notme',fx:{mood:4},r:'“You are next,” she says. “He was only practice.” Kugan pulls you out by the sleeve.',next:'lv_river',in:1}]},
 
-{id:'lv_river',t:'Past the car, twice',at:RIVER,h:[20,23],who:'kugan',lane:'love',ask:'Kugan asked: a walk by the river',
- l:(S,has)=>[['kugan','In KL I walk on a machine, in front of a picture of a river.'],['kugan',has('lv_notme')?'She asked about you again. I said you have a weak arm and a kind face.':has('lv_company')?'What you said to my mother. The whole street has it by now.':'The train was on time last night. My mother has bought a sari.'],['*','The lights in the trees turn from blue to green. Neither of you has an opinion about it.'],['*','You’ve walked past the car twice.']],
- c:[{t:'Take his hand.',s:'lv_kg_hand',fx:{mood:11},r:'He looks down to see whose it is. “Oh good,” he says. You walk past the car again.',next:'lv_offer',in:5},
-  {t:'Walk on and say nothing.',s:'lv_kg_walk',fx:{mood:6},r:'It’s a good nothing. On the bridge he says, “Next week,” and it isn’t a question.',next:'lv_offer',in:5},
+{id:'lv_river',t:'Past the car, twice',at:RIVER,h:[20,23],who:'kugan',lane:'love',stay:sun,again:3,soon:1,when:(S,has)=>has('lv_joke','lv_company','lv_notme')&&!has('lv_kg_end')&&wd(S,4,5,6),ask:'Kugan asked: a walk by the river',
+ l:(S,has)=>[['kugan','In KL I walk on a machine, in front of a picture of a river.'],['kugan',has('lv_notme')?'She asked about you again. I said you have a weak arm and a kind face.':has('lv_company')?'What you said to my mother. The whole street has it by now.':'The train was on time '+(wd(S,4)?'tonight':'on Friday')+'. My mother has bought a sari.'],['*','The lights in the trees turn from blue to green. Neither of you has an opinion about it.'],['*','You’ve walked past the car twice.']],
+ c:[{t:'Take his hand.',do:'hand',s:'lv_kg_hand',fx:{mood:11},r:'He looks down to see whose it is. “Oh good,” he says. You walk past the car again.',next:'lv_kgq',in:1},
+  {t:'Walk on and say nothing.',do:'walk',s:'lv_kg_walk',fx:{mood:6},r:'It’s a good nothing. On the bridge he says, “Next week,” and it isn’t a question.',next:'lv_offer',in:3},
   {t:'“I’m glad you can’t type. I needed a friend.”',s:'lv_kg_friend',fx:{mood:6},r:'“Me too,” he says at once. Then he talks about rackets for a quarter of an hour without stopping.',next:'lv_offer',in:6}]},
 
-{id:'lv_offer',t:'A row called curry',at:'cafe',h:[10,18],who:'kugan',lane:'love',
+{id:'lv_offer',t:'A row called curry',at:'cafe',h:[10,18],who:'kugan',lane:'love',stay:sun,again:2,soon:1,when:(S,has)=>wd(S,5,6)&&(has('lv_kg_walk','lv_kg_friend','lv_kgq','miss_lv_kgq')||has('lv_kg_hand')&&!!elsewhere(has,'Kugan')),
  l:(S,has)=>[['kugan','There’s an offer. Here, in Ipoh. Same buttons, smaller firm, a lot less money.'],['kugan','Please don’t say it’s wonderful. My mother will say no for my sake, and I’ll have to listen to her being kind.'],['*','He’s made a table on his laptop, KL on the left, Ipoh on the right. One row is called “curry”.'],['kugan',has('lv_kg_hand')?'There’s a row with your name. It’s empty. I thought I should ask first.':'There’s a row called “people”. In KL I wrote “the guard downstairs”.']],
- c:[{t:'“I’d like you to be here.”',s:'lv_kg_here',fx:{mood:7},r:'He types one word on the right and turns the screen away. “Noted,” he says. His ears are red.',next:'lv_kg_end',in:12},
-  {t:'“Where do you sleep better?”',s:'lv_kg_sleep',fx:{mood:3},r:'“I have a very expensive mattress there,” he says. “I sleep on the train.” Then he hears himself.',next:'lv_kg_end',in:12},
-  {t:'“Keep the good job. There’s a train.”',s:'lv_kg_far',fx:{mood:2},r:'“Seat 14A,” he says. “Okay. But then you have to stand on the platform sometimes. That’s how it works.”',next:'lv_kg_end',in:12}]},
+ c:[{t:'“I’d like you to be here.”',s:'lv_kg_here',fx:{mood:7},r:'He types one word on the right and turns the screen away. “Noted,” he says. His ears are red.',next:'lv_kg_end',in:4},
+  {t:'“Where do you sleep better?”',s:'lv_kg_sleep',fx:{mood:3},r:'“I have a very expensive mattress there,” he says. “I sleep on the train.” Then he hears himself.',next:'lv_kg_end',in:4},
+  {t:'“Keep the good job. There’s a train.”',s:'lv_kg_far',fx:{mood:2},r:'“Seat 14A,” he says. “Okay. But then you have to stand on the platform sometimes. That’s how it works.”',next:'lv_kg_end',in:4}]},
 
-{id:'lv_kg_end',t:'Seat 14A',day:[74,91],at:TRAIN,h:[7,22.5],who:'kugan',lane:'love',when:(S,has)=>has('lv_kg_here','lv_kg_sleep','lv_kg_far'),
- l:(S,has)=>[...(has('lv_kg_far')?[['kugan',(has('lv_joke')?'On time again. My mother is running out of saris. And she’s packed for two.':'Coach 4, as always. My mother has packed for two.')+' The second box is yours, for the walk home.']]:[['*','The train to KL pulls out. He stands next to you with nothing in his hands.'],['kugan','That’s my seat going. I’ve never seen it from this side.']]),['kugan',has('lv_only')?'I heard about the phone shop. I’m happy for you. Give me until Friday and I’ll be good at it.':has('lv_kg_hand')?'I told my mother. She said, “I know, I threaded the flowers.”':has('lv_kg_friend')?(has('lv_kg_far')?'You said you needed a friend. So hold this while I look for my ticket.':'You said you needed a friend. Good. Friends carry mattresses. Saturday.'):has('lv_kg_walk')?'I told my mother about the bridge. She said, “And? What did you say?” I said, “Next week.”':'I told my mother about the offer. She cried, and then she asked if I’d still need the box.']],
- c:[{t:'Kiss him on the cheek.',s:'lv_kg_kiss',when:(S,has)=>has('lv_kg_hand')&&!has('lv_only'),fx:{mood:12},r:'The man with the broom goes to sweep another part of the platform.'},
-  {t:'“I’ve booked the court.”',fx:{mood:6},r:'“For four?” “For four.” He goes home the long way, past the shop with the rackets.'},
+{id:'lv_kg_end',t:'Seat 14A',day:[72,88],at:TRAIN,h:[7,22.5],who:'kugan',lane:'love',stay:S=>wd(S,6)?2:1,/* the last train on Sunday, or the first on Monday */again:2,soon:1,when:(S,has)=>has('lv_kg_here','lv_kg_sleep','lv_kg_far')&&S.day<89&&!has('gran_goes')&&wd(S,6,0),
+ l:(S,has)=>[...(has('lv_kg_far')?[['kugan',(has('lv_joke')?'On time again. My mother is running out of saris. And she’s packed for two.':'Coach 4, as always. My mother has packed for two.')+' The second box is yours, for the walk home.']]:[['*','The train to KL pulls out. He stands next to you with nothing in his hands.'],['kugan','That’s my seat going. I’ve never seen it from this side.']]),...(has('lv_gq_say','lv_gq_wait','lv_gq_home')?[['kugan','The aunty in green rang. I told her the long sentence, with your name in it. She had to sit down. Then she asked what you like to eat.']]:[]),['kugan',chosen(has)=='nobody'?'I heard you don’t know yet. I made a table for it, two columns. Then I deleted my column. It’s fine. Known issue.':elsewhere(has,'Kugan')?'I heard about '+(elsewhere(has,'Kugan')=='Kah Mun'?'the phone shop':elsewhere(has,'Kugan'))+'. I’m happy for you. Give me until Friday and I’ll be good at it.':has('lv_kg_hand')?'I told my mother. She said, “I know, I threaded the flowers.”':has('lv_kg_friend')?(has('lv_kg_far')?'You said you needed a friend. So hold this while I look for my ticket.':'You said you needed a friend. Good. Friends carry mattresses. Saturday.'):has('lv_kg_walk')?'I told my mother about the bridge. She said, “And? What did you say?” I said, “Next week.”':'I told my mother about the offer. She cried, and then she asked if I’d still need the box.']],
+ c:[{t:'Kiss him on the cheek.',do:'kiss',s:'lv_kg_kiss',when:(S,has)=>!!has('lv_kg_hand')&&free(has,'Kugan'),fx:{mood:12},r:'The man with the broom goes to sweep another part of the platform.'},
+  {t:'“I’ve booked the court.”',when:(S,has)=>!!has('lv_court1'),fx:{mood:6},r:'“For four?” “For four.” He goes home the long way, past the shop with the rackets.'},
   {t:'“Come, let’s see if she’s outside.”',fx:{mood:5},r:'She is. She happened to be passing. She’s holding another box.'}]},
 
 // ---------- Kelvin ----------
-{id:'lv_quest',t:'Player two',day:[8,30],at:'mall',h:[11,21],who:'kelvin',
+{id:'lv_quest',t:'Player two',day:[8,42],at:'mall',h:[11,21],who:'kelvin',
  l:()=>[['kelvin','I have nineteen people for card night. I need twenty. Do you know how to play? Say no.'],['*','On the counter stands an old man the size of a thumb, with a tiny umbrella.'],['kelvin','Don’t touch him, he’s wet. The paint, I mean.']],
  c:[{t:'“No. Teach me.”',s:'lv_cards',fx:{mood:7,energy:-6},r:'You lose to a boy of nine and then to his mother. At ten Kelvin writes your name on a sticker and puts it on the wall.',next:'lv_quest2',in:14},
   {t:'Ask what the little uncle costs.',s:'lv_tiny',fx:{mood:4},r:'“He’s not for sale,” says Kelvin, and wraps him in tissue for you.',next:'lv_quest2',in:14},
@@ -157,13 +174,15 @@ export default [
 
 {id:'lv_kv_din',t:'Party size: two',at:STAD,h:[19.5,22.9],who:'kelvin',lane:'love',ask:'Kelvin asked: dinner, stadium food court',
  l:()=>[['*','He’s wearing a shirt with a collar. The price tag hangs out of the sleeve.'],['kelvin','I made a list of topics. My mum found the list. She added two.'],['kelvin','Topic one. What did you want to be when you were ten?'],['*','While he waits he draws the old Ipoh Parade on a napkin, with every shop that used to be there.']],
- c:[{t:'“Somebody who’s asked that.”',s:'lv_kv_next',fx:{money:-18,hunger:35,mood:9},r:'He forgets topics two to nine. In the car park you hug, and the price tag scratches your ear.',next:'lv_kv_late',in:14},
+ c:[{t:'“Somebody who’s asked that.”',do:'hug',s:'lv_kv_next',fx:{money:-18,hunger:35,mood:9},r:'He forgets topics two to nine. In the car park you hug, and the price tag scratches your ear.',next:'lv_kv_late',in:14},
   {t:'Tell him about the tag.',s:'lv_kv_next',fx:{money:-18,hunger:35,mood:8},r:'He goes red. Then he holds out the sleeve so the next table can read it. “Half price,” he tells them.',next:'lv_kv_late',in:14},
   {t:'“I think we’re friends, Kelvin. Good ones.”',s:'lv_kv_no',fx:{money:-18,hunger:35},r:'He looks at his list. “That was topic four,” he says. “I was hoping we’d run out of time.” You share the last satay fairly.',next:'lv_kv_late',in:14}]},
 
-{id:'lv_kv_late',t:'Twenty chairs',day:[46,88],at:'mall',h:[11,21],who:'kelvin',lane:'love',when:(S,has)=>has('lv_kv_yes','lv_kv_no','lv_kv_tmr'),
- l:(S,has)=>[['kelvin',has('miss_lv_kv_din')?'The shirt went back to the shop. I still had the receipt. It’s fine. I ate your satay.':has('lv_kv_next')?'I kept the price tag. Don’t make it strange.':has('lv_kv_no')?'I told my mum you said no. She says you have good manners.':'You never took your turn. That’s also a move. It’s allowed.'],['kelvin','Tonight we’re twenty. Exactly twenty. Count the chairs.'],['*','One chair has a cushion on it and a sticker with your name.'],...(has('lv_tiny')?[['kelvin','How’s the little uncle? Does he still have his umbrella?']]:[])],
- c:[{t:'Kiss him on the cheek. Everybody’s looking.',s:'lv_kv_kiss',when:(S,has)=>has('lv_kv_next')&&!has('lv_kv_no'),fx:{mood:11},r:'Nineteen people find something very interesting in their cards. “Critical hit,” says the boy of nine.'},
+{id:'lv_kv_late',t:'Twenty chairs',day:[46,88],at:'mall',h:[11,21],who:'kelvin',lane:'love',when:(S,has)=>has('lv_kv_yes','lv_kv_no','lv_kv_tmr')&&!has('gran_goes'),
+ l:(S,has)=>[['kelvin',has('miss_lv_kv_din')?'The shirt went back to the shop. I still had the receipt. It’s fine. I ate your satay.':has('lv_kv_next')?'I kept the price tag. Don’t make it strange.':has('lv_kv_no')?'I told my mum you said no. She says you have good manners.':'You never took your turn. That’s also a move. It’s allowed.'],['kelvin','Tonight we’re twenty. Exactly twenty. Count the chairs.'],['*','One chair has a cushion on it and a sticker with your name.'],...(has('lv_vq_talk')?[['kelvin','I pay on Mondays now. You wrote “Mondays” next to your score, and underlined it. My mum has framed it.']]:has('lv_vq_hard')?[['kelvin','The dragon lives with a dentist now. The lights are on. You were right not to laugh.']]:has('lv_vq_joke')?[['kelvin','My mum found the letters. She’s at the till now, on Mondays. She doesn’t roll dice. She’s terrifying.']]:[]),
+  ...(elsewhere(has,'Kelvin')?[['kelvin','I heard about '+elsewhere(has,'Kelvin')+'. The wall is still permanent. I’ve only moved your chair next to my mum. She asked for that.']]:chosen(has)=='nobody'?[['kelvin','They say you don’t know yet. That’s okay. I’m only not going to sit here and hold a card for it.']]:[]),
+  ...(has('lv_tiny')?[['kelvin','How’s the little uncle? Does he still have his umbrella?']]:[])],
+ c:[{t:'Kiss him on the cheek. Everybody’s looking.',s:'lv_kv_kiss',when:(S,has)=>!!has('lv_kv_next')&&free(has,'Kelvin'),fx:{mood:11},r:'Nineteen people find something very interesting in their cards. “Critical hit,” says the boy of nine.'},
   {t:'Sit down on it.',fx:{mood:7,energy:-6},r:'You’re out in four turns. The boy of nine pats your arm and explains what you did wrong, all of it.'},
   {t:'“I can’t tonight. {gran}.”',fx:{mood:2},r:'He nods, and lifts something out from behind the till: a very small lady with a very small coffee pot. “For her window,” he says. “She’s dry.”'}]},
 
@@ -188,7 +207,7 @@ export default [
 
 // ---------- the table under the fan ----------
 {id:'lv_fan',t:'The table under the fan',day:[4,22],at:'kopi',h:[7,10],who:'aisyah',lane:'friend',
- l:()=>[['*','Every table is full except the one under the fan. A woman in hospital shoes is asleep at it, sitting up.'],['aisyah','I’m not asleep. I’m resting my eyes from last night.'],['aisyah','Sit. But don’t tell me anything medical.']],
+ l:(S,has)=>[['*',S.seen?.d1||has('alone5')?'Every table is full except the one under the fan. Aisyah is asleep at it, sitting up, in her hospital shoes.':'Every table is full except the one under the fan. A woman in hospital shoes is asleep at it, sitting up.'],['aisyah','I’m not asleep. I’m resting my eyes from last night.'],['aisyah','Sit. But don’t tell me anything medical.']],
  c:[{t:'Eat quietly. Wake her at eight.',s:'lv_wake',fx:{aisyah:5,hunger:15},r:'At eight you tap the table. She’s up and gone in a minute, and when you want to pay, your coffee is paid.',next:'lv_fan2',in:7},
   {t:'“Then tell me one thing that isn’t.”',s:'lv_onething',fx:{aisyah:6,social:5},r:'She thinks for so long that you think she’s asleep again. “I’ve been to the sea twice,” she says.',next:'lv_fan2',in:7},
   {t:'Put your head on the table as well.',s:'lv_nap',fx:{aisyah:4,energy:10},r:'Somebody turns the radio down for the two of you. When you wake up there’s toast in front of you and a note on it: eat.',next:'lv_fan2',in:7}]},
@@ -265,8 +284,9 @@ export default [
 
 // js/road.js reads these too (part 'love'): only for lives that went further than the big moments tell
 export const ends=[
-{part:'love',id:'lv_e_km',t:'Kah Mun',when:(S,has)=>has('lv_km_yes'),x:(S,has)=>has('lv_go','lv_watch')?'Every other Friday there’s a bus, eight hours. She says the chair is good. Every evening your phone says: eaten.':'Kah Mun stayed. She still sells phones, and on Sundays she carries one tray. Two different shoes, some days.'},
-{part:'love',id:'lv_e_kg',t:'Kugan',when:(S,has)=>has('lv_kg_kiss'),x:(S,has)=>has('lv_kg_far')?'Friday night, coach 4. His mother comes with one box and you come with the other. She says people look. She waves anyway.':'He took the job that pays less. The big box goes round the corner now, on foot. In the spreadsheet your row is full.'},
-{part:'love',id:'lv_e_kv',t:'Kelvin',when:(S,has)=>has('lv_kv_kiss'),x:()=>'Card night has twenty-one people now, so somebody always has to sit out. It’s usually you two, on one chair, with a waffle.'},
-{part:'love',id:'lv_e_fr',t:'No shoes',when:(S,has)=>has('lv_km_friend'),x:()=>'Kah Mun is your friend. She comes up the stairs without ringing, takes off her shoes, and opens your fridge before she says hello.'}
+{part:'love',id:'lv_e_km',t:'Kah Mun',w:'kahmun',when:(S,has)=>has('lv_km_yes'),x:(S,has)=>has('lv_go','lv_watch')?'Every other Friday there’s a bus, eight hours. She says the chair is good. Every evening your phone says: eaten.':'Kah Mun stayed. She still sells phones, and on Sundays she carries one tray. Two different shoes, some days.'},
+{part:'love',id:'lv_e_kg',t:'Kugan',w:'kugan',when:(S,has)=>has('lv_kg_kiss'),x:(S,has)=>has('lv_kg_far')?'Friday night, coach 4. His mother comes with one box and you come with the other. She says people look. She waves anyway.':'He took the job that pays less. The big box goes round the corner now, on foot. In the spreadsheet your row is full.'},
+{part:'love',id:'lv_e_kv',t:'Kelvin',w:'kelvin',when:(S,has)=>has('lv_kv_kiss'),x:()=>'Card night has twenty-one people now, so somebody always has to sit out. It’s usually you two, on one chair, with a waffle.'},
+{part:'love',id:'lv_e_kme',w:'',t:'Eaten',when:(S,has)=>has('lv_km_eaten')&&!has('lv_two_none','lv_j_yes'),x:(S,has)=>'Your phone says it every evening, at about eight: eaten. Sometimes there’s a picture. '+(has('lv_go','lv_watch')?'From Singapore it looks smaller.':'She lives ten minutes away, and she still writes it.')+' You’ve never missed one, and she’s noticed that.'},
+{part:'love',id:'lv_e_fr',w:'kahmun',t:'No shoes',when:(S,has)=>has('lv_km_friend')&&!has('lv_j_yes','lv_two_none'),x:(S,has)=>'Kah Mun is your friend. '+(has('lv_go','lv_watch')?'When she’s back for a weekend she':'She')+' comes up the stairs without ringing, takes off her shoes, and opens your fridge before she says hello.'}
 ];

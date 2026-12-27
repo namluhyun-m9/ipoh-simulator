@@ -1,13 +1,24 @@
-// Gerbang Malam night market: entrance arch, two rows of stalls and the fabric roof over Jalan Dato Tahwil Azhar.
+// Gerbang Malam night market, northern part: two rows of stalls under pointed canopies and the fabric roof over Jalan Dato Tahwil Azhar. The arch with the name stands at the other end: js/lm/gerbangroof.js.
+// The stalls come at six and go after one in the morning; by day cars are parked along the street, as photographs of the street show it.
 // Local axes: z runs along the street, +z is the end towards Jalan Sultan Iskandar where you come in. The street centre is x = CX.
-import {Kit,mat,night,T} from './kit.js';
+import {sheet as paper} from '../lite.js';import {Kit,mat,night,T} from './kit.js';
+import {when,wheels} from './hours.js';
 import {texture,vec3,uv,color,mix,float,normalLocal,normalWorld,smoothstep,positionWorld,positionLocal,transformNormalToView,normalize,mx_noise_float,mx_noise_vec3,mx_fractal_noise_float,fract,abs} from 'three/tsl';
 export const info={id:'gerbang',name:'Gerbang Malam',cat:'market',x:1261.75,z:176.7,ry:-.2745,hide:.1,clear:7,label:9.5,solid:[],enter:[-.8,63.5]};
+export const NIGHT=[18,1.5],DAY=[2,17.5];
 const CX=-.8,RX=3.15,DEEP=2.3,PITCH=3.1;
+export const CARL=[3.7,3.7,4.4,4.4,4.3];
 const ROWS=[[54.2,8],[23.6,12],[-18.4,13]]; // start z and number of stalls; the gaps are the side lane and a way through to the back
-const POST=5.05,A=60; // roof post distance from the centre, arch position
+const POST=5.05; // roof post distance from the centre
 for(const[z,n]of ROWS)for(const s of[-1,1])info.solid.push([CX+s*(RX+.2),z-n*PITCH/2+PITCH/2,DEEP+.5,n*PITCH-.2]);
-for(const s of[-1,1]){info.solid.push([CX+s*6,A,1,1]);info.solid.push([CX+s*4.8,A-.6,1.3,2.2])}
+// cars of the day: [z, side, kind, colour], some places empty
+const CARS=[];{let q=5;const r=()=>(q=q*16807%2147483647)/2147483647;for(const[z,n]of ROWS)for(const s of[-1,1])for(let u=z-1;u>z-n*PITCH+4;u-=5.6)if(r()<.68)CARS.push([u-1+r()*.5,s,r()*5|0,r()*8|0])}
+{const n=info.solid.length;for(const[z,s,t]of CARS)info.solid.push([CX+s*3.45,z,1.75,CARL[t]]);info.hours=[[...NIGHT,0,n],[...DAY,n,info.solid.length]]}
+// trestles across the street at the ends of the rows: people walk between them, cars do not
+export const BAR=[-2.9,0,2.9],BZ=[57.4,-59.2];
+{const n=info.solid.length;for(const z of BZ)for(const x of BAR)info.solid.push([CX+x,z,2,.4]);info.hours.push([...NIGHT,n,info.solid.length])}
+// where the traders stand: [x,z, the way they look], behind the table and before the back cloth
+export const traders=()=>{const o=[];let i=0;for(const[z0,n]of ROWS)for(let j=0;j<n;j++)for(const s of[-1,1]){if(i%9!=5)o.push([CX+s*(RX+.45),z0-j*PITCH,-s*Math.PI/2]);i++}return o};
 // the street climbs a little towards the north end
 const G=[[-85,.58],[-55,.35],[-25,.13],[5,-.02],[35,-.15],[65,-.28]];
 const rise=z=>{if(z<=G[0][0])return G[0][1];for(let i=1;i<G.length;i++)if(z<=G[i][0]){const a=G[i-1],b=G[i];return a[1]+(b[1]-a[1])*(z-a[0])/(b[0]-a[0])}return G[5][1]};
@@ -30,19 +41,18 @@ function draw(x){let q=7;const r=()=>(q=q*16807%2147483647)/2147483647,pick=()=>
   {const[a,b,w,h]=panel('box','#b58a58');x.fillStyle='#d9c08e';x.fillRect(a+w/2-9,b,18,h);x.strokeStyle='#7d5a33';x.lineWidth=2;x.strokeRect(a+1,b+1,w-2,h-2);x.fillStyle='#6b4a28';x.fillRect(a+12,b+64,28,20);x.fillRect(a+80,b+16,26,5);x.fillRect(a+80,b+26,18,5)}
   {const[a,b,w,h]=panel('note','#f3f0e6');x.fillStyle='#1f56a5';x.fillRect(a,b,w,40);x.fillStyle='#fff';x.font='bold 19px Arial, sans-serif';x.fillText('PASAR MALAM',a+w/2,b+21);x.fillStyle='#555';for(let k=0;k<9;k++)x.fillRect(a+12,b+54+k*14,k%3==2?70:w-24,5)}
   {const[a,b,w]=panel('crate','#a87d4c');x.fillStyle='#6b4a28';for(let k=0;k<4;k++)x.fillRect(a,b+22+k*26,w,5)}}
-let AT,ME,PO,SG; // sheet, roof fabric, light pools on the road, arch sign
-function mats(){if(AT)return;const c=document.createElement('canvas');c.width=c.height=S;draw(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
+let AT,ME,PO; // sheet, roof fabric, light pools on the road
+function mats(){if(AT)return;const t=paper(S,S,draw);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
   const P=positionWorld,L=positionLocal,dirt=mx_fractal_noise_float(P.mul(vec3(1.7,.8,1.7)),3).mul(.5).add(.5),fine=mx_noise_float(P.mul(23)).mul(.5).add(.5),c0=texture(t).rgb,grey=c0.dot(vec3(.3,.6,.1));
   // cloth, plastic and card: sun-bleached, dusty near the road, soft creases
-  AT=new T.MeshStandardNodeMaterial();const cc=mix(c0,vec3(grey),.14).mul(mix(1.04,.62,smoothstep(.5,.85,dirt))).mul(fine.mul(.16).add(.88)),col=mix(cc,vec3(.13,.115,.09),smoothstep(.55,0,L.y).mul(.5));AT.colorNode=col;AT.roughnessNode=dirt.mul(.35).add(.5);
+  AT=new T.MeshStandardNodeMaterial();AT.map0=t;const cc=mix(c0,vec3(grey),.14).mul(mix(1.04,.62,smoothstep(.5,.85,dirt))).mul(fine.mul(.16).add(.88)),col=mix(cc,vec3(.13,.115,.09),smoothstep(.55,0,L.y).mul(.5));AT.colorNode=col;AT.roughnessNode=dirt.mul(.35).add(.5);
   AT.normalNode=transformNormalToView(normalize(normalLocal.add(mx_noise_vec3(L.mul(vec3(3.1,1.3,3.1))).mul(.16))));
   // after dark the stall lamps, hung at about 2 m, light the goods more than the feet of the tables
   AT.emissiveNode=col.mul(vec3(1,.8,.55)).mul(night).mul(normalWorld.y.mul(.3).add(.5)).mul(smoothstep(-.3,1.9,L.y).mul(.95).add(.05)).mul(mx_noise_float(P.mul(.8)).mul(.4).add(.95));
   // roof fabric: seams every 1.7 m, rain stains running to the edges
   ME=new T.MeshStandardNodeMaterial({roughness:.62,side:T.DoubleSide});const u=uv(),seam=smoothstep(.03,.012,abs(fract(u.x.mul(6)).sub(.5))),edge=smoothstep(.22,.5,abs(u.x.sub(.5))),st=smoothstep(.45,.8,mx_fractal_noise_float(vec3(P.x.mul(.5),P.y.mul(.3),P.z.mul(2.6)),4).mul(.5).add(.5)).mul(edge.mul(.8).add(.25));
   const mc=mix(vec3(.80,.80,.76),vec3(.42,.39,.32),st).mul(float(1).sub(seam.mul(.22)));ME.colorNode=mc;ME.emissiveNode=mc.mul(vec3(1,.8,.55).mul(night.mul(.16)).add(vec3(.12)));
-  PO=new T.MeshBasicNodeMaterial({transparent:true,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});PO.colorNode=vec3(1,.66,.36);PO.opacityNode=smoothstep(1,.25,u.x.mul(2).sub(1).abs()).mul(night).mul(mx_noise_float(P.mul(.5)).mul(.05).add(.13));
-  const q=SIGN(),n=new T.MeshStandardNodeMaterial({map:q.map,roughness:.5});n.emissiveNode=texture(q.map).rgb.mul(night.mul(.9));SG=n}
+  PO=new T.MeshBasicNodeMaterial({transparent:true,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});PO.colorNode=vec3(1,.66,.36);PO.opacityNode=smoothstep(1,.25,u.x.mul(2).sub(1).abs()).mul(night).mul(mx_noise_float(P.mul(.5)).mul(.05).add(.13));}
 // painted steel with chips, dust and a little rust near the ground
 const PT={};const paint=(hex,rust=.35)=>PT[hex]??=(()=>{const m=new T.MeshStandardNodeMaterial({roughness:.5,metalness:.15}),P=positionWorld,n=mx_fractal_noise_float(P.mul(vec3(4,1.4,4)),3).mul(.5).add(.5),f=smoothstep(3,.1,positionLocal.y).mul(.13);m.colorNode=mix(color(hex).mul(n.mul(.5).add(.72)),mix(vec3(.26,.11,.05),vec3(.42,.2,.09),mx_noise_float(P.mul(30))),smoothstep(float(.8).sub(f),float(.86).sub(f),n).mul(rust));m.roughnessNode=n.mul(.4).add(.35);m.emissiveNode=color(hex).mul(vec3(1,.75,.5)).mul(night).mul(smoothstep(.5,5.5,positionLocal.y).mul(.16));return m})();
 const uvTo=(g,x,y,w,h)=>{const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(x+u.getX(i)*w)/S,1-(y+(1-u.getY(i))*h)/S);return g};
@@ -98,11 +108,36 @@ const ORDER=[0,2,4,6,1,3,7,0,5,2,3,0,2,1,7,6,2,0,1,5,3];
 // a trader who is not open tonight: goods under a tied tarpaulin, poles folded beside it
 function covered(k,i,r){const c=[BLUE,24,STONE,GREEN,BLUE][r()*5|0],g=new T.BoxGeometry(W-.3,1.05,1.7,9,3,6),a=g.attributes.position;for(let q=0;q<a.count;q++){const x=a.getX(q),y=a.getY(q),z=a.getZ(q),up=(y+.525)/1.05;a.setXYZ(q,x*(1.06-.14*up)+.03*Math.sin(z*7+y*5),y+(up>.9?.16*Math.sin(x*2.3+i)*Math.cos(z*2.1)-.05*Math.abs(x):0),z*(1.05-.14*up)+.035*Math.sin(x*8+y*4))}g.computeVertexNormals();k.add(AT,tint(g,c),0,.56,-.1);
   for(const x of[-.75,.1,.85]){bx(k,CREAM,x,.1,.77,.02,1,.012,0,-.12);bx(k,CREAM,x,.1,-.97,.02,1,.012,0,.12)}for(let j=0;j<4;j++)bx(k,GREY,.3+j*.06,.02+j%2*.05,.98,1.9,.045,.045,.02*j);for(const x of[-1.1,1.1])for(const z of[.75,-.95])k.add(AT,pic(new T.BoxGeometry(.3,.16,.2),'box'),x,.09,z,r());stool(k,RED,-1.1,.02,-.95+1.95)}
-function stall(k,i,r){const g=ORDER[i%ORDER.length],p='c'+(r()*8|0),st=mat.steel(),h=2.25+r()*.2,lw=W/2;
+// folding canopy: plain colour, pointed top with hollow slopes, straight skirt
+const TOPS=[WINE,NAVY,RED,BLUE,WINE,YEL,GREEN,NAVY];
+function gazebo(k,c,h){const P=[],a=W/2+.12,b=1.32,R=[[0,h+.86],[.4,h+.4],[1,h+.02],[1.004,h-.22]],V=(q,e,j)=>{const[r,y]=R[j],u=[[1,1],[1,-1],[-1,-1],[-1,1]][(q+e)%4];return[u[0]*a*r,y,u[1]*b*r]};
+  for(let q=0;q<4;q++)for(let j=0;j<3;j++){const A=V(q,0,j),B=V(q,1,j),D=V(q,0,j+1),E=V(q,1,j+1);if(j)P.push(A,D,B,B,D,E,A,B,D,B,E,D);else P.push(A,D,E,A,E,D)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length*2),2));g.computeVertexNormals();if(g.attributes.normal.getY(0)<0){const p=g.attributes.position.array;for(let i=0;i<p.length;i+=9)for(let e=0;e<3;e++){const t=p[i+3+e];p[i+3+e]=p[i+6+e];p[i+6+e]=t}g.computeVertexNormals()}k.add(AT,tint(g,c));const q=g.clone(),p=q.attributes.position.array,m=q.attributes.normal.array;for(let i=0;i<p.length;i+=9)for(let e=0;e<3;e++){const t=p[i+3+e];p[i+3+e]=p[i+6+e];p[i+6+e]=t}for(let i=0;i<m.length;i++)m[i]*=-1;k.add(AT,q)}
+// the same kind of stall with few pieces, for the long rows
+export function lite(k,i,r){mats();const n=i*7%5,c=TOPS[(i>>1)*3%TOPS.length],h=2.2+r()*.2,w=W/2;gazebo(k,c,h);for(const x of[-w,w])for(const z of[-1.05,1.05])bx(k,GREY,x,0,z,.045,h,.045);
+  if(n<4){face(k,['shirts','cases','caps','toys'][n],0,.95,-1,W-.1,1.2);face(k,['shirts','cases','caps','toys'][n],0,.95,-1.03,W-.1,1.2,Math.PI)}else bx(k,CREAM,0,.9,-1,W-.1,.9,.03);
+  const t=[BLUE,WINE,GREEN,NAVY,ORG][r()*5|0];bx(k,t,0,.06,.45,W-.12,.7,1.1);bx(k,WHITE,0,.76,.45,W-.04,.03,1.16);
+  if(n==0){bx(k,GREY,0,1.78,.95,W-.1,.03,.03);for(let j=0;j<9;j++)card(k,BRIGHT[r()*12|0],TEE,-1.15+j*.29,1.06,.95,.9+r()*.4);for(let j=0;j<10;j++)bx(k,BRIGHT[r()*12|0],-1.1+j%5*.55,.79+(j>4?.06:0),.3+r()*.3,.4,.06,.5,r()*.2)}
+  else if(n==4){for(let j=0;j<4;j++){const x=-1.05+j*.7;cy(k,j%2?GREY:PALE,x,.79,.35,.22,.26,.22,9);cy(k,[RED,LEMON,LIME,ORG][j],x,1.05,.35,.2,.02,.2,9);cy(k,WHITE,x,.79,.82,.12,.05,.15,8)}bx(k,PALE,0,1.0,1.0,W-.3,.34,.015)}
+  else{face(k,n==1?'cases':n==2?'caps':'toys',0,.93,.5,W-.2,1.05,0,-1.25);for(let j=0;j<8;j++)bx(k,BRIGHT[r()*12|0],-1.15+j*.33,.79,.05+r()*.1,.24,.16+r()*.22,.2,r()*.3)}
+  if(r()<.5)for(let j=0;j<3;j++)k.add(AT,pic(new T.BoxGeometry(.5,.34,.4),j%2?'crate':'box'),-.9+j*.6,.18,-.7,r()*.3);if(r()<.6)stool(k,[RED,BLUE,GREEN][i%3],.6*(r()-.5),0,-.4);
+  if(r()<.25)drape(k,c,(r()<.5?-1:1)*(w+.03),.1,0,2.2,h-.2,8,Math.PI/2,.04);k.box(mat.lamp(0xfff1d2),0,h-.12,.4,1.2,.05,.06);k.add(mat.lamp(0xfff1d2),new T.OctahedronGeometry(.075,0),i%2?.95:-.95,h-.22,.9)}
+export function trestle(k){mats();for(const s of[-1,1])for(const a of[-1,1])bx(k,GREY,s*.82,0,a*.13,.05,1.02,.04,0,-a*.24);for(const y of[.52,.84])for(let j=0;j<5;j++)bx(k,j%2?WHITE:RED,-.8+j*.4,y,0,.4,.17,.04);k.box(mat.lamp(0xff9a3a),0,1.02,0,.1,.09,.1)}
+// a car left at the kerb for the day, about 250 triangles; z along the car
+const PROF=[[[-1.85,.3],[-1.85,.82],[-1.72,.98],[-1.42,1.46],[-1.1,1.52],[.25,1.5],[.95,.98],[1.7,.84],[1.85,.62],[1.85,.3]],[[-2.2,.3],[-2.2,.9],[-2.05,.98],[-1.5,1.02],[-.95,1.42],[.2,1.45],[.95,.96],[1.95,.82],[2.2,.6],[2.2,.3]],[[-2.15,.3],[-2.15,1.75],[-2,1.88],[.95,1.86],[1.55,1.1],[2.05,.92],[2.15,.6],[2.15,.3]]],PAINT=[WHITE,WHITE,GREY,BLACK,28,WINE,PALE,BLUE];
+let CR;export function parked(k,t,col){mats();CR??=new T.MeshStandardNodeMaterial({map:AT.map0,roughness:.32,metalness:.15});const v=t<2?0:t<4?1:2,P=PROF[v],c=PAINT[col],w=1.6,n=P.length;
+  for(const s of[-1,1])k.add(CR,tint(new T.ShapeGeometry(new T.Shape(P.map(p=>new T.Vector2(-s*p[0],p[1])))),c),s*w/2,0,0,s*Math.PI/2);
+  const quad=(a,b,d,e,x,o,col)=>{const l=Math.hypot(d-a,e-b),y=(d-a)/l*o,z=-(e-b)/l*o,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-x,b+y,a+z,x,e+y,d+z,x,b+y,a+z,-x,b+y,a+z,-x,e+y,d+z,x,e+y,d+z],3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(12),2));g.computeVertexNormals();k.add(CR,tint(g,col))};
+  for(let i=0;i+1<n;i++){const[a,b]=P[i],[d,e]=P[i+1],m=(u,v,t)=>u+(v-u)*t;quad(a,b,d,e,w/2,0,c);if(b>.9&&e>.9&&Math.abs(e-b)>.3)quad(m(a,d,.08),m(b,e,.08),m(a,d,.92),m(b,e,.92),w/2-.11,.012,BLACK)}
+  for(const s of[-1,1])k.at(s*(w/2+.006),0,0,s*Math.PI/2,q=>{const y=v==2?1.12:1.0,H=v==2?.55:.36,W=v==2?[[.62,.7],[-.35,1],[-1.45,1]]:v?[[.02,.62],[-.62,.6]]:[[.03,.66],[-.72,.74]];for(const[z,l]of W)q.add(CR,tint(new T.PlaneGeometry(l,H),BLACK),-s*z,y+H/2,0);
+    for(const z of[P[0][0]+.75,-P[0][0]-.8]){q.add(CR,tint(new T.CylinderGeometry(.31,.31,.2,12),BLACK),-s*z,.31,-.08,0,Math.PI/2);q.add(CR,tint(new T.CircleGeometry(.19,8),GREY),-s*z,.31,.03)}});
+  for(const s of[-1,1]){bx(k,PALE,s*.62,.62,-P[0][0]-.05,.3,.14,.08);bx(k,RED,s*.68,.72,P[0][0]+.02,.2,.2,.06);bx(k,c,s*.9,.95,.62,.16,.12,.08)}bx(k,BLACK,0,.44,P[0][0],.5,.11,.03);bx(k,BLACK,0,.4,-P[0][0],.5,.11,.03);bx(k,BLACK,0,.18,0,w-.1,.14,-P[0][0]*2-.3)}
+// two stalls seen from far
+export const canopy=(k,i,turned=0)=>k.at(0,0,0,turned?Math.PI/2:0,q=>{mats();const c=TOPS[i%8];bx(q,c,0,2.1,0,DEEP+.3,.25,PITCH*2-.1);q.add(AT,tint(new T.ConeGeometry(1.7,.8,4,1,true),c),0,2.72,0,Math.PI/4);bx(q,BLUE,0,0,0,DEEP-.7,.8,PITCH*2-.3)});
+function stall(k,i,r){const g=ORDER[i%ORDER.length],st=mat.steel(),h=2.25+r()*.2,lw=W/2;
   for(const x of[-lw,lw]){bx(k,GREY,x,0,1.02,.05,h,.05);bx(k,GREY,x,0,-1.02,.05,h-.1,.05)}
   bx(k,GREY,0,h-.04,1.02,W,.04,.04);bx(k,GREY,0,h-.14,-1.02,W,.04,.04);
-  if(i%4==3){const n=8,c=[RED,BLUE,GREEN,ORG,YEL][r()*5|0];for(let a=0;a<n;a++)for(const f of[0,1]){const q=new T.BufferGeometry(),t0=a/n*Math.PI*2+.39,t1=(a+1)/n*Math.PI*2+.39,v=[[0,h+.75,0],[Math.sin(t0)*1.6,h+.06,Math.cos(t0)*1.42],[Math.sin(t1)*1.6,h+.06,Math.cos(t1)*1.42]];if(f)v.reverse();q.setAttribute('position',new T.Float32BufferAttribute(v.flat(),3));q.setAttribute('uv',new T.Float32BufferAttribute([0,0,0,0,0,0],2));q.computeVertexNormals();k.add(AT,tint(q,a%2?c:WHITE))}cy(k,GREY,0,h+.02,0,.03,.75,.03,6)} // big sun umbrella
-  else{sheet(k,p,W+.16,0,h+.5,1.28,h+.02);sheet(k,p,W+.16,0,h+.5,-1.2,h-.08);for(const f of[0,Math.PI]){const n=12,g=new T.PlaneGeometry(W+.16,.26,n,1),a=g.attributes.position;for(let i=n+1;i<a.count;i++)if((i-n-1)%2==0)a.setY(i,-.05);k.add(AT,pic(g,p),0,h-.1,1.285,f)}for(const s of[-1,1])k.add(AT,tint(new T.BoxGeometry(.012,.012,.62),CREAM),s*(W/2+.02),h-.33,-1.36,0,-.9)}
+  gazebo(k,TOPS[(i>>1)*5%TOPS.length],h);if(r()<.3)drape(k,TOPS[(i>>1)*5%TOPS.length],(r()<.5?-1:1)*(W/2+.03),.1,0,2.2,h-.2,10,Math.PI/2,.04);
   face(k,'s'+(r()<.22?9:g),0,h-.32,1.31,1.25,.34);face(k,'s'+g,0,h-.32,1.27,1.25,.34,Math.PI);
   // back cloth in folds, and what traders leave behind the stall
   const bc=[BLUE,STONE,WINE,GREY,NAVY,24,CREAM][r()*7|0];drape(k,bc,0,.12,-1.06,W,h-.3,16,Math.PI,.035);drape(k,bc,0,.12,-1.03,W,h-.3,6,0,.01);bx(k,GREY,0,h-.2,-1.06,W+.1,.03,.03);
@@ -117,29 +152,15 @@ function vault(k,z,len,seg){const g=new T.PlaneGeometry(1,len,seg,2),a=g.attribu
 function hoop(k,m,z){const P=[];for(let i=0;i<=8;i++){const t=i/8;P.push(new T.Vector3(CX+(t-.5)*POST*2,RISE(t),0))}const c=new T.CatmullRomCurve3(P);k.add(m,new T.TubeGeometry(c,9,.07,5),0,0,z);k.box(m,CX,4.45,z,POST*2,.07,.07);for(const x of[-2.5,0,2.5])k.box(m,CX+x,4.45,z,.05,RISE(.5+x/POST/2)-4.45,.05);
   for(const s of[-1,1]){k.cyl(m,CX+s*POST,0,z,.085,4.4,.085,8);k.box(m,CX+s*POST,0,z,.34,.04,.34);k.box(mat.stone(),CX+s*POST,-.25,z,.5,.26,.5);for(const a of[-1,1])for(const b of[-1,1])k.box(mat.steel(),CX+s*POST+a*.12,.04,z+b*.12,.032,.04,.032);k.cyl(m,CX+s*POST,.9,z,.1,.05,.1,8);k.box(paint(0xe2a62c,.3),CX+s*POST,.95,z,.18,.32,.18);k.cyl(mat.flat(0xc9cbc6,.6),CX+s*(POST+.13),.15,z,.045,4.2,.045,7);k.add(m,new T.BoxGeometry(.05,1.2,.05),CX+s*(POST-.4),4,z,0,0,-s*.8)}}
 const BAYS=[];for(const[z,n]of ROWS){const a=z+PITCH/2-(n==8?6.4:0),b=z-n*PITCH+PITCH/2,c=Math.round((a-b)/6.2);for(let i=0;i<c;i++)BAYS.push([a+(b-a)*(i+.5)/c,(a-b)/c,i==c-1])}
-const SIGN=()=>mat.picture('gerbangSign',1024,176,(x,w,h)=>{x.fillStyle='#123a7c';x.fillRect(0,0,w,h);x.strokeStyle='#f2b632';x.lineWidth=8;x.strokeRect(10,10,w-20,h-20);x.fillStyle='#ffd84a';x.textAlign='center';x.textBaseline='middle';x.font='bold 112px Arial, sans-serif';x.fillText('GERBANG MALAM',w/2,h/2+6,w-70)});
-function arch(k,low){const blue=paint(0x2456a0),yl=paint(0xe2a62c,.3),wt=mat.steel(),L=mat.lamp(0xffc26a);
-  k.at(CX,rise(A),A,0,q=>{for(const s of[-1,1]){if(!low)q.box(mat.stone(),s*6,-.15,0,1,.75,1);if(low){q.box(blue,s*6,0,0,.6,6,.6)}else{for(const[a,b]of[[-.26,-.26],[.26,-.26],[-.26,.26],[.26,.26]])q.box(blue,s*6+a,.6,b,.12,5.5,.12);for(let i=0;i<7;i++){for(const b of[-.26,.26])q.add(wt,new T.BoxGeometry(.05,.92,.05),s*6,1+i*.76,b,0,0,(i%2?1:-1)*.62);for(const a of[-.26,.26])q.add(wt,new T.BoxGeometry(.05,.92,.05),s*6+a,1+i*.76,0,0,(i%2?1:-1)*.62);q.box(blue,s*6,1.32+i*.76,0,.6,.05,.6)}}q.box(yl,s*6,6.05,0,.86,.16,.86);if(!low)q.add(yl,new T.SphereGeometry(.26,12,8),s*6,6.42,0)}
-    // curved truss over the street
-    const top=x=>7.55-1.35*(x/6)**2,bot=x=>6.15-.55*(x/6)**2,tube=(f,z,m,r)=>{const P=[];for(let i=0;i<=8;i++){const x=-6+i*1.5;P.push(new T.Vector3(x,f(x),z))}q.add(m,new T.TubeGeometry(new T.CatmullRomCurve3(P),low?6:28,r,low?3:8))};
-    for(const z of low?[0]:[-.26,.26]){tube(top,z,blue,.085);tube(bot,z,blue,.085)}
-    q.box(blue,0,4.72,0,9.6,1.62,.16);if(low){q.box(mat.lamp(0xffd84a),0,5.3,.1,7.6,.6,.03);return}
-    for(let i=0;i<=16;i++){const x=-5.6+i*.7;for(const z of[-.26,.26])q.box(wt,x,bot(x),z,.05,top(x)-bot(x),.05);if(i%2==0){q.box(blue,x,top(x)-.03,0,.06,.06,.52).box(blue,x,bot(x)-.03,0,.06,.06,.52)}}
-    for(const s of[0,Math.PI])q.at(0,0,0,s,o=>{o.add(SG,new T.PlaneGeometry(9.2,1.5),0,5.53,.1);for(let i=0;i<=30;i++){const x=-4.72+i*9.44/30;for(const y of[4.72,6.34])o.add(L,new T.OctahedronGeometry(.055,0),x,y,.13)}for(let i=0;i<=22;i++){const x=-5.7+i*11.4/22;o.add(L,new T.OctahedronGeometry(.07,0),x,top(x)+.1,.32)}});
-    for(const s of[-1,1])for(const x of[4.95,4.2])q.box(wt,s*x,x>4.5?5.3:6.3,0,x>4.5?1.6:.05,.06,.06);
-    for(const s of[-1,1]){for(const a of[-1,1])for(const b of[-1,1])q.cyl(mat.steel(),s*6+a*.38,.6,b*.38,.03,.09,.03,8);q.box(wt,s*6,.6,0,.86,.035,.86);q.box(wt,s*6,2.35,.3,.62,.85,.03).add(AT,pic(new T.PlaneGeometry(.55,.74),'note'),s*6,2.77,.32);q.box(wt,s*6+.1,1.35,-.33,.34,.48,.14).box(mat.flat(0x222428),s*6+.1,1.6,-.41,.05,.08,.03);q.cyl(mat.flat(0x222428),s*6-.3,.6,-.3,.022,5.3,.022,6);
-      for(const z of[-1,1]){q.box(wt,s*4.9,6.5,z*.45,.05,.05,.7);q.add(mat.flat(0x222428),new T.BoxGeometry(.34,.24,.14),s*4.9,6.48,z*.86,0,z*.6);q.add(mat.lamp(0xfff1d2),new T.PlaneGeometry(.28,.18),s*4.9,6.48-.06,z*.86-z*.075,z<0?0:Math.PI,.55)}}
-    q.wire([-5.7,6.1,-.4],[5.7,6.1,-.4],.5);
-    // plastic road barriers and bins by the legs
-    for(const s of[-1,1]){for(let i=0;i<2;i++)q.at(s*4.75,0,.1-i*.62,.04*s,o=>{const c=i?WHITE:RED;for(const[w,y,h,d]of[[1.25,0,.18,.46],[1.2,.18,.22,.34],[1.15,.4,.42,.2]])bx(o,c,0,y,0,w,h,d);bx(o,BLACK,0,.5,.1,.5,.12,.02);bx(o,YEL,0,.7,.1,1,.06,.012)});q.at(s*4.75,0,-1.5,0,o=>{for(const e of[-.28,.28]){cy(o,e<0?GREEN:BLUE,e,0,0,.2,.8,.25,14);cy(o,BLACK,e,.8,0,.27,.07,.22,14);bx(o,WHITE,e,.42,.235,.2,.16,.01)}})}
-    // crescent moon and star on the crown
-    const m=new T.Shape();m.absarc(0,0,.62,.75,Math.PI*2-.75,false);m.absarc(.3,0,.5,-1.02,1.02,true);const e=new T.ExtrudeGeometry(m,{depth:.12,bevelEnabled:false,curveSegments:20});q.add(mat.lamp(0xffd84a),e,-.15,8.2,-.06)})}
-export function build(){mats();const k=new Kit(),wh=paint(0xe0e2de),L=mat.lamp(0xffc26a);let i=0;
-  for(const[z0,n]of ROWS)for(let j=0;j<n;j++)for(const s of[-1,1]){const z=z0-j*PITCH,r=rnd(911+i*7919);k.at(CX+s*RX,rise(z)+.04,z,-s*Math.PI/2,q=>(z<-44&&(i%7)||i%9==5?covered:stall)(q,i+(s>0?3:0),r));i++}
+export function build(){mats();const k=new Kit(),NK=new Kit(),DK=new Kit(),wh=paint(0xe0e2de),L=mat.lamp(0xffc26a);let i=0;
+  for(const[z0,n]of ROWS)for(let j=0;j<n;j++)for(const s of[-1,1]){const z=z0-j*PITCH,r=rnd(911+i*7919);NK.at(CX+s*RX,rise(z)+.04,z,-s*Math.PI/2,q=>(i%9==5?covered:j%2?lite:stall)(q,i+(s>0?3:0),r));i++}
+  for(const z of BZ)for(const x of BAR)NK.at(CX+x,rise(z)+.03,z,0,trestle);
+  for(const[z,s,t,c]of CARS)DK.at(CX+s*3.45,rise(z)+.03,z,c%3?Math.PI:0,q=>parked(q,t,c));
   for(const[z,len,last]of BAYS)k.at(0,rise(z),0,0,q=>{vault(q,z,len-.5,12);hoop(q,wh,z+len/2-.2);if(last)hoop(q,wh,z-len/2+.2);for(const s of[-1,1]){q.box(wh,CX+s*POST,4.3,z,.07,.1,len);q.box(mat.flat(0xc9cbc6,.6),CX+s*(POST+.36),4.1,z,.16,.03,len).box(mat.flat(0xc9cbc6,.6),CX+s*(POST+.43),4.1,z,.02,.14,len).box(mat.flat(0xc9cbc6,.6),CX+s*(POST+.28),4.1,z,.02,.14,len);q.wire([CX+s*2.6,RISE(.5+s*.25)-.1,z-len/2+.1],[CX+s*2.6,RISE(.5+s*.25)-.1,z+len/2-.1],.12);for(const e of[-1,1])q.add(mat.steel(),new T.BoxGeometry(.018,.018,Math.hypot(len-.6,2.6)),CX+s*(POST-3),5,z,e*Math.atan2(2.6,len-.6))}for(const x of[-2.5,2.5])q.box(wh,CX+x,RISE(.5+x/POST/2)-.12,z,.06,.08,len);q.box(mat.lamp(0xfff1d2),CX,4.36,z+len/2-.2,1.5,.06,.1)});
-for(const[z0,n]of ROWS){const L=n*PITCH,c=z0-L/2+PITCH/2,g=new T.PlaneGeometry(10.5,L,1,n),a=g.attributes.position;for(let q=0;q<a.count;q++){const y=a.getY(q);a.setXYZ(q,a.getX(q)+CX,rise(c-y)+.05,c-y)}k.add(PO,g)}
+for(const[z0,n]of ROWS){const L=n*PITCH,c=z0-L/2+PITCH/2,g=new T.PlaneGeometry(10.5,L,1,n),a=g.attributes.position;for(let q=0;q<a.count;q++){const y=a.getY(q);a.setXYZ(q,a.getX(q)+CX,rise(c-y)+.05,c-y)}NK.add(PO,g)}
   // bulbs hanging in zigzag over the walkway
-  for(const[z0,n]of ROWS)for(let j=0;j<n;j++){const z=z0-j*PITCH,f=j%2?1:-1;k.at(CX,rise(z),z,0,q=>{for(let b=0;b<6;b++){const t=b/5,y=3.25-.32*Math.sin(t*Math.PI);q.add(L,new T.SphereGeometry(.06,5,3),f*(t-.5)*3.8,y,(.5-t)*PITCH);if(b<5){const u=(b+.5)/5;q.add(mat.flat(0x222222),new T.BoxGeometry(.96,.012,.012),f*(u-.5)*3.8,3.305-.32*Math.sin(u*Math.PI),(.5-u)*PITCH,f*Math.atan2(PITCH/3.8,1),0,f*Math.atan(.32*(Math.sin(t*Math.PI)-Math.sin((t+.2)*Math.PI))/.98))}}})}
-  arch(k);return k.done()}
-export function far(){mats();const k=new Kit(),wh=paint(0xe0e2de);arch(k,1);
-  ROWS.forEach(([z,n],a)=>{const L=n*PITCH,c=z-L/2+PITCH/2;k.at(0,rise(c),0,0,q=>{for(const s of[-1,1]){q.add(AT,pic(new T.BoxGeometry(DEEP,.5,L),'c'+(a+(s>0?3:0))),CX+s*RX,2.4,c);bx(q,[RED,BLUE,GREEN][a],CX+s*RX,0,c,DEEP-.5,1.1,L-.3);}const l=a?L:L-6.4,v=a?c:c-3.2;vault(q,v,l,5);if(a<2)for(const s of[-1,1])q.box(wh,CX+s*POST,0,v+l/2,.15,4.3,.15)})});return k.done(false)}
+  for(const[z0,n]of ROWS)for(let j=0;j<n;j++){const z=z0-j*PITCH,f=j%2?1:-1;NK.at(CX,rise(z),z,0,q=>{for(let b=0;b<6;b++){const t=b/5,y=3.25-.32*Math.sin(t*Math.PI);q.add(L,new T.SphereGeometry(.06,5,3),f*(t-.5)*3.8,y,(.5-t)*PITCH);if(b<5){const u=(b+.5)/5;q.add(mat.flat(0x222222),new T.BoxGeometry(.96,.012,.012),f*(u-.5)*3.8,3.305-.32*Math.sin(u*Math.PI),(.5-u)*PITCH,f*Math.atan2(PITCH/3.8,1),0,f*Math.atan(.32*(Math.sin(t*Math.PI)-Math.sin((t+.2)*Math.PI))/.98))}}})}
+  const g=k.done();g.add(when(NK.done(),...NIGHT),wheels(when(DK.done(),...DAY)));return g}
+export function far(){mats();const k=new Kit(),NK=new Kit(),wh=paint(0xe0e2de);
+  ROWS.forEach(([z,m],a)=>{const L=m*PITCH,c=z-L/2+PITCH/2;for(let j=0;j<m;j+=2)for(const s of[-1,1]){const y=z-(j+.5)*PITCH;NK.at(CX+s*RX,rise(y),y,0,q=>canopy(q,j+(s>0?3:0)))}
+    k.at(0,rise(c),0,0,q=>{const l=a?L:L-6.4,v=a?c:c-3.2;vault(q,v,l,5);if(a<2)for(const s of[-1,1])q.box(wh,CX+s*POST,0,v+l/2,.15,4.3,.15)})});const g=k.done(false);g.add(when(NK.done(false),...NIGHT));return g}

@@ -110,7 +110,7 @@ function council(k){const c=C(),gl=GO(),gd=GD(),dk=DK(),st=ST(),pv=PV(),L=72.4,n
     for(const x of[-24,-20.5,21,24.5]){q.box(st,x,top+.6,-1,2.6,2.6,3.4)}q.cyl(st,-11,top+5.5,-2,.09,9,.03,6);for(const y of[7.5,9.5])q.box(st,-11,top+y,-2,1.6,.05,.05);q.lathe(st,9,top+5.6,-2,[[.05,0],[.5,.12],[1,.5],[.95,.5],[.05,.15]],14);
     sign(q,1,0,top+.45,6.75+.98,1.75,0,1)});
   // end wall towards the street
-  sign(k,3,32.85,top-2.2,67.46,5,0,.25);
+  sign(k,3,34,top-2.2,67.46,4.6,0,.25);
   // foot of the street end: stair door, raised frame, notices, lamps, planting
   k.at(32.85,0,67.4,0,q=>{for(const x of[-6.4,-1.9,6.4])q.box(c,x,.1,.12,.7,4.7,.28);q.box(c,0,4.5,.2,13.5,.55,.5).box(c,2.25,.1,.1,7.6,.8,.24);for(let i=0;i<5;i++)for(let j=0;j<4;j++)q.box(c,-.75+i*1.5,1.05+j*.85,.06,1.36,.72,.14);
     q.box(DK(),-4.15,.15,.06,1.9,2.5,.1).box(st,-4.15,.15,.12,.05,2.5,.05).box(st,-4.7,1.1,.14,.5,.06,.06).box(st,-3.6,1.1,.14,.5,.06,.06).box(c,-4.15,2.75,.5,2.6,.14,1.1).box(pv,-4.15,0,.6,2.4,.16,1.2);note(q,3,-4.15,3.15,.16,1.6);for(const x of[-5.7,-2.6,2.25])q.box(mat.lamp(),x,x>0?5.1:2.9,.25,.22,.36,.18);

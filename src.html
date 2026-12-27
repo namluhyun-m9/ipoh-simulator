@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Ipoh Simulator</title>
-<meta name="claude:search" content="Ipoh Simulator is a 3D open-world life game set on the real street map of Ipoh, Malaysia. You answer seven small Ipoh situations, the game gives you a job and a life that fit, and your choices branch a story about a family kopitiam. Walk, drive, enter buildings, work, eat and explore. In the spirit of open-world city games and life sims.">
+<meta name="claude:search" content="Ipoh Simulator is a 3D open-world life game set on the real street map of Ipoh, Malaysia. You come home by train, the driver who fetches you asks a few odd questions, and your answers decide which work and which friends find you. Your choices branch a story about a family kopitiam. Walk, drive, enter buildings, work, eat and explore. In the spirit of open-world city games and life sims.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="fonts/redhat.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="tex/title.webp" as="image">
@@ -58,7 +58,7 @@ var S=W.HTMLScriptElement,ok=S&&'noModule'in S.prototype&&(!D.querySelector('scr
 if(!ok)R.fail('B');else if(!W.WebGL2RenderingContext&&!N.gpu)R.fail('G');
 else if(R.tiny>1){R.fail('M');R.hold=new Promise(function(){})}
 // the title can be used at once: a tap before the city is there is kept, and js/main.js goes on from it
-if(!shown){var bn=D.getElementById('new'),bc=D.getElementById('cont'),sb=D.getElementById('sbtn'),sv=read('ipoh-simulator-1'),wish=function(w){return function(){R.want=w;sb.hidden=true}};sb.hidden=false;bn.onclick=wish('new');bc.onclick=wish('cont');if(sv&&sv.v==1&&sv.job){bc.hidden=false;bc.textContent='Continue as '+sv.name}}
+if(!shown){var bn=D.getElementById('new'),bc=D.getElementById('cont'),sb=D.getElementById('sbtn'),sv=read('ipoh-simulator-1'),wish=function(w){return function(){R.want=w;sb.hidden=true}};sb.hidden=false;bn.onclick=wish('new');bc.onclick=wish('cont');if(sv&&sv.v==1&&sv.job){bc.hidden=false;bc.textContent='Continue as '+sv.name;bc.className='go';bn.className='';bn.textContent='Start a new life';sb.insertBefore(bc,bn)}}
 var at=function(){var b=D.getElementById('lb');return(b&&b.getAttribute('aria-valuenow')||'')+(W.performance&&performance.getEntriesByType?performance.getEntriesByType('resource').length:'')},
 bad=function(m,src){if(W.__up||shown)return;errs.push(m);if(src)return R.fail('N',src);if(/SyntaxError|Unexpected token|Invalid regular/.test(m)&&!R.s)return R.fail('B',m);if(errs.length>1)return;var was=at(),i=setInterval(function(){var n=at();if(W.__up||shown)return clearInterval(i);if(n!=was){was=n;return}clearInterval(i);R.lv>0?R.lighter('it did not start: '+m.slice(0,60)):R.fail('E',m)},3e4)}; // an error alone stops nothing: only when nothing moves for half a minute after it
 var w0=at(),still=0,wd=setInterval(function(){if(W.__up||shown)return clearInterval(wd);var n=at();if(D.hidden||n!=w0){w0=n;still=0}else if((still+=5)>=80&&R.lv>1){clearInterval(wd);R.lighter('it stood still at '+n)}},5000); // a graphics driver that never answers

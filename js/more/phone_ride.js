@@ -3,7 +3,7 @@
 import * as T from 'three';import * as W from '../world.js';import {makeCar,makeBike,place} from '../vehicles.js';import {makePerson,animate} from '../people.js';import {CAST} from '../content.js';import {WHO} from './phone_people.js';import {DRIVER,say as words} from './phone_say.js';
 const{sin,cos,hypot,min,max,abs,atan2,sqrt,atan,tan,sign,PI}=Math,wrap=a=>atan2(sin(a),cos(a)),cl=(v,a,b)=>max(a,min(b,v)),pick=a=>a[Math.random()*a.length|0],D=(a,b)=>hypot(a.x-b.x,a.z-b.z);
 let A=null,P=null; // A = the game (api), P = what the phone itself offers (msg, order, change, post)
-export const init=(api,phone)=>{A=api;P=phone};
+export const init=(api,phone)=>{A=api;P=phone;const q=P.st?.().food;if(q?.items&&!F)F={...q,ph:'cook',t:max(0,q.cook-5)}}; // paid and not eaten when the page was closed: it still comes
 const CARS=[['hatch','white',0xf1f1ee],['sedan','silver',0xb9bdc0],['mini','red',0x8d1f1d],['mpv','grey',0x565b60],['sedan','dark blue',0x1f3f69],['hatch','brown',0x5b3a2a]],MODEL={hatch:'small car',sedan:'sedan',mini:'old mini',mpv:'family van'};
 const plate=()=>'A'+pick('BCDEFGHJKN')+pick('ABCDEFGHJKLMNPRSTUVW')+' '+(1000+Math.random()*8999|0);
 const out=o=>A.inside?A.outPos:o||A.car||A.P.o;
@@ -44,7 +44,7 @@ export function book(dest,big){if(R)return'You already have a ride coming.';if(A
 export const eta=r=>r.ph=='come'?max(1,Math.round((r.run.all-r.run.s())/11)):0;
 export function cancel(){if(!R||R.ph=='in')return;P.msg(R.id,'Cancelled? Never mind. The aircon was already nice for you.');leave(R.run);R=null}
 function come(r,dt){r.t+=dt;if(r!==R||r.ph=='in')return;r.run.step(dt,1);solid(r.run.c);if(r.ph=='come'&&r.run.done){r.ph='wait';r.w=0;A.Snd.fx?.('horn',{at:[r.run.c.x,r.run.c.z]});A.Snd.tone(415,.12,.05);A.Snd.tone(415,.1,.05,'triangle',.2);P.note(r.id,r.car[0].toUpperCase()+r.car.slice(1)+', '+r.pl+'. I’m outside.',1)}
-  if(r.ph=='wait'){r.w+=A.mode=='play'?dt:0;const o=out(),d=D(r.run.c,o);if(d>70&&r.w>4&&!A.inside){const L=cut(W.route(r.run.c.x,r.run.c.z,o.x,o.z),o);if(L.length>1&&len(L)>30){r.run.set(L);r.ph='come';if(!r.moved)P.msg(r.id,'You walked away! Okay, I’ll come to you.');r.moved=1}}
+  if(r.ph=='wait'){r.w+=idle()?dt:0;const o=out(),d=D(r.run.c,o);if(d>70&&r.w>4&&!A.inside){const L=cut(W.route(r.run.c.x,r.run.c.z,o.x,o.z),o);if(L.length>1&&len(L)>30){r.run.set(L);r.ph='come';if(!r.moved)P.msg(r.id,'You walked away! Okay, I’ll come to you.');r.moved=1}}
     if(r.w>150){P.msg(r.id,'I waited, my friend. I have to go. RM 2 for the waiting, sorry ya.');P.pay(-2,'Ride not taken');leave(r.run);R=null}}}
 const seat=c=>({x:c.x+cos(c.yaw)*1.75,z:c.z-sin(c.yaw)*1.75});
 async function getIn(){const r=R;if(!r||A.busy)return;const c=r.run.c,me=A.P,S=A.S;if(S.money<r.fare){P.msg(r.id,'No money? Aiyo. Walk, then. It’s a nice evening for it. Or a nice morning, whatever this is.');leave(r.run);R=null;return}
@@ -62,10 +62,11 @@ async function getIn(){const r=R;if(!r||A.busy)return;const c=r.run.c,me=A.P,S=A
     else if((r.run.done||jumped&&t>90)&&!r.hold&&done){const f=done;done=null;f()}});
   await end;if(mins-used>.5)A.pass(mins-used);drop(r.run.e);removeEventListener('keydown',K,true);box.remove();const q=seat(c);A.P.o={x:q.x,z:q.z};W.collide(A.P.o,.35);A.P.root.visible=true;A.shot(null);const to2=atan2(A.P.o.x-r.dest.x,A.P.o.z-r.dest.z);A.setView(D(r.dest,A.P.o)>4?to2:cy,.16);A.P.root.rotation.y=to2+PI;P.pay(-r.fare,'Ride with '+r.n);if(D(r.dest,A.P.o)>9)A.setWp(r.dest.x,r.dest.z,r.dest.n);R=null;A.busy=false;leave(r.run);P.rode(r,talk);A.save()}
 // ---------- food to you ----------
-export let F=null;export function order(items,from){if(F)return'One order at a time.';const o={x:out().x,z:out().z},id=pick(['hafiz','kumar','junwei']);F={items,from,id,n:WHO[id].n,ph:'cook',t:0,cook:9+items.length*2,at:o};return''}
+export let F=null;export function order(items,from){if(F)return'One order at a time.';const o={x:out().x,z:out().z},id=pick(['hafiz','kumar','junwei']);F={items,from,id,n:WHO[id].n,ph:'cook',t:0,cook:9+items.length*2,at:o};const s=P.st?.();if(s)s.food={items,from,id,n:F.n,cook:F.cook};A.save();return''}
+const idle=()=>A.mode=='play'&&!A.busy&&!A.more.any('onduty'),eaten=()=>{F=null;const s=P.st?.();if(s)delete s.food};
 function food(f,dt){if(f.ph=='cook'){f.t+=dt;if(f.t<f.cook)return;const o={x:out().x,z:out().z},L=comeTo(o);f.at=o;if(!L){f.ph='wait';f.door=1;P.note(f.id,'No road to you! I walked. I’m here with your food.',1);return}f.run=new Run(makeBike(0xd05a12,'delivery'),L);f.ph='come';P.note(f.id,'Picked up from '+f.from+'. On the way, still hot.');live(f.run,dt=>{if(f!==F)return;f.run.step(dt,1);solid(f.run.c);if(f.ph=='come'&&f.run.done){f.ph='wait';f.w=0;A.Snd.hit?.('spoon',.3);A.Snd.tone(1250,.3,.05);P.note(f.id,A.inside?'I’m at the door with your food.':'Hello! Your food is here. I’m on the orange bike.',1)}})}
-  if(f.ph=='wait'){f.w=(f.w||0)+dt;const o=out();if(f.run&&!A.inside&&D(f.run.c,o)>45&&f.w>3){const L=cut(W.route(f.run.c.x,f.run.c.z,o.x,o.z),o);if(L.length>1&&len(L)>20){f.run.set(L);f.ph='come'}}if(f.w>240){P.msg(f.id,'Nobody came, so I gave the food to the security uncle. He says thank you.');if(f.run)leave(f.run);F=null}}}
-async function takeFood(){const f=F;if(!f)return;F=null;const api=A;for(const x of f.items){const it={n:x.n,rm:x.rm,kind:'delivery',x:[x.n,x.rm,...x.fx3],fx:{hunger:x.fx3[0],energy:x.fx3[1],mood:x.fx3[2]}};api.more.each('bought',it);if(!it.later)api.apply(it.fx)}A.Snd.good();A.toast(f.items.map(i=>i.n).join(', ')+'. Still hot. '+f.n+' waves and goes.');P.fed(f);if(f.run)leave(f.run)}
+  if(f.ph=='wait'){f.w=(f.w||0)+(idle()?dt:0);const o=out();if(f.run&&!A.inside&&D(f.run.c,o)>45&&f.w>3){const L=cut(W.route(f.run.c.x,f.run.c.z,o.x,o.z),o);if(L.length>1&&len(L)>20){f.run.set(L);f.ph='come'}}if(f.w>240){P.msg(f.id,'Nobody came, so I gave the food to the security uncle. He says thank you.');if(f.run)leave(f.run);eaten()}}}
+async function takeFood(){const f=F;if(!f)return;eaten();const api=A;for(const x of f.items){const it={n:x.n,rm:x.rm,kind:'delivery',x:[x.n,x.rm,...x.fx3],fx:{hunger:x.fx3[0],energy:x.fx3[1],mood:x.fx3[2]}};api.more.each('bought',it);if(!it.later)api.apply(it.fx)}A.Snd.good();A.toast(f.items.map(i=>i.n).join(', ')+'. Still hot. '+f.n+' waves and goes.');P.fed(f);if(f.run)leave(f.run)}
 // ---------- a friend at the place you agreed on ----------
 let G=null,making=0;const lookOf=id=>CAST[id]?CAST[id].l(A.S):WHO[id]?.l;
 async function friend(p){if(making)return;making=1;try{const b=await makePerson({...lookOf(p.who)});const o={x:p.x+1.4,z:p.z+.6};W.collide(o,.4);b.o=o;b.pose='phone';b.root.position.set(o.x,A.H(o.x,o.z)+.1,o.z);b.root.rotation.y=atan2(A.P.o.x-o.x,A.P.o.z-o.z);A.scene.add(b.root);G={p,b,e:b,near:0};A.extras.push(b)}catch(e){console.warn('friend',e.message)}making=0}
@@ -79,7 +80,7 @@ export function tick(dt){if(F)food(F,dt);for(const r of[R,F])if(r?.run&&r.run.e&
   else if(!A.inside&&!A.busy)for(const p of L)if(!p.met&&!p.off&&now>p.t-20&&now<p.t+80&&hypot(p.x-o.x,p.z-o.z)<75){friend(p);break}
   for(const p of L)if(!p.met&&!p.off&&now>p.t+80){p.off=1;P.stood(p)}}
 export function near(o){if(R?.ph=='wait'&&!A.inside&&!A.car&&D(R.run.c,o)<4.6)return['E',`Get in: ${R.n}, ${R.car}`,getIn,{first:true}];
-  if(F?.ph=='wait'){if(A.inside){const x=A.inside.acts?.find(a=>a.t=='exit');if(x&&hypot(x.x-o.x,x.z-o.z)<(x.r||1.5)+1.6)return['E','Take your food from '+F.n,takeFood,{first:true}]}else if(!A.car&&(F.door||F.run&&D(F.run.c,o)<4))return['E','Take your food from '+F.n,takeFood,{first:true}]}
+  if(F?.ph=='wait'){if(A.inside){const X=(A.inside.acts||[]).filter(a=>a.t=='exit');if(!X.length||X.some(x=>hypot(x.x-o.x,x.z-o.z)<(x.r||1.5)+1.6))return['E','Take your food from '+F.n,takeFood,{first:true}]}else if(!A.car&&(F.door||F.run&&D(F.run.c,o)<4))return['E','Take your food from '+F.n,takeFood,{first:true}]}
   if(G&&!G.p.met&&!A.car&&D(G.b.o,o)<3)return['E','Say hi to '+P.name(G.p.who),hang,{first:true}];return null}
 
 // the parcel riders of js/more/shop_door.js drive with the same code

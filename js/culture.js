@@ -67,6 +67,14 @@ export const SCENES=[
 // Overheard lines. lang: yue Cantonese, hak Hakka, cmn Mandarin, ms Malay, ta Tamil in Latin letters, en English, mix.
 // by: who can say it (age, g, e as above). at: place. For English lines, "en" explains what is meant.
 // shortcut: Hakka, Tamil and Perak Malay lines were not checked by a native speaker, have one read them before any voice recording.
+// Lines that are only true in some weather, at some hour or near a feast. main.js keeps `now` right; `suits` is asked before anybody says a line.
+export const now={rain:0,h:12,cal:{}};
+const nearTo=k=>n=>n.cal.feast==k||n.cal.after==k,ONLY=[
+ [/^It’s raining|It’s raining, where|rain already|rain eases|this rain has|raincoat on first|floor is wet|path is wet|Rain’s coming, bring/,n=>n.rain>.12],
+ [/clean after rain|four o’clock storm/,n=>n.rain<.05],[/four o’clock storm/,n=>n.h>15&&n.h<19],
+ [/air is best in the morning|then breakfast|breakfast after|came (in )?this morning/,n=>n.h<11.5],[/tonight, okay|coming for supper/,n=>n.h>=15],[/Ready this evening/,n=>n.h<16],[/usual answer, and it helps nobody/,n=>n.h>10.5&&n.h<14],
+ [/on Fridays/,n=>n.cal.w==4],[/Happy Hari Raya/,nearTo('raya')],[/stirring the rendang/,n=>n.cal.soon=='raya'],[/Happy Deepavali/,nearTo('deepavali')],[/for the eve|home for New Year/,n=>n.cal.m==1||n.cal.soon=='cny']];
+export const suits=l=>(!l.if||l.if(now))&&ONLY.every(([r,f])=>!r.test(l.en||'')||f(now));
 export const CHAT=[
  {who:"kopitiam uncle",by:{age:"o",g:"m",e:"c"},at:"kopitiam",lang:"yue",text:"飲乜水？",en:"What are you drinking?"},
  {who:"customer",by:{age:"m",g:"m",e:"c"},at:"kopitiam",lang:"yue",text:"一杯白咖啡，唔好太甜。",en:"One white coffee, not too sweet."},
@@ -222,7 +230,7 @@ export const CHAT=[
  {who:"kopitiam uncle",by:{age:"o",g:"m",e:"c"},at:"kopitiam",lang:"mix",text:"Boss, 飲乜？ Hot or ping?",en:"Boss, what to drink? Hot or iced?"},
  {who:"customer",by:{age:"y",g:"m",e:"m"},at:"kopitiam",lang:"mix",text:"Uncle, kopi C ping satu, tapau ya.",en:"Uncle, one iced coffee with evaporated milk, to take away."},
  {who:"customer",by:{age:"m",g:"m",e:"i"},at:"kopitiam",lang:"mix",text:"Aunty, kira! Semua sekali how much?",en:"Auntie, the bill! How much altogether?"},
- {who:"customer",by:{age:"m",g:"f",e:"c"},at:"kopitiam",lang:"mix",text:"唔該 aunty，one more 半生熟蛋。",en:"One more half-boiled eggs please, auntie."},
+ {who:"customer",by:{age:"m",g:"f",e:"c"},at:"kopitiam",lang:"mix",text:"唔該 aunty，one more 半生熟蛋。",en:"One more plate of half-boiled eggs please, auntie."},
  {who:"shopper",by:{age:"o",g:"f",e:"c"},at:"market",lang:"mix",text:"Kakak, 呢個 berapa? Ambil tiga, boleh murah?",en:"Sister, how much is this? If I take three, is it cheaper?"},
  {who:"kuih seller",by:{age:"m",g:"f",e:"m"},at:"market",lang:"mix",text:"Aunty, yang hijau ni 好食! Try satu.",en:"Auntie, this green one is good! Try one."},
  {who:"fruit seller",by:{age:"m",g:"m",e:"c"},at:"market",lang:"mix",text:"Durian baru sampai, boss. 唔甜 don’t pay.",en:"The durian has just come, boss. If it isn’t sweet, don’t pay."},
@@ -273,7 +281,7 @@ export const MENU=[
  {id:"nasi_lemak",n:"Nasi lemak bungkus",local:"",rm:3,when:"morning",diet:"usually halal",x:"Coconut rice, sambal, anchovies and egg in a small warm parcel."},
  {id:"nasi_kandar",n:"Nasi kandar with ayam merah",local:"",rm:12,when:"lunch",diet:"usually halal",x:"Rice, red fried chicken, salted egg, green chilli, and gravy over everything."},
  {id:"banana_leaf",n:"Banana leaf rice",local:"",rm:12,when:"lunch",diet:"varies",x:"Rice and vegetables on a leaf, refilled until you fold it."},
- {id:"thosai",n:"Thosai",local:"",rm:2.5,when:"morning and night",diet:"vegetarian",x:"Thin sour pancake with dhal and two chutneys."},
+ {id:"thosai",n:"Thosai",local:"",rm:4,when:"morning and night",diet:"vegetarian",x:"Thin sour pancake with dhal and two chutneys."},
  {id:"roti_canai",n:"Roti canai",local:"",rm:1.8,when:"morning and night",diet:"usually halal",x:"Stretched, folded, slapped on the griddle. Ask for dhal and a little curry."},
  {id:"mee_goreng",n:"Mee goreng mamak",local:"",rm:7.5,when:"night",diet:"usually halal",x:"Yellow noodles, chilli, potato, lime. Tastes best after ten at night."},
  {id:"mee_rebus",n:"Mee rebus",local:"",rm:6.5,when:"lunch and afternoon",diet:"usually halal",x:"Noodles in thick sweet-potato gravy with egg and lime."},

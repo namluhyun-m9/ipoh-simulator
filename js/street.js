@@ -1,9 +1,15 @@
 // Street life: poles, cables, stalls, tables, signs, bikes, pots, bins, laundry, pigeons.
 // loadStreet() makes one shared pool per prop kind, so the whole city costs a fixed number of draw calls.
 // buildStreet(chunk) only decides what stands where; updateStreet() copies the items near the player into the pools.
-import * as T from 'three';
+import {once as still} from './lite.js';import * as T from 'three';
 import {Fn,attribute,uniform,uv,texture,positionGeometry,normalGeometry,normalLocal,vec2,vec3,vec4,float,mix,step,smoothstep,fract,floor as nfloor,sin as nsin,cos as ncos,dot,distance,max as nmax,clamp,select,normalMap,varying} from 'three/tsl';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {fill,LAMPS} from './streetlight.js';
+import {paintMat,roadMat} from './ground.js';
+// No council plate for route numbers, footpaths, trails and the expressway; the map gives those as names too
+export const plated=n=>!!n&&!/^[A-Z]?\d|trail|track$|emergency lane|bridge$|passageway|utara.selatan|shortcut|approach| at |^KTM$|^(?!.*[a-z]).*[\u3400-\u9fff]/i.test(n);
+// Second line of a plate: 30000 is read from photographs of plates in the old and new town; further out the plate says the town only
+export const postcode=(x,z)=>x>330&&x<1750&&z>-520&&z<760?'30000 IPOH':'IPOH';
 
 const {sin,cos,abs,min,max,hypot,floor,PI,atan2}=Math,fr=x=>x-floor(x);
 const hs=(a,b=0)=>fr(sin(a*127.1+b*311.7)*43758.5453);
@@ -46,7 +52,7 @@ function prints(){const c=document.createElement('canvas'),K=globalThis.matchMed
   ['AOK 4172','AIV 836','AOB 6091','AIM 2745','AOW 518'].forEach((t,i)=>at('plate'+i,680,756+i*52,64,52,'#070708',()=>{const[a,b]=t.split(' ');tx(a,32,15,25,'#f4f4ef',56);tx(b,32,38,25,'#f4f4ef',58)}));
   // small stickers, same step as the posters, so one shader rule picks from either row
   [['#f4d21f','#111','SERVIS','AIRCOND 冷气'],['#ffffff','#b01c14','BESI BURUK','收买烂铜铁'],['#d8323a','#fff','SEDUT TANDAS','通厕 24 JAM'],['#f3f7ee','#0f5a35','PINDAH','RUMAH 搬屋'],['#1d4fa0','#fff','ELEKTRIK','WIRING 电器']].forEach(([b,k,t1,t2],i)=>at('st'+i,i*136,778,128,74,b,()=>{tx(t1,64,18,20,k,118);tx(t2,64,39,16,k,118);tx('01X-XXX XXXX',64,60,15,k,118);x.fillStyle='rgba(110,85,50,.18)';x.fillRect(0,0,128,5);x.fillRect(112,0,16,74);x.fillRect(0,60,40,14)}));
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
+  const t=still(new T.CanvasTexture(c));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 
 // ---------- materials ----------
 const sh=p=>fract(nsin(dot(p,vec3(127.1,311.7,74.7))).mul(43758.5453));
@@ -108,7 +114,7 @@ class Mk{constructor(){this.p=[];this.n=[];this.u=[];this.a=[];this.b=[];this.i=
 
 const CON={r:.92,g:.6},STEEL={r:.38,m:.8,g:.35},GALV={r:.5,m:.6,g:.5},PLAS={r:.42,t:1,g:.25},BLK={r:.6,g:.2};
 // every model stands on y=0 and faces +z (towards the road or the walker)
-const MODELS={
+const MODELS={...LAMPS,
   // galvanised street lamp: eight-sided pole on a bolted foot, bent arm, flat head
   lamp:[1,m=>{m.c(0x9aa1a4,GALV).cyl(.115,.06,7.3,0,-.02,0,8,true).path([[0,7.25,0],[0,7.8,.1],[0,8.18,.42],[0,8.4,.95],[0,8.47,1.6]],.042,5).box(.34,.035,.34,0,.03,0);m.c(0x6b5a4c,STEEL);for(const a of[-1,1])for(const b of[-1,1])m.box(.035,.07,.035,a*.13,.07,b*.13);m.c(0x858c8f,GALV).box(.1,.34,.03,0,.95,.095);m.c(0xffffff,{r:.6}).wrap('pno',.106,.13,.085,1.72);m.wrap('st0',.108,.14,.085,1.42,1.7);m.c(0x6d7275,STEEL).box(.2,.07,.5,0,8.46,1.92).box(.13,.05,.24,0,8.48,1.6);m.c(0xf4ecd8,{r:.3,g:0,k:1}).box(.16,.03,.42,0,8.415,1.95)}],
   // concrete pole with everything that collects on it: straps, a riser pipe, coils of spare cable, a joint box, notices
@@ -164,7 +170,7 @@ const MODELS={
     m.c(0x8f9496,GALV).cyl(.13,.09,6.1,0,-.1,0,10).bar([0,5.75,0],[3.6,5.95,0],.07,8,.045).box(.42,.03,.42,0,.02,0);m.c(0xd8b41c,{r:.6}).cyl(.135,.13,.7,0,.6,0,10);head(3.5,5.75,.05);head(0,3.1,.16);for(const[X,Y,Z]of[[2.92,5.78,.05],[0,3.98,.12]]){m.c(0x141516,{r:.5,g:.2}).box(.5,.44,.12,X,Y,Z);m.c(0xffffff,{r:.3,g:0,k:15}).print('d0',.19,.31,X-.105,Y,Z+.063);m.c(0xffffff,{r:.3,g:0,k:17}).print('d0',.19,.31,X+.105,Y,Z+.063);m.c(0x141516,{r:.5,g:.2,k:0}).box(.5,.02,.2,X,Y+.23,Z+.1)}m.c(0x55585a,GALV).box(.22,.3,.14,-.02,1.25,-.17)}],
   // bus stop: blue arched roof with the name board in front, steel seat, framed posters, concrete slab
   shelter:[1,m=>{m.c(0x9b978c,CON).box(4.5,.12,1.7,0,.03,0);m.c(0xa4aaac,GALV);for(const x of[-1.95,1.95])for(const z of[-.6,.42])m.cyl(.045,.045,2.45,x,.05,z,8,true).cyl(.09,.09,.03,x,.09,z,8);for(const x of[-1.95,0,1.95])m.path([[x,2.42,-.78],[x,2.62,-.35],[x,2.68,.05],[x,2.62,.5],[x,2.46,.92]],.026,5);for(const z of[-.6,.42])m.bar([-2.2,2.47,z],[2.2,2.47,z],.03,5);
-    const A=[[-.92,2.38],[-.62,2.56],[-.25,2.68],[.1,2.71],[.48,2.65],[.98,2.45]];m.c(0x1d5d9c,{r:.35,g:.45});for(let i=1;i<A.length;i++){const[a,b]=A[i-1],[c,d]=A[i];m.quad([-2.25,b,a],[-2.25,d,c],[2.25,d,c],[2.25,b,a])}m.box(4.5,.40,.05,0,2.30,.97);m.c(0xffffff,{r:.4,g:.3}).print('fas',4.4,.36,0,2.30,.997);
+    const A=[[-.92,2.38],[-.62,2.56],[-.25,2.68],[.1,2.71],[.48,2.65],[.98,2.45]];m.c(0x1d5d9c,{r:.35,g:.45});for(let i=1;i<A.length;i++){const[a,b]=A[i-1],[c,d]=A[i];m.quad([-2.25,b,a],[-2.25,d,c],[2.25,d,c],[2.25,b,a])}m.box(4.5,.40,.05,0,2.30,.97);m.c(0xffffff,{r:.4,g:.3}).print('fas',4.4,.36,0,2.30,.997);m.c(0x8d9293,GALV).box(3.1,.05,.12,0,2.455,-.1);m.c(0xf6f4ea,{r:.3,g:0,k:1}).box(2.9,.035,.06,0,2.415,-.1);
     m.c(0x7d8386,GALV);for(const x of[-1.95,-.65,.65,1.95])m.box(.05,1.62,.05,x,1.3,-.6);m.box(3.9,.05,.06,0,2.1,-.6).box(3.9,.05,.06,0,.55,-.6);m.c(0xcfd4d4,{r:.3,g:.4}).box(3.84,1.5,.012,0,1.32,-.605);m.c(0xa9b0b2,{r:.3,m:.8,g:.25});for(const z of[-.42,-.31,-.2,-.09])m.bar([-1.5,.5,z],[1.5,.5,z],.026,6);m.c(0x6d7173,GALV);for(const x of[-1.2,0,1.2])m.box(.05,.4,.34,x,.28,-.25).box(.05,.03,.42,x,.47,-.25);
     m.c(0xffffff,{r:.4});m.print('bus',.42,.63,1.5,1.5,-.592).print('po1',.5,.7,.35,1.45,-.592).print('po3',.5,.7,-.3,1.45,-.592).print('po2',.5,.7,-1.3,1.45,-.592)}],
   bench:[0,m=>{m.c(0x8d6a42,{r:.75,g:.5});for(const z of[-.16,-.03,.1])m.box(1.5,.035,.11,0,.45,z);for(const y of[.62,.76])m.box(1.5,.1,.03,0,y,-.27,-.18);m.c(0x33383a,{r:.5,m:.5,g:.4});for(const x of[-.6,.6])m.box(.05,.43,.05,x,.215,.12).box(.05,.86,.05,x,.42,-.24,-.12).box(.05,.04,.42,x,.42,-.04)}],
@@ -206,7 +212,7 @@ export async function loadStreet(){if(root)return root;root=new T.Group();root.n
   const tl=new T.TextureLoader(),tex=async(n,c)=>{const t=await tl.loadAsync(`tex/street/${n}.webp`);t.flipY=false;t.anisotropy=4;if(c)t.colorSpace=T.SRGBColorSpace;return t};
   const[g,...k]=await Promise.all([new GLTFLoader().loadAsync('tex/street/props.glb'),...[0,1].map(i=>Promise.all([tex(`kit${i}_c`,1),tex(`kit${i}_n`),tex(`kit${i}_m`)]))]);
   const at=prints();M={p:[propMat(at,NEAR),propMat(at,FAR)],kit:k.map(L=>[kitMat(L,NEAR),kitMat(L,FAR)]),glow:glowMat(glowTex()),wire:new T.MeshStandardMaterial({color:0x101010,roughness:.6}),
-    line:new T.MeshStandardMaterial({vertexColors:true,roughness:.8,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5,alphaMap:wornTex()})};
+    tar:roadMat(4),line:paintMat({vertexColors:true,roughness:.8,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5,alphaMap:wornTex()})};
   for(const n in MODELS){const[f,fn]=MODELS[n],m=new Mk();fn(m);addPool(n,m.geo(),M.p[f],f?FAR:NEAR,!NOSHADOW.has(n))}
   g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{const n=o.name,K=KIT[n];if(o.isMesh&&K){o.geometry.applyMatrix4(o.matrixWorld);addPool(n,o.geometry,M.kit[K[0]][K[1]],K[1]?FAR:NEAR,!NOSHADOW.has(n))}});
   addPool('glow',new T.PlaneGeometry(1,1).rotateX(-PI/2),M.glow,FAR,false,true);
@@ -230,7 +236,6 @@ const inside=(p,x,z)=>{let c=false;for(let i=0,n=p.length/2,j=n-1;i<n;j=i++){con
 const RED=[.62,.03,.03],BLUE=[.03,.12,.5],PAINT=[[.55,.02,.02],[.02,.07,.38],[.02,.02,.022],[.7,.7,.68],[.02,.22,.12],[.6,.25,.02],[.3,.31,.33]],W1=[1,1,1];
 const pick=(l,h)=>l[floor(fr(h)*l.length)];
 // shortcut: a chunk does not see its neighbours' clutter, only their roads and buildings; share a list if two props ever touch at a border
-// shortcut: signals run on their own clock and traffic ignores them; export the phase when cars.js wants to stop
 /** chunk = {
  *  ox,oz,size   corner and side of the square; everything placed stands inside it
  *  roads        [road,i0,i1] of this and the 8 chunks around, road={c class,f flags (4 one-way),n name,p [x,z,..],w half width}
@@ -241,9 +246,12 @@ const pick=(l,h)=>l[floor(fr(h)*l.length)];
 export function buildStreet(chunk){const it=streetSteps(chunk);for(;;){const r=it.next();if(r.done)return r.value}}
 /** Same work in steps of a few ms: use `yield*streetSteps(chunk)` inside a generator. */
 export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.buildings,g=new T.Group(),I={},solid=[],put=(k,x,y,z,ry=0,c=W1,s=1,tilt=0)=>{let l=I[k];if(!l)l=I[k]=[];l.push(x,y,z,ry,c[0],c[1],c[2],tilt?-tilt:s)};
-  const inC=(x,z)=>x>=ox&&x<ox+C&&z>=oz&&z<oz+C,gy=(x,z)=>H(x,z)+.055,glow=(x,z,s,c)=>put('glow',x,H(x,z)+.17,z,0,c,s);
+  const inC=(x,z)=>x>=ox&&x<ox+C&&z>=oz&&z<oz+C,gy=(x,z)=>H(x,z)+.055,LT=[],glow=(x,z,s,c)=>{if(s>5)LT.push([x,z]);put('glow',x,H(x,z)+.17,z,0,c,s)};
   // --- walls in 12 m cells
-  const G=new Map(),key=(x,z)=>floor(x/12)*8192+floor(z/12);for(const b of o.buildings){if(b.x1<ox-14||b.x0>ox+C+14||b.z1<oz-14||b.z0>oz+C+14)continue;const p=b.p,n=p.length/2;for(let a=floor((b.x0-6)/12);a<=floor((b.x1+6)/12);a++)for(let c=floor((b.z0-6)/12);c<=floor((b.z1+6)/12);c++){const k=a*8192+c;let l=G.get(k);if(!l)G.set(k,l=[]);l.push(b)}}
+  const G=new Map(),key=(x,z)=>floor(x/12)*8192+floor(z/12);for(const b of o.buildings){if(b.x1<ox-60||b.x0>ox+C+60||b.z1<oz-60||b.z0>oz+C+60)continue; /* a cable runs up to 52 m to a pole over there: both squares must choose the same place for it */const p=b.p,n=p.length/2;for(let a=floor((b.x0-6)/12);a<=floor((b.x1+6)/12);a++)for(let c=floor((b.z0-6)/12);c<=floor((b.z1+6)/12);c++){const k=a*8192+c;let l=G.get(k);if(!l)G.set(k,l=[]);l.push(b)}}
+  // front yards of homes (world.js: b.yu metres deep for each house of a row, b.sy = strips at the ends). Metres to the fence line, below 0 inside; mid: how far from the gate in the middle of a row house, -1 where only the ends of the fence are surely no gate
+  const Y=new Map();for(const b of o.buildings){if(!b.yu?.some(d=>d)||!b.E)continue;const e=b.E[b.front],D=max(...b.yu)+1.6,X=[e.a,e.x,e.a+D*e.nx,e.x+D*e.nx],Z=[e.c,e.z,e.c+D*e.nz,e.z+D*e.nz];if(max(...X)<ox-60||min(...X)>ox+C+60||max(...Z)<oz-60||min(...Z)>oz+C+60)continue;for(let a=floor((min(...X)-3)/12);a<=floor((max(...X)+3)/12);a++)for(let c=floor((min(...Z)-3)/12);c<=floor((max(...Z)+3)/12);c++){const k=a*8192+c,l=Y.get(k);l?l.push(b):Y.set(k,[b])}}
+  const yard=(x,z)=>{for(const b of Y.get(key(x,z))||[]){const e=b.E[b.front],u=(x-e.x)*e.nz-(z-e.z)*e.nx,w=(x-e.x)*e.nx+(z-e.z)*e.nz,n=b.yu.length,l=e.L/n;if(w<0||u<-(b.sy?.[0]||0)-.2||u>e.L+(b.sy?.[1]||0)+.2)continue;const D=b.yu[max(0,min(n-1,floor(u/l)))];if(D&&w<D+1.6)return{g:w-D,mid:n>1?abs(fr(u/l)-.5)*l:min(u,e.L-u)<.7?9:-1}}return null};
   // nearest wall within 6 m: distance (0 inside), building, edge number, metres along it
   const wall=(x,z)=>{let d=6,B=null,e=0,u=0;for(const b of G.get(key(x,z))||[]){const p=b.p,n=p.length/2;if(x<b.x0-d||x>b.x1+d||z<b.z0-d||z>b.z1+d)continue;if(inside(p,x,z))return{d:0,b,e:0,u:0};for(let i=0;i<n;i++){const j=(i+1)%n,q=seg(x,z,p[2*i],p[2*i+1],p[2*j],p[2*j+1]);if(q<d){d=q;B=b;e=i}}}
     if(B){const p=B.p,j=(e+1)%(p.length/2),a=p[2*e],c=p[2*e+1],L=hypot(p[2*j]-a,p[2*j+1]-c)||1;u=((x-a)*(p[2*j]-a)+(z-c)*(p[2*j+1]-c))/L;return{d,b:B,e,u,L,arc:B.E?.[e]?.D>1.4}}return{d,b:null}};
@@ -252,14 +260,15 @@ export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.b
   // --- what already stands here: [x,z,r,side], side 0 wall, 1 kerb
   const PL=new Map(),pk=(x,z)=>floor(x/4)*8192+floor(z/4),keep=(x,z,r,sd)=>{const k=pk(x,z);let l=PL.get(k);if(!l)PL.set(k,l=[]);l.push([x,z,r,sd]);solid.push([x,z,r])},AV=new Map();for(const t of o.avoid||[]){const k=pk(t[0],t[1]);let l=AV.get(k);if(!l)AV.set(k,l=[]);l.push(t)}
   // The one rule for everything that stands on the ground: off the road, 1.2 m free to walk past (beside it or in the five-foot way), no shop door covered.
-  const fits=(x,z,r,sd)=>{if(!inC(x,z))return false;const rd=near(x,z,8);if(rd<r+.2)return false;const w=wall(x,z);if(w.d<r-.03)return false;let arc=false;
+  const site=(x,z,r,sd,slim=r<=.2)=>{const rd=near(x,z,8);if(rd<r+.2)return false;const yd=Y.size&&yard(x,z);if(yd&&(yd.g<r+.03||(slim?yd.mid>=0&&yd.mid<1.8+r:yd.g<r+1.2)))return false;/* nothing in a yard or before its gate, and before a fence only what is slim */const w=wall(x,z);if(w.d<r-.03)return false;let arc=false;
     if(w.b){arc=w.arc;if(w.L>2.4&&w.d<3.2){const bw=w.L/bays(w.b.st??5,w.L),c=abs(fr(w.u/bw)-.5)*bw;if(c-r<.62)return false}if(!arc&&(sd?w.d-r:min(rd-r,7))<1.2)return false}
-    for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const k=pk(x+a*4,z+b*4);for(const t of AV.get(k)||[])if(hypot(t[0]-x,t[1]-z)<t[2]+r+.25)return false;for(const t of PL.get(k)||[]){const d=hypot(t[0]-x,t[1]-z)-t[2]-r;if(d<(t[3]==sd||arc?.12:1.2))return false}}return!taken(x,z,r)};
+    return taken(x,z,r)?0:arc?2:1};
+  const fits=(x,z,r,sd,slim)=>{const ok=inC(x,z)&&site(x,z,r,sd,slim),arc=ok==2;if(!ok)return false;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const k=pk(x+a*4,z+b*4);for(const t of AV.get(k)||[])if(hypot(t[0]-x,t[1]-z)<t[2]+r+.25)return false;for(const t of PL.get(k)||[]){const d=hypot(t[0]-x,t[1]-z)-t[2]-r;if(d<(t[3]==sd||arc?.12:1.2))return false}}return true};
   // room inside a five-foot way: 1.2 m must stay free up to the shop line
-  const way=(b,x,z,r)=>{if(!inC(x,z)||near(x,z,2)<r)return false;const p=b.in,n=p.length/2;for(let i=0;i<n;i++){const j=(i+1)%n;if(seg(x,z,p[2*i],p[2*i+1],p[2*j],p[2*j+1])<r+1.19)return false}return true};
+  const way=(b,x,z,r)=>{if(!inC(x,z)||near(x,z,2)<r||!inside(b.p,x,z))return false;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const t of PL.get(pk(x+i*4,z+j*4))||[])if(hypot(t[0]-x,t[1]-z)<t[2]+r-.06)return false;const p=b.in,n=p.length/2;for(let i=0;i<n;i++){const j=(i+1)%n;if(seg(x,z,p[2*i],p[2*i+1],p[2*j],p[2*j+1])<r+1.19)return false}return true};
   // items of one group are tested first, then kept together. parts=[[x,z,r],...]
-  const group=(parts,sd,f)=>{for(const p of parts)if(!fits(p[0],p[1],p[2],sd))return false;for(const p of parts)keep(p[0],p[1],p[2],sd);f();return true};
-  const one=(k,x,z,r,ry,sd,c,s)=>group([[x,z,r]],sd,()=>put(k,x,gy(x,z),z,ry,c,s));
+  const group=(parts,sd,f,slim)=>{for(const p of parts)if(!fits(p[0],p[1],p[2],sd,slim))return false;for(const p of parts)keep(p[0],p[1],p[2],sd);f();return true};
+  const one=(k,x,z,r,ry,sd,c,s)=>group([[x,z,r]],sd,()=>put(k,x,gy(x,z),z,ry,c,s),k=='bin'&&yard(x,z)?.mid>0||undefined); // the bin of a home stands beside its gate
 
   // --- composite things
   const table=(x,z,nx,nz,four,sd,h,umb)=>{const tx=nz,tz=-nx,P=[[x,z,.42],[x+tx*.62,z+tz*.62,.17],[x-tx*.62,z-tz*.62,.17]];if(four)P.push([x+nx*.62,z+nz*.62,.17],[x-nx*.62,z-nz*.62,.17]);return group(P,sd,()=>{const c=h<.62?RED:BLUE;put('table',x,gy(x,z),z,atan2(nx,nz));P.slice(1).forEach((p,i)=>{const a=hs(p[0],p[1]);put('stool',p[0],gy(p[0],p[1]),p[1],a*6,a>.85?(c==RED?BLUE:RED):c)});if(umb){put('brolly',x+tx*.42,gy(x,z),z+tz*.42,h*9,pick([[.55,.03,.03],[.03,.2,.09],[.03,.1,.35],[.75,.4,.03]],h*7))}})};
@@ -272,13 +281,13 @@ export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.b
     for(let i=i0;i<i1;i++){const a=r.p[2*i],b=r.p[2*i+1],c=r.p[2*i+2],d=r.p[2*i+3];if(max(a,c)<ox-16||min(a,c)>ox+C+16||max(b,d)<oz-16||min(b,d)>oz+C+16)continue;const A=arcs(r);S.push([r,A[i],A[i+1],A[i0]])}}
   const J=[...ends.values()].filter(j=>j.a.length>2);for(const j of J)j.w=max(...j.a.map(a=>a.r.w));const nearJ=(x,z,d)=>{for(const j of J){const a=j.x-x,b=j.z-z,q=d+j.w;if(a*a+b*b<q*q)return true}return false};
   // calls f(point, slot number) for every multiple of gap along the streets
-  const along=(gap,off,ok,f)=>{for(const[r,a,b]of S){if(!ok(r))continue;for(let k=Math.ceil((a-off)/gap);k*gap+off<b;k++){const p=at(r,k*gap+off);if(p)f(r,p,k)}}};
+  const along=(gap,off,ok,f)=>{for(const[r,a,b,z]of S){if(!ok(r))continue;for(let k=Math.ceil((a-off)/gap);k*gap+off<b;k++){const p=at(r,k*gap+off);if(p)f(r,p,k,z)}}};
   const town=(x,z)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const q of G.get(key(x+a*12,z+b*12))||[])if(q.st==0)return true;return false},sign=(k,x,z,ry)=>one('psign',x,z,.06,ry,1,SG[k]);
   yield;
   // --- power poles and lamps first: they decide where the cables run
   const wires=[],isE=r=>r.c>=4&&r.c<9&&(r.c>4||hs(r.p[0],3)>.35)&&r.c!=8,pc=new Map();
-  const avoid=o.avoid||[],pole=(r,k)=>{const id=r.p[0]+','+r.p[1]+r.p[r.p.length-2]+':'+k;if(pc.has(id))return pc.get(id);const sd=hs(r.p[0],r.p[1])<.5?-1:1;let q=null;for(const s of[sd,-sd])for(const d of[0,5,-5,9,-9]){if(q)break;const p=at(r,14+k*34+d);if(!p)continue;const L=arcs(r),e=14+k*34+d,o=r.c==7?1.7:r.c>4?.9:.5;if(r.c==7&&min(e,L[L.length-1]-e)<9)continue;const x=p[0]-p[3]*s*(r.w+o),z=p[1]+p[2]*s*(r.w+o);if(near(x,z,3)<o-.17||nearJ(x,z,2.5))continue;const w=wall(x,z);if(w.b&&(w.d<.2||!w.arc&&w.d<1.36)||taken(x,z,.16))continue;if((avoid).some(t=>hypot(t[0]-x,t[1]-z)<t[2]+.4))continue;q={x,z,y:gy(x,z),ry:atan2(p[3]*s,-p[2]*s),nx:p[3]*s,nz:-p[2]*s}}pc.set(id,q);return q};
-  along(34,14,isE,(r,p,k)=>{const q=pole(r,k);if(!q||!inC(q.x,q.z))return;if(!group([[q.x,q.z,.16]],1,()=>{}))return;put('epole',q.x,q.y,q.z,q.ry);glow(q.x+q.nx*1.4,q.z+q.nz*1.4,15,[1,.62,.3]);
+  const CL=(o.avoid||[]).filter(t=>t[2]>1.2)/* places kept clear, the same list in every square; trunks are only known in their own */,pole=(r,k)=>{const id=r.p[0]+','+r.p[1]+r.p[r.p.length-2]+':'+k;if(pc.has(id))return pc.get(id);if(!at(r,14+k*34))return null;/* the street ends before it: nobody would put it up */const sd=hs(r.p[0],r.p[1])<.5?-1:1;let q=null;for(const s of[sd,-sd])for(const d of[0,5,-5,9,-9]){if(q)break;const p=at(r,14+k*34+d);if(!p)continue;const L=arcs(r),e=14+k*34+d,o=r.c==7?1.7:r.c>4?.9:.5;if(r.c==7&&min(e,L[L.length-1]-e)<9)continue;const x=p[0]-p[3]*s*(r.w+o),z=p[1]+p[2]*s*(r.w+o);if(near(x,z,3)<o-.17||nearJ(x,z,2.5))continue;const w=wall(x,z);if(w.b&&w.d<.2||!site(x,z,.16,1)||CL.some(t=>hypot(t[0]-x,t[1]-z)<t[2]+.4))continue;q={x,z,y:gy(x,z),ry:atan2(p[3]*s,-p[2]*s),nx:p[3]*s,nz:-p[2]*s}}pc.set(id,q);return q};
+  along(34,14,isE,(r,p,k)=>{const q=pole(r,k);if(!q||!inC(q.x,q.z)){if(q)LT.push([q.x,q.z]);return}keep(q.x,q.z,.16,1);put('epole',q.x,q.y,q.z,q.ry);glow(q.x+q.nx*1.4,q.z+q.nz*1.4,15,[1,.62,.3]);
     const n=pole(r,k+1);if(n&&hypot(n.x-q.x,n.z-q.z)<52){const flip=n.nx*q.nx+n.nz*q.nz<0?-1:1;for(const e of[-.62,-.2,.2,.62])wires.push([[q.x+q.nx*e,q.y+8.9,q.z+q.nz*e],[n.x+n.nx*e*flip,n.y+8.9,n.z+n.nz*e*flip],.9,.011]);const h=hs(q.x,q.z),T2=(a,b,sag,r,e=.14)=>wires.push([[q.x+q.nx*e,q.y+a,q.z+q.nz*e],[n.x+n.nx*e*flip,n.y+b,n.z+n.nz*e*flip],sag,r]);
       // the bundle below: power, then telephone and fibre lines of all ages, each with its own sag
       T2(7.95,7.95,.8,.024,.4);T2(6.3,6.3,1.1,.03);T2(6.28,5.9,1.45+h*.5,.013,.1);T2(5.95,5.95,.8,.018);T2(5.9,6.25,1.1+h*.35,.009,.2);if(h>.35)T2(5.6,5.9,.95+h*.4,.012,.18);
@@ -286,14 +295,15 @@ export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.b
       const t=.1+h*.08,u=t+.55/hypot(n.x-q.x,n.z-q.z),J2=t=>[q.x+q.nx*.14+(n.x+n.nx*.14*flip-q.x-q.nx*.14)*t,q.y+6.3+(n.y-q.y)*t-1.1*4*t*(1-t)-.05,q.z+q.nz*.14+(n.z+n.nz*.14*flip-q.z-q.nz*.14)*t];wires.push([J2(t),J2(u),0,.07,1])}
     // service drops to the houses on both sides
     for(const[dx,dz,far]of[[q.nx,q.nz,24],[-q.nx,-q.nz,9]]){const h=hit(q.x+dx*.3,q.z+dz*.3,dx,dz,far);if(h&&h.b.H>4.5){const y=(h.b.y??H(q.x,q.z))+min(h.b.H-.5,6.3);wires.push([[q.x,q.y+8.2,q.z],[q.x+dx*(h.s+.35),y,q.z+dz*(h.s+.35)],.5+h.s*.035,.016],[[q.x,q.y+6.3,q.z],[q.x+dx*(h.s+.35),y-.35,q.z+dz*(h.s+.35)],.4+h.s*.03,.011])}}});
-  along(32,10,r=>r.c>1&&r.c<5&&!isE(r),(r,p,k)=>{const s=r.f&4?1:k&1?-1:1,x=p[0]-p[3]*s*(r.w+.5),z=p[1]+p[2]*s*(r.w+.5);if(!inC(x,z)||nearJ(x,z,2))return;if(one('lamp',x,z,.17,atan2(p[3]*s,-p[2]*s),1))glow(x+p[3]*s*2,z-p[2]*s*2,17,[1,.66,.33])});
+  along(32,10,r=>r.c>1&&r.c<5&&!isE(r),(r,p,k)=>{const s=r.f&4?1:k&1?-1:1,x=p[0]-p[3]*s*(r.w+.5),z=p[1]+p[2]*s*(r.w+.5);if(nearJ(x,z,2))return;if(!inC(x,z)){LT.push([x,z]);return}if(one('lamp',x,z,.17,atan2(p[3]*s,-p[2]*s),1))glow(x+p[3]*s*2,z-p[2]*s*2,17,[1,.66,.33])});
+  yield*fill({along,at,inC,put,one,hit,glow,gy,nearJ,S,blocked:taken,L:LT,built:(x,z,m)=>{for(let a=-m;a<=m;a++)for(let b=-m;b<=m;b++)if(G.has(key(x+a*12,z+b*12)))return true;return false}});
   yield;
   // --- junctions: names, lights, crossings
   const names=[],zeb=[],boxes=[],guide=[],arm=(a,s)=>{const A=arcs(a.r),p=at(a.r,A[a.i]+a.d*s);return p&&[p[0],p[1],p[2]*a.d,p[3]*a.d]},big=j=>{const a=j.a.filter(a=>a.r.c<5);return a.length>2&&(a.length>3||a.some(a=>a.r.c<4))&&new Set(a.map(a=>a.r.n)).size>1};
   const main=J.filter(big),lead=main.filter(j=>!main.some(q=>q!==j&&hypot(q.x-j.x,q.z-j.z)<34&&(q.x<j.x||q.x==j.x&&q.z<j.z)));
   for(const j of J){if(!inC(j.x,j.z))continue;const lit=lead.includes(j),done=new Set();j.a.forEach((a,ai)=>{const r=a.r,wo=max(...j.a.filter(b=>b!==a&&b.r!==r).map(b=>b.r.w),r.w*.7),oneOut=r.f&4&&a.d>0,oneIn=r.f&4&&a.d<0,h=hs(j.x+ai*3.1,j.z),len=a.d>0?arcs(r).at(-1)-arcs(r)[a.i]:arcs(r)[a.i];
       // street name, plate along the street it names
-      if(r.n&&!done.has(r.n)&&j.a.some(b=>b.r.n&&b.r.n!=r.n)&&!names.some(n=>n.t==r.n&&hypot(n.x-j.x,n.z-j.z)<45)){let ok=false;for(const s of[2,3.5,5.5,8])for(const sd of[1,-1]){if(ok)break;const p=arm(a,wo+s);if(!p)continue;const x=p[0]-p[3]*sd*(r.w+.62),z=p[1]+p[2]*sd*(r.w+.62),ry=atan2(-p[3]*sd,p[2]*sd),c=cos(ry),q=-sin(ry);const tw=town(x,z);ok=group(tw?[[x,z,.1]]:[[x+c*.6,z+q*.6,.06],[x-c*.6,z-q*.6,.06]],1,()=>{if(tw)put('posts',x,gy(x,z),z,ry);names.push(tw?{t:r.n,x,z,y:gy(x,z)+2.43,c:c*sd,s:q*sd,tw}:{t:r.n,x,z,y:gy(x,z)+1.72,c,s:q})})}if(ok)done.add(r.n)}
+      if(plated(r.n)&&!done.has(r.n)&&j.a.some(b=>b.r.n&&b.r.n!=r.n)&&!names.some(n=>n.t==r.n&&hypot(n.x-j.x,n.z-j.z)<45)){let ok=false;for(const s of[2,3.5,5.5,8])for(const sd of[1,-1]){if(ok)break;const p=arm(a,wo+s);if(!p)continue;const x=p[0]-p[3]*sd*(r.w+.62),z=p[1]+p[2]*sd*(r.w+.62),ry=atan2(-p[3]*sd,p[2]*sd),c=cos(ry),q=-sin(ry);const tw=town(x,z);ok=group(tw?[[x,z,.1]]:[[x+c*.6,z+q*.6,.06],[x-c*.6,z-q*.6,.06]],1,()=>{if(tw)put('posts',x,gy(x,z),z,ry);names.push(tw?{t:r.n,x,z,y:gy(x,z)+2.43,c:c*sd,s:q*sd,tw}:{t:r.n,x,z,y:gy(x,z)+1.72,c,s:q})})}if(ok)done.add(r.n)}
       const p6=arm(a,wo+5.6),calm=r.c<7&&r.c>1&&len>15;
       if(lit&&calm&&!oneOut&&p6&&r.c<6){const x=p6[0]-p6[3]*(r.w+.62),z=p6[1]+p6[2]*(r.w+.62);one('signal',x,z,.16,atan2(p6[2],p6[3]),1);
         // blue guide board for those who arrive on this street, with true directions
@@ -307,7 +317,7 @@ export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.b
     if(lit){const a=j.a.reduce((q,b)=>b.r.c<q.r.c?b:q),p=arm(a,.5);if(p){const w=max(0,...j.a.filter(b=>{const q=arm(b,.5);return q&&abs(q[2]*p[2]+q[3]*p[3])<.5}).map(b=>b.r.w));if(w)boxes.push([j.x,j.z,p[2],p[3],w-.2,a.r.w-.25,a.r.c])}}}
   yield;
   // --- along the kerb
-  let stops=0;along(57,31,r=>r.c>1&&r.c<5,(r,p,k)=>{for(const sd of[1,-1]){const h=hs(p[0]*sd,p[1]);if(stops>1||h>.4||nearJ(p[0],p[1],14))continue;const dx=p[2],dz=p[3],nx=p[3]*sd,nz=-p[2]*sd,x=p[0]-nx*(r.w+1.35),z=p[1]-nz*(r.w+1.35);if(group([-1.9,-.95,0,.95,1.9].map(e=>[x+dx*e-nx*.12,z+dz*e-nz*.12,.75]),1,()=>put('shelter',x,gy(x,z),z,atan2(nx,nz))))stops++}});
+  let stops=0;along(57,31,r=>r.c>1&&r.c<5,(r,p,k)=>{for(const sd of[1,-1]){const h=hs(p[0]*sd,p[1]);if(stops>1||h>.4||nearJ(p[0],p[1],14))continue;const dx=p[2],dz=p[3],nx=p[3]*sd,nz=-p[2]*sd,x=p[0]-nx*(r.w+1.35),z=p[1]-nz*(r.w+1.35);if(group([-1.9,-.95,0,.95,1.9].map(e=>[x+dx*e-nx*.12,z+dz*e-nz*.12,.75]),1,()=>{put('shelter',x,gy(x,z),z,atan2(nx,nz));glow(x,z,7,[.95,.88,.70])}))stops++}});
   along(7.5,3,r=>r.c>1&&r.c<9,(r,p,k)=>{for(const sd of[1,-1]){const dx=p[2],dz=p[3],nx=p[3]*sd,nz=-p[2]*sd,h=hs(p[0]*1.7+sd,p[1]*.9);if(h>.675)continue;const P=o=>[p[0]-nx*(r.w+o),p[1]-nz*(r.w+o)],ry=atan2(nx,nz),q=P(.6);if(!inC(q[0],q[1])||near(q[0],q[1],2)<.4||nearJ(q[0],q[1],4))continue;const w=wall(q[0],q[1]),town=w.b&&w.b.st==0;
       if(h<.30){const d=min(.98,max(.62,w.d*.5+.3));if(town||h<.08)bikes(...P(d),dx,dz,nx,nz,3+floor(h*20)%4,1,h)}
       else if(h<.36)one(h<.33?'cabinet':'cabinet2',...P(.55),h<.33?.4:.32,ry+PI,1);
@@ -315,14 +325,14 @@ export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.b
       else if(h<.47)sign(h<.434?'nopark':h<.446?'tow':h<.458?'cctv':'litter',...P(.4),atan2(dx*(r.f&4?-1:sd),dz*(r.f&4?-1:sd))+(h-.445)*8);
       else if(h<.50)one('hydrant',...P(.45),.17,ry,1);
       else if(h<.55){const b=P(.62);group([-.5,0,.5].map(e=>[b[0]+dx*e,b[1]+dz*e,.3]),1,()=>put('bench',b[0],gy(...b),b[1],ry+PI))}
-      else if(h<.61)for(const s of[-.9,0,.9])one('potC',q[0]+dx*s,q[1]+dz*s,.28,h*50+s,1,W1,.85+hs(s,h)*.35);
+      else if(h<.61){const b=P(.7);for(const s of[-.9,0,.9])one('potC',b[0]+dx*s,b[1]+dz*s,.34,h*50+s,1,W1,.52+hs(s,h)*.2)} /* their leaves are 1.8 m wide at full size: over the road and across the pavement */
       else if(h<.66&&town)cart(...P(.85),ry+PI,1,h);
       else if(h<.675)for(const s of[-.8,.8])group([[q[0]+dx*s-dx*.4,q[1]+dz*s-dz*.4,.34],[q[0]+dx*s+dx*.4,q[1]+dz*s+dz*.4,.34]],1,()=>put('barrier',q[0]+dx*s,gy(...q),q[1]+dz*s,ry))}});
   along(41,20,r=>r.c>2&&r.c<9,(r,p,k)=>{const h=hs(p[0],p[1]*3),x=p[0]-p[3]*r.w*(h-.5),z=p[1]+p[2]*r.w*(h-.5);if(h<.6&&inC(x,z))put('manhole',x,H(x,z)+.085+(17-r.c)*.0035,z,h*9)});
   // --- bays along the free side of one-way streets, cones that keep some of them (no chairs: nothing to sit on stands on a carriageway), motorcycles side by side
-  const bay=[];let mb=0;along(33,9,r=>r.f&4&&r.c>3&&r.c<8,(r,p,k)=>{if(!inC(p[0],p[1]))return;const h=hs(p[0]*.7,p[1]*1.3),s0=k*33+9,moto=h>.62&&mb<2,n=moto?5:4,L=moto?.95:5.4,D=moto?1.9:2.05,o=(q,e)=>[q[0]-q[3]*(r.w-e),q[1]+q[2]*(r.w-e)],P=[];let i0=-1;for(let i=0;i<=n;i++){const q=at(r,s0+i*L);if(!q||nearJ(q[0],q[1],7.5)){if(P.length)break;continue}if(i0<0)i0=i;P.push(q)}
-    if(P.length<3||!town(...o(P[1],-3)))return;if(moto)mb++;bay.push({r,P:P.map(q=>[o(q,.1),o(q,D)]),E:P.map(q=>o(q,.40))});const yr=(x,z)=>H(x,z)+.105+(17-r.c)*.0035;
-    for(let i=0;i+1<P.length;i++){const q=at(r,s0+(i0+i+.5)*L),g=hs(h*77,i),[x,z]=o(q,1);if(!inC(x,z)||taken(x,z,.5))continue;const ry=atan2(q[3],-q[2]),free=(x,z,r)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const t of PL.get(pk(x+a*4,z+b*4))||[])if(hypot(t[0]-x,t[1]-z)<t[2]+r)return false;return true};
+  const bay=[];let mb=0;along(33,9,r=>r.f&4&&r.c>3&&r.c<8,(r,p,k,a0)=>{if(!inC(p[0],p[1]))return;const h=hs(p[0]*.7,p[1]*1.3),s0=k*33+9,moto=h>.62&&mb<2,n=moto?5:4,L=moto?.95:5.4,D=moto?1.9:2.05,o=(q,e)=>[q[0]-q[3]*(r.w-e),q[1]+q[2]*(r.w-e)],P=[];let i0=-1;for(let i=0;i<=n;i++){const q=at(r,s0+i*L);if(!q||nearJ(q[0],q[1],7.5)||near(...o(q,1),2)<-1.3/* another road runs over this strip: no bay in the middle of its lane */){if(P.length)break;continue}if(i0<0)i0=i;P.push(q)}
+    if(P.length<3||!town(...o(P[1],-3)))return;if(moto)mb++;bay.push({r,s:s0-a0+i0*L,L,P:P.map(q=>[o(q,.1),o(q,D)]),E:P.map(q=>o(q,.40))});const yr=(x,z)=>H(x,z)+.105+(17-r.c)*.0035;
+    for(let i=0;i+1<P.length;i++){const q=at(r,s0+(i0+i+.5)*L),g=hs(h*77,i),[x,z]=o(q,1);if(!inC(x,z)||taken(x,z,.5)||near(x,z,2)<-1.3)continue;const ry=atan2(q[3],-q[2]),free=(x,z,r)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const t of PL.get(pk(x+a*4,z+b*4))||[])if(hypot(t[0]-x,t[1]-z)<t[2]+r)return false;return true};
       if(moto){if(g<.72&&free(x,z,.4)){keep(x+q[3]*.4,z-q[2]*.4,.28,1);keep(x-q[3]*.4,z+q[2]*.4,.28,1);put('kapcai',x,yr(x,z),z,ry+PI+(g-.36)*.2,pick(PAINT,g*17),1,.09);if(g<.2)put('topbox',x,yr(x,z),z,ry+PI+(g-.36)*.2,W1,1,.09)}}
       else if(g<.42){if(g>.2)for(const e of[-1.1,1.1]){const X=x+q[2]*e,Z=z+q[3]*e;if(!free(X,Z,.3))continue;keep(X,Z,.24,1);put('cone',X,yr(X,Z),Z,e)}}}
     const q=P[0];sign(moto?'moto':'park',q[0]-q[3]*(r.w+.42),q[1]+q[2]*(r.w+.42),atan2(-q[2],-q[3])+(h-.5)*.2)});
@@ -342,8 +352,8 @@ export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.b
   for(const b of own){if(b.st===undefined||b.st>4||!b.E)continue;if(++cnt%14==0)yield;const nE=b.E.length;for(let i=0;i<nE;i++){const e=b.E[i],L=e.L;if(L<3.2)continue;const nb=bays(b.st,L),bw=L/nb,nx=e.nx,nz=e.nz,tx=nz,tz=-nx,P=(u,w)=>[e.x+tx*u+nx*w,e.z+tz*u+nz*w],ry=atan2(nx,nz),mid=P(L/2,1.1);if(G.get(key(...mid))?.some(q=>q!==b&&inside(q.p,...mid)))continue;const front=e.f>0,shop=b.st==0;
       for(let k=0;k<=nb;k++){const u=min(L-.21,max(.21,k*bw)),h=hs(e.x+k*1.3,e.z+i),h2=hs(h*91,k),[x,z]=P(u,0);if(!inC(x,z))continue;const s=near(x,z,6);
         if(front){if(shop&&h2<.22){const q=P(u,.045);put('poster',q[0],b.y+.02,q[1],ry)}
-          const mix=(w,sd,arcade)=>{const t=fr(h*7.7),G2=(k2,du,r,c,s2,tilt)=>{const q=P(u+du,w);if(arcade){if(!way(b,...q,r))return;keep(q[0],q[1],r,0);put(k2,q[0],H(...q)+.11,q[1],h*9+du,c,s2)}else one(k2,q[0],q[1],r,h*9+du,0,c,s2)};
-            if(t<.45){for(const[d,n]of[[0,0],[.36,1],[-.36,2]]){const a=hs(h*33,n);if(a<.75)G2(a<.4?'potA':'potB',arcade?d*.55:d,.17,W1,.85+a*.4)}}
+          const mix=(w,sd,arcade)=>{const t=fr(h*7.7),G2=(k2,du,r,c,s2,tilt,off=0)=>{const q=P(u+du,w+off);if(arcade){if(!way(b,...q,r))return;keep(q[0],q[1],r,0);put(k2,q[0],H(...q)+.11,q[1],h*9+du,c,s2)}else one(k2,q[0],q[1],r,h*9+du,0,c,s2)};
+            if(t<.45){for(const[d,n]of[[0,0],[.36,1],[-.36,2]]){const a=hs(h*33,n);if(a<.75)G2(a<.4?'potA':'potB',arcade?d*.8:d,.17,W1,a<.4?.75+a*.3:.6+a*.25,0,.05)}}
             else if(t<.6)G2('stack',0,.18,h2<.6?RED:BLUE);else if(t<.72)G2('gas',0,.16,pick([[.05,.3,.12],[.6,.12,.02],[.1,.2,.45]],h2*5));
             else if(t<.88){const n=1+floor(h2*4),q=P(u,arcade?w:w+.05);if(arcade){if(way(b,...q,.2)){keep(q[0],q[1],.2,0);for(let j=0;j<min(n,3);j++)put('crate',q[0],H(...q)+.11+j*.285,q[1],ry+PI/2+(hs(j,h)-.5)*.15,pick([RED,[.6,.42,.03],[.03,.25,.1],BLUE],h*17+j*.3),.78)}}else group([[q[0],q[1],.26]],0,()=>{for(let j=0;j<n;j++)put('crate',q[0],gy(...q)+j*.285,q[1],ry+(hs(j,h)-.5)*.25,pick([RED,[.6,.42,.03],[.03,.25,.1],BLUE],h*17+j*.3))})}
             else G2('carton',0,.2,W1,arcade?.7:1)};
@@ -358,6 +368,7 @@ export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.b
   const birds=[];let mk=0;if(own.length>12)for(let i=0;i<46;i++){const x=ox+8+hs(i+ox,oz)*(C-16),z=oz+8+hs(i*1.9+oz,ox)*(C-16),h=hs(x,z),rd=near(x,z,30),wd=wall(x,z);if(o.water?.(x,z)||rd>16||abs(H(x+4,z)-H(x-4,z))>.7)continue;
     if(mk<1&&rd>4.5&&wd.d>5){let n=0;for(let c=0;c<3;c++)if(cart(x-3.2+c*3.2,z-2.2,0,0,h+c*.3))n++;if(n){mk++;for(let c=0;c<6;c++)table(x-3+c%3*3,z+.9+floor(c/3)*2.6,0,1,true,0,h,hs(c,h)<.6)}}
     else if(birds.length<3&&rd>1.7&&wd.d>1.7)birds.push([x,z,6+floor(h*9)])}
+  g.userData.bay=bay; // js/signs.js paints no arrow over these
   g.userData.birds=birds;g.userData.bins=(I.bin||[]).filter((v,i)=>i%8<3);g.userData.solid=solid;g.userData.counts=Object.fromEntries(Object.entries(I).map(([k,l])=>[k,l.length/8]));
   // --- meshes that belong to this chunk only: cables, name plates, crossings
   const[cm,line,skin]=fixed(wires,names,guide);cm.visible=line.index.count>3;g.add(cm);
@@ -367,7 +378,7 @@ export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.b
   line.addEventListener('dispose',()=>{chunks.delete(ch);dirty=true;if(skin){skin.map.dispose();skin.dispose()}});return g}
 
 // Cables, street name plates and guide boards of one chunk in one mesh. Flat colours come from a strip on top of the picture.
-const TO=[['STESEN KERETAPI',95,34],['MENARA JAM BIRCH',345,87],['MASJID NEGERI',261,65],['LORONG PANGLIMA',540,110],['GERBANG MALAM',1202,230],['GUNUNG LANG',1921,-3310]],SHORT=[[/^jalan /i,'Jln. '],[/^lorong /i,'Lrg. '],[/^persiaran /i,'Psn. '],[/^lebuh /i,'Lbh. ']];
+const TO=[['STESEN KERETAPI',95,34],['MENARA JAM BIRCH',345,87],['MASJID NEGERI',261,65],['LORONG PANGLIMA',540,110],['GERBANG MALAM',1216,334],['GUNUNG LANG',1921,-3310]],SHORT=[[/^jalan /i,'Jln. '],[/^lorong /i,'Lrg. '],[/^persiaran /i,'Psn. '],[/^lebuh /i,'Lbh. ']];
 /** a point on a cable as it is drawn: the cable is a chain of straight pieces, a bird must sit on those. w = one of chunk.wires, t 0..1 */
 export function wireAt([a,b,sag,r],t){const n=hypot(b[0]-a[0],b[2]-a[2])>14?9:6,i=min(n-1,floor(t*n)),f=t*n-i,q=k=>{const u=k/n;return a[1]+(b[1]-a[1])*u-sag*4*u*(1-u)};return[a[0]+(b[0]-a[0])*t,q(i)+(q(i+1)-q(i))*f+r,a[2]+(b[2]-a[2])*t]}
 function fixed(L,names,guide){const P=[],N=[],V=[],I=[],top=16,ht=top+names.length*128+guide.length*256;let sw=[0,1];
@@ -382,24 +393,27 @@ function fixed(L,names,guide){const P=[],N=[],V=[],I=[],top=16,ht=top+names.leng
     const box=(o,d,u,w,y0,y1)=>plate([o[0]+d[0]*u,o[1],o[2]+d[1]*u],d,[[-w,y0],[w,y0],[w,y1],[-w,y1]],w,SW(1),SW(1),SW(1));
     let y=top;for(const s of names){let t=s.t.trim(),pre='';for(const[a,b]of SHORT)if(a.test(t)){pre=b;t=t.replace(a,'');break}
       if(s.tw){ // white, green edge, red postcode, both ends pointed as on Jalan Sultan Iskandar, so front and back share one picture
-        x.fillStyle='#eceae0';x.fillRect(0,y,512,128);x.strokeStyle='#0c5a38';x.lineWidth=11;x.beginPath();[[62,6],[450,6],[505,64],[450,122],[62,122],[7,64]].forEach(([a,b],i)=>i?x.lineTo(a,y+b):x.moveTo(a,y+b));x.closePath();x.stroke();x.font=`800 58px ${F}`;t=t.toUpperCase();const pw=pre?88:0,m=min(390-pw,x.measureText(t).width),X=256-(m+pw)/2;x.textAlign='left';if(pre)text(pre,X,y+42,38,80,'#0c5a38',600);text(t,X+pw,y+49,58,390-pw,'#0c5a38',800);x.textAlign='center';text('30000 IPOH',256,y+98,29,260,'#b3221c');x.fillStyle='rgba(90,75,45,.10)';x.fillRect(0,y+100,512,28);for(let i=0;i<5;i++)x.fillRect(40+i*97,y+8,3,30+hs(i,s.x)*70);
+        x.fillStyle='#eceae0';x.fillRect(0,y,512,128);x.strokeStyle='#0c5a38';x.lineWidth=11;x.beginPath();[[62,6],[450,6],[505,64],[450,122],[62,122],[7,64]].forEach(([a,b],i)=>i?x.lineTo(a,y+b):x.moveTo(a,y+b));x.closePath();x.stroke();x.font=`800 58px ${F}`;t=t.toUpperCase();const pw=pre?88:0,m=min(390-pw,x.measureText(t).width),X=256-(m+pw)/2;x.textAlign='left';if(pre)text(pre,X,y+42,38,80,'#0c5a38',600);text(t,X+pw,y+49,58,390-pw,'#0c5a38',800);x.textAlign='center';text(postcode(s.x,s.z),256,y+98,29,260,'#b3221c');x.fillStyle='rgba(90,75,45,.10)';x.fillRect(0,y+100,512,28);for(let i=0;i<5;i++)x.fillRect(40+i*97,y+8,3,30+hs(i,s.x)*70);
         const W=1.45,h=.17,out=[[.12,-h],[.88,-h],[1,0],[.88,h],[.12,h],[0,0]],uv=e=>out.map(([q,v])=>[e?1-q:q,1-(y+64-v/h*62)/ht]);plate([s.x,s.y,s.z],[s.c,s.s],out.map(([q,v])=>[.02+q*W,v]),.014,uv(0),uv(1),SW(2))}
       else{x.fillStyle='#0c5a38';x.fillRect(0,y,512,128);x.strokeStyle='#eceae0';x.lineWidth=5;x.strokeRect(8,y+8,496,112);x.textAlign='center';text(s.t.toUpperCase(),256,y+52,54,466,'#f4f2ea');text('IPOH',256,y+99,24,200,'#f4f2ea',600);const out=[[-.75,-.19],[.75,-.19],[.75,.19],[-.75,.19]],uv=e=>out.map(([u,v])=>[e?.5-u/1.5:.5+u/1.5,1-(y+64-v/.19*63)/ht]);plate([s.x,s.y,s.z],[s.c,s.s],out,.014,uv(0),uv(1),SW(1));for(const u of[-.6,.6])box([s.x,s.y,s.z],[s.c,s.s],u,.03,-1.8,-.19)}y+=128}
     for(const g of guide){const hx=-g.dx,hz=-g.dz,D=[hz*-1,hx],rows=TO.map(q=>[q[0],q[1]-g.x,q[2]-g.z]).map(q=>[...q,hypot(q[1],q[2])]).filter(q=>q[3]>130).sort((a,b)=>a[3]-b[3]).slice(0,3);x.fillStyle='#0b4ea2';x.fillRect(0,y,512,256);x.strokeStyle='#fff';x.lineWidth=6;x.strokeRect(9,y+9,494,238);x.textAlign='left';
       rows.forEach(([t,a,b,l],i)=>{const Y=y+52+i*76,f=(a*hx+b*hz)/l,s=(a*D[0]+b*D[1])/l,an=f>.6?0:f<-.8?PI:s>0?PI/2:-PI/2,le=an==-PI/2;x.save();x.translate(le?48:464,Y);x.rotate(an);x.fillStyle='#fff';x.beginPath();for(const[u,v]of[[0,-26],[20,-2],[7,-2],[7,24],[-7,24],[-7,-2],[-20,-2]])x.lineTo(u,v);x.fill();x.restore();text(t,le?88:30,Y+2,38,392,'#fff')});
       // D runs to the right of the one who reads it, so the picture side is the one with n = -h
       const out=[[-.95,2.35],[.95,2.35],[.95,3.3],[-.95,3.3]],o=[g.x,g.y,g.z];plate(o,D,out,.02,out.map(([u,v])=>[.5+u/1.9,1-(y+256-(v-2.35)/.95*256)/ht]),SW(4),SW(1));for(const u of[-.55,.55])box([o[0]-D[1]*-.07,o[1],o[2]+D[0]*-.07],D,u,.04,-.1,3.25);y+=256}
-    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;skin=new T.MeshStandardMaterial({map:t,roughness:.5})}
+    const t=still(new T.CanvasTexture(c));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;skin=new T.MeshStandardMaterial({map:t,roughness:.5})}
   const g=new T.BufferGeometry(),A=(k,a,n)=>g.setAttribute(k,new T.Float32BufferAttribute(a,n));A('position',P,3);A('normal',N,3);if(skin)A('uv',V,2);g.setIndex(I);const m=new T.Mesh(g,skin||M.wire);m.receiveShadow=!!skin;return[m,g,skin]}
 // All road paint of one chunk that ground.js cannot know about: crossings, slow-down bars, yellow boxes, parking bays.
 function paint(Z,bay,boxes,H){const P=[],V=[],N=[],C=[],I=[],WH=[.68,.67,.62],YE=[.66,.37,.03],up=c=>.112+(17-c)*.0035,F=(p,l,c,full)=>{const b=P.length/3,[a,d,e]=p,s=(d[0]-a[0])*(e[1]-a[1])-(d[1]-a[1])*(e[0]-a[0])<0;for(const[x,z]of p){P.push(x,H(x,z)+l,z);N.push(0,1,0);V.push(...(full?[.5,.5]:[x*.7,z*.7]));C.push(...c)}I.push(...(s?[b,b+1,b+2,b,b+2,b+3]:[b,b+2,b+1,b,b+3,b+2]))};
-  const line=(a,b,w,l,c,full)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=hypot(dx,dz);if(L<.05)return;const n=Math.ceil(L/3),px=-dz/L*w/2,pz=dx/L*w/2;for(let i=0;i<n;i++){const s=i/n,e=(i+1)/n,x0=a[0]+dx*s,z0=a[1]+dz*s,x1=a[0]+dx*e,z1=a[1]+dz*e;F([[x0-px,z0-pz],[x1-px,z1-pz],[x1+px,z1+pz],[x0+px,z0+pz]],l,full?c.map(v=>v*(.85+.3*hs(x0,z0))):c,full)}},q=(c,x0,x1,z0,z1,l,col)=>F([[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(([u,v])=>[c[0]-c[3]*u+c[2]*v,c[1]+c[2]*u+c[3]*v]),l,col);
+  const tar={p:[],r:[],q:[],i:[]};const line=(a,b,w,l,c,full)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=hypot(dx,dz);if(L<.05)return;const n=Math.ceil(L/3),px=-dz/L*w/2,pz=dx/L*w/2;for(let i=0;i<n;i++){const s=i/n,e=(i+1)/n,x0=a[0]+dx*s,z0=a[1]+dz*s,x1=a[0]+dx*e,z1=a[1]+dz*e;F([[x0-px,z0-pz],[x1-px,z1-pz],[x1+px,z1+pz],[x0+px,z0+pz]],l,full?c.map(v=>v*(.85+.3*hs(x0,z0))):c,full)}},q=(c,x0,x1,z0,z1,l,col)=>F([[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(([u,v])=>[c[0]-c[3]*u+c[2]*v,c[1]+c[2]*u+c[3]*v]),l,col);
   // at lights the bars are yellow, as on Jalan Sultan Iskandar; without lights white, with yellow bars across the lane before them
   for(const[c,r,stop,lit,slow]of Z){const l=up(r.c),w=r.w-.35,n=floor(w*2/(lit?1.25:.95)),s=w*2/n;for(let i=0;i<n;i++)q(c,-w+(i+.24)*s,-w+(i+.78)*s,-1.4,1.4,l,lit?YE:WH);if(stop)q(stop,r.f&4?-w:.12,w,-.15,.15,l,WH);if(!lit&&slow&&r.c<5)for(const p of slow)if(p)q(p,r.f&4?-w:.18,w-.35,-.2,.2,l,YE)}
   for(const[cx,cz,dx,dz,A,B,c]of boxes){const l=up(c)+.004,p=(u,v)=>[cx+dx*u-dz*v,cz+dz*u+dx*v];for(const e of[-1,1]){line(p(-A,e*B),p(A,e*B),.16,l,YE);line(p(e*A,-B),p(e*A,B),.16,l,YE)}for(let k=-A-B+1.5;k<A+B-.5;k+=1.9){const a=max(-A,k-B),b=min(A,k+B);if(b-a>.4){line(p(a,a-k),p(b,b-k),.11,l,YE);line(p(a,k-a),p(b,k-b),.11,l,YE)}}}
   // the edge lines that ground.js may have drawn under a bay are painted over first, as the council does
-  for(const{r,P:B,E}of bay){const l=up(r.c);for(let i=0;i<B.length;i++){line(B[i][0],B[i][1],.1,l+.005,WH);if(i){line(E[i-1],E[i],.46,l,[.078,.076,.072],1);line(B[i-1][1],B[i][1],.1,l+.005,WH)}}}
-  const g=new T.BufferGeometry(),A=(k,a,n)=>g.setAttribute(k,new T.Float32BufferAttribute(a,n));A('position',P,3);A('normal',N,3);A('uv',V,2);A('color',C,3);g.setIndex(I);const m=new T.Mesh(g,M.line);m.receiveShadow=true;m.renderOrder=3;return m}
+  // (with the road's own surface: aR, aQ as world.js writes them; class 6.9 = no lane paint)
+  for(const{r,s,L,E}of bay){const l=up(r.c)+.002,n=E.length,D=E.map((e,i)=>{const a=E[max(0,i-1)],b=E[min(n-1,i+1)],h=hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/h,(b[1]-a[1])/h]});for(let i=0;i<n;i++)for(let k=i?1:0;k<(i?3:1);k++){const t=i?k/2:0,j=max(0,i-1),x=E[j][0]+(E[i][0]-E[j][0])*t,z=E[j][1]+(E[i][1]-E[j][1])*t,d=D[i],b=tar.p.length/3;for(const o of[-.23,.23]){const X=x-d[1]*o,Z_=z+d[0]*o;tar.p.push(X,H(X,Z_)+l,Z_);tar.r.push(r.w-.40+o,s+(j+t)*L,r.w,6.9);tar.q.push(99,1)}if(b&&(i||k))if(i)tar.i.push(b-2,b-1,b,b-1,b+1,b)}}
+  for(const{r,P:B,E}of bay){const l=up(r.c);for(let i=0;i<B.length;i++){line(B[i][0],B[i][1],.1,l+.005,WH);if(i){line(B[i-1][1],B[i][1],.1,l+.005,WH)}}}
+  const g=new T.BufferGeometry(),A=(k,a,n)=>g.setAttribute(k,new T.Float32BufferAttribute(a,n));A('position',P,3);A('normal',N,3);A('uv',V,2);A('color',C,3);g.setIndex(I);const m=new T.Mesh(g,M.line);m.receiveShadow=true;m.renderOrder=3;
+  if(tar.i.length){const n=new T.BufferGeometry(),A=(k,a,q)=>n.setAttribute(k,new T.Float32BufferAttribute(a,q));A('position',tar.p,3);A('normal',tar.p.map((_,i)=>+(i%3==1)),3);A('aR',tar.r,4);A('aQ',tar.q,2);n.setIndex(tar.i);const t=new T.Mesh(n,M.tar);t.receiveShadow=true;t.renderOrder=5;m.add(t)}return m}
 
 // ---------- every frame ----------
 /** player={x,z}; night 0..1 */
@@ -407,7 +421,13 @@ export function updateStreet(dt,player,night=0){if(!root)return;uT.value+=dt;uN.
   if(dirty||hypot(x-lx,z-lz)>5){dirty=false;lx=x;lz=z;uE.value.set(x,z);const L={};for(const c of chunks){const d=hypot(max(c.ox-x,0,x-c.ox-c.C),max(c.oz-z,0,z-c.oz-c.C));c.g.visible=d<FAR;if(d>FAR)continue;for(const[k,a]of c.items){const P=pool[k],r=P.far*P.far;if(d>P.far)continue;let l=L[k]||(L[k]=[]);for(let i=0;i<a.length;i+=8){const dx=a[i]-x,dz=a[i+2]-z;if(dx*dx+dz*dz<r)l.push(a,i)}}}
     for(const k in pool){const P=pool[k],l=L[k]||[],n=l.length/2;if(n>P.cap)grow(P,Math.ceil(n*1.4)+8);const g=P.mesh.geometry,A=g.attributes.iA.array,B=g.attributes.iB.array;for(let i=0;i<n;i++){const a=l[2*i],o=l[2*i+1],q=4*i;for(let j=0;j<4;j++){A[q+j]=a[o+j];B[q+j]=a[o+4+j]}if(standOn&&WHEELED[k]){const y=standOn(A[q],A[q+2]);if(abs(A[q+1]-y)<.45)A[q+1]=y}}show(P,n)}}
   pool.glow.mesh.visible=night>.02&&pool.glow.mesh.geometry.instanceCount>0}
+// the traffic lights that really stand on the streets now, [x,z,heading of the face], and the clock their colours run on (see cyc above); js/more/law-rules.js reads both
+export const lights={list(){const o=[];for(const c of chunks)for(const[k,a]of c.items)if(k=='signal')for(let i=0;i<a.length;i+=8)o.push([a[i],a[i+2],a[i+3]]);return o},t:()=>uT.value};
 export const streetStats=()=>{let tri=0,draws=0;const n={};for(const k in pool){const P=pool[k],c=P.mesh.visible?P.mesh.geometry.instanceCount:0;if(c){draws++;const t=(P.geo.index?.count??P.geo.attributes.position.count)/3;tri+=t*c;n[k]=[c,t]}}return{tri,draws,n}};
 // a car touches something light: it falls over and stays down until the street is built again. True when there was such a thing
 const LIGHT=new Set(['chair','cone','crate','carton','bin','bags','stool','psign','bicycle','brolly']);
-export function tip(x,z,a=1.35){let n=0;for(const c of chunks){if(x<c.ox-1||x>c.ox+c.C+1||z<c.oz-1||z>c.oz+c.C+1)continue;for(const[k,l]of c.items)if(LIGHT.has(k))for(let i=0;i<l.length;i+=8)if(hypot(l[i]-x,l[i+2]-z)<(k=='bicycle'?.45:.15)&&!(l[i+7]<-.5&&l[i+7]>-5)){l[i+7]=-a;n++}}if(n)dirty=true;return n>0}
+export function tip(x,z,a=1.35){const j=loose.hit?.(x,z);if(j)return j;let n=0;for(const[k,l,i]of itemsAt(x,z,k=>LIGHT.has(k)?k=='bicycle'?.45:.15:0))if(!(l[i+7]<-.5&&l[i+7]>-5)){l[i+7]=-a;n++}if(n)dirty=true;return n>0}/* true, or the kilograms of what js/more/knock.js took */
+/** the items round a place: [kind, list, index, chunk]. reach(kind): how near its middle must be in metres, 0 for a kind that does not count. An item with scale 0 was taken away (js/more/knock.js) */
+export function itemsAt(x,z,reach){const o=[];for(const c of chunks){if(x<c.ox-3||x>c.ox+c.C+3||z<c.oz-3||z>c.oz+c.C+3)continue;for(const[k,l]of c.items){const r=reach(k);if(r)for(let i=0;i<l.length;i+=8)if(l[i+7]!==0&&hypot(l[i]-x,l[i+2]-z)<r)o.push([k,l,i,c])}}return o}
+/** js/more/knock.js: hit(x,z) takes over what stands there and says so; stands(c): is this chunk still there; again(): draw anew; model(k): geometry and material of a kind */
+export const loose={hit:null,stands:c=>chunks.has(c),again(){dirty=true},model:k=>pool[k],light:LIGHT};

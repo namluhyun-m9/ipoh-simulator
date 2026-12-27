@@ -54,9 +54,9 @@ export class Mind{
     const rest=p=>p.id=='bowl'?-9:(p.soft||0)*(.25+.55*night)+(p.cool||0)*q.heat*2.1-(p.soft||0)*q.heat*1.3+(p.high||0)*(cat?.3+.15*n.bold:-9)+(p.hide||0)*(-.35*n.bold)*.6+(p.id=='you'?q.love*(.25+.45*n.friendly)+(cat?0:.35):0)+cl((m.spot[p.id]||0)/600)*.22-D(p)-(p.id=='door'?.25:0);
     const best=f=>{let b=null,v=-9;for(const p of you?[...P,you]:P){const s=f(p);if(s>v){v=s;b=p}}return b};
     const wait=!w.home&&m.sure>.05?exp(-(((w.h-m.ret+.25)/.55)**2))*m.sure*(cat?.62+.3*n.friendly:.95+.15*n.friendly):0,O=[];
-    O.push(['hide',q.fear*1.7,by('table')],['lie',(q.tired>.12?q.tired*.98:0)+(cat?0:.06)+.1*night,null],['groom',q.itch*.93,this.at],['roam',q.cur*.92,null],['wait',wait,by('door')]);
+    /* trust: after weeks it comes to you when it thunders, not under the table */O.push(['hide',q.fear*1.7,m.trust&&you?you:by('table')],['lie',(q.tired>.12?q.tired*.98:0)+(cat?0:.06)+.1*night,null],['groom',q.itch*.93,this.at],['roam',q.cur*.92,null],['wait',wait,by('door')]);
     const h2=max(0,q.hunger-(.42-.2*n.greedy));O.push(w.food?['eat',h2*2.4,by('bowl')]:['beg',h2*1.5*(w.home?1:.45),by('bowl')]);if(w.water)O.push(['drink',max(0,q.thirst-.5)*2,by('bowl')]);
-    if(you&&w.up)O.push(['near',q.love*((cat?.6:.85)+.3*n.friendly)*(.6+.5*m.bond),you]);O.push(['sit',cat?.4:.24,null]);
+    if(you&&w.up)O.push(['near',q.love*((cat?.6:.85)+.3*n.friendly)*(.6+.5*m.bond)+(w.low&&m.heart?.5:0),you]); /* low: you had a bad day; heart: it has learned to see that */O.push(['sit',cat?.4:.24,null]);
     for(const o of O)if(o[0]==this.opt)o[1]+=.3*exp(-this.t0/50)+(o[0]=='lie'&&q.tired>.1?.3:0)+(o[0]=='groom'&&q.itch>.08?.5:0)+(o[0]=='roam'&&q.cur>.1?.25:0);
     O.sort((a,b)=>b[1]-a[1]);const[k,,pl]=O[0];
     if(k!=this.opt||k=='roam'&&this.t0>2.5&&!this.go||this.t0>=99){if(this.opt=='lie'&&this.at)m.spot[this.at.id]=min(900,(m.spot[this.at.id]||0)*.96+this.t0);const was=this.opt;this.opt=k;this.t0=0;let to=pl;if(k=='lie')to=best(rest);else if(k=='roam'){const c=P.filter(p=>p!==this.at);this.hop=(this.hop||0)+1;to=this.r()<(cat?.32:.4)?c[floor(this.r()*c.length)]:this.at}else if(k=='sit')to=this.r()<.35?best(p=>(p.view||0)+(p.id=='you'?.4*n.friendly:0)-D(p)*3):this.at;
@@ -69,7 +69,7 @@ export class Mind{
   now(w,q,n,night){if(this.go)return this.opt=='roam'&&this.cat&&half(w.h)>.4?'creep':'walk';const c=this.cat,p=this.pick||.5;switch(this.opt){
     case'lie':return q.heat>.45?(c?'side':'cool'):this.t0<4?(c?'loaf':'lie'):q.tired>.3||night>.6?'sleep':c?(p<.4?'loaf':'side'):(p<.5?'rest':'side');
     case'hide':return c?'crouch':'cower';case'groom':return c?(p<.5?'groom':'groom2'):'scratch';case'eat':return n.greedy>.2&&!c?'gulp':'eat';case'drink':return'drink';case'beg':return c?'sit':'beg';
-    case'roam':return this.t0<1?'look':p<.55?'sniff':p<.7&&c?'stretch':'look';case'wait':return c?'sit':'lie';case'near':return c?(p<.3+.3*n.friendly&&this.t0<1?'rub':p<.75?'sit':'loaf'):p<.5?'sit':'lie';default:return'sit'}}
+    case'roam':return this.t0<1?'look':p<.55?'sniff':p<.7&&c?'stretch':'look';case'wait':return c?'sit':'lie';case'near':return c?(p<.3+.3*n.friendly&&this.t0<1?'rub':this.m.bond>.62&&p>.6&&this.t0>1&&this.t0<4?'knead':p<.75?'sit':'loaf'):p<.5?'sit':'lie';default:return'sit'}}
   // ---- what people do to it
   // you come in at hour h: it learns when to expect you. Gives how the welcome is: seconds it takes, how near it comes, how loud
   back(h,gone){const m=this.m,n=this.n;if(gone>90){m.ret+=(h-m.ret)*(m.sure<.2?.8:abs(h-m.ret)>2.5?.35:.25);m.sure=cl(m.sure+(abs(h-m.ret)<1.5?.2:-.06))}
