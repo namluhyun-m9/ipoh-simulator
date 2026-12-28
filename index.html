@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="description" content="Walk through Ipoh Parade in 3D: every floor, the shops and the car park, with nobody in it.">
+<title>Ipoh Parade</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="fonts/redhat.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* the Chinese words come at the same time as the game; same rule as pick() in js/lang.js */{let l=(/[?&]lang=(zh|en)/.exec(location.search)||[])[1];try{l=l||localStorage.getItem('ipoh-lang')}catch{}if((l||((navigator.languages||[navigator.language])[0]||'').slice(0,2).toLowerCase())=='zh')self.zhFile=fetch('lang/zh.json')}</script>
+<link rel="stylesheet" href="game.css">
+<link rel="modulepreload" href="app/parade.js">
+<link rel="modulepreload" href="app/chunk-7AM5P7D3.js">
+<link rel="modulepreload" href="app/food-DQWDOY4K.js">
+<link rel="modulepreload" href="app/wear-O2V6OIPF.js">
+<link rel="modulepreload" href="app/tech-WCLRSTGQ.js"></head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas><div id="still" aria-hidden="true" style="background:#14110e"></div><div id="fade"></div>
+<output id="fps" hidden></output>
+<div id="hud" hidden>
+  <div id="corner"><div id="spot"><b id="street"></b></div></div>
+  <div id="low"><div id="prompt"></div></div>
+  <nav id="bar" aria-label="Menu"><button id="bfloor">Floors <kbd>M</kbd></button><button id="bsnd">Sound off</button></nav>
+</div>
+<div id="toast" aria-live="polite"></div>
+<div id="talk" hidden><div><h3 id="who"></h3><p id="line"></p><div id="choices" role="group" aria-label="Your answer"></div><button id="next">Continue <kbd>Space</kbd></button></div></div>
+<div id="sit" hidden></div>
+<div id="cap" aria-live="polite" hidden></div><button id="skip" hidden>Skip <kbd>Esc</kbd></button>
+<div id="panel" hidden></div>
+<div id="touch" hidden><div id="stick"><i></i></div><div id="tb"><button data-k="KeyE">Use</button><button data-k="ShiftLeft">Run</button></div></div>
+<section id="start"><h1 style="width:min-content">Ipoh Parade</h1><p class="tag">Only the building, nobody in it. Walk around, floor by floor.</p><p id="load">Opening the doors…</p><div id="lb" role="progressbar" aria-label="Loading the mall" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><div id="sbtn" hidden><button id="new" class="go">Walk in</button><button id="cont" hidden>Continue</button></div><small>A fan-made copy of the mall, not run by it.</small></section>
+<script>
+// Old plain JavaScript, so that it runs where the game cannot. It remembers whether the last start reached the game (if not: one level lighter, js/lite.js),
+// comes back after the picture engine stopped, and says in words what went wrong, with a short code to send.
+(function(){var W=window,D=document,N=navigator,t0=Date.now(),K='ipoh-run-p',C='ipoh-cap-p',errs=[],shown=0,
+get=function(k,s){try{return(s?sessionStorage:localStorage).getItem(k)}catch(e){return null}},put=function(k,v,s){try{var o=s?sessionStorage:localStorage;v===null?o.removeItem(k):o.setItem(k,v)}catch(e){}},
+read=function(k,s){try{return JSON.parse(get(k,s))||null}catch(e){return null}},id=get('ipoh-tab',1)||String(Math.random()).slice(2,9),R=W.__run={lv:2,cap:2,capWhy:'',tiny:0};put('ipoh-tab',id,1);
+var hand=N.maxTouchPoints>1,cap=read(C),last=read(K),old=get('ipoh-tiny');
+// The seventh version needs far less memory: whoever was sent down to the lightest game by an older one starts at their own level again, once
+if(!get('ipoh-v7')){put('ipoh-v7','1');old=null;put('ipoh-tiny',null);if(hand)put('ipoh-want',null)}if(old){put('ipoh-tiny',null);put('ipoh-open',null);cap=cap||{l:0,t:t0,n:0,w:'closed before'}}
+if(cap&&t0-cap.t>6048e5)cap=null; // after a week the device gets its own level again
+function lower(l,w,s){cap={l:Math.max(0,l),t:Date.now(),n:l<0?(cap&&cap.n||0)+1:0,w:w,s:s?1:0};put(C,JSON.stringify(cap));R.cap=cap.l;R.capWhy=w;R.tiny=cap.n;R.slim=cap.s}
+if(cap){R.cap=cap.l;R.capWhy=cap.w;R.tiny=cap.n;R.slim=cap.s}
+// The mark stands while the game is on screen. Still there = the page was closed by the system, or never got ready. The mark of another open window beats every 5 s and does not count
+if(last&&(last.i==id||t0-last.t>2e4)&&(hand||last.up<2||last.t-last.s<9e5)){var one=last.l==1&&!(cap&&cap.s);lower(one?1:last.l-1,last.up?'closed while playing':'never got ready',one)} // the light game has a step in between: the same game, a little less sharp and with a shorter view (slim)
+var mark=function(){if(!R.off&&!D.hidden)put(K,JSON.stringify({i:id,l:R.lv,s:t0,t:Date.now(),up:W.__up?(R.play?2:1):0}))};R.lv=R.cap;mark();setInterval(mark,5000);R.start=mark;
+D.addEventListener('visibilitychange',function(){D.hidden?put(K,null):mark()});addEventListener('pageshow',function(e){if(e.persisted){R.off=0;mark()}});
+addEventListener('pagehide',function(){if(R.off)return;R.off=1;if(!W.__up&&!D.hidden&&Date.now()-t0>4e4)put(K,JSON.stringify({i:id,l:R.lv,s:0,t:0,up:0}));else put(K,null)});
+R.again=function(){R.off=1;put(K,null);location.reload()};
+R.lighter=function(w,back){if(shown)return;var l=(read('ipoh-lost',1)||[]).filter(function(t){return Date.now()-t<3e5});l.push(Date.now());put('ipoh-lost',JSON.stringify(l),1);if(l.length>4)return R.fail('L',w);if(w)lower(R.lv-1,w);if(back&&W.__up)put('ipoh-back','1',1);R.again()};
+R.choose=function(l){put('ipoh-want',String(l));put(C,null);if(R.keep)R.keep();R.again()};
+R.code=function(k){var u=N.userAgent||'',m=function(r){var a=r.exec(u);return a?a[1].split('_')[0]:''},pad=/iPad/.test(u)||/Macintosh/.test(u)&&hand,os=/iPhone|iPod/.test(u)?'iPhone'+m(/OS (\d+_?\d*)/):pad?'iPad'+m(/OS (\d+_\d+)/):/Android/.test(u)?'And'+m(/Android (\d+)/):/Windows/.test(u)?'Win':/Macintosh/.test(u)?'Mac':/CrOS/.test(u)?'CrOS':'Lin',
+b=m(/Firefox\/(\d+)/)?'F'+m(/Firefox\/(\d+)/):m(/Edg\w*\/(\d+)/)?'E'+m(/Edg\w*\/(\d+)/):m(/(?:Chrome|CriOS)\/(\d+)/)?'C'+m(/(?:Chrome|CriOS)\/(\d+)/):'S'+m(/Version\/([\d.]+)/),g=/adreno\D*\d+|mali-\w+|powervr|uhd graphics \d*|hd graphics \d*|iris[^,/]*|geforce[^,/]*|radeon[^,/]*|apple \w+|swiftshader|basic render/i.exec(R.s&&R.s.gpu||'');
+return[k+R.lv,os,b,'c'+(N.hardwareConcurrency||0)+'m'+(N.deviceMemory||0),g?g[0].replace(/\(\w+\)|graphics|direct3d.*|[^\w]/gi,'').slice(0,12):'x'].join('-')};
+var TX={B:'This browser is too old for the 3D city. An iPhone or iPad needs iOS 16.4 or newer. Android phones and computers need Chrome or Edge from 2022, or Firefox from the middle of 2023, or newer. Update it, then open this page again.',
+G:'This browser can’t show 3D pictures (WebGL 2). Update it, or switch on “graphics acceleration” in its settings, then open this page again.',N:'Some game files didn’t load. Check your internet, then try again.',
+M:'Your phone or computer closed the game more than once while it was loading. It needs more memory: close other tabs and apps, then try again.',L:'The 3D picture keeps stopping on this device. Close the browser completely, open it again, then come back here.',E:'The game couldn’t start here.'};
+R.fail=function(k,m){if(shown++)return;var c=R.code(k),b=D.createElement('div'),p=function(t,s){var e=D.createElement('p');e.textContent=t;if(s)e.style.cssText=s;b.appendChild(e);return e},bt=function(t,f){var e=D.createElement('button');e.className='go';e.textContent=t;e.onclick=f;b.appendChild(e)};b.id='lost';b.setAttribute('role','alert');W.__failed=c;
+p(TX[k]||TX.E,'max-width:34em');if(/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/.test(N.userAgent))p('You opened it inside another app. Choose “Open in browser” in its menu.','max-width:34em');p('Your saved game is safe.');bt('Try again',function(){k=='M'&&put(C,JSON.stringify({l:0,t:Date.now(),n:0,w:'again'}));R.again()});if(R.lv>0&&k!='B')bt('Open the light version',function(){R.choose(R.lv-1)});
+p('Code, if you want to tell us: '+c,'font-size:15px;user-select:text;-webkit-user-select:text');if(m)p(String(m).slice(0,160),'font-size:12px;opacity:.6;max-width:44em;word-break:break-word;user-select:text;-webkit-user-select:text');D.body.appendChild(b)};
+// too old? Then nothing below can work
+var S=W.HTMLScriptElement,ok=S&&'noModule'in S.prototype&&(!D.querySelector('script[type=importmap]')||S.supports&&S.supports('importmap'))&&W.DecompressionStream&&W.createImageBitmap&&[].at;try{new RegExp('(?<!a)b')}catch(e){ok=0}
+if(!ok)R.fail('B');else if(!W.WebGL2RenderingContext&&!N.gpu)R.fail('G');
+else if(R.tiny>1){R.fail('M');R.hold=new Promise(function(){})}
+// the title can be used at once: a tap before the city is there is kept, and js/main.js goes on from it
+if(!shown){var bn=D.getElementById('new'),bc=D.getElementById('cont'),sb=D.getElementById('sbtn'),sv=null,wish=function(w){return function(){R.want=w;sb.hidden=true}};sb.hidden=false;bn.onclick=wish('new');bc.onclick=wish('cont');if(sv&&sv.v==1&&sv.job){bc.hidden=false;bc.textContent='Continue as '+sv.name;bc.className='go';bn.className='';bn.textContent='Start a new life';sb.insertBefore(bc,bn)}}
+var at=function(){var b=D.getElementById('lb');return(b&&b.getAttribute('aria-valuenow')||'')+(W.performance&&performance.getEntriesByType?performance.getEntriesByType('resource').length:'')},
+bad=function(m,src){if(W.__up||shown)return;errs.push(m);if(src)return R.fail('N',src);if(/SyntaxError|Unexpected token|Invalid regular/.test(m)&&!R.s)return R.fail('B',m);if(errs.length>1)return;var was=at(),i=setInterval(function(){var n=at();if(W.__up||shown)return clearInterval(i);if(n!=was){was=n;return}clearInterval(i);R.lv>0?R.lighter('it did not start: '+m.slice(0,60)):R.fail('E',m)},3e4)}; // an error alone stops nothing: only when nothing moves for half a minute after it
+var w0=at(),still=0,wd=setInterval(function(){if(W.__up||shown)return clearInterval(wd);var n=at();if(D.hidden||n!=w0){w0=n;still=0}else if((still+=5)>=80&&R.lv>1){clearInterval(wd);R.lighter('it stopped loading at '+n)}},5000); // a graphics driver that never answers
+addEventListener('error',function(e){var t=e.target;if(t&&t.tagName=='SCRIPT')bad('a file did not arrive',String(t.src).split('/').pop());else if(e.message)bad(e.message)},true);
+setTimeout(function(){if(W.__up||shown)return;var l=D.getElementById('load'),s=D.createElement('p');s.id='slow';s.textContent='Still building the mall. The first time can take a minute or two on a phone.';l.parentNode.insertBefore(s,l.nextSibling);
+setTimeout(function(){if(W.__up||shown||R.lv<1)return;var b=D.createElement('button');b.textContent='Open the light version';b.style.marginLeft='12px';b.onclick=function(){R.choose(R.lv-1)};s.appendChild(b)},3e4);var i=setInterval(function(){if(W.__up||shown){s.parentNode&&s.parentNode.removeChild(s);clearInterval(i)}},500)},25000)})()
+</script>
+<script type="module" src="app/parade.js"></script>
+</body></html>
