@@ -1,8 +1,9 @@
 // three.js keeps a record of every mesh it ever drew (one per picture and per shadow map) in a list that only a "dispose" of the mesh or its material shortens.
 // Materials are shared by the whole town here, so every street, passer-by and room that was taken away stayed in memory, with all its corners. This lets them go.
-// A record goes when its thing was not drawn for WAIT seconds and stands in no scene any more, or in a room that was closed (scene.userData.gone).
+// A record goes when its thing was not drawn for WAIT seconds and stands in no scene any more, or in a room that was closed (scene.userData.gone). A phone waits less: whoever drives through town would carry four streets along.
 // Corners, bones and drawn pictures (a ticket, a blackboard) whose owner forgot them go too, once no record has used them for REST seconds. Only the copy on the graphics card is let go: a thing that is drawn again brings its own back.
-const WAIT=20,REST=120,PINS=new WeakSet(),raw=a=>a.isInterleavedBufferAttribute?a.data:a;
+import {LITE,redraws} from './lite.js';
+const WAIT=LITE?8:20,REST=LITE?30:120,PINS=new WeakSet(),raw=a=>a.isInterleavedBufferAttribute?a.data:a;
 export function tidy(R){const O=R._objects,L=O?._renderObjects,get=O?.get;if(!L||!get||!R._pipelines||!R._nodes){console.warn('tidy: three.js changed inside');return()=>0}
   // for its statistics three.js also notes for which scene each picture and buffer was made first: that held every room ever entered. Nobody reads it
   const Q=R.info?.resources;if(Q?.add){const add=Q.add;for(const d of Q)d.creator=null;Q.add=function(d){d.creator=null;return add.call(this,d)}}
@@ -18,7 +19,7 @@ export function tidy(R){const O=R._objects,L=O?._renderObjects,get=O?.get;if(!L|
     r.dispose();let t=r.object;while(t.parent)t=t.parent;if(!t.isScene||t.userData.gone)r.object.skeleton?.dispose()/* not the bones of the player, who walked out of the closed room */};
   // after a round: what no record uses. Before anything goes, every record is asked once more, in one go
   const free=()=>{const g0=[],t0=[];for(const w of G._tracked){const g=w.deref();if(!g)continue;if(used.has(g)){idle.delete(g);continue}const t=idle.get(g);if(t==null)idle.set(g,now);else if(now-t>REST&&g0.length<60)g0.push(g)}
-    for(const[t,a]of sheets)if(now-a>REST){sheets.delete(t);if(X.has(t))t0.push(t)}
+    for(const[t,a]of sheets)if(now-a>REST){sheets.delete(t);if(X.has(t)&&redraws(t))t0.push(t)}
     if(!g0.length&&!t0.length&&!loose.size)return;
     // cg, ca, ct: what may go. A record that uses one of them takes it off the list
     const cg=new Set(g0),ca=new Set(loose),ct=new Set(t0),all4=g=>[...Object.values(g.attributes).map(raw),...g.index?[g.index]:[]],keep=new Set();for(const g of g0)for(const a of all4(g))ca.add(a);

@@ -21,7 +21,7 @@ export function makeCrowd(kinds,cap,TRI=680){const NV=TRI*3,NB=NV-BAG,ROWS=Math.
   const sv=varying(isS.select(float(1),float(0))),sc=varying(vec3(floor(b.z.div(65536)),floor(mod(b.z,65536).div(256)),mod(b.z,256)).div(255)),sh=sc.mul(k.r);
   m.colorNode=mix(mix(mix(k.mul(k),tint.mul(lum.mul(.75).add(.22)).pow(2),q.a.mul(varying(b.w)).mul(sv.oneMinus())),sh.mul(sh),q.a.mul(sv)),bagC,isB).mul(varying(p.w)).mul(varying(fract(b.x)).mul(2.2).mul(1.05).add(.10));
   const o=new T.Mesh(g,m);o.frustumCulled=false;o.layers.enable(1);o.name='crowd';const got=[];let n=0;const w=new T.Vector3(),n0=new T.Vector3(),n1=new T.Vector3();
-  const cv=document.createElement('canvas'),px=(img,S=256)=>{cv.width=cv.height=S;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,S,S);return x.getImageData(0,0,S,S).data};
+  const cv=document.createElement('canvas'),px=(img,S=256)=>{cv.width=cv.height=S;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(img.mini||img,0,0,S,S);return x.getImageData(0,0,S,S).data};
   // a bag of 26 x 30 x 11 cm under the hand h: four sides, an open top, two lines for the handles
   const bagAt=(o,i,h,sit)=>{const X=.055,Z=.13,y1=sit?.30:h.y-.13,y0=y1-.30,x=h.x+(sit?-.12:0),z=h.z+(sit?.1:0),q=(a,b,c,d,s)=>{for(const p of[a,b,c,a,c,d]){o[i]=x+p[0];o[i+1]=p[1];o[i+2]=z+p[2];o[i+3]=s;i+=4}};
     q([X,y0,-Z],[X,y0,Z],[X,y1,Z],[X,y1,-Z],.92);q([-X,y0,Z],[-X,y0,-Z],[-X,y1,-Z],[-X,y1,Z],.92);q([-X,y0,Z],[X,y0,Z],[X,y1,Z],[-X,y1,Z],.8);q([X,y0,-Z],[-X,y0,-Z],[-X,y1,-Z],[X,y1,-Z],.8);q([-X,y1-.03,-Z],[X,y1-.03,-Z],[X,y1-.03,Z],[-X,y1-.03,Z],.5);q([0,y1,-.05],[0,y1,-.035],[0,y1+(sit?.06:.13),.0],[0,y1+(sit?.06:.13),-.012],.6)};

@@ -1,6 +1,6 @@
 // Concubine Lane (Lorong Panglima): both shophouse rows between Jalan Bandar Timah (+z end) and Jalan Bijeh Timah (-z end).
 // Local z runs along the lane, x across it. The row on -x also fronts Jalan Panglima; the corner block on +x fronts Jalan Bandar Timah.
-import {LITE,later} from '../lite.js';import {Kit as Base,mat,T,night} from './kit.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {LITE,later} from '../lite.js';import {surface} from '../surface.js';import {Kit as Base,mat,T,night} from './kit.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {attribute,positionWorld,positionLocal,vec2,vec3,mix,smoothstep,step,fract,floor,abs,max,min,mod,float,normalLocal,normalWorld,transformNormalToView,normalize,cross,dot,cos,fwidth,texture,uv} from 'three/tsl';import {noise3 as mx_noise_float,fractal3 as mx_fractal_noise_float} from '../noise.js';import {wet as sog} from '../ground.js';
 const F=1.95; // half width of the open lane, wall to wall
 const U={z0:-41.4,z1:45,n:14,d:37.3},L={z0:-48,z1:24.7,n:14,d:15},K={z0:27.3,z1:46,d:36.1}; // long row, short row, corner block
@@ -11,7 +11,7 @@ const SX=-.0051,SZ=.00624,UP0=.05; // UP0 lifts the lane's paving clear of the m
 const M={},once=(k,f)=>M[k]??=f(),std=(o,f)=>{const m=new T.MeshStandardNodeMaterial(o);f(m,attribute('tint','vec4'));return m};
 const noise=(p,o)=>mx_fractal_noise_float(p,o).mul(.5).add(.5);
 // the same photo surfaces as kit.js, but here one material carries every wall colour (tint), so forty differently painted houses stay one draw call
-const img=(f,srgb)=>once('i'+f,()=>{const t=new T.Texture();t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;new T.ImageLoader().load($c(["./tex/",0],f),i=>{t.image=i;t.needsUpdate=true});return t});
+const img=(f,srgb)=>surface(f.replace('.webp',''),srgb).t;
 const side=()=>{const a=abs(normalLocal).pow(4);return a.div(a.x.add(a.y).add(a.z))},tri=(f,k)=>{const t=img(f,1),p=positionLocal.mul(k),w=side();return texture(t,p.zy).mul(w.x).add(texture(t,p.xz).mul(w.y)).add(texture(t,p.xy).mul(w.z)).g};
 const bump=(f,k,amt)=>{const t=img(f),p=positionLocal.mul(k),w=side(),x=texture(t,p.zy).xy.mul(2).sub(1).mul(w.x),y=texture(t,p.xz).xy.mul(2).sub(1).mul(w.y),z=texture(t,p.xy).xy.mul(2).sub(1).mul(w.z);return vec3(y.x.add(z.x),x.y.add(z.y),x.x.add(y.y)).mul(amt)};
 const flatUV=()=>{const n=normalize(normalLocal),t=normalize(cross(vec3(0,1,.0001),n)),u=cross(n,t);return{n,t,u,a:dot(positionLocal,t),b:dot(positionLocal,u)}},near=(v,c)=>smoothstep(.9,.25,fwidth(v).div(c));
@@ -103,7 +103,7 @@ class Kit extends Base{
   // roof plane from the eave (y0,z0) to the ridge (y1,z1)
   slope(m,x,y0,z0,y1,z1,w,th=.12){const l=Math.hypot(y1-y0,z1-z0),a=Math.atan2(y1-y0,z0-z1);return th?this.add(m,new T.BoxGeometry(w,th,l),x,(y0+y1)/2,(z0+z1)/2,0,a):this.add(m,new T.PlaneGeometry(w,l).rotateX(-Math.PI/2),x,(y0+y1)/2,(z0+z1)/2,z0>z1?0:Math.PI,z0>z1?a:Math.PI-a)}
   end(shadow){const g=super.done(shadow),Z={};for(const key in this.q){const o=this.q[key],[kind,z]=key.split('@'),b=new T.BufferGeometry(),A=(n,a,s)=>b.setAttribute(n,new T.BufferAttribute(a.slice(0,o.v*s),s));A('position',o.p,3);A('normal',o.n,3);if(o.u)A('uv',o.u,2);if(kind!='pic'&&kind!='ghost')A('tint',o.t,4);b.setIndex(new T.BufferAttribute(o.i.slice(0,o.c),1));const M=MT[kind]();M.shadowSide=T.DoubleSide;const h=new T.Mesh(b,M);h.userData.kind=kind;h.castShadow=shadow&&kind!='floor'&&kind!='ghost';h.receiveShadow=true;if(z)(Z[z]??=[]).push(h);else g.add(h)}
-    for(const o of g.children.concat(...Object.values(Z))){const p=o.geometry.attributes.position.array;for(let i=0;i<p.length;i+=3)p[i+1]+=SX*p[i]+SZ*p[i+2]+UP0}for(const z in Z)g.add(new Near(+z,Z[z]));return g}
+    for(const o of g.children.concat(...Object.values(Z))){const p=o.geometry.attributes.position.array;for(let i=0;i<p.length;i+=3)p[i+1]+=SX*p[i]+SZ*p[i+2]+UP0}for(const z in Z)g.add(new Near(+z,Z[z]));if(LITE)this.q={};return g}
 }
 // lane in three stretches, Jalan Panglima in two, Jalan Bandar Timah with Jalan Market: centre, how far they show, and from which side of the houses. 6: the houses of Jalan Panglima, which nobody standing in the narrow lane can see
 const SPOT=[[0,31,64,-30],[0,-1,64,-30],[0,-32,64,-30],[-40,23,66],[-40,-23,66],[24,46,66],[-30,0,1e4]],EYE=new T.Vector3(),INV=new T.Matrix4();

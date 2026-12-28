@@ -10,6 +10,8 @@
 export const CH=['','Coming home','Thirty days','Your answer','Friends','Popo','After Popo'];
 const near={shop:[517,122]};
 const STREET=[[498,150],[540,86],[474.5,188.5]],MARKET=[[988.9,87],[1002,78],[966,84]],LANE=[540,110],CINEMA=[778.6,-46],STATION=[95,34];
+// the turning points, shown as such (js/more/quest.js): 2 = the answer decides something later (endings, who is there, where you live), 1 = a great moment, whatever you answer
+export const BIG={cup:2,a3:2,a4:2,b2:2,c3:2,d1:2,e2:2,k5:1,stove:1,f1:2,idea:2,paper:2,lost:1,ill:2,who:1,gran_goes:1,af_go:2};
 export const LIST={
 // ---------- 1 ----------
 a1:{ch:1,t:'Meet {gran}',why:'Your grandmother fell in her kitchen, and your parents can’t get leave. So you came home to look after her for three months.',did:'You’re home. {gran} says she doesn’t need help. She does.'},
@@ -40,11 +42,11 @@ e1:{ch:2,t:'Talk to Devan about Singapore',why:'You’re thinking of a job in Si
 e3:{ch:2,t:'Tell {gran} you may leave',why:'She should hear it from you, not from the neighbours.',did:'She knows.'},
 e2:{ch:2,t:'Devan leaves at 5:40',why:'Your friend takes the first train. Go and say goodbye, or go with him.',did:'The train has left.'},
 e4:{ch:2,t:'Supper with Devan',why:'He’s back for one weekend and wants to eat everything he has missed.',did:'You know what you miss when you’re away.'},
-k1:{ch:2,t:'Find the third friend',why:'Three friends started the shop. The third one had a radio shop on Jalan Sultan Yusuf.',did:'You found the shop, and an old radio with one part missing.'},
+k1:{ch:2,t:'Find the third friend',why:'Three friends started the shop. The third one had a radio shop on Jalan Sultan Yusuf.',did:'He died four years ago. His daughter keeps his shop, and an old radio with one part missing.'},
 k2:{ch:2,t:'Ask Pak Din about the radio',why:'The three friends stopped talking because of a radio. Pak Din knows why.',did:'Pak Din took one small part out of the radio, sixty years ago.'},
 k3:{ch:2,t:'Get the missing part',why:'Pak Din hid it in the old boat shed at Gunung Lang.',did:'You have the missing part.'},
 k4:{ch:2,t:'Repair the radio',why:'If the radio plays again, the quarrel can end.',did:'The radio plays again.'},
-k5:{ch:2,t:'Three friends at one table',why:'They haven’t sat together for more than sixty years. Tonight they will.',did:'All three families want to keep the shop.'},
+k5:{ch:2,t:'Three families at one table',why:'Two old friends, and the daughter of the third. After more than sixty years they sit together tonight.',did:'All three families want to keep the shop.'},
 stove:{ch:2,t:'Something is burning',why:'There’s a smell of burning from {gran}’s kitchen. Go there now.',did:'{gran} forgets things. From now on you’ll have to watch the stove.',
  post:[{k:'do',tx:'Close the gas tap behind the shop',v:'Close the gas tap',at:[[507,121]],sec:2.4,pose:'work'}]},
 ny:{ch:2,t:'New Year’s Eve dinner',why:'{gran} is cooking for eight people. Her hand hurts, so you do the shopping.',did:'A good dinner. She laughed a lot.',

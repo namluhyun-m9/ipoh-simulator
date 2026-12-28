@@ -2,7 +2,7 @@
 // Both are made from the map tiles in js/world.js. One vertex layout and one material serve houses, streets, water and ground, so a piece of city is one draw call.
 //   position = x, metres above its base (for streets: half the width), z
 //   aM       = height of the base, e, kind, seed.  e = metres from the roof edge (houses, it draws the lit edge) or -1..1 across the street. seed: for streets the angle of the crosswise direction
-import * as T from 'three';
+import {back} from './lite.js';import * as T from 'three';
 import {Fn,uniform,attribute,positionWorld,positionGeometry,cameraPosition,float,vec2,vec3,vec4,mix,smoothstep,step,fract,floor,sin,cos,abs,max,min,dot,cross,normalize,length,dFdx,dFdy,fwidth,select,clamp,pass,uv} from 'three/tsl';
 import * as W from './world.js';
 import {LANDMARKS,covers} from './landmarks.js';
@@ -86,7 +86,7 @@ function*ground(B,x0,z0,x1,z1,s,kind){const nx=Math.round((x1-x0)/s),nz=Math.rou
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=o+j*(nx+1)+i,d=nx+1;B.t(k,k+d,k+1);B.t(k+1,k+d,k+d+1)}}
 const box=new T.Vector3();
 // the light models of the landmarks (js/lm/*.js), 400 triangles each. With f they go into B, else into a mesh of their own that can grow them
-function landmark(B,l,C2){let rad=0;const n0=B.n;l.far?.updateMatrixWorld(true);l.far?.traverse(o=>{if(!o.isMesh)return;const g=o.geometry,p=g.attributes.position,y=H(l.x,l.z);for(let c=0;c<(o.isInstancedMesh?o.count:1);c++){const M=o.matrixWorld.clone();if(o.isInstancedMesh){const q=new T.Matrix4();o.getMatrixAt(c,q);M.multiply(q)}const s=B.n;
+function landmark(B,l,C2){let rad=0;const n0=B.n;l.far?.updateMatrixWorld(true);l.far?.traverse(o=>{if(!o.isMesh)return;const g=o.geometry,p=g.attributes.position,y=H(l.x,l.z);back(g);for(let c=0;c<(o.isInstancedMesh?o.count:1);c++){const M=o.matrixWorld.clone();if(o.isInstancedMesh){const q=new T.Matrix4();o.getMatrixAt(c,q);M.multiply(q)}const s=B.n;
     for(let i=0;i<p.count;i++){box.fromBufferAttribute(p,i).applyMatrix4(M);B.v(box.x,box.y-y,box.z,y,99,K.LAND,0);rad=mx(rad,hypot(box.x-l.x,box.z-l.z))}const ix=g.index;for(let i=0,n=ix?ix.count:p.count;i<n;i+=3)B.t(s+(ix?ix.getX(i):i),s+(ix?ix.getX(i+1):i+1),s+(ix?ix.getX(i+2):i+2))}});for(let i=n0;C2&&i<B.n;i++)C2.push(l.x,l.z,mn(1,55/mx(30,rad)))}
 
 // ---------- things that move: route of light, beacon, arrow, standing pins. One mesh, written anew for each picture ----------

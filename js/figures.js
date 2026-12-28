@@ -5,7 +5,7 @@ import * as T from 'three';
 import {attribute,textureLoad,ivec2,int,float,vec3,mix,fract,floor,mod,sin,cos,varying,positionGeometry,normalLocal,Fn} from 'three/tsl';
 import {animate} from './people.js';import {tintOf} from './skin.js';
 const W=1024,FR=10,{min,max,hypot,PI}=Math;
-const px8={};function pixels(img,S=128){if(!img)return null;const k=img.__px??=Object.keys(px8).length+1;return px8[k]??=(()=>{const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,S,S);return x.getImageData(0,0,S,S).data})()}
+const px8={};function pixels(img,S=128){if(!img)return null;const k=img.__px??=Object.keys(px8).length+1;return px8[k]??=(()=>{const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img.mini||img,0,0,S,S);return x.getImageData(0,0,S,S).data})()}
 const lin=v=>v<=0?0:v**2.2,C=new T.Color(),rgb=h=>{C.set(h);return[C.r,C.g,C.b]};// linear 0..1
 const pause=()=>new Promise(r=>setTimeout(r,0));
 export class Figures{

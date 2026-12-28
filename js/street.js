@@ -1,7 +1,7 @@
 // Street life: poles, cables, stalls, tables, signs, bikes, pots, bins, laundry, pigeons.
 // loadStreet() makes one shared pool per prop kind, so the whole city costs a fixed number of draw calls.
 // buildStreet(chunk) only decides what stands where; updateStreet() copies the items near the player into the pools.
-import {once as still} from './lite.js';import * as T from 'three';
+import {once as still,later,LITE} from './lite.js';import {surface} from './surface.js';import * as T from 'three';
 import {Fn,attribute,uniform,uv,texture,positionGeometry,normalGeometry,normalLocal,vec2,vec3,vec4,float,mix,step,smoothstep,fract,floor as nfloor,sin as nsin,cos as ncos,dot,distance,max as nmax,clamp,select,normalMap,varying} from 'three/tsl';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {fill,LAMPS} from './streetlight.js';
@@ -209,7 +209,7 @@ const addPool=(name,geo,mat,far,shadow,glow)=>{for(const k in geo.attributes)if(
 // vehicles.js hands its motorcycle over when it loads. Importing it from here made the packed game wait for itself for ever
 let bikeOf=null;let standOn=null;export const setBike=(f,g)=>{bikeOf=f;standOn=g};const WHEELED={kapcai:1,bicycle:1,topbox:1,helmet:1}; // g: height of the drawn ground
 export async function loadStreet(){if(root)return root;root=new T.Group();root.name='street';
-  const tl=new T.TextureLoader(),tex=async(n,c)=>{const t=await tl.loadAsync(`tex/street/${n}.webp`);t.flipY=false;t.anisotropy=4;if(c)t.colorSpace=T.SRGBColorSpace;return t};
+  const tex=(n,c)=>surface($c(["street/",0],n),c,false).ready;
   const[g,...k]=await Promise.all([new GLTFLoader().loadAsync('tex/street/props.glb'),...[0,1].map(i=>Promise.all([tex(`kit${i}_c`,1),tex(`kit${i}_n`),tex(`kit${i}_m`)]))]);
   const at=prints();M={p:[propMat(at,NEAR),propMat(at,FAR)],kit:k.map(L=>[kitMat(L,NEAR),kitMat(L,FAR)]),glow:glowMat(glowTex()),wire:new T.MeshStandardMaterial({color:0x101010,roughness:.6}),
     tar:roadMat(4),line:paintMat({vertexColors:true,roughness:.8,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5,alphaMap:wornTex()})};
@@ -381,10 +381,12 @@ export function*streetSteps(o){const{ox,oz,size:C,roads,H,near}=o,own=o.own||o.b
 const TO=[['STESEN KERETAPI',95,34],['MENARA JAM BIRCH',345,87],['MASJID NEGERI',261,65],['LORONG PANGLIMA',540,110],['GERBANG MALAM',1216,334],['GUNUNG LANG',1921,-3310]],SHORT=[[/^jalan /i,'Jln. '],[/^lorong /i,'Lrg. '],[/^persiaran /i,'Psn. '],[/^lebuh /i,'Lbh. ']];
 /** a point on a cable as it is drawn: the cable is a chain of straight pieces, a bird must sit on those. w = one of chunk.wires, t 0..1 */
 export function wireAt([a,b,sag,r],t){const n=hypot(b[0]-a[0],b[2]-a[2])>14?9:6,i=min(n-1,floor(t*n)),f=t*n-i,q=k=>{const u=k/n;return a[1]+(b[1]-a[1])*u-sag*4*u*(1-u)};return[a[0]+(b[0]-a[0])*t,q(i)+(q(i+1)-q(i))*f+r,a[2]+(b[2]-a[2])*t]}
-function fixed(L,names,guide){const P=[],N=[],V=[],I=[],top=16,ht=top+names.length*128+guide.length*256;let sw=[0,1];
+const lazyPlates=(names,guide,ht)=>later(512,ht,()=>fixed([],names,guide,document.createElement('canvas'))); // apart from fixed(), so that it holds on to the names only
+function fixed(L,names,guide,sheet){ // sheet: only paint this one (a light device paints it when somebody looks: the first time round the pictures fall on nothing)
+  const P=[],N=[],V=[],I=[],top=16,ht=top+names.length*128+guide.length*256;let sw=[0,1];
   for(const[a,b,sag,r,m]of L){const n=m||hypot(b[0]-a[0],b[2]-a[2])>14?m?1:9:6,k=P.length/3,dx=b[0]-a[0],dz=b[2]-a[2],l=hypot(dx,dz)||1,px=-dz/l,pz=dx/l;for(let i=0;i<=n;i++){const t=i/n,x=a[0]+dx*t,y=a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),z=a[2]+dz*t;for(const[u,v]of[[0,1],[-.87,-.5],[.87,-.5]]){P.push(x+px*u*r,y+v*r,z+pz*u*r);N.push(px*u,v,pz*u);V.push(8/512,1-8/ht)}if(i)for(let e=0;e<3;e++){const f=(e+1)%3,q=k+3*i;I.push(q-3+e,q-3+f,q+e,q-3+f,q+f,q+e)}}}
   if(!P.length)P.push(0,0,0),N.push(0,1,0),V.push(0,0),I.push(0,0,0);let skin=null;
-  if(names.length||guide.length){const c=document.createElement('canvas');c.width=512;c.height=ht;const x=c.getContext('2d'),F='"Noto Sans","Noto Sans CJK SC",Arial,sans-serif';['#101010','#8a8f91','#0c5a38','#b9b7ae','#5c6467'].forEach((q,i)=>{x.fillStyle=q;x.fillRect(i*32,0,32,top)});x.textBaseline='middle';
+  if(names.length||guide.length){const c=sheet||document.createElement('canvas');c.width=LITE&&!sheet?1:512;c.height=LITE&&!sheet?1:ht;const x=c.getContext('2d'),F='"Noto Sans","Noto Sans CJK SC",Arial,sans-serif';['#101010','#8a8f91','#0c5a38','#b9b7ae','#5c6467'].forEach((q,i)=>{x.fillStyle=q;x.fillRect(i*32,0,32,top)});x.textBaseline='middle';
     const text=(t,X,Y,s,w,col,b=700)=>{x.fillStyle=col;x.font= $t`${b} ${s}px ${F}`;const m=x.measureText(t).width;x.save();x.translate(X,Y);x.scale(min(1,w/m),1);x.fillText(t,0,0);x.restore();return min(m,w)},SW=i=>[(i*32+16)/512,1-8/ht];
     // flat face with corners in turn round it, seen from the side of n; w = its picture corners, or one colour of the strip
     const face=(p,n,w)=>{const b=P.length/3,[a,d,e]=p,q=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],r=[e[0]-a[0],e[1]-a[1],e[2]-a[2]],up=(q[1]*r[2]-q[2]*r[1])*n[0]+(q[2]*r[0]-q[0]*r[2])*n[1]+(q[0]*r[1]-q[1]*r[0])*n[2]>0;p.forEach((v,i)=>{P.push(...v);N.push(...n);V.push(...(w[0].length?w[i]:w))});for(let i=1;i<p.length-1;i++)up?I.push(b,b+i,b+i+1):I.push(b,b+i+1,b+i)};
@@ -400,7 +402,7 @@ function fixed(L,names,guide){const P=[],N=[],V=[],I=[],top=16,ht=top+names.leng
       rows.forEach(([t,a,b,l],i)=>{const Y=y+52+i*76,f=(a*hx+b*hz)/l,s=(a*D[0]+b*D[1])/l,an=f>.6?0:f<-.8?PI:s>0?PI/2:-PI/2,le=an==-PI/2;x.save();x.translate(le?48:464,Y);x.rotate(an);x.fillStyle='#fff';x.beginPath();for(const[u,v]of[[0,-26],[20,-2],[7,-2],[7,24],[-7,24],[-7,-2],[-20,-2]])x.lineTo(u,v);x.fill();x.restore();text(t,le?88:30,Y+2,38,392,'#fff')});
       // D runs to the right of the one who reads it, so the picture side is the one with n = -h
       const out=[[-.95,2.35],[.95,2.35],[.95,3.3],[-.95,3.3]],o=[g.x,g.y,g.z];plate(o,D,out,.02,out.map(([u,v])=>[.5+u/1.9,1-(y+256-(v-2.35)/.95*256)/ht]),SW(4),SW(1));for(const u of[-.55,.55])box([o[0]-D[1]*-.07,o[1],o[2]+D[0]*-.07],D,u,.04,-.1,3.25);y+=256}
-    const t=still(new T.CanvasTexture(c));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;skin=new T.MeshStandardMaterial({map:t,roughness:.5})}
+    if(sheet)return sheet;const t=LITE?lazyPlates(names,guide,ht):new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;skin=new T.MeshStandardMaterial({map:t,roughness:.5})}
   const g=new T.BufferGeometry(),A=(k,a,n)=>g.setAttribute(k,new T.Float32BufferAttribute(a,n));A('position',P,3);A('normal',N,3);if(skin)A('uv',V,2);g.setIndex(I);const m=new T.Mesh(g,skin||M.wire);m.receiveShadow=!!skin;return[m,g,skin]}
 // All road paint of one chunk that ground.js cannot know about: crossings, slow-down bars, yellow boxes, parking bays.
 function paint(Z,bay,boxes,H){const P=[],V=[],N=[],C=[],I=[],WH=[.68,.67,.62],YE=[.66,.37,.03],up=c=>.112+(17-c)*.0035,F=(p,l,c,full)=>{const b=P.length/3,[a,d,e]=p,s=(d[0]-a[0])*(e[1]-a[1])-(d[1]-a[1])*(e[0]-a[0])<0;for(const[x,z]of p){P.push(x,H(x,z)+l,z);N.push(0,1,0);V.push(...(full?[.5,.5]:[x*.7,z*.7]));C.push(...c)}I.push(...(s?[b,b+1,b+2,b,b+2,b+3]:[b,b+2,b+1,b,b+3,b+2]))};

@@ -1,7 +1,7 @@
 // What people are made of: opens the model files (people/<id>.glb, version 2) and mixes skin, eyes, hair and cloth on the graphics card. Used by js/people.js.
 // A file holds: body_c photo of the clothes | body_k the same for dyeing: green = folds (.5 = the mean of the cloth), red = top, blue = trousers or skirt, both = shirt under a jacket, none = skin and shoes
 // head_c face, hair written in blue-grey (so one number tells hair from skin) | head_n relief in red and green, shine in blue | opacity_c strands. A picture is only decoded when somebody wears it.
-import * as T from 'three';import {LITE} from './lite.js';import {ageMap,beardMap} from './folk.js';
+import * as T from 'three';import {LITE} from './lite.js';import {worn} from './surface.js';import {ageMap,beardMap} from './folk.js';
 import {Fn,vec2,vec3,vec4,max,min,step,smoothstep,mix,sqrt,dot,float,floor,fract,sin,cos,uniform,uv,texture,attribute,normalMap,normalView,diffuseColor,normalViewGeometry,output,positionViewDirection,cameraViewMatrix,normalize,atan,positionGeometry,positionLocal,normalGeometry,normalLocal,select,frontFacing,fwidth,hash} from 'three/tsl';
 const V=(x,y,z)=>vec3(x,y,z);
 // ---------- the file: numbers were stored small, here they get their usual form
@@ -13,8 +13,8 @@ export function unpack(g,id){const j=g.parser.json,X=j.asset.extras;if(X?.v!=2)t
     for(let i=0;i<n.count;i++){for(let k=0;k<3;k++)N[i*3+k]=n.array[i*4+k]/127;for(let k=0;k<4;k++)W[i*4+k]=w.array[i*4+k]/255;U[i*2]=u.array[i*2]/65535*X.uvs;U[i*2+1]=u.array[i*2+1]/65535*X.uvs}
     G.setAttribute('normal',new T.BufferAttribute(N,3));G.setAttribute('skinWeight',new T.BufferAttribute(W,4));G.setAttribute('uv',new T.BufferAttribute(U,2));G.setAttribute('aux',new T.BufferAttribute(new Uint8Array(x.array),4,true));G.deleteAttribute('_nq');G.deleteAttribute('_aux');
     const nm=o.name.split('_')[0].replace(/\d+$/,'');o.material=new T.MeshStandardMaterial({name:nm});parts[nm]=o;o.castShadow=o.receiveShadow=true;G.boundingSphere=new T.Sphere(new T.Vector3(),130)});
-  const P={};const pic=n=>X.img[n]==null?null:P[n]??=g.parser.getDependency('bufferView',X.img[n]).then(async b=>{const o={premultiplyAlpha:'none',colorSpaceConversion:'none'},big=/_[ck]$/.test(n)&&n!='opacity_c',B=new Blob([b],{type:'image/webp'});let i;try{i=await createImageBitmap(B,big&&LITE?{...o,resizeWidth:512,resizeHeight:512,resizeQuality:'high'}:o)}catch{i=await createImageBitmap(B)}
-    const t=new T.Texture(i);t.name=id+'_'+n;t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=n=='head_c'?4:2;if(/_c$/.test(n))t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t});
+  const P={};const pic=n=>X.img[n]==null?null:P[n]??=g.parser.getDependency('bufferView',X.img[n]).then(async b=>{const o={premultiplyAlpha:'none',colorSpaceConversion:'none'},big=/_[ck]$/.test(n)&&n!='opacity_c',B=new Blob([b],{type:'image/webp'});let i;const zip=await worn(id+'_'+n,()=>/_n$/.test(n)?null:createImageBitmap(B,{...o,resizeWidth:128,resizeHeight:128}));if(!zip)try{i=await createImageBitmap(B,big&&LITE?{...o,resizeWidth:512,resizeHeight:512,resizeQuality:'high'}:o)}catch{i=await createImageBitmap(B)}
+    const t=zip||new T.Texture(i);t.name=id+'_'+n;t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=n=='head_c'?4:2;if(/_c$/.test(n))t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t});
   return{id,scene:s,parts,X,pic,hues:{},maps:{},async need(L){await Promise.all(L.map(async n=>{const t=await pic(n);if(t)this.maps[n]=t}));return this}}}
 // ---------- numbers that differ from person to person are read from the mesh (userData.wear), so people of one head or one body share a material
 const per=(k,v)=>uniform(v).onObjectUpdate(({object:o},u)=>{const q=o.userData.wear?.[k];if(q!==undefined){if(v.isColor||v.isVector4||v.isVector3)u.value.copy(q);else u.value=q}}),C3=()=>new T.Color(1,1,1),FM={};

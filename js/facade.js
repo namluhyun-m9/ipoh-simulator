@@ -1,6 +1,6 @@
 // Real facade geometry for buildings near the player: shophouse bays with a five-foot way, houses, flats, offices.
 // Everything is written into one vertex format and drawn with one material, one mesh per 50 m cell.
-import {once as still} from './lite.js';import * as T from 'three';
+import {once as still,LITE} from './lite.js';import {surface as picture} from './surface.js';import * as T from 'three';
 import {dFdx,dFdy,exp,Fn,If,Discard,screenCoordinate,uniform,texture,attribute,property,array,select,float,int,vec2,vec3,vec4,mix,step,smoothstep,fract,floor,abs,min,max,sin,cos,pow,mod,dot,cross,normalize,length,clamp,fwidth,reflect,positionWorld,cameraPosition,cameraViewMatrix,normalViewGeometry,normalWorldGeometry} from 'three/tsl';
 import {U,H,hash} from './world.js';
 import {ordinary} from './ordinary.js';
@@ -22,10 +22,10 @@ export function surface(opts,fn){const m=new T.MeshStandardNodeMaterial(opts),o=
 // so paint colours survive.
 const px=(srgb,...c)=>{const t=new T.DataTexture(new Uint8Array(c),1,1);if(srgb)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t};
 const mk=()=>({c:texture(px(1,255,255,255,255)),n:texture(px(0,128,128,220,255)),mean:uniform(new T.Color(1,1,1)),scale:uniform(2),bump:uniform(0)}),SETS={plaster:mk(),concrete:mk()};
-export function setSurface(kind,{map,detailMap,mean=[1,1,1],scale=2,strength=1}={}){const s=SETS[kind];for(const t of[map,detailMap])if(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=2;t.needsUpdate=true}
+export function setSurface(kind,{map,detailMap,mean=[1,1,1],scale=2,strength=1}={}){const s=SETS[kind];for(const t of[map,detailMap])if(t){t.wrapS=t.wrapT=T.RepeatWrapping}
   if(map){map.colorSpace=T.SRGBColorSpace;s.c.value=map;s.mean.value.setRGB(...mean)}
   if(detailMap)s.n.value=detailMap;s.scale.value=scale;s.bump.value=detailMap?strength:0}
-export async function loadSurfaces(){const L=new T.TextureLoader(),art=loadShopArt();await Promise.all([['plaster',3.4,.9,[.634,.5,.358]],['concrete',3,.8,[.078,.059,.037]]].map(async([k,scale,strength,mean])=>{try{const[map,detailMap]=await Promise.all(['_c','_n'].map(s=>L.loadAsync(`tex/${k+s}.webp`)));setSurface(k,{map,detailMap,mean,scale,strength})}catch(e){console.warn('no texture set for',k)}}));await art}
+export async function loadSurfaces(){const art=loadShopArt();await Promise.all([['plaster',3.4,.9,[.634,.5,.358]],['concrete',3,.8,[.078,.059,.037]]].map(async([k,scale,strength,mean])=>{try{const[map,detailMap]=await Promise.all(['_c','_n'].map(s=>picture(k+s,s=='_c').ready.then(t=>t||Promise.reject())));setSurface(k,{map,detailMap,mean,scale,strength})}catch(e){console.warn('no texture set for',k)}}));await art}
 export const sampleSet=(kind,q,g)=>{const s=SETS[kind],t=q.div(s.scale).toVar(),rd=x=>g?texture(x,t).grad(g[0].div(s.scale),g[1].div(s.scale)):texture(x,t),n=rd(s.n).toVar(),c=rd(s.c).rgb.div(s.mean).toVar();return{tint:min(mix(vec3(dot(c,vec3(.3,.55,.15))),c,.4),vec3(1.6)).toVar(),bump:n.xy.mul(2).sub(1).mul(s.bump).toVar(),rough:n.b.toVar()}};
 // ------- sign, year and faded wall-paint atlas: generic trade words and shop mottoes only -------
 const HZ=['KEDAI KOPI 茶室','GUNTING RAMBUT','KEDAI RUNCIT 杂货','PERABOT 家私','TAILOR 洋服','HARDWARE 五金','DISEWA  FOR RENT','STOR 货仓','தேநீர்  TEH TARIK','மளிகை  RUNCIT','PASAR MINI','KLINIK 诊所','DOBI 洗衣','CERMIN MATA 眼镜','KEDAI UBAT 药材','RESTORAN 饭店'],VT=['茶室','药行','五金','洋服','钟表','酒家','杂货','旅社'],
@@ -232,7 +232,7 @@ export class Writer{constructor(){this.cap=1<<15;this.P=new Float32Array(this.ca
       // the shadow has its own short index: no flat pictures, no shop rooms, nothing under 45 mm
       const sl=g.userData.shLod=new Array(LOD.length).fill(0),sx=n>65535?new Uint32Array(m*6):new Uint16Array(m*6);let s=0;for(let q=0;q<m;q++){const i=od[q],j=b[i];if(j<2)break;const f=this.Q[4*i];if(f==1||f!=2&&FLAT.has(this.K[16*i]))continue;const k=4*i;sx[s++]=k;sx[s++]=k+1;sx[s++]=k+2;sx[s++]=k;sx[s++]=k+2;sx[s++]=k+3;sl[j]=s}
       for(let j=LOD.length-2;j>=0;j--)sl[j]=Math.max(sl[j],sl[j+1]);g.userData.sh=new T.BufferAttribute(sx.slice(0,s),1)}
-    for(let i=0,j=0;i<m;i++){const k=(od?od[i]:i)*4;ix[j++]=k;ix[j++]=k+1;ix[j++]=k+2;ix[j++]=k;ix[j++]=k+2;ix[j++]=k+3}g.setIndex(new T.BufferAttribute(ix,1));this.n=0;return g}}
+    for(let i=0,j=0;i<m;i++){const k=(od?od[i]:i)*4;ix[j++]=k;ix[j++]=k+1;ix[j++]=k+2;ix[j++]=k;ix[j++]=k+2;ix[j++]=k+3}g.setIndex(new T.BufferAttribute(ix,1));this.n=0;if(LITE&&this.cap>1<<15){this.cap=1<<15;for(const[k,s]of Object.entries({P:3,N:4,C:4,K:4,T:2,Q:1}))this[k]=new this[k].constructor(this.cap*s)}return g}}
 
 // ------- palettes: must stay in step with pal()/shut() and the hashes in world.js, or colours jump when detail loads -------
 export const PAL=[[.95,.92,.84],[.97,.95,.90],[.56,.79,.82],[.97,.80,.46],[.91,.60,.49],[.67,.84,.68],[.97,.89,.66],[.50,.67,.87],[.95,.80,.66],[.90,.89,.85],[.95,.73,.72],[.76,.87,.90]],SHU=[[.10,.27,.22],[.36,.20,.12],[.13,.26,.40],[.45,.13,.10],[.30,.38,.33],[.55,.52,.45]];

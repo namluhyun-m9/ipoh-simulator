@@ -128,7 +128,7 @@ body:not(.touch) #hud{background-image:linear-gradient(rgba(20,17,15,.55),transp
 #tk b,#fq b{color:var(--gold)}
 #tk p,#fq p{font-size:18px;line-height:1.5;text-wrap:balance}
 #tk .opts,#fq .opts{margin-top:8px}
-@media(min-width:700px){#tk .opts,#fq .opts,#choices:has(>:nth-child(3)){grid-template-columns:1fr 1fr}}
+@media(min-width:700px){#tk .opts,#fq .opts,#choices:has(>button:nth-of-type(3)){grid-template-columns:1fr 1fr}#choices>p{grid-column:1/-1}}#choices>p{margin:0;color:var(--cream)}#choices .turn{margin:0 6px 0 0}
 .touch :is(button,summary){min-width:44px;min-height:44px}
 .touch #tb button[data-k="KeyE"]{width:64px;height:64px;background:var(--gold);color:var(--ink);font-size:17px;font-weight:650;box-shadow:var(--thick)}
 .touch #tb button[data-k="KeyE"]:active{background:#ffe2bc}

@@ -1,11 +1,10 @@
 // Surfaces of the big white and cream buildings of Old Town: painted plaster that weathers as real plaster does in the rain here, old window glass, louvres.
 // What was wrong with mat.plaster on them: brown clouds as in marble. Real walls are plain paint; the dirt sits under and on ledges, in the joints and at the foot.
-import * as T from 'three';import {mat,night} from './kit.js';
+import {surface} from '../surface.js';import * as T from 'three';import {mat,night} from './kit.js';
 import {positionLocal,normalLocal,transformNormalToView,texture,vec3,vec2,color,mix,smoothstep,float,normalize,fract,floor,abs,step,fwidth,min,max,sin} from 'three/tsl';
 import {ns,fb,fb2} from '../noise.js';
 const M={},node=(k,f)=>M[k]??=f(),P=positionLocal,N=normalLocal,near=(v,c)=>smoothstep(.9,.25,fwidth(v).div(c));
-const tex=(f,srgb)=>{const t=new T.Texture();t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;new T.ImageLoader().load($c(["./tex/",0],f),i=>{t.image=i;t.needsUpdate=true});return t};
-let PC,PN;const load=()=>{PC??=tex('plaster_c.webp',1);PN??=tex('plaster_n.webp')};
+let PC,PN;const load=()=>{PC??=surface('plaster_c',1).t;PN??=surface('plaster_n').t};
 const side=()=>{const a=abs(N).pow(4);return a.div(a.x.add(a.y).add(a.z))};
 // metres along the wall, for walls in every direction
 const along=P.x.add(P.z.mul(.83));

@@ -1,12 +1,12 @@
 // Shared parts for hand-made landmarks. Everything is added to a Kit, then merged by material in done().
-import {sheet} from '../lite.js';import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {sheet,LITE} from '../lite.js';import {surface} from '../surface.js';import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {positionWorld,positionLocal,normalLocal,normalWorld,transformNormalToView,texture,vec3,vec2,color,mix,smoothstep,float,uniform,cross,dot,normalize,fract,floor,abs,cos,step,fwidth,min,max,mod,uv} from 'three/tsl';
 import {noise3 as mx_noise_float,fractal3 as mx_fractal_noise_float} from '../noise.js';import {waterMat,time} from '../ground.js';
 export const night=uniform(0); // 0 day, 1 night: glass and lamps glow
 const M={},jobs=[];
 // real photo surfaces (CC0, Poly Haven), laid on from three sides so every shape gets them
-const img=(f,srgb)=>{const t=new T.Texture();t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;jobs.push(new Promise(r=>new T.ImageLoader().load($c(["./tex/",0],f),i=>{t.image=i;t.needsUpdate=true;r()},undefined,()=>r())));return t};
-const PC=img('plaster_c.webp'),PN=img('plaster_n.webp'),CC=img('concrete_c.webp'),CN=img('concrete_n.webp');
+const img=(f,srgb)=>{const s=surface(f,srgb);jobs.push(s.ready);return s.t};
+const PC=img('plaster_c'),PN=img('plaster_n'),CC=img('concrete_c'),CN=img('concrete_n');
 export const ready=Promise.all(jobs);
 const side=()=>{const a=abs(normalLocal).pow(4);return a.div(a.x.add(a.y).add(a.z))};
 const tri=(t,k,o=0)=>{const p=positionLocal.mul(k).add(o),w=side();return texture(t,p.zy).mul(w.x).add(texture(t,p.xz).mul(w.y)).add(texture(t,p.xy).mul(w.z))};
@@ -48,11 +48,13 @@ const plainF=a=>!!a&&a.isBufferAttribute&&!a.isInterleavedBufferAttribute&&a.arr
 const pose=(x,y,z,ry,rx,rz,X)=>{M1.makeRotationFromEuler(EU.set(rx,ry,rz,'YXZ')).setPosition(x,y,z);E2=X.elements;NM.getNormalMatrix(M1).toArray(N1);NM.getNormalMatrix(X).toArray(N2)};
 const points=(p,o,n)=>{const e=E1,f=E2;for(let i=0;i<n;i+=3){const x=p[i],y=p[i+1],z=p[i+2],a=fr(e[0]*x+e[4]*y+e[8]*z+e[12]),b=fr(e[1]*x+e[5]*y+e[9]*z+e[13]),c=fr(e[2]*x+e[6]*y+e[10]*z+e[14]);o[i]=f[0]*a+f[4]*b+f[8]*c+f[12];o[i+1]=f[1]*a+f[5]*b+f[9]*c+f[13];o[i+2]=f[2]*a+f[6]*b+f[10]*c+f[14]}};
 const normals=(p,o,n)=>{for(let i=0;i<n;i+=3){let x=p[i],y=p[i+1],z=p[i+2];for(let k=0;k<2;k++){const e=k?N2:N1,a=e[0]*x+e[3]*y+e[6]*z,b=e[1]*x+e[4]*y+e[7]*z,c=e[2]*x+e[5]*y+e[8]*z,l=1/(Math.sqrt(a*a+b*b+c*c)||1);x=fr(a*l);y=fr(b*l);z=fr(c*l)}o[i]=x;o[i+1]=y;o[i+2]=z}};
-const soup=(p,n,u)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,3));g.setAttribute('uv',new T.BufferAttribute(u,2));return g};
+const soup=(p,n,u)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,n instanceof Int8Array?4:3,n instanceof Int8Array));g.setAttribute('uv',new T.BufferAttribute(u,2));return g};
 const BOX=new T.BoxGeometry(2,2,2).toNonIndexed().attributes,BI=Uint8Array.from({length:36},(_,i)=>{const p=BOX.position;return 3*((p.getX(i)>0?1:0)+(p.getY(i)>0?2:0)+(p.getZ(i)>0?4:0))}),BU=BOX.uv.array,BN=Float32Array.from({length:18},(_,i)=>BOX.normal.array[18*(i/3|0)+i%3]),BC=new Float32Array(24),BO=new Float32Array(24),BM=new Float32Array(18);
 // one mesh out of loose parts
 const join=l=>{let c=0;for(const g of l){const A=g.attributes;if(g.index||!plainF(A.position)||!plainF(A.normal)||!plainF(A.uv)||Object.keys(A).length!=3||Object.keys(g.morphAttributes).length||A.position.count*2!=A.uv.array.length)return mergeGeometries(l);c+=A.position.count}
-  const p=new Float32Array(3*c),n=new Float32Array(3*c),u=new Float32Array(2*c);let k=0;for(const g of l){const A=g.attributes;p.set(A.position.array,3*k);n.set(A.normal.array,3*k);u.set(A.uv.array,2*k);k+=A.position.count}return soup(p,n,u)};
+  const p=new Float32Array(3*c),n=new Float32Array(3*c),u=new Float32Array(2*c);let k=0;for(const g of l){const A=g.attributes;p.set(A.position.array,3*k);n.set(A.normal.array,3*k);u.set(A.uv.array,2*k);k+=A.position.count}return soup(p,LITE?bytes(n):n,u)};
+// a direction needs no 12 bytes
+const bytes=n=>{const c=n.length/3,o=new Int8Array(4*c);for(let i=0;i<c;i++)for(let k=0;k<3;k++)o[4*i+k]=Math.round(n[3*i+k]*127);return o};
 export class Kit{
   constructor(){this.b=new Map();this.extra=[];this.X=new T.Matrix4()}
   // move the pen: everything added inside fn is placed at x,y,z turned by ry
@@ -105,5 +107,5 @@ export class Kit{
   // anything that must stay a separate object (instanced or moving)
   object(o){this.extra.push(o);return this}
   tris(){let n=0;for(const l of this.b.values())for(const g of l)n+=g.attributes.position.count/3;return n|0}
-  done(shadow=true){const g=new T.Group();for(const[m,l]of this.b){const o=new T.Mesh(join(l),m);o.castShadow=shadow&&!m.userData.noShadow;o.receiveShadow=true;if(m.transparent&&m.userData.noShadow)o.renderOrder=3;g.add(o)}for(const o of this.extra)g.add(o);return g}}
+  done(shadow=true){const g=new T.Group();for(const[m,l]of this.b){const o=new T.Mesh(join(l),m);o.castShadow=shadow&&!m.userData.noShadow;o.receiveShadow=true;if(m.transparent&&m.userData.noShadow)o.renderOrder=3;g.add(o)}for(const o of this.extra)g.add(o);if(LITE)this.b=new Map();/* a sign that is painted later holds on to this kit: not to all its loose parts */return g}}
 export {T};

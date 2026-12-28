@@ -53,7 +53,7 @@ export const DUET=[
  {l:[['b','They want to put a boutique hotel there.'],['a','Where?'],['b','Everywhere.'],['a','Who’s going to stay there? We all have homes.'],['b','People who moved away and come back to visit.']]},
  {l:[['a','You work tomorrow?'],['b','I work every day.'],['a','No day off at all?'],['b','Yes, when I’m asleep.']]},
  {l:[['b','My phone says I walked nine thousand steps.'],['a','Mine has forty photos of the same cat.'],['b','Which cat?'],['a','I don’t know whose cat it is. I just take a photo every time I see it.']]},
- {l:[['a','I heard the old man from the radio shop laughed yesterday.'],['b','At what?'],['a','Nobody knows. He never laughs, so everybody is talking about it.']]}];
+ {l:[['a','I heard the woman from the radio shop laughed yesterday.'],['b','At what?'],['a','Nobody knows. She never laughs, so everybody is talking about it.']]}];
 // a question for you; the answer is kept and comes back another evening (RECALL)
 export const QUEST=[
  {id:'stay',t:'So, are you back for good, or just visiting?',a:[{t:'“Back.”',v:'back',r:'Good. Now you can borrow money from me. You can’t run away, haha.'},{t:'“Just visiting. A long visit.”',v:'visit',r:'I said that too, nine years ago. I’m still here.'},{t:'“Don’t ask me that while we’re eating.”',v:'dont',r:'Okay. I’ll ask you later in the car.'}]},

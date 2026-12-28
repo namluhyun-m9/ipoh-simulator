@@ -5,7 +5,7 @@
 //  - City: a light that darkens what is under a roof (top-down height map) and lights the street at night (top-down map of
 //    street lamps, lit shop fronts and arcade tubes). js/post.js reads the same map for the glow in the air
 // Interiors are their own scenes, so they keep their own light.
-import * as T from 'three';import {glowLight,spots} from './streetlight.js';
+import {back} from './lite.js';import * as T from 'three';import {glowLight,spots} from './streetlight.js';
 import {tops,deepK} from './ground.js';
 import {Fn,If,Loop,uniform,texture,uv,float,vec2,vec3,vec4,mix,smoothstep,step,clamp,min,max,abs,pow,exp,dot,length,normalize,fract,floor,sin,cos,atan,asin,select,output,attribute,varying,varyingProperty,positionGeometry,renderGroup,shadow,lightShadowMatrix,positionWorld,positionWorldDirection,normalWorld,cameraPosition,cameraViewMatrix,diffuseContribution,fwidth} from 'three/tsl';
 
@@ -83,7 +83,7 @@ export function makeSky(scene,renderer){
     front:uV(1,0,0),roll:F(0),far:F(9000),wall:F(0),deck:uC(),fall:uC(),cum:F(0),puff:pic(),flash:F(0),fdir:uV(1,.2,0),bow:F(0),band:F(0),bandC:uC(),hills:F(40)};
   const haze={d:F(0),k:F(1/420),y:F(40),far:F(.00004),mist:F(0)};
   let env=null,envAt=null,envWait=0,puffWait=false,cutting=false;const tex={},ld=new T.TextureLoader();
-  for(const k in PHOTO)ld.load(new URL(`../tex/sky/${k}.webp`,import.meta.url).href,x=>{x.wrapS=T.RepeatWrapping;x.generateMipmaps=false;x.minFilter=T.LinearFilter;tex[k]=x;envAt=null;envWait=0;if(k=='day'&&puffWait)sky.puffs()});
+  for(const k in PHOTO)ld.load(new URL(`../tex/sky/${k}.webp`,import.meta.url).href,x=>{x.wrapS=T.RepeatWrapping;x.generateMipmaps=false;x.minFilter=T.LinearFilter;tex[k]=x;x.userData.stays=k=='day';/* puffs() cuts its clouds out of it */envAt=null;envWait=0;if(k=='day'&&puffWait)sky.puffs()});
   const h2=p=>fract(sin(dot(p,vec2(127.1,311.7))).mul(43758.5453)),toSun=v=>pow(dot(v,u.sun).mul(.5).add(.5),5);
   // p: turn, height of our sun and how far its place in the photo is from that (both 0..1 of the way up). Only the sky about the sun moves; the clouds along the horizon keep their shape
   const photo=(t,v,p)=>{const e=asin(clamp(v.y,0,1)).div(Math.PI/2),q=t.sample(vec2(atan(v.z,v.x).div(2*Math.PI).add(p.x),select(u.raw.greaterThan(.5),e.mul(.5).add(.5),clamp(e.add(p.z.mul(smoothstep(0,p.y,e)).mul(smoothstep(1,p.y,e))),.002,.998)))).level(0).rgb;return select(u.raw.greaterThan(.5),q,pow(q,vec3(2.4)).mul(8))};
@@ -198,7 +198,7 @@ export function makeSky(scene,renderer){
   function eachTube(f){scene.traverse(o=>{if(o.userData.tube&&o.visible)for(const l of o.userData.tube)f(...l);else if(o.name=='shelter'&&o.geometry.attributes.iA){const A=o.geometry.attributes.iA;for(let i=0;i<Math.min(o.geometry.instanceCount,A.count);i++)f(A.getX(i),A.getY(i)+2.35,A.getZ(i))}})}
   // Lit shops: the wall meshes near the player (js/facade.js) mark their tube lamps with kind 10. Two faces in a row are the lamp of an open shop
   // (the first one looks out to the street), three the tube of a five-foot way. Read once per mesh. Shops further off are known by their sign boards.
-  const EM=10;function shopsOf(m){const g=m.geometry,u=g.userData;if(u.lit)return u.lit;const L=u.lit=[],K=g.attributes.aK.array,P=g.attributes.position.array,N=g.attributes.normal.array,n=g.attributes.position.count/4;
+  const EM=10;function shopsOf(m){const g=m.geometry,u=g.userData;if(u.lit)return u.lit;back(g,'aK','normal');const L=u.lit=[],K=g.attributes.aK.array,P=g.attributes.position.array,N=g.attributes.normal.array,n=g.attributes.position.count/4;
     for(let i=0;i<n;i++){if(K[16*i]!=EM)continue;let j=i;while(j<n&&K[16*j]==EM&&j-i<3)j++;const c=j-i;if(c>1){let x=0,y=0,z=0;for(let v=4*i;v<4*j;v++){x+=P[3*v];y+=P[3*v+1];z+=P[3*v+2]}const q=4*c,a=N[16*i]/127,b=N[16*i+2]/127;x/=q;y/=q;z/=q;L.push(c==2?[x+a*1.5,y-1.1,z+b*1.5,1.3,a,b,15]:[x,y-.1,z,.3,0,0,8])}i=j-1}return L}
   function signsOf(g){const u=g.userData;if(u.lit)return u.lit;const L=u.lit=[],P=g.attributes.position.array,N=g.attributes.normal.array;for(let i=0;i<P.length;i+=12)L.push([(P[i]+P[i+6])/2+N[i]*.3,P[i+1]-1,(P[i+2]+P[i+8])/2+N[i+2]*.3,.5,N[i],N[i+2],14]);return L}
   function eachShop(f){const seen=new Set(),key=(x,z)=>Math.round(x/4)+','+Math.round(z/4),S=[];scene.traverse(o=>{if(o.userData.sm)S.push(o.userData.sm.geometry);if(!o.isMesh||o.isInstancedMesh)return;const a=o.geometry.attributes;if(a.aK&&a.aC&&a.aU&&o.geometry.boundingSphere&&o.receiveShadow&&a.aK.array instanceof Uint8Array)for(const l of shopsOf(o)){f(l);if(l[4]||l[5])for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)seen.add(key(l[0]+4*i,l[2]+4*j))}});for(const g of S)for(const l of signsOf(g))if(!seen.has(key(l[0],l[2])))f(l)}

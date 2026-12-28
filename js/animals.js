@@ -2,7 +2,7 @@
 // const A=await makeAnimal({kind,look,size,collar,seed,tail:'normal|short|kink|bob',eartip:bool|'L'|'R',ears}); scene.add(A.root); root stands on the ground between the paws and looks along +z.
 // Each frame: A.root.position / rotation.y (atan2(dx,dz)), A.speed (m/s, negative = backwards), A.tick(dt, metres to the camera). Contract and names of acts: S/r4/animals.md.
 // Paws are locked to the world while they carry weight, so nothing slides whatever the caller does. Shapes: animals/*.bin, made from CC0 models (licences.txt).
-import * as T from 'three';import {LITE,TINY} from './lite.js';
+import * as T from 'three';import {LITE,TINY} from './lite.js';import {worn} from './surface.js';
 import {attribute,texture,uv,vec2,vec3,vec4,float,mix,smoothstep,step,max,min,abs,length,select,dFdx,dFdy,cross,dot,sign,normalize,sin,atan,pow,uniform,normalViewGeometry,positionView,positionViewDirection,Fn} from 'three/tsl';
 export const LOOKS={dog:['tan','black','black and tan','tan and white','white with patches','brindle','brown'],puppy:['tan','black','black and tan','tan and white','white with patches','brown'],
  cat:['ginger tabby','brown tabby','calico','black and white','grey','black','white with ginger','silver tabby'],kitten:['ginger tabby','brown tabby','calico','black and white','grey','black','white with ginger','silver tabby'],rabbit:['brown agouti','white','grey','black and white'],hamster:['golden','cream','grey']};
@@ -16,7 +16,7 @@ const CAT={cat:1,kitten:1},DOG={dog:1,puppy:1},DIR='animals/',PI=Math.PI,ss=(a,b
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // ------------------------------------------------------------------ files
 const shapes={},mats={},pics={},TL=new T.TextureLoader();
-const pic=(n,srgb)=>pics[n]??=TL.loadAsync(DIR+n+'.webp').then(t=>{t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.anisotropy=LITE?2:4;return t}).catch(e=>{delete pics[n];throw e});
+const pic=(n,srgb)=>pics[n]??=worn(n,()=>null,DIR).then(t=>{if(t)t.needsUpdate=true;return t||TL.loadAsync(DIR+n+'.webp')}).then(t=>{t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.anisotropy=LITE?2:4;return t}).catch(e=>{delete pics[n];throw e});
 // The cat model is short in the back (33 cm nose to tail, real ones about 46) and has half a tail (15 cm, real ones about 30): metres added between hip and shoulder, factor for the tail
 const GROW={cat:[.045,1.8],kitten:[.008,1.35]};
 function grow(h,d,k){const P=h.P,I=h.id,t0=P[I.tail1].clone(),D={},v=V(),q=V(),a=P[I.HLt].z+.01*h.h/.245,b=P[I.FLs].z,te=V(...h.tailend),w=z=>z+d*(cl((z-a)/(b-a),0,1)-.5);for(let i=1;i<=6;i++){const j=I[$c(["tail",0],i)];D[j]=[P[j].clone(),(i<6?P[I[$c(["tail",0],i+1)]]:te).clone().sub(P[j]).normalize()]}

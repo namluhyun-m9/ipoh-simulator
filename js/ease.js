@@ -3,11 +3,12 @@
 // Inside and outside each keep their own step: a heavy street does not blur the mall.
 // Nothing on the ladder builds a shader, except the last resort (one detail level), so a step is one changed picture and not a stop.
 // step = [share of the pixels a side, thin: 1 nearer view and fewer things, 2 also no moving shadows, share of people and cars]
+export const soft={least:0}; // the coarsest picture allowed, main.js sets it
 export const LADDER=[[1,0,1],[.84,0,1],[.68,0,.85],[.68,1,.6],[.68,1,.45],[.68,2,.4],[.56,2,.4],[.46,2,.3]],SHARP=5; // up to SHARP the picture stays sharp
 // pixels a side for each point of the screen; never under 1 on a fine screen, .85 on a plain one, until the last steps. best = what we would like, room = what the graphics chip should draw at most
-export const ratioOf=(best,f,room=9)=>{const top=Math.min(best,room),one=Math.min(top>1.05?1:.85,top);return f>=.68?Math.max(one,top*f):one*f/.68};
+export const ratioOf=(best,f,room=9)=>{const top=Math.min(best,room),one=Math.min(top>1.05?1:.85,top);return f>=.68?Math.max(one,top*f):Math.max(soft.least*one,one*f/.68)};/* a phone is held close: under .85 people see squares */
 // o={at:first step, max(): last step allowed now, q(): detail level now, best(): pixels a side at step 0, where(): 'in' or 'out', apply(step,i), lower(): one detail level less, false when there is none}. frame(ms) every frame, idle() when the time does not count
-export function makeEase(o){const N=LADDER.length-1,KEY='ipoh-ease2',q=()=>o.q?.()??0,where=()=>o.where?.()||'out',old={};let wh=where();
+export function makeEase(o){const N=LADDER.length-1,KEY='ipoh-ease7',q=()=>o.q?.()??0,where=()=>o.where?.()||'out',old={};let wh=where();
   try{const m=JSON.parse(localStorage.getItem(KEY)||'{}');if(m.q===q())for(const k of['in','out'])if(m[k]>0)old[k]=Math.min(SHARP-1,m[k]|0)}catch{} // the step this device needed last time
   const from=k=>Math.max(o.at||0,old[k]||0),keep=()=>{old[wh]=i;try{localStorage.setItem(KEY,JSON.stringify({q:q(),...old}))}catch{}};
   let i=from(wh),buf=[],t=0,play=0,bad=0,good=0,ups=0,base=0,n=0,cap=false,since=99;const med=()=>{const l=buf.sort((a,b)=>a-b);return[l[l.length>>1],l[l.length*.9|0]-l[l.length*.1|0]]};

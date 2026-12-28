@@ -1,6 +1,6 @@
 // Who wears what: mixes the scanned heads and bodies (all women share one skeleton, all men another), and adds the hair, glasses and long skirts the scans lack.
 // Everything is merged into the three meshes a person already has, so nobody costs an extra draw call. Used by js/people.js only.
-import * as T from 'three';import {LITE} from './lite.js';
+import * as T from 'three';import {LITE,once} from './lite.js';
 const{PI,sin,cos,hypot,min,max}=Math,cl=(v,a=0,b=1)=>max(a,min(b,v)),sm=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
 // skin colour in the pictures, linear: [hands, face]. Lets a head sit on another body without a change of colour at the neck
 export const SKIN={f_c1:[[.61,.292,.181],[.597,.246,.136]],f_c2:[[.565,.27,.141],[.658,.314,.15]],f_c3:[[.658,.337,.209],[.571,.275,.136]],f_c5:[[.533,.235,.109],[.651,.305,.147]],f_c6:[[.591,.27,.147],[.597,.231,.114]],f_c7:[[.61,.292,.162],[.552,.238,.112]],f_m1:[[.552,.258,.13],[.591,.254,.12]],f_mo:[[.462,.209,.102],[.497,.209,.093]],f_i1:[[.42,.16,.07],[.521,.212,.076]],f_i2:[[.44,.17,.08],[.485,.188,.087]],f_i3:[[.445,.159,.076],[.485,.171,.074]],f_io:[[.497,.195,.091],[.474,.175,.08]],
@@ -137,7 +137,7 @@ let AGE;export const ageMap=()=>AGE??=(()=>{let t;if(typeof document=='undefined
     x.globalCompositeOperation='lighten';line([[.012,.256],[.045,.249],[.078,.246],[.112,.262]].map(([a,b])=>[s*a,b]),.030,2.6,'0,0,255');x.globalCompositeOperation='lighter'}
   for(const[v,k]of[[.186,.22],[.200,.40],[.215,.42]])line([[-.10,v+.007],[-.05,v-.002],[0,v+.003],[.05,v-.002],[.10,v+.006]].map(([a,b])=>[a,b+(rnd()-.5)*.004]),.0065,k);line([[-.032,.440],[0,.434],[.032,.440]],.012,.5);line([[-.02,.276],[0,.280],[.02,.276]],.005,.4);
   for(let i=0;i<46;i++){const a=(rnd()<.5?-1:1)*(.045+rnd()*.15),v=.19+rnd()*.27,r=(.0012+rnd()*rnd()*.0065)*Z;if(Math.abs(Math.abs(a)-.07)<.045&&v>.255&&v<.305)continue;for(const[f,k]of[[1,.22],[.8,.24],[.55,.2]]){x.fillStyle= $t`rgba(0,255,0,${k*(.5+rnd()*.5)})`;x.beginPath();x.ellipse(X(a),Y(v),r*f,r*f*(.6+rnd()*.4),rnd()*3,0,6.3);x.fill()}}
-  t=new T.CanvasTexture(c);t.flipY=false;t.anisotropy=4}t.needsUpdate=true;return t})();
+  t=once(new T.CanvasTexture(c));t.flipY=false;t.anisotropy=4}t.needsUpdate=true;return t})();
 
 // moustache (red), beard on the chin (green), stubble on the jaw (blue): drawn with strokes in the picture of the face, u .26 to .74, v .33 to .60
 let BEARD;export const beardMap=()=>BEARD??=(()=>{const w=512,h=384,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,w,h);x.globalCompositeOperation='lighten';x.lineCap='round';const U=u=>(u-.26)/.48*w,V=v=>(v-.33)/.27*h;seed=77;

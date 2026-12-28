@@ -2,7 +2,7 @@
 // geometry that world.js builds. All share two textures: tex/ground/g.webp, unpacked into one array of 8 layers, and one small noise.
 // A layer holds slope x, slope z, height and brightness, so a surface costs one texture read. The last layer is wear.
 // Everything in them is made for this game or CC0 (Poly Haven concrete).
-import * as T from 'three';
+import {LITE} from './lite.js';import * as T from 'three';
 import {Fn,If,Loop,uniformArray,uniform,texture,attribute,property,output,select,float,int,vec2,vec3,vec4,mix,step,smoothstep,fract,floor,abs,min,max,sin,exp,sign,dot,cross,normalize,length,clamp,inverseSqrt,reflect,fwidth,dFdx,dFdy,positionWorld,cameraPosition,cameraViewMatrix,normalViewGeometry,normalWorldGeometry,positionView,materialColor} from 'three/tsl';
 
 /** wet 0 dry .. 1 after rain; rain 0..1 drops falling now (rings in the puddles); time in seconds */
@@ -17,7 +17,7 @@ export const waterInAlpha=uniform(0);
 const ASPHALT=0,GRASS=1,SOIL=2,CONC=3,PAVER=4,GRAVEL=5,WATER=6,WEAR=7;
 
 // ---------- textures ----------
-const arr=(n,s=1,data=new Uint8Array(4*n).fill(128))=>{const t=new T.DataArrayTexture(data,s,s,n);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=s>1?T.LinearMipmapLinearFilter:T.LinearFilter;t.generateMipmaps=s>1;t.anisotropy=4;t.needsUpdate=true;return t};
+const arr=(n,s=1,data=new Uint8Array(4*n).fill(128))=>{const t=new T.DataArrayTexture(data,s,s,n);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=s>1?T.LinearMipmapLinearFilter:T.LinearFilter;t.generateMipmaps=s>1;t.anisotropy=4;t.needsUpdate=true;if(LITE&&s>1)t.onUpdate=()=>{t.image.data=null;t.onUpdate=null};/* 8 MB, and the graphics card has them */return t};
 const GT=texture(arr(8));
 // four channels of soft noise with features of 1/8, 1/16 and 1/32 of the picture (blue: 1/64)
 const noise=(()=>{const n=256,d=new Uint8Array(n*n*4),h=(i,s)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)},G=(c,s)=>{const g=Float32Array.from({length:c*c},(_,i)=>h(i,s));return(x,y)=>{const a=x/n*c,b=y/n*c,i=a|0,j=b|0,e=(i+1)%c,f=(j+1)%c;let u=a-i,v=b-j;u*=u*(3-2*u);v*=v*(3-2*v);return(g[j*c+i]*(1-u)+g[j*c+e]*u)*(1-v)+(g[f*c+i]*(1-u)+g[f*c+e]*u)*v}},o=[8,16,32,8,16,32,64,8,16,64].map((c,i)=>G(c,i+21));

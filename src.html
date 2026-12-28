@@ -30,15 +30,17 @@
 <script>
 // Old plain JavaScript, so that it runs where the game cannot. It remembers whether the last start reached the game (if not: one level lighter, js/lite.js),
 // comes back after the picture engine stopped, and says in words what went wrong, with a short code to send.
-(function(){var W=window,D=document,N=navigator,t0=Date.now(),K='ipoh-run',C='ipoh-cap',errs=[],shown=0,
+(function(){var W=window,D=document,N=navigator,t0=Date.now(),K='ipoh-run7',C='ipoh-cap7',errs=[],shown=0,
 get=function(k,s){try{return(s?sessionStorage:localStorage).getItem(k)}catch(e){return null}},put=function(k,v,s){try{var o=s?sessionStorage:localStorage;v===null?o.removeItem(k):o.setItem(k,v)}catch(e){}},
 read=function(k,s){try{return JSON.parse(get(k,s))||null}catch(e){return null}},id=get('ipoh-tab',1)||String(Math.random()).slice(2,9),R=W.__run={lv:2,cap:2,capWhy:'',tiny:0};put('ipoh-tab',id,1);
-var hand=N.maxTouchPoints>1,cap=read(C),last=read(K),old=get('ipoh-tiny');if(old){put('ipoh-tiny',null);put('ipoh-open',null);cap=cap||{l:0,t:t0,n:0,w:'closed before'}}
+var hand=N.maxTouchPoints>1,cap=read(C),last=read(K),old=get('ipoh-tiny');
+// The seventh version needs far less memory: whoever was sent down to the lightest game by an older one starts at their own level again, once
+if(!get('ipoh-v7')){put('ipoh-v7','1');old=null;put('ipoh-tiny',null);if(hand)put('ipoh-want',null)}if(old){put('ipoh-tiny',null);put('ipoh-open',null);cap=cap||{l:0,t:t0,n:0,w:'closed before'}}
 if(cap&&t0-cap.t>6048e5)cap=null; // after a week the device gets its own level again
-function lower(l,w){cap={l:Math.max(0,l),t:Date.now(),n:l<0?(cap&&cap.n||0)+1:0,w:w};put(C,JSON.stringify(cap));R.cap=cap.l;R.capWhy=w;R.tiny=cap.n}
-if(cap){R.cap=cap.l;R.capWhy=cap.w;R.tiny=cap.n}
+function lower(l,w,s){cap={l:Math.max(0,l),t:Date.now(),n:l<0?(cap&&cap.n||0)+1:0,w:w,s:s?1:0};put(C,JSON.stringify(cap));R.cap=cap.l;R.capWhy=w;R.tiny=cap.n;R.slim=cap.s}
+if(cap){R.cap=cap.l;R.capWhy=cap.w;R.tiny=cap.n;R.slim=cap.s}
 // The mark stands while the game is on screen. Still there = the page was closed by the system, or never got ready. The mark of another open window beats every 5 s and does not count
-if(last&&(last.i==id||t0-last.t>2e4)&&(hand||last.up<2||last.t-last.s<9e5))lower(last.l-1,last.up?'closed while playing':'never got ready');
+if(last&&(last.i==id||t0-last.t>2e4)&&(hand||last.up<2||last.t-last.s<9e5)){var one=last.l==1&&!(cap&&cap.s);lower(one?1:last.l-1,last.up?'closed while playing':'never got ready',one)} // the light game has a step in between: the same game, a little less sharp and with a shorter view (slim)
 var mark=function(){if(!R.off&&!D.hidden)put(K,JSON.stringify({i:id,l:R.lv,s:t0,t:Date.now(),up:W.__up?(R.play?2:1):0}))};R.lv=R.cap;mark();setInterval(mark,5000);R.start=mark;
 D.addEventListener('visibilitychange',function(){D.hidden?put(K,null):mark()});addEventListener('pageshow',function(e){if(e.persisted){R.off=0;mark()}});
 addEventListener('pagehide',function(){if(R.off)return;R.off=1;if(!W.__up&&!D.hidden&&Date.now()-t0>4e4)put(K,JSON.stringify({i:id,l:R.lv,s:0,t:0,up:0}));else put(K,null)});

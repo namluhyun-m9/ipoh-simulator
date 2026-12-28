@@ -1,7 +1,7 @@
 // Direction boards at the road side, on the ways that lead to the airport, Lost World, the general hospital, the convention centre and the middle of town.
 // Blue with white letters on town roads, maroon for a place for visitors (https://en.wikipedia.org/wiki/Road_signs_in_Malaysia). Two steel posts, the back bare metal, the film shines in the lamps at night.
 // The places were worked out from the road map: left kerb, off every road, path and house, before the turn that the shortest way takes. The arrows are that turn.
-import * as T from 'three';import {uniform,texture} from 'three/tsl';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {later} from '../lite.js';import * as T from 'three';import {uniform,texture} from 'three/tsl';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // Where a board of js/signs.js already points to the hospital, this one leaves it out.
 // x, z, the way one drives (degrees, 0 east, 90 south), width in metres, lines from the top: ^ ahead, < left, > right, \\ half left, / half right
 export const WAY=[
@@ -47,7 +47,7 @@ export function draw(){const e=document.createElement('canvas');e.width=CW*COLS;
   c.save();c.translate(right?CW-60:60,CH/2);c.rotate(g*rad);c.fillStyle='#f2f4f3';c.beginPath();for(const[x,y]of[[-7,36],[7,36],[7,-6],[22,10],[22,-9],[0,-38],[-22,-9],[-22,10],[-7,-6]])c.lineTo(x,y);c.fill();c.restore();
   let x=right?26:112;const W=CW-138-(ic?74:0);if(ic){const p=right?x:x;c.fillStyle='#f2f4f3';c.beginPath();c.roundRect(p,30,58,58,8);c.fill();c.fillStyle=bg;if(ic=='H'){c.font='700 50px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('H',p+29,62)}else{c.save();c.translate(p+29,59);c.rotate(45*rad);c.beginPath();for(const[u,v]of[[0,-26],[4,-20],[4,-7],[25,6],[25,11],[4,5],[3,17],[9,22],[9,25],[0,23],[-9,25],[-9,22],[-3,17],[-4,5],[-25,11],[-25,6],[-4,-7],[-4,-20]])c.lineTo(u,v);c.fill();c.restore()}x+=74}
   c.fillStyle='#f2f4f3';c.textAlign='left';c.textBaseline='alphabetic';c.font='700 43px Arial, sans-serif';c.fillText(a,x,55,W);c.font='600 31px Arial, sans-serif';c.fillText(b,x,94,W);c.restore()});return e}
-function mats(){if(face)return;const t=new T.CanvasTexture(draw());t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;face=new T.MeshStandardNodeMaterial({map:t,roughness:.5});face.emissiveNode=texture(t).rgb.mul(uN.mul(.4));metal=new T.MeshStandardNodeMaterial({color:0x969c9e,roughness:.5,metalness:.55})}
+function mats(){if(face)return;const t=later(CW*COLS,CH*ROWS,draw);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;face=new T.MeshStandardNodeMaterial({map:t,roughness:.5});face.emissiveNode=texture(t).rgb.mul(uN.mul(.4));metal=new T.MeshStandardNodeMaterial({color:0x969c9e,roughness:.5,metalness:.55})}
 // one board: local +z looks at the driver, the feet stand at y 0
 export function board(w){mats();const[,,,W,l]=w,L=l.split(' '),F=[],M=[],H=L.length*(LH+GAP)-GAP,top=LOW+H;
   L.forEach((k,i)=>{const n=KEYS.indexOf(k),g=new T.PlaneGeometry(W,LH),u=g.attributes.uv,y=top-LH/2-i*(LH+GAP);for(let j=0;j<4;j++)u.setXY(j,(n%COLS+u.getX(j))/COLS,1-((n/COLS|0)+1-u.getY(j))/ROWS);F.push(g.translate(0,y,.075));M.push(new T.BoxGeometry(W,LH,.03).translate(0,y,.058))});

@@ -1,7 +1,7 @@
 // Low things: crates, planters, benches, tables, counters, railings, gas bottles. Nobody lists them by hand: whatever is DRAWN between 22 cm and 1.25 m above the floor under it
 // is noted on a grid of 10 cm, from the finished models of shops, landmarks and street furniture, as soon as they stand near the player. js/world.js asks hit() for everybody on foot.
 // A place is worked out once and forgotten 300 m away.
-import {floorAt} from './floor.js';
+import {floorAt} from './floor.js';import {back} from './lite.js';
 const C=.1,TS=32,TL=C*TS,A=new Map(),{floor,ceil,min,max,hypot,sqrt,sin,cos,abs}=Math,key=(a,b)=>(a+20000)*65536+b+20000,LO=.22,HI=1.25;
 let H=null,pool=null,job=null,skip=null,till=0,seen=new Map(),lx=1e9,lz=1e9;const queue=[];
 export const stats={cells:0,ms:0,worst:0,jobs:0};
@@ -17,7 +17,7 @@ function tri(){const y0=min(V[1],V[4],V[7]),y1=max(V[1],V[4],V[7]),mx=(V[0]+V[3]
   if(vx===0&&vz===0){for(let i=0;i<=n;i++){const p=i/n;column(V[0]+ux*p,V[2]+uz*p,V[1]+uy*p,vy,m,p)}return}
   if(ux===0&&uz===0){for(let j=0;j<=m;j++){const q=j/m;column(V[0]+vx*q,V[2]+vz*q,V[1]+vy*q,uy,n,q)}return}
   for(let i=0;i<=n;i++){const p=i/n;for(let j=0;j<=m;j++){const q=j/m;if(p+q>1.0001)break;put(V[0]+ux*p+vx*q,V[1]+uy*p+vy*q,V[2]+uz*p+vz*q)}}}
-function*mesh(m){const g=m.geometry,P=g?.attributes.position;if(!P||g.isInstancedBufferGeometry||m.isSkinnedMesh||!m.visible||!(m.layers.mask&1)||m.material.depthWrite===false||m.renderOrder>4)return;m.updateWorldMatrix(true,false);const ix=g.index?.array,e=ix?ix.length:P.count,N=m.isInstancedMesh?m.count:1,E=new Float64Array(16),W=m.matrixWorld.elements;let c=0;g.computeBoundingSphere?.call(g,g.boundingSphere||0);
+function*mesh(m){const g=m.geometry;let P=g?.attributes.position;if(!P||g.isInstancedBufferGeometry||m.isSkinnedMesh||!m.visible||!(m.layers.mask&1)||m.material.depthWrite===false||m.renderOrder>4)return;m.updateWorldMatrix(true,false);back(g);P=Object.create(P,{array:{value:P.array}});/* the work goes on over many pictures, the numbers may be let go of again meanwhile */const ix=g.index?.array,e=ix?ix.length:P.count,N=m.isInstancedMesh?m.count:1,E=new Float64Array(16),W=m.matrixWorld.elements;let c=0;g.computeBoundingSphere?.call(g,g.boundingSphere||0);
   for(let q=0;q<N;q++){if(m.isInstancedMesh){const I=m.instanceMatrix.array,o=q*16;for(let a=0;a<4;a++)for(let b=0;b<4;b++)E[a*4+b]=W[b]*I[o+a*4]+W[4+b]*I[o+a*4+1]+W[8+b]*I[o+a*4+2]+W[12+b]*I[o+a*4+3]}else E.set(W);
     const S=g.boundingSphere;if(S){const s=S.center,y=E[1]*s.x+E[5]*s.y+E[9]*s.z+E[13],r=S.radius*max(hypot(E[0],E[1],E[2]),hypot(E[4],E[5],E[6]),hypot(E[8],E[9],E[10])),h=H(E[0]*s.x+E[4]*s.y+E[8]*s.z+E[12],E[2]*s.x+E[6]*s.y+E[10]*s.z+E[14]);if(r<6&&(y-r>h+3.2||y+r<h))continue}
     for(let i=0;i+2<e;i+=3){for(let j=0;j<3;j++){const v=ix?ix[i+j]:i+j,x=P.getX(v),y=P.getY(v),z=P.getZ(v);V[j*3]=E[0]*x+E[4]*y+E[8]*z+E[12];V[j*3+1]=E[1]*x+E[5]*y+E[9]*z+E[13];V[j*3+2]=E[2]*x+E[6]*y+E[10]*z+E[14]}tri();if((++c&127)==0)yield}}}

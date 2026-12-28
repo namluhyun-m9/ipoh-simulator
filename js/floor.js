@@ -10,6 +10,8 @@ export function lay(p,ix,over){const n=ix.length/3,T=[],W=[];let x0=1e9,x1=-1e9,
   if(!T.length)return null;const s=Math.max(2,Math.sqrt((x1-x0)*(z1-z0)/12000)),nx=Math.floor((x1-x0)/s)+1,nz=Math.floor((z1-z0)/s)+1,at=new Uint32Array(nx*nz+1);
   const each=f=>{for(const t of T){const a=ix[3*t]*3,b=ix[3*t+1]*3,c=ix[3*t+2]*3,i1=(Math.max(p[a],p[b],p[c])-x0)/s|0,j1=(Math.max(p[a+2],p[b+2],p[c+2])-z0)/s|0;for(let i=(Math.min(p[a],p[b],p[c])-x0)/s|0;i<=i1;i++)for(let j=(Math.min(p[a+2],p[b+2],p[c+2])-z0)/s|0;j<=j1;j++)f(j*nx+i,t)}};
   each(k=>at[k+1]++);for(let k=0;k<nx*nz;k++)at[k+1]+=at[k];const fill=at.slice(),id=new Uint32Array(at[nx*nz]*3);each((k,t)=>{const q=fill[k]++*3;id[q]=ix[3*t]*3+(W[t]||0);id[q+1]=ix[3*t+1]*3;id[q+2]=ix[3*t+2]*3});
+  // keep only the corners that were used: p is often a whole row of houses
+  {const nr=new Uint32Array(p.length/3),P=[];for(let i=0;i<id.length;i++){const w=i%3?0:id[i]%3,v=(id[i]-w)/3;if(!nr[v]){P.push(p[3*v],p[3*v+1],p[3*v+2]);nr[v]=P.length/3}id[i]=3*(nr[v]-1)+w}p=new Float32Array(P)}
   const o={p,id,at,x0,x1,z0,z1,s,nx,ks:[]};for(let a=Math.floor(x0/C);a<=Math.floor(x1/C);a++)for(let b=Math.floor(z0/C);b<=Math.floor(z1/C);b++){const k=key(a,b);let l=CELL.get(k);if(!l)CELL.set(k,l=[]);l.push(o);o.ks.push(k)}return o}
 export function lift(o){if(!o)return;for(const k of o.ks){const l=CELL.get(k),i=l?l.indexOf(o):-1;if(i>=0){l.splice(i,1);if(!l.length)CELL.delete(k)}}o.ks=[]}
 // highest laid surface at x,z not above top, or m. A wide plate (stage, terrace) may be higher by WIDE: nobody walks through it at the height of the land
