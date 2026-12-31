@@ -27,7 +27,8 @@ Then open http://localhost:8000 in a current Chrome, Edge, Firefox or Safari.
 | `data/` | map of Ipoh, made from OpenStreetMap |
 | `tex/`, `people/`, `fonts/` | pictures, people and the typeface |
 | `tex_s/` | the same pictures at half size, for phones |
-| `tex_a/` | pictures at full size that stay packed on the graphics card (ASTC), for phones and tablets |
+| `tex_a/` | one picture that is smaller when it travels packed for the graphics card (ASTC). All others travel as small .webp; a phone packs them itself (`js/packer.js`, `tools/astc.c`) |
+| `lang/zh.bin`, `*.glb` | the Chinese lines without their English, and models as gzip (`tools/squeeze.cjs`, `tools/zhpack.cjs`) |
 | `snd/` | music and sounds |
 | `lang/` | the Chinese words (`js/lang.js` puts them on the screen) |
 | `tex/art/` | posters, murals and window views, painted for this game with an image model |

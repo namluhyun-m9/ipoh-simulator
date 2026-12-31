@@ -1,7 +1,7 @@
 // Real 3D goods for shelves, rails and tables. Models and sheets: tex/goods/ (own work, made in Blender).
 // All goods of a shop go into a few merged pieces: one draw call each, far shapes beyond 3 m, near shapes made when you come close.
 // The light is worked out in the one shared material (lamps overhead and in front of the shelf), so it works with and without lamps in the scene.
-import * as T from 'three';
+import {model} from './unpack.js';import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {attribute,positionWorld,cameraPosition,modelWorldMatrix,texture,uniform,varying,float,vec2,vec3,vec4,mix,smoothstep,clamp,max,abs,pow,dot,cross,normalize,reflect,sign,fract,sqrt,dFdx,dFdy,Fn} from 'three/tsl';
 const {PI,sin,cos,floor,ceil,hypot,min:min_}=Math,LV=globalThis.__run?.lv??2,NEAR=[1.35,2.4,3.2][LV],SMALL=globalThis.__run?.lv===0?2.8:2; // SMALL: how much more than a room a row of goods may change (js/fine.js)
@@ -10,7 +10,7 @@ const GEO={},MAT={},DARK={};   // near and far shapes; the material; the soft sh
 let once;
 export const loadGoods=()=>once??=(async()=>{
   const L=new T.TextureLoader(),tx=async(n,srgb)=>{const t=await L.loadAsync(`tex/goods/${n}.webp`);t.flipY=false;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;return t};
-  const[g,C,N,M]=await Promise.all([new GLTFLoader().loadAsync('tex/goods/goods.glb'),tx('c',1),tx('n'),tx('m')]);
+  const[g,C,N,M]=await Promise.all([model(new GLTFLoader(),'tex/goods/goods.glb'),tx('c',1),tx('n'),tx('m')]);
   g.scene.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes,s={p:a.position.array,n:a.normal.array,t:a.uv.array,a:a._ao.array,i:o.geometry.index.array},far=/_far$/.test(o.name),k=o.name.replace(/_far$/,''),q=GEO[k]??={};q[far?'far':'near']=s;
     if(!far){const u=o.userData,[w,h,d]=u.size;q.v=u.vars;GOODS[k]={w,h,d,hook:u.hook,variants:u.vars.length/2,tris:s.i.length/3}}});
   for(const k in GEO){const g=GEO[k].far;GOODS[k].far=g.i.length/3;GOODS[k].cut=[1,2].map(f=>ix(g,f).length/3)}

@@ -1,7 +1,7 @@
 // Street life: poles, cables, stalls, tables, signs, bikes, pots, bins, laundry, pigeons.
 // loadStreet() makes one shared pool per prop kind, so the whole city costs a fixed number of draw calls.
 // buildStreet(chunk) only decides what stands where; updateStreet() copies the items near the player into the pools.
-import {once as still,later,LITE} from './lite.js';import {surface} from './surface.js';import * as T from 'three';
+import {model} from './unpack.js';import {once as still,later,LITE} from './lite.js';import {surface} from './surface.js';import * as T from 'three';
 import {Fn,attribute,uniform,uv,texture,positionGeometry,normalGeometry,normalLocal,vec2,vec3,vec4,float,mix,step,smoothstep,fract,floor as nfloor,sin as nsin,cos as ncos,dot,distance,max as nmax,clamp,select,normalMap,varying} from 'three/tsl';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {fill,LAMPS} from './streetlight.js';
@@ -210,7 +210,7 @@ const addPool=(name,geo,mat,far,shadow,glow)=>{for(const k in geo.attributes)if(
 let bikeOf=null;let standOn=null;export const setBike=(f,g)=>{bikeOf=f;standOn=g};const WHEELED={kapcai:1,bicycle:1,topbox:1,helmet:1}; // g: height of the drawn ground
 export async function loadStreet(){if(root)return root;root=new T.Group();root.name='street';
   const tex=(n,c)=>surface($c(["street/",0],n),c,false).ready;
-  const[g,...k]=await Promise.all([new GLTFLoader().loadAsync('tex/street/props.glb'),...[0,1].map(i=>Promise.all([tex(`kit${i}_c`,1),tex(`kit${i}_n`),tex(`kit${i}_m`)]))]);
+  const[g,...k]=await Promise.all([model(new GLTFLoader(),'tex/street/props.glb'),...[0,1].map(i=>Promise.all([tex(`kit${i}_c`,1),tex(`kit${i}_n`),tex(`kit${i}_m`)]))]);
   const at=prints();M={p:[propMat(at,NEAR),propMat(at,FAR)],kit:k.map(L=>[kitMat(L,NEAR),kitMat(L,FAR)]),glow:glowMat(glowTex()),wire:new T.MeshStandardMaterial({color:0x101010,roughness:.6}),
     tar:roadMat(4),line:paintMat({vertexColors:true,roughness:.8,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5,alphaMap:wornTex()})};
   for(const n in MODELS){const[f,fn]=MODELS[n],m=new Mk();fn(m);addPool(n,m.geo(),M.p[f],f?FAR:NEAR,!NOSHADOW.has(n))}

@@ -1,5 +1,5 @@
 // People: photoreal rigged characters (Microsoft Rocketbox, MIT) moved by motion-capture clips from people/moves.bin.
-import {unpack as inflate} from './unpack.js';import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {clone} from 'three/addons/utils/SkeletonUtils.js';import {plan,shape,ageMap,pause,perm,combed} from './folk.js';import {unpack,headMat,cardMat,clothMat,wearOf,extras,count,print} from './skin.js';export {fresh} from './folk.js';import {PHONE,move} from './body.js';import {plant} from './feet.js';
+import {unpack as inflate,model} from './unpack.js';import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {clone} from 'three/addons/utils/SkeletonUtils.js';import {plan,shape,ageMap,pause,perm,combed} from './folk.js';import {unpack,headMat,cardMat,clothMat,wearOf,extras,count,print} from './skin.js';export {fresh} from './folk.js';import {PHONE,move} from './body.js';import {plant} from './feet.js';
 import {texture,materialColor,vec2,vec3,vec4,max,min,step,smoothstep,mix,sqrt,dot,cross,float,floor,fract,sin,uniform,uv,positionGeometry,normalGeometry,normalLocal,color} from 'three/tsl';
 // id = gender_community+number, with 'o' in the number for elders
 const RAW=[
@@ -30,7 +30,7 @@ function flaw(id,q){if(id=='f_i3'&&q.opacity){const g=q.opacity.geometry,u=g.att
   // the eyes of these two lie elsewhere in their picture and were painted as skin; two points beside an eye of f_i2 turned with the eyeball
   if(id=='m_i1'||id=='m_i2'||id=='f_i2'){const g=q.head.geometry.attributes,u=g.uv,B=q.head.skeleton.bones.map(b=>/_[LR]Eye$/.test(b.name)),hd=q.head.skeleton.bones.findIndex(b=>/_Head$/.test(b.name));for(let i=0;i<u.count;i++)for(let k=0;k<4;k++)if(g.skinWeight.getComponent(i,k)>.75&&B[g.skinIndex.getComponent(i,k)]){if(id!='f_i2')u.setXY(i,u.getX(i)+.0745,u.getY(i)+.216);else if(u.getY(i)<.6)g.skinIndex.setComponent(i,k,hd);break}}
   if(id=='m_c4'){const u=q.body.geometry.attributes.uv;for(let i=0;i<u.count;i++){const x=u.getX(i),y=u.getY(i);if(x>.355&&x<.39&&y>.855&&y<.9)u.setXY(i,.484+(x-.37)*.2,.505+(y-.872)*.4)}}}
-export function loadBody(id){return bodies[id]??=gl.loadAsync(`people/${id}.glb`).then(g=>{const b=unpack(g,id),q=b.parts;flaw(id,q);
+export function loadBody(id){return bodies[id]??=model(gl,`people/${id}.glb`).then(g=>{const b=unpack(g,id),q=b.parts;flaw(id,q);
   if(id=='f_c3')perm(q.head.geometry).then(pause).then(ageMap).catch(()=>{}); // the grandmothers' curls and lines are made ahead, in small steps
   if(q.opacity){const G=q.opacity.geometry;if(id.startsWith('f_m')){const p=G.attributes.position,I=G.index.array;G.setIndex([...I].filter((v,k)=>p.getY(I[k-k%3])>1.5))} /* the fringe of the headscarf: ragged grey strips; a plain hem is left */else combed(G,q.head.geometry)}return b})}
 // the clothes as they were photographed, for people who are not put together

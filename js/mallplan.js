@@ -47,7 +47,7 @@ const SPOT={B01A:['N',30.2,53.8,44],B01B:['W3',51,63.4,14],'B1':['W',110,122,12]
 const DEEP={1:{W:n=>n<106?9:n<150?18:n<190?14:26},2:{W:n=>n<81?11:n<106?14:n<112?10:28,W2:()=>15},3:{W:n=>n<106?12:n<113?10:26,W2:()=>15},4:{W:()=>11}};
 // kiosks: middle n, middle w, size along n, size along w
 const KIOSK={KG01:[78,46.2,4.4,3],KG02:[87.6,46.2,4,3],KG03:[101,46.2,3.4,2.8],KG04:[107.3,41.6,2.2,2.4],ATM:[107.4,50,1,2.6],KG05:[151.8,45.3,4.6,3],KG06:[231,13,3.2,4],KF02:[94.5,46,2.6,4.2],KF03:[143.8,45.3,2.3,5],KS01:[73,46,8,3.4],KS02:[94.5,46,2.6,4.2],KS03:[143.8,45.3,2.3,5],KS04:[223,22.5,3,2.6],KS05:[228.6,22.5,3,2.6],KT03:[94.5,46,2.4,3.8],KT04:[227.4,26.2,3,2.4],KB01:[70,42,3,2.6],
- 'SK Jewellery':[161,45.3,4.4,3],'Travel For All':[69.6,46.2,2.6,2.8],'Kenangan Coffee':[196.4,45.3,3,3.4],Coway:[66.8,46,2,3.4],'Rest N Go massage chairs':[190.4,45.3,1.8,6]};
+ 'SK Jewellery':[161,45.3,4.4,3],'Travel For All':[69.6,50.4,2.4,2.4],'Kenangan Coffee':[196.4,45.3,3,3.4],Coway:[66.8,46,2,3.4],'Rest N Go massage chairs':[190.4,45.3,1.8,6]};
 const clip=(a,b)=>[a+.12,b-.12];
 export function plan(J){const units=[],kiosks=[],rest=[];let seed=1;
   const add=(f,u,side,a,b,d)=>{const e={f,n:u.n,kind:u.kind,lot:u.lot,sure:u.sure,size:u.size,side,a,b,seed:((seed++*.6180339)%1),open:u.open};

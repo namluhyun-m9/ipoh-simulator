@@ -5,7 +5,10 @@ const G=globalThis,KEY='ipoh-lang';
 const pick=()=>{const q=/[?&]lang=(zh|en)/.exec(location.search)?.[1];if(q){try{localStorage.setItem(KEY,q)}catch{}return q}try{const s=localStorage.getItem(KEY);if(s)return s}catch{}return/^zh/i.test((navigator.languages||[navigator.language])[0]||'')?'zh':'en'};
 export const lang=pick(),on=lang=='zh';G.LANG=lang;
 export const setLang=l=>{try{localStorage.setItem(KEY,l)}catch{}};G.setLang=setLang;
-let D=null,H=new Map(),F=new Map();const reg=new Map(),cache=new Map(),CAP=50000,miss=G.__miss=new Set();
+// a sentence as a number (tools/zhpack.cjs uses this very line)
+export const num=(s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(b&255)*4294967296+(a>>>0)});
+let D=null, // English -> Chinese, '' (stays English) or undefined
+  H=new Map(),F=new Map();const reg=new Map(),cache=new Map(),CAP=50000,miss=G.__miss=new Set();
 const keep=(s,n)=>{if(reg.size>CAP){let i=0;for(const k of reg.keys()){reg.delete(k);if(++i>CAP/3)break}}reg.set(s,n);cache.delete(s)};
 const KEYS=new WeakMap(),words=/[A-Za-z]{2}/,hasZh=/[\u3400-\u9fff]/;
 // ---------- what the marks do ----------
@@ -24,10 +27,10 @@ const de=s=>s.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').
 // dates and hours: the Chinese order is another one
 const WD={Mon:'一',Tue:'二',Wed:'三',Thu:'四',Fri:'五',Sat:'六',Sun:'日'},MO='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),DATE=/^(?:(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*(?: (\d{4}))?$/,HOUR=/^(\d{1,2})(:\d\d)? ?(am|pm)$/;
 const when=s=>{if(s.length>28||!/\d/.test(s))return null;let m=DATE.exec(s);if(m)return`${m[4]?m[4]+'年':''}${MO.indexOf(m[3])+1}月${m[2]}日${m[1]?' 星期'+WD[m[1]]:''}`;m=HOUR.exec(s);if(!m)return null;const h=+m[1];return(m[3]=='am'?h==12?'半夜':h<6?'凌晨':h<9?'早上':'上午':h==12?'中午':h<6?'下午':'晚上')+h+(m[2]||'点')};
-const known=s=>{const w=when(s);if(w)return w;const n=reg.get(s);if(n){const z=node(n);if(z!=null&&z!==s)return z}const z=D[s];return z===''?s:z??null};
+const known=s=>{const w=when(s);if(w)return w;const n=reg.get(s);if(n){const z=node(n);if(z!=null&&z!==s)return z}const z=D(s);return z===''?s:z??null};
 const lit=s=>{if(!words.test(s))return ZH.get(s)??s;return tr(s)};
-function node(n){if(n.k!=null){const z=D[n.k];if(z!=null)return z===''?null:fill(z,n.v);if(!n.v.length)return null;if(n.k.includes('<'))return null;const P=n.k.split(/\{(\d+)\}/);return tidy(P.map((p,i)=>i%2?tr(n.v[p]):p&&lit(p)).join(''))}
-  if(n.q){n.key??=n.q.map(x=>typeof x=='number'?`{${x}}`:x).join('');const z=D[n.key];if(z!=null&&z!=='')return fill(z,n.v);if(n.key.includes('<'))return null;return tidy(n.q.map(x=>typeof x=='number'?tr(n.v[x]):lit(x)).join(''))}
+function node(n){if(n.k!=null){const z=D(n.k);if(z!=null)return z===''?null:fill(z,n.v);if(!n.v.length)return null;if(n.k.includes('<'))return null;const P=n.k.split(/\{(\d+)\}/);return tidy(P.map((p,i)=>i%2?tr(n.v[p]):p&&lit(p)).join(''))}
+  if(n.q){n.key??=n.q.map(x=>typeof x=='number'?`{${x}}`:x).join('');const z=D(n.key);if(z!=null&&z!=='')return fill(z,n.v);if(n.key.includes('<'))return null;return tidy(n.q.map(x=>typeof x=='number'?tr(n.v[x]):lit(x)).join(''))}
   if(n.j){const L=n.j.map(tr);return tidy(L.join(ZH.get(n.s)??tr(n.s)))}
   if(n.b!=null){let i=0;const z=tr(n.b);return Array.isArray(n.x)?z[n.m](n.p,m=>tr(n.x[i++]??m)):z[n.m](n.p,()=>tr(n.x))}return null}
 function html(s){return s.split(/(<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<svg[\s\S]*?<\/svg>|<!--[\s\S]*?-->|<[^>]*>)/).map((p,i)=>i%2?(p[1]=='s'&&/^<s(tyle|cript|vg)/.test(p)?p:attr(p)):words.test(p)?/&\w+;|&#/.test(p)?en(tr(de(p))):tr(p):p).join('')}
@@ -36,10 +39,10 @@ function guess(s){const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s);if(m[1]||m[3]){const 
   let z;const l=s[0]>='A'&&s[0]<='Z'?s[0].toLowerCase()+s.slice(1):s[0].toUpperCase()+s.slice(1);if((z=known(l))!=null&&z!==l)return z;
   const p=/^([\s\S]+?)(…|[.!?,:;])$/.exec(s);if(p&&(z=known(p[1]))!=null&&z!==p[1])return z+PU[p[2]];
   if(!/[.!?…]$/.test(s))for(const q of'.!?')if((z=known(s+q))!=null&&z!==s+q)return z.replace(/[。！？]$/,'');
-  const qu=/^“([\s\S]+)”$/.exec(s);if(qu&&(z=tr(qu[1]))!==qu[1])return`“${z}”`;if((z=H.get(s)))return z;
-  for(const[re,sep]of[[/(\n+)/,0],[/( · | \| | \/ | – )/,0],[/((?<=[.!?…”])\s+)(?=[A-Z“\d])/,1],[/(: )/,0],[/(, )/,2]]){const L=s.split(re);if(L.length<3)continue;let hit=0,un=0;const o=L.map((x,i)=>{if(i%2)return sep==1?'':ZH.get(x)??x;const y=known(x)??(sep==2?H.get(x):tr(x))??x;if(y!==x)hit++;else if(words.test(x))un++;return y});if(hit&&(sep!=2||!un))return tidy(o.join(''))}
+  const qu=/^“([\s\S]+)”$/.exec(s);if(qu&&(z=tr(qu[1]))!==qu[1])return`“${z}”`;if((z=H.get(s)??HN?.(s)))return z;
+  for(const[re,sep]of[[/(\n+)/,0],[/( · | \| | \/ | – )/,0],[/((?<=[.!?…”])\s+)(?=[A-Z“\d])/,1],[/(: )/,0],[/(, )/,2]]){const L=s.split(re);if(L.length<3)continue;let hit=0,un=0;const o=L.map((x,i)=>{if(i%2)return sep==1?'':ZH.get(x)??x;const y=known(x)??(sep==2?H.get(x)??HN?.(x):tr(x))??x;if(y!==x)hit++;else if(words.test(x))un++;return y});if(hit&&(sep!=2||!un))return tidy(o.join(''))}
   // a sentence with gaps that was put together where no mark is
-  const w=/^[A-Za-z“’]+/.exec(s)?.[0];for(const[re,k]of F.get(w)||[]){const m=re.exec(s);if(m){const v=m.slice(1);const g=[...k.matchAll(/\{(\d+)\}/g)].map(q=>q[1]),o={};g.forEach((i,j)=>o[i]=v[j]);return fill(D[k],o)}}
+  const w=/^[A-Za-z“’]+/.exec(s)?.[0];for(const[re,k]of F.get(w)||[]){const m=re.exec(s);if(m){const v=m.slice(1);const g=[...k.matchAll(/\{(\d+)\}/g)].map(q=>q[1]),o={};g.forEach((i,j)=>o[i]=v[j]);return fill(D(k),o)}}
   return null}
 export function tr(s){if(!on||!D||typeof s!='string'||!words.test(s))return s;let z=cache.get(s);if(z!==undefined)return z;const seen=s;cache.set(s,s);z=known(s);
   if(z==null){if(/<\/?[a-z][^>]*>|<!--/i.test(s))z=html(s);else if((z=guess(s))==null){z=s;if(/[a-z]{2}/.test(s)&&miss.size<6000&&!hasZh.test(s))miss.add(s)}}
@@ -62,6 +65,12 @@ function hook(){const of=(o,k)=>Object.getOwnPropertyDescriptor(o,k),NO=n=>{cons
   const C=[CanvasRenderingContext2D.prototype,G.OffscreenCanvasRenderingContext2D?.prototype].filter(Boolean),paint=s=>typeof s=='string'&&/[a-z]{2}/.test(s)&&D?known(s)??s:s;for(const o of C)for(const k of['fillText','strokeText','measureText']){const f=o[k];o[k]=function(s,...a){return f.call(this,paint(s),...a)}}}
 // the words that stand in the page itself
 function page(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())L.push(w.currentNode);for(const n of L)if(words.test(n.data)&&!/^(STYLE|SCRIPT)$/.test(n.parentNode?.nodeName))n.data=n.data;for(const e of root.querySelectorAll('[aria-label],[title],[placeholder],[alt]'))for(const k of['aria-label','title','placeholder','alt'])if(e.hasAttribute(k))e.setAttribute(k,e.getAttribute(k))}
-export const use=d=>{D=Object.assign(Object.create(null),d);H.clear();F.clear();cache.clear();for(const k in D){const z=D[k];if(!z)continue;const i=k.indexOf(',');if(i>2&&i<40&&!k.includes('{')){const h=k.slice(0,i),j=z.search(/[，,]/);if(!(h in D)&&!H.has(h)&&j>0)H.set(h,z.slice(0,j))}
-    const w=/^[A-Za-z“’]{2,}/.exec(k)?.[0];if(w&&/\{\d+\}/.test(k)&&!k.includes('<')){let L=F.get(w);if(!L)F.set(w,L=[]);let re=null;L.push([{exec:s=>(re??=new RegExp('^'+k.split(/\{\d+\}/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('([\\s\\S]+?)')+'$')).exec(s)},k])}}for(const L of F.values())L.sort((a,b)=>b[1].length-a[1].length)};
-if(on&&typeof document!='undefined'){document.documentElement.lang='zh-Hans';const d=await (G.zhFile||fetch(new URL('../lang/zh.json',import.meta.url))).then(r=>r.json()).catch(e=>(console.warn('lang',e.message),null));if(d){use(d);hook();document.title=document.title;page(document.body)}}
+let HN=null; // the beginnings of sentences, when they came as numbers
+const hole=k=>{const w=/^[A-Za-z“’]{2,}/.exec(k)?.[0];if(w&&/\{\d+\}/.test(k)&&!k.includes('<')){let L=F.get(w);if(!L)F.set(w,L=[]);let re=null;L.push([{exec:s=>(re??=new RegExp('^'+k.split(/\{\d+\}/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('([\\s\\S]+?)')+'$')).exec(s)},k])}};
+const clean=()=>{H.clear();F.clear();cache.clear();HN=null},longest=()=>{for(const L of F.values())L.sort((a,b)=>b[1].length-a[1].length)};
+/** lang/zh.json: {English: Chinese} */
+export const use=d=>{const o=Object.assign(Object.create(null),d);D=k=>o[k];clean();for(const k in o){const z=o[k];if(!z)continue;const i=k.indexOf(',');if(i>2&&i<40&&!k.includes('{')){const h=k.slice(0,i),j=z.search(/[，,]/);if(!(h in o)&&!H.has(h)&&j>0)H.set(h,z.slice(0,j))}hole(k)}longest()};
+/** lang/zh.bin, unzipped: the same without the English (tools/zhpack.cjs) */
+export const useBin=b=>{const v=new DataView(b),n=v.getUint32(0,true),T=new TextDecoder(),h=JSON.parse(T.decode(new Uint8Array(b,4,n))),at=o=>v.getUint8(o+4)*4294967296+v.getUint32(o,true);let o=4+n;const e=o+h.n*5+h.h*9,Z=JSON.parse(T.decode(new Uint8Array(b,e))),M=new Map(),B=new Map();for(let i=0;i<h.n;i++,o+=5)M.set(at(o),i);for(let i=0;i<h.h;i++,o+=9)B.set(at(o),v.getUint32(o+5,true));
+  D=k=>Z[M.get(num(k))];clean();HN=k=>{const i=B.get(num(k));if(i===undefined)return;const z=Z[i];return z.slice(0,z.search(/[，,]/))};for(const[,k]of h.gaps)hole(k);longest()};
+if(on&&typeof document!='undefined'){document.documentElement.lang='zh-Hans';const url=new URL('../lang/zh.json',import.meta.url),json=r=>r.json().then(d=>(use(d),1)),d=await (G.zhFile||fetch(url)).then(async r=>{if(!/\.bin/.test(r.url))return json(r);if(!r.ok)return json(await fetch(url));useBin(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());return 1}).catch(()=>fetch(url).then(json)).catch(e=>(console.warn('lang',e.message),null));if(d){hook();document.title=document.title;page(document.body)}}
