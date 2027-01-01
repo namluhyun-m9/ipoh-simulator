@@ -3,12 +3,12 @@
 // Nothing here uses the scene's lamps, so a whole mall costs little to draw.
 import * as T from 'three';
 import {attribute,positionWorld,cameraPosition,texture,uniform,float,vec2,vec3,vec4,int,mix,smoothstep,step,clamp,max,min,abs,pow,dot,normalize,reflect,floor,fract,sin,select,fwidth,screenCoordinate,screenUV,interleavedGradientNoise,Discard,Fn,If,log2,exp2,texture3D,cross,sign,dFdx,dFdy} from 'three/tsl';
-import {LITE,sent,lean} from './lite.js';
+import {LITE,now,lean,part,gone} from './lite.js';import {light} from './packer.js';import {drawn} from './surface.js';
 export {T};
 // floor heights are those of the outside model (js/lm/parade.js); CE = clear height under each ceiling
 // storeys: B1, G, 1, 2, 3, 4 (car park), 5
 export const LV=[-5,0,5.2,9.8,14.4,19,23],CE=[3.8,3.9,3.5,3.5,3.7,3.2,4.2],NF=7;
-export const B0=[-46,-128],BS=[92,256],LP=4,CP=8; // map area in metres, pixels per metre of the light map and the lamp map
+export const B0=[-46,-128],BS=[92,256],LP=4,CP=LITE?4:8; // map area in metres, pixels per metre of the light map and the lamp map
 const BUMP=.016; // metres between the lowest and the highest mark of the pattern sheet
 const LW=BS[0]*LP,LH=BS[1]*LP,CW=BS[0]*CP,CH=BS[1]*CP;
 export const hash=(a,b=0)=>{const v=Math.sin(a*127.1+b*311.7+1.7)*43758.5453;return v-Math.floor(v)};
@@ -20,7 +20,7 @@ export class Sheet{
   slot(s,w,h,soft){if(soft&&s.y+(s.x+w+6>this.w?s.r:0)+h+6>s.end)return null;if(s.x+w+6>this.w){s.x=4;s.y+=s.r;s.r=0}if(s.y+h+6>s.end){if(!s.full)console.warn('mall sheet full');s.full=1;s.y=s.end-h-6}const o=[s.x,s.y];s.x+=w+6;s.r=mx(s.r,h+6);return o}
   uv(x,y,w,h,asp){return{u0:(x+.5)/this.w,v0:(y+h-.5)/this.h,u1:(x+w-.5)/this.w,v1:(y+.5)/this.h,asp:asp??w/h}}
   // words in one line; asp = width over height of the written area
-  text(t,font='800',fam='Arial,Helvetica,sans-serif',px=41,sp=0,soft){const k='t'+t+font+fam+px+sp;let r=this.m.get(k);if(r)return r;const x=this.x;x.save();x.font= $t`${font} ${px}px ${fam}`;if(sp)x.letterSpacing=$c([0,"px"],sp);const w=mn(1000,Math.ceil(x.measureText(t).width)+12),h=Math.ceil(px*1.24);
+  text(t,font='800',fam='Arial,Helvetica,sans-serif',px=41,sp=0,soft){const k='t'+t+font+fam+px+sp;let r=this.m.get(k);if(r)return r;const x=this.x;x.save();x.font=`${font} ${px}px ${fam}`;if(sp)x.letterSpacing=sp+'px';const w=mn(1000,Math.ceil(x.measureText(t).width)+12),h=Math.ceil(px*1.24);
     // words are only masks, so red, green and blue each hold their own page of them
     let ch=soft?2:0,S_=null;for(;ch<3&&!S_;ch++)S_=this.slot(this.a[ch],w,h,soft||ch<2);if(!S_){x.restore();return null}ch--;const[X,Y]=S_;x.globalCompositeOperation='lighter';draw(x,t,X,Y,w,h,['#f00','#0f0','#00f'][ch]);x.restore();r=this.uv(X,Y,w,h);r.ch=ch;this.m.set(k,r);return r}
   pic(k,w,h,f){let r=this.m.get('p'+k);if(r)return r;const[X,Y]=this.slot(this.b,w,h),x=this.x;x.save();x.translate(X,Y);x.beginPath();x.rect(-1,-1,w+2,h+2);x.clip();f(x,w,h);x.restore();r=this.uv(X,Y,w,h);this.m.set('p'+k,r);return r}
@@ -35,17 +35,17 @@ export class Slate{
 }
 // up to n sheets as one array picture; a missing one stays grey
 export async function stack(list,size=2048,rest=()=>0){const n=list.length,d=new Uint8Array(size*size*4*n).fill(110);await rest();for(const[i,c]of list.entries()){if(!c)continue;let q=c;if(!(c instanceof HTMLCanvasElement)||c.width!=size||c.height!=size){q=document.createElement('canvas');q.width=q.height=size;q.getContext('2d').drawImage(c,0,0,size,size)}const X=q.getContext('2d'),h=size>>2;try{for(let j=0;j<4;j++){d.set(X.getImageData(0,j*h,size,h).data,size*4*(size*i+j*h));await rest()}}catch(e){console.warn('sheet',i,e.message)}}
-  const t=new T.DataArrayTexture(d,size,size,n);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return sent(t)}
+  const t=new T.DataArrayTexture(d,size,size,n);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return now(t)}
 
 // ---------- surface patterns: layers of one array picture, each stored as a factor around the middle grey, so the colour comes from the shape ----------
 const SZ=512,NL=14,FILE={marble:2,boards:3,wood:4,terrazzo:6,wall:7};
 const metres=[3,1.2,1.8,2,1.1,1,1.4,3,.6,.25,.6,1.2,.8,1.2]; // how big one picture is
 let PAT=null;
-export function patterns(){if(PAT)return PAT;const d=new Uint8Array(SZ*SZ*4*NL).fill(128),t=new T.DataArrayTexture(d,SZ,SZ,NL);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;
+export function patterns(){if(PAT)return PAT;const d=new Uint8Array(SZ*SZ*4*NL).fill(128);
   const c=document.createElement('canvas');c.width=c.height=SZ;const x=c.getContext('2d',{willReadFrequently:true});
   // turn a drawing into factors around its own mean; k = how strong
   const RELIEF=[.05,.10,0,.14,.10,.25,.02,.14,.05,.10,.20,.22,.6,.55];const keep=(l,k=1)=>{const s=x.getImageData(0,0,SZ,SZ).data,m=[0,0,0];for(let i=0;i<s.length;i+=4)for(let j=0;j<3;j++)m[j]+=s[i+j];for(let j=0;j<3;j++)m[j]/=SZ*SZ;const o=l*SZ*SZ*4;for(let i=0;i<s.length;i+=4){for(let j=0;j<3;j++)d[o+i+j]=mx(0,mn(255,128*(1+(s[i+j]/m[j]-1)*k)));const v=(s[i]+s[i+1]+s[i+2])/(m[0]+m[1]+m[2])-1;d[o+i+3]=mx(0,mn(255,128+255*RELIEF[l]*mx(-1,mn(1,v*1.2))))}};
-  const g=(v,a=1)=> $t`rgba(${v},${v},${v},${a})`,base=(v=128)=>{x.fillStyle=g(v);x.fillRect(0,0,SZ,SZ)},speck=(n,a,s=1.5)=>{for(let i=0;i<n;i++){x.fillStyle=g(hash(i,3)<.5?0:255,a*hash(i,5));x.fillRect(hash(i,1)*SZ,hash(i,2)*SZ,s,s)}};
+  const g=(v,a=1)=>`rgba(${v},${v},${v},${a})`,base=(v=128)=>{x.fillStyle=g(v);x.fillRect(0,0,SZ,SZ)},speck=(n,a,s=1.5)=>{for(let i=0;i<n;i++){x.fillStyle=g(hash(i,3)<.5?0:255,a*hash(i,5));x.fillRect(hash(i,1)*SZ,hash(i,2)*SZ,s,s)}};
   // painted plaster: hardly to be seen, but no wall is ever quite even
   base(200);for(let i=0;i<60;i++){const q=x.createRadialGradient(0,0,0,0,0,1),v=hash(i,41)<.5?120:255,X=hash(i,42)*SZ,Y=hash(i,43)*SZ,r=40+hash(i,44)*90;q.addColorStop(0,g(v,.07));q.addColorStop(1,g(v,0));for(const a of[-SZ,0,SZ])for(const b of[-SZ,0,SZ]){x.save();x.translate(X+a,Y+b);x.scale(r,r);x.fillStyle=q;x.fillRect(-1,-1,2,2);x.restore()}}speck(24000,.05,2);keep(0,1);
   // polished porcelain, four tiles, faint clouds
@@ -56,8 +56,8 @@ export function patterns(){if(PAT)return PAT;const d=new Uint8Array(SZ*SZ*4*NL).
   base(215);for(let i=0;i<2;i++)for(let j=0;j<4;j++){const v=hash(i,j)*16-8;x.fillStyle=g(v<0?0:255,Math.abs(v)/200);x.fillRect(i*256+3,j*128+3,250,122)}x.fillStyle='rgba(120,116,108,.8)';for(let i=0;i<2;i++)x.fillRect(i*256,0,3,SZ);for(let j=0;j<4;j++)x.fillRect(0,j*128,SZ,3);keep(10); // wall tile
   base(214);speck(14000,.22,2);x.fillStyle='rgba(120,120,118,.55)';for(const q of[0,256]){x.fillRect(q,0,5,SZ);x.fillRect(0,q,SZ,5)}x.fillStyle=g(255,.7);for(const q of[5,261]){x.fillRect(q,0,2,SZ);x.fillRect(0,q,SZ,2)}keep(11); // hung ceiling
   base(200);for(let j=0;j<8;j++){x.fillStyle=g(20,.55);x.fillRect(0,j*64,SZ,9);x.fillStyle=g(255,.4);x.fillRect(0,j*64+9,SZ,3)}keep(12); // slatted shop wall
-  base(150);for(let j=0;j<16;j++)for(let i=-1;i<8;i++){const v=hash(i&7,j)*70;x.fillStyle= $t`rgb(${110+v},${95+v*.8},${85+v*.7})`;x.fillRect(i*64+(j%2)*32+2,j*32+2,60,28)}speck(9000,.15,2);keep(13,.8);
-  const L=new T.ImageLoader();PAT={t,ready:Promise.all(Object.entries(FILE).map(([n,l])=>L.loadAsync(`tex/inside/${n}.webp`).then(i=>{x.drawImage(i,0,0,SZ,SZ);keep(l,n=='wall'?.6:1)}).catch(()=>{}))).then(()=>{sent(t).needsUpdate=true})};return PAT}
+  base(150);for(let j=0;j<16;j++)for(let i=-1;i<8;i++){const v=hash(i&7,j)*70;x.fillStyle=`rgb(${110+v},${95+v*.8},${85+v*.7})`;x.fillRect(i*64+(j%2)*32+2,j*32+2,60,28)}speck(9000,.15,2);keep(13,.8);
+  const L=new T.ImageLoader();PAT={t:null,ready:Promise.all(Object.entries(FILE).map(([n,l])=>L.loadAsync(`tex/inside/${n}.webp`).then(i=>{x.drawImage(i,0,0,SZ,SZ);keep(l,n=='wall'?.6:1)}).catch(()=>{}))).then(async()=>{let t=await drawn(d,NL);if(t)gone(d);else{t=new T.DataArrayTexture(d,SZ,SZ,NL);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true}t.wrapS=t.wrapT=T.RepeatWrapping;if(!t.isCompressedTexture)now(t);PAT.t=t})};return PAT}
 
 // ---------- maps of light ----------
 // Worked out once while building, from every lamp and with the walls in the way:
@@ -121,20 +121,13 @@ export class Maps{
       if(f>0&&f<5&&this.ov.length)for(let j=mx(0,fl((mn(...this.ov.map(o=>o[1]-o[3]))-1-B0[1])*LP));j<mn(LH,(mx(...this.ov.map(o=>o[1]+o[3]))+5-B0[1])*LP);j++)for(let i=mx(0,fl((mn(...this.ov.map(o=>o[0]-o[2]))-8-B0[0])*LP));i<mn(LW,(mx(...this.ov.map(o=>o[0]+o[2]))+1-B0[0])*LP);i++){let n=0;{const h=top-LV[f],X=(i+.5)/LP+B0[0]+SUN[0]/SUN[1]*h,Z=(j+.5)/LP+B0[1]+SUN[2]/SUN[1]*h;let k=0;for(let q=0;q<this.ov.length&&!k;q++){const o=this.ov[q],u=(X-o[0])/(o[2]+.3),v=(Z-o[1])/(o[3]+.3);k=u*u+v*v<1}if(!k)continue}for(const[sx,sz]of SS){const x=(i+.5)/LP+B0[0]+sx,z=(j+.5)/LP+B0[1]+sz,h=top-LV[f],X=x+SUN[0]/SUN[1]*h,Z=z+SUN[2]/SUN[1]*h;let k=0;for(const[ox,oz,ow,ol]of this.ov)if(((X-ox)/ow)**2+((Z-oz)/ol)**2<1&&Math.abs((((Z-oz)/1.7)%1+1)%1-.5)<.43){k=1;break}if(!k)break;n+=open(x,LV[f],z,X,Z)}ul[o+(j*LW+i)*4+2]=n*63}
       await rest()}
     return this.finish(ul,u1,u2)}
-  finish(ul,u1,u2){const t2=(d,w,h,n,F)=>{const t=new T.DataArrayTexture(d,w,h,n);t.format=F;t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return sent(t)},t3=d=>{const t=new T.Data3DTexture(d,VW,VH,VL*NF);t.format=T.RGBAFormat;t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return sent(t)};
-    const lt=t2(ul,LW,LH,NF,T.RGBAFormat),ct=(()=>{if(!LITE)return t2(this.c,CW,CH,NF,T.RGFormat);
-      // a phone: the lamps in the shiny floor at half the size, 21 MB less
-      const c=this.c,w=CW/2,h=CH/2,o=new Uint8Array(w*h*NF*2);for(let f=0,q=0;f<NF;f++)for(let j=0;j<h;j++)for(let i=0;i<w;i++)for(let e=0;e<2;e++){const p=((f*CH+2*j)*CW+2*i)*2+e;o[q++]=c[p]+c[p+2]+c[p+2*CW]+c[p+2*CW+2]+2>>2}return t2(o,w,h,NF,T.RGFormat)})();ct.minFilter=T.LinearMipmapLinearFilter;ct.generateMipmaps=true;lt.v1=t3(u1);lt.v2=t3(u2);/* lightAt() asks only at the height of people, layers 1 and 2 of 6 */const Z=VW*VH*4,at=u=>{const o=new Uint8Array(Z*2*NF),b=new Uint8Array(u.buffer,u.byteOffset);for(let f=0;f<NF;f++)o.set(b.subarray(Z*(f*VL+1),Z*(f*VL+3)),Z*2*f);return o};lt.d1=at(u1);lt.d2=at(u2);this.c=this.l=this.sh=this.lp=null;return{lt,ct}}
+  finish(ul,u1,u2){const to=(t,f,m)=>{t.format=f;t.magFilter=T.LinearFilter;t.minFilter=m?T.LinearMipmapLinearFilter:T.LinearFilter;t.generateMipmaps=!!m;t.unpackAlignment=1;t.needsUpdate=true;return now(t)};
+    /* lightAt() asks only at the height of people, layers 1 and 2 of 6 */const Z=VW*VH*4,at=u=>{const o=new Uint8Array(Z*2*NF),b=new Uint8Array(u.buffer,u.byteOffset);for(let f=0;f<NF;f++)o.set(b.subarray(Z*(f*VL+1),Z*(f*VL+3)),Z*2*f);return o},d1=at(u1),d2=at(u2),v=u=>to(new T.Data3DTexture(u,VW,VH,VL*NF),T.RGBAFormat);
+    const v1=v(u1),v2=v(u2),lt=Object.assign(to(new T.DataArrayTexture(ul,LW,LH,NF),T.RGBAFormat),{v1,v2,d1,d2}),ct=to(new T.DataArrayTexture(this.c,CW,CH,NF),T.RGFormat,1);this.c=this.l=this.sh=this.lp=null;return{lt,ct}}
   // a number for all lamps: ready-made light only fits the lamps it was made for
   get sig(){let h=7;const f=v=>{h=Math.imul(h^Math.round(v*50),16777619)>>>0};this.lp.forEach((l,k)=>{for(const[x,z,r,c,t]of l){f(k);f(x);f(z);f(r);f(c[0]);f(c[1]);f(c[2]);f(t)}});return h}
   // the light of the mall as made beforehand by _light-bake.mjs (tex/mall/light*). null: no such files, or the lamps have changed, then bake()
-  static load(){return Maps.got??=(async()=>{const J=await(await fetch('tex/mall/light.json')).json(),px=async n=>{const b=await(await fetch(`tex/mall/light_${n}.webp`)).blob(),m=await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=new OffscreenCanvas(m.width,m.height),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0);m.close();const d=x.getImageData(0,0,c.width,c.height);c.width=c.height=1;await new Promise(r=>setTimeout(r));return{w:d.width,d:new Uint32Array(d.data.buffer)}};
-    const N=VW*VH*VL*NF,u1=new Uint32Array(N),u2=new Uint32Array(N),S=VL*NF,AX=14;
-    // one picture after the other: all four at once are 190 MB
-    {const s=await px('s');for(const[n,u,of]of[['a',u1,0],['d',u2,3*VH]]){const a=await px(n);for(let k=0;k<S;k++){const X=k%AX*VW,Y=fl(k/AX)*VH;for(let j=0;j<VH;j++){let o=(k*VH+j)*VW,p=(Y+j)*a.w+X,q=(Y+j+of)*a.w+X;for(let i=0;i<VW;i++,o++,p++,q++)u[o]=a.d[p]&0xffffff|(s.d[q]&255)<<24}if(k%14==13)await new Promise(r=>setTimeout(r))}}}
-    const f=await px('f'),ul=new Uint32Array(LW*LH*NF);
-    for(let k=0;k<NF;k++)for(let j=0;j<LH;j++){let o=(k*LH+j)*LW,p=j*f.w+k*LW;const g=LH*f.w;for(let i=0;i<LW;i++,o++,p++)ul[o]=f.d[p]&255|(f.d[p+g]&255)<<8|(f.d[p+2*g]&255)<<16|0xff000000}
-    const B=x=>new Uint8Array(x.buffer);return{sig:J.sig,ul:B(ul),u1:B(u1),u2:B(u2)}})().catch(e=>{Maps.got=null;return null})}
+  static load(){return Maps.got??=light(new URL('./',document.baseURI).href+'tex/mall/light',{VW,VH,VL,NF,LW,LH}).catch(e=>{console.warn('light',e.message);Maps.got=null;return null})}
 }
 // rows of a filled outline on the fine grid
 const scan=(g,f)=>{let a=1e9,b=-1e9;for(const p of g){a=mn(a,p[1]);b=mx(b,p[1])}for(let j=mx(0,fl((a-B0[1])*LP));j<mn(LH,(b-B0[1])*LP);j++){const z=(j+.5)/LP+B0[1],X=[];for(let i=0,k=g.length-1;i<g.length;k=i++){const p=g[i],q=g[k];if((p[1]>z)!=(q[1]>z))X.push((q[0]-p[0])*(z-p[1])/(q[1]-p[1])+p[0])}X.sort((a,b)=>a-b);for(let i=0;i+1<X.length;i+=2)f(j,mx(0,Math.round((X[i]-B0[0])*LP)),mn(LW,Math.round((X[i+1]-B0[0])*LP)))}};
@@ -196,18 +189,23 @@ export function materials(sheets,slate,lt,ct,opt={}){const on=k=>opt[k]!==0;cons
 const CC=new Map(),K=new T.Color();
 // colours are kept as the square root of the light they reflect
 export const rgb=c=>{if(Array.isArray(c))return c;let v=CC.get(c);if(!v){K.set(c);CC.set(c,v=[Math.sqrt(K.r)*255,Math.sqrt(K.g)*255,Math.sqrt(K.b)*255])}return v};
+// a longer sheet with the same numbers. Where the browser can, the old one is not left lying about
+const MOVE=!!ArrayBuffer.prototype.transfer,GROW=MOVE?1.5:2,wider=(a,n)=>{const C=a.constructor;if(MOVE)return new C(a.buffer.transfer(n*C.BYTES_PER_ELEMENT));const b=new C(n);b.set(a);return b};
 export class Rec{
   constructor(v=4096){this.v=0;this.i=0;this.cap=v;this.P=new Float32Array(v*3);this.N=new Int8Array(v*4);this.T=new Float32Array(v*2);this.C=new Uint8Array(v*4);this.M=new Uint8Array(v*4);this.E=new Int16Array(v*4);this.I=new Uint32Array(v*2)}
-  room(v,i){if(this.v+v>this.cap){const c=this.cap=mx(this.cap*2,this.v+v),g=(a,n)=>{const b=new a.constructor(c*n);b.set(a);return b};this.P=g(this.P,3);this.N=g(this.N,4);this.T=g(this.T,2);this.C=g(this.C,4);this.M=g(this.M,4);this.E=g(this.E,4)}if(this.i+i>this.I.length){const b=new Uint32Array(mx(this.I.length*2,this.i+i));b.set(this.I);this.I=b}}
+  room(v,i){if(this.v+v>this.cap){const c=this.cap=mx(fl(this.cap*GROW),this.v+v),g=(a,n)=>wider(a,c*n);this.P=g(this.P,3);this.N=g(this.N,4);this.T=g(this.T,2);this.C=g(this.C,4);this.M=g(this.M,4);this.E=g(this.E,4)}if(this.i+i>this.I.length)this.I=wider(this.I,mx(fl(this.I.length*GROW),this.i+i))}
   clear(){this.v=this.i=0;return this}
-  mesh(mat){if(!this.i)return null;const g=new T.BufferGeometry(),a=(n,A,s,k)=>g.setAttribute(n,new T.BufferAttribute(A.slice(0,this.v*s),s,k));a('position',this.P,3);a('nrm',this.N,4,true);a('tuv',this.T,2);a('col',this.C,4,true);a('prm',this.M,4,true);a('edg',this.E,4,true);g.setIndex(new T.BufferAttribute(LITE&&this.v<65536?new Uint16Array(this.I.subarray(0,this.i)):this.I.slice(0,this.i),1));g.computeBoundingSphere();lean(g);const o=new T.Mesh(g,mat);o.matrixAutoUpdate=false;return o}
+  // the finished shape. seal(): done early, and the sheets it was written on are let go
+  geo(){if(!this.i)return null;const g=new T.BufferGeometry(),a=(n,A,s,k)=>g.setAttribute(n,new T.BufferAttribute(s==3?A.slice(0,this.v*s):part(A,this.v*s),s,k));a('position',this.P,3);a('nrm',this.N,4,true);a('tuv',this.T,2);a('col',this.C,4,true);a('prm',this.M,4,true);a('edg',this.E,4,true);g.setIndex(new T.BufferAttribute(LITE&&this.v<65536?new Uint16Array(this.I.subarray(0,this.i)):this.I.slice(0,this.i),1));g.computeBoundingSphere();lean(g);return g}
+  seal(){const g=this.g=this.geo(),L=g?[...Object.values(g.attributes),g.index].map(a=>a.array.buffer):[];for(const k of'PNTCMEI'){if(!L.includes(this[k].buffer))gone(this[k]);this[k]=null}}
+  mesh(mat){const g=this.g||this.geo();if(!g)return null;const o=new T.Mesh(g,mat);o.matrixAutoUpdate=false;return o}
 }
 // surface kinds: l layer, g gloss, e glow, m metal
 export const S={paint:{l:0,g:.42},matte:{l:0,g:.08},gloss:{l:0,g:.86},plastic:{l:0,g:.62},metal:{l:8,g:.72,m:.9},chrome:{l:0,g:.95,m:1},lacq:{l:0,g:.95,m:.2},tile:{l:1,g:.93},marble:{l:2,g:.93},boards:{l:3,g:.62},wood:{l:4,g:.5},carpet:{l:5,g:0},terr:{l:6,g:.88},wall:{l:7,g:.1},cloth:{l:9,g:.02},wtile:{l:10,g:.85},grid:{l:11,g:.04},slat:{l:12,g:.3},brick:{l:13,g:.06},
   lamp:{l:0,g:0,e:.95},soft:{l:0,g:0,e:.55},dim:{l:0,g:.2,e:.3},glow:{l:0,g:0,e:.44},cove:{l:0,g:0,e:.72},screen:{l:0,g:.7,e:.42}};
 const fin=s=>{s.p=[s.l,(s.g||0)*255,(s.e||0)*255,(s.m||0)*255];s.s=1/(metres[s.l]||1);return s};for(const k in S)fin(S[k]);
 // picture of sheet i, glowing by lit 0..1
-export const picS=(i,lit=0)=>{const q=Math.round(mn(1,+lit)*10);return S[$c(["pic",0,"_",1],i,q)]??=fin({l:200+i,g:.32,e:Math.sqrt(q/10)*.5})};
+export const picS=(i,lit=0)=>{const q=Math.round(mn(1,+lit)*10);return S['pic'+i+'_'+q]??=fin({l:200+i,g:.32,e:Math.sqrt(q/10)*.5})};
 
 export let R=null,G=null; // where shapes go now: solid things, see-through things
 export const into=(o,g,f)=>{const a=R,b=G;R=o;G=g;try{f()}finally{R=a;G=b}};

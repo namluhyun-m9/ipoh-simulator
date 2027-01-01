@@ -22,7 +22,7 @@ let want=null;try{want=localStorage.getItem('ipoh-want')}catch{}
 const [own,why]=q?[q=='tiny'?0:q!='0'?1:2,'asked']:want!=null&&want in[0,1,2]?[+want,'chosen']:(navigator.webdriver||!globalThis.screen)&&!Q.has('auto')?[sg.coarse?1:2,'test']:judge(sg);
 export const LEVEL=q?own:Math.min(own,run.cap),LITE=LEVEL<2,TINY=LEVEL<1,ASTC=!!sg.astc,SLIM=LEVEL==1&&!!run.slim,PAD=isPad(sg),NATIVE=sg.coarse||PAD;
 export let TOUCH=NATIVE;export const hands=v=>{TOUCH=v}; // a computer with a touch screen changes over when it is touched (js/comfort.js)
-run.lv=LEVEL;run.why=LEVEL<own?$c(["last start: ",0],run.capWhy):why;run.s=sg;run.start?.(); // closed too often: the page asks first (run.hold, js/main.js). No await in this file: many files import it, and files that import each other in a circle would then wait for each other for ever in a packed copy and in some Safaris
+run.lv=LEVEL;run.why=LEVEL<own?'last start: '+run.capWhy:why;run.s=sg;run.start?.(); // closed too often: the page asks first (run.hold, js/main.js). No await in this file: many files import it, and files that import each other in a circle would then wait for each other for ever in a packed copy and in some Safaris
 // ---------- the picture engine stopped, or never started ----------
 let lost=false;
 // Comes back by itself, one level lighter, in the saved game. A page in the background loses the engine without any fault: same level again.
@@ -31,7 +31,7 @@ export function engineLost(save){if(lost)return;lost=true;try{save?.()}catch{}co
 // true once, right after such a return: go straight back into the game
 export const cameBack=()=>{try{const b=sessionStorage.getItem('ipoh-back');sessionStorage.removeItem('ipoh-back');return b=='1'}catch{return false}};
 const SMALL=new Set('art/wall art/food art/film art/ads art/lobby art/lake art/town art/dawn art/city art/mine art/stars art/fields art/eve art/feed art/kin art/row art/tv art/beach art/post art/palms art/smash art/road art/hoard art/bill art/scene art/ad art/view art/mural art/neon art/heads art/ward art/studio concrete_c concrete_n goods/c goods/m goods/n ground/g inside/boards inside/boards_n inside/cement inside/cement_n inside/green inside/kopi inside/kopi_n inside/street inside/terrazzo inside/wall inside/wall_n inside/wood inside/wood_n mall/food mall/tech mall/wear plaster_c plaster_n shop/goods shop/relief street/kit0_c street/kit0_m street/kit0_n street/kit1_c street/kit1_m street/kit1_n trees/far trees/far_n trees/frond trees/leaf'.split(' '));
-export const pic=u=>LITE?u.replace(/(^|\/)tex\/([\w/]+)\.webp$/,(a,b,n)=>SMALL.has(n)?$c([0,"tex_s/",1],b,n)+'.webp':a):u;
+export const pic=u=>LITE?u.replace(/(^|\/)tex\/([\w/]+)\.webp$/,(a,b,n)=>SMALL.has(n)?b+'tex_s/'+n+'.webp':a):u;
 if(LITE)DefaultLoadingManager.setURLModifier(pic);
 
 // Drawn sheets (signs, posters) and people's skins go to the graphics card at half size. The big drawing stays with whoever drew it: when they draw again, the small one follows.
@@ -52,11 +52,15 @@ function sweep(X){const get=X.get;X.get=function(k){const d=get.call(this,k);if(
   setInterval(()=>{if(document.hidden)return;beat++;for(const r of SHEETS){const t=r.deref();if(!t)SHEETS.delete(r);else if(X.has(t)){const d=get.call(X,t);if(d.initialized&&beat-d.seen>5){t.dispose();t.needsUpdate=true}}}},1e4)}
 /** a picture made of numbers: they go once the graphics card has them */
 export const sent=t=>{if(LITE)t.onUpdate=()=>{t.image.data=null;t.onUpdate=null};return t};
+/** the same, and the card gets it at once: whoever makes several big ones, one after the other, never has two of them in memory */
+let RN=null;export const now=t=>{const d=t.image.data;sent(t);if(RN)try{RN.initTexture(t);if(!t.image.data)gone(d)}catch(e){console.warn('lite: now',e.message)}return t};
+/** numbers nobody needs any more go back at once: until the browser tidies up by itself a phone counts them all */
+export const gone=a=>{a?.buffer?.transfer?.(0)};
 const HAD=new WeakSet();
 // may the graphics card forget this picture? Not one that nobody can draw again: it would come back empty (js/tidy.js)
 export const redraws=t=>{const o=DONE.get(t.source);return o?!!(o.f||o.c):!HAD.has(t.source)};
 const leave=t=>{const s=t.source,i=s.data;if(!pics(i)||t.userData.stays)return;let mini;if(/_(body_[ck]|(head|opacity)_c)$/.test(t.name)){mini=paper(128,128);mini.getContext('2d').drawImage(i,0,0,128,128)}s.data={width:i.width,height:i.height,mini};HAD.add(s);i.close?.()};
-export function half(R){const X=R._textures,up=X?.updateTexture,big=new WeakMap();if(!up)return console.warn('lite: no texture hook');lazy=true;shapes(R.backend);texts(R);sweep(X);
+export function half(R){const X=R._textures,up=X?.updateTexture,big=new WeakMap();if(!up)return console.warn('lite: no texture hook');lazy=true;shapes(R.backend);texts(R);sweep(X);RN=R;
   X.updateTexture=function(t,...r){const s=t.source,o=s&&DONE.get(s);if(o)return show(this,up,t,o,r);if(s&&HAD.has(s)){const q=this.get(t);if(q.initialized===true){q.version=t.version;return q.generation}console.warn('lite: a picture that is gone',t.name);return up.call(this,t,...r)}if(s&&!t.isRenderTargetTexture&&!t.isDepthTexture&&!t.isDataTexture&&!t.isDataArrayTexture){let b=big.get(s);const i=s.data;
       if(!b&&i&&!t.userData.fits&&i.width*i.height>=4e5&&(i instanceof HTMLCanvasElement||pics(i)&&(TINY&&i.width*i.height>=1e6||/_(body|head)$/.test(t.name)))){const c=document.createElement('canvas');c.width=Math.max(1,i.width>>1);c.height=Math.max(1,i.height>>1);b={i,c,x:c.getContext('2d'),v:-1};big.set(s,b);s.data=c}
       if(b&&b.v!=s.version){b.v=s.version;b.x.clearRect(0,0,b.c.width,b.c.height);b.x.imageSmoothingQuality='high';b.x.drawImage(b.i,0,0,b.c.width,b.c.height);if(pics(b.i)){b.i.close?.();b.i=null;b.done=1}}
@@ -64,7 +68,7 @@ export function half(R){const X=R._textures,up=X?.updateTexture,big=new WeakMap(
     const v=up.call(this,t,...r);if(s&&this.get(t).version===t.version)leave(t);return v}}
 // ---------- the shader texts ----------
 // Two hundred programs, 35 kB of text each, and three.js keeps every text as a name for its program: 25 MB. A short name does the same. The compiled shaders stay for good, because their text cannot be had again.
-const short=t=>{if(!t||t.length<200)return t;let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return $t`#${t.length}:${a>>>0}:${b>>>0}`};
+const short=t=>{if(!t||t.length<200)return t;let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return`#${t.length}:${a>>>0}:${b>>>0}`};
 function texts(R){const P=R._pipelines,B=R.backend;if(!P?.programs||!B.gl)return;P._releaseProgram=()=>{};
   for(const k of['vertex','fragment']){const M=P.programs[k],get=M.get,set=M.set;M.get=function(t){return get.call(this,short(t))};M.set=function(t,v){return set.call(this,short(t),v)}}
   const mk=B.createProgram,ask=P.getForRender;B.createProgram=function(p){mk.call(this,p);p.code=short(p.code)};
@@ -84,6 +88,8 @@ function shapes(B){const U=B?.attributeUtils;if(!U||!B.gl)return;BK=B;const mk=U
 export const back=(g,...more)=>{if(!BK)return;for(const a of[g.attributes.position,g.index,...more.map(n=>g.attributes[n])])if(a&&OUT.has(a)){fetch_(a);AGAIN.add(a)}if(AGAIN.size&&!wait)wait=setTimeout(()=>{wait=0;for(const a of AGAIN)if(WANT.has(a)&&!DEAD.has(a))drop(a);AGAIN.clear()},3000)};
 const all=(o,f)=>o.traverse(m=>{if(m.geometry&&!m.isSkinnedMesh&&!m.geometry.isInstancedBufferGeometry)f(m.geometry)});
 export const spent=o=>{if(BK)all(o,g=>{if(!g.boundingSphere)g.computeBoundingSphere();for(const a of list(g))if(!WANT.has(a)&&plain(a)){WANT.add(a);drop(a)}});return o};
+// the first n numbers of a writer's sheet. Where the card gets them at once (lean) they need no copy of their own
+export const part=(A,n)=>BK&&n>150?A.subarray(0,n):A.slice(0,n);
 // all but the corners themselves and their order: for shapes that somebody still measures (the mall)
-export const lean=g=>{if(BK)for(const k in g.attributes){const a=g.attributes[k];if(k!='position'&&!WANT.has(a)&&plain(a)){WANT.add(a);drop(a)}}};
+export const lean=g=>{if(BK)for(const k in g.attributes){const a=g.attributes[k];if(k!='position'&&!WANT.has(a)&&plain(a)){WANT.add(a);RN._attributes.update(a,1);drop(a)}}}; // 1: corners. Sent at once, also what nobody has seen yet
 export const dead=o=>{if(BK)all(o,g=>{for(const a of list(g))DEAD.add(a)})}; // just before its shapes are thrown away for good
