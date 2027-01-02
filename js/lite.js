@@ -60,12 +60,27 @@ const HAD=new WeakSet();
 // may the graphics card forget this picture? Not one that nobody can draw again: it would come back empty (js/tidy.js)
 export const redraws=t=>{const o=DONE.get(t.source);return o?!!(o.f||o.c):!HAD.has(t.source)};
 const leave=t=>{const s=t.source,i=s.data;if(!pics(i)||t.userData.stays)return;let mini;if(/_(body_[ck]|(head|opacity)_c)$/.test(t.name)){mini=paper(128,128);mini.getContext('2d').drawImage(i,0,0,128,128)}s.data={width:i.width,height:i.height,mini};HAD.add(s);i.close?.()};
-export function half(R){const X=R._textures,up=X?.updateTexture,big=new WeakMap();if(!up)return console.warn('lite: no texture hook');lazy=true;shapes(R.backend);texts(R);sweep(X);RN=R;
+export function half(R){const X=R._textures,up=X?.updateTexture,big=new WeakMap();if(!up)return console.warn('lite: no texture hook');lazy=true;shapes(R.backend);texts(R);flows(R);sweep(X);RN=R;
   X.updateTexture=function(t,...r){const s=t.source,o=s&&DONE.get(s);if(o)return show(this,up,t,o,r);if(s&&HAD.has(s)){const q=this.get(t);if(q.initialized===true){q.version=t.version;return q.generation}console.warn('lite: a picture that is gone',t.name);return up.call(this,t,...r)}if(s&&!t.isRenderTargetTexture&&!t.isDepthTexture&&!t.isDataTexture&&!t.isDataArrayTexture){let b=big.get(s);const i=s.data;
       if(!b&&i&&!t.userData.fits&&i.width*i.height>=4e5&&(i instanceof HTMLCanvasElement||pics(i)&&(TINY&&i.width*i.height>=1e6||/_(body|head)$/.test(t.name)))){const c=document.createElement('canvas');c.width=Math.max(1,i.width>>1);c.height=Math.max(1,i.height>>1);b={i,c,x:c.getContext('2d'),v:-1};big.set(s,b);s.data=c}
       if(b&&b.v!=s.version){b.v=s.version;b.x.clearRect(0,0,b.c.width,b.c.height);b.x.imageSmoothingQuality='high';b.x.drawImage(b.i,0,0,b.c.width,b.c.height);if(pics(b.i)){b.i.close?.();b.i=null;b.done=1}}
       if(b?.done)b.v=s.version}
     const v=up.call(this,t,...r);if(s&&this.get(t).version===t.version)leave(t);return v}}
+// ---------- no stops while you walk ----------
+// A thing of a new kind needs a program of its own on the graphics card. Made on the spot, the whole picture stands still until it is ready: most of the jerks on a phone. While the game runs (flow.cam is the camera of the game, js/post.js)
+// the card makes it on the side and the thing appears when it is done; and no more than MS of each picture go into writing new programs. With a dark screen (a door, the title) everything is made at once, as before.
+export const flow={cam:null,used:0};const MS=4;
+function flows(R){const B=R.backend,mk=B.createRenderPipeline,done=B._completeCompile,draw=R._renderObjectDirect,KNOWN=new WeakMap(),SENT=new WeakMap(),put=B.updateBinding;let free=0;if(!B.gl||!draw||!mk||!done)return;
+  // three.js sends every list that is marked 'may change' again with every picture, changed or not: 0.8 MB a picture in a street of parked motorcycles, lamps and houses. A list goes up when its version says so. Not for lists of copies that never said anything (version 0): three.js makes some of its own and counts on this
+  const list=B.updateAttribute,LAST=new WeakMap();B.updateAttribute=function(a){const v=a.version;if((v>0||!a.isInstancedBufferAttribute)&&!a.isInterleavedBufferAttribute&&LAST.get(a)===v)return;LAST.set(a,v);return list.call(this,a)};
+  // small lists of numbers go to the card with every thing that is drawn, a hundred times a picture, changed or not: only the changed ones now
+  B.updateBinding=function(b){const a=b.buffer;if(!b.isUniformsGroup&&a?.length<=256&&!b.updateRanges?.length){const g=this.get(b).bufferGPU,o=SENT.get(b);if(o&&o.g===g){let i=a.length;while(i--&&o.a[i]===a[i]);if(i<0)return;o.a.set(a)}else SENT.set(b,{g,a:a.slice()})}return put.call(this,b)};
+  B.createRenderPipeline=function(e,p){if(p||!flow.cam||e.camera!==flow.cam||e.object.isQuadMesh)return mk.call(this,e,p);
+    const g=this.gl,r=e.pipeline,n=g.createProgram(),v=this.get(r.vertexProgram).shaderGPU,f=this.get(r.fragmentProgram).shaderGPU,ask=this.parallel?.COMPLETION_STATUS_KHR;g.attachShader(n,f);g.attachShader(n,v);g.linkProgram(n);this.set(r,{programGPU:n,fragmentShader:f,vertexShader:v});
+    let k=12;const look=()=>{if(this.get(r).programGPU!==n)return;if(performance.now()>free&&(ask?g.getProgramParameter(n,ask):--k<0)){done.call(this,e,r);free=performance.now()+9}else requestAnimationFrame(look)};requestAnimationFrame(look)}; // a browser that cannot be asked gets twelve pictures of time. Gone in the meantime: nothing to do
+  R._renderObjectDirect=function(o,m,s,c,l,g,x,i){if(c!==flow.cam||o.isQuadMesh||KNOWN.get(o)===m)return draw.call(this,o,m,s,c,l,g,x,i);
+    if(this._objects.get(o,m,s,c,l,this._currentRenderContext,x,i)._nodeBuilderState){KNOWN.set(o,m);return draw.call(this,o,m,s,c,l,g,x,i)} // drawn before, with everything it needs
+    if(flow.used>MS)return;const t=performance.now();draw.call(this,o,m,s,c,l,g,x,i);flow.used+=performance.now()-t;KNOWN.set(o,m)}}
 // ---------- the shader texts ----------
 // Two hundred programs, 35 kB of text each, and three.js keeps every text as a name for its program: 25 MB. A short name does the same. The compiled shaders stay for good, because their text cannot be had again.
 const short=t=>{if(!t||t.length<200)return t;let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return`#${t.length}:${a>>>0}:${b>>>0}`};

@@ -35,7 +35,8 @@ function node(n){if(n.k!=null){const z=D(n.k);if(z!=null)return z===''?null:fill
   if(n.b!=null){let i=0;const z=tr(n.b);return Array.isArray(n.x)?z[n.m](n.p,m=>tr(n.x[i++]??m)):z[n.m](n.p,()=>tr(n.x))}return null}
 function html(s){return s.split(/(<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<svg[\s\S]*?<\/svg>|<!--[\s\S]*?-->|<[^>]*>)/).map((p,i)=>i%2?(p[1]=='s'&&/^<s(tyle|cript|vg)/.test(p)?p:attr(p)):words.test(p)?/&\w+;|&#/.test(p)?en(tr(de(p))):tr(p):p).join('')}
 // a sentence nobody remembers: try it without the space and the stop at its end, with a small first letter, without what follows a comma, in parts
-function guess(s){const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s);if(m[1]||m[3]){const z=tr(m[2]);return z===m[2]?null:m[1]+z+m[3]}
+function guess(s){const dd=/^(Day \d+), ((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ [A-Z][a-z]{2})(?:, (.+))?$/.exec(s);if(dd)return dd.slice(1).filter(Boolean).map((x,i)=>tr(i==2?x[0].toUpperCase()+x.slice(1):x)).join('，'); // the line with the date at the top
+  const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s);if(m[1]||m[3]){const z=tr(m[2]);return z===m[2]?null:m[1]+z+m[3]}
   let z;const l=s[0]>='A'&&s[0]<='Z'?s[0].toLowerCase()+s.slice(1):s[0].toUpperCase()+s.slice(1);if((z=known(l))!=null&&z!==l)return z;
   const p=/^([\s\S]+?)(…|[.!?,:;])$/.exec(s);if(p&&(z=known(p[1]))!=null&&z!==p[1])return z+PU[p[2]];
   if(!/[.!?…]$/.test(s))for(const q of'.!?')if((z=known(s+q))!=null&&z!==s+q)return z.replace(/[。！？]$/,'');

@@ -25,6 +25,6 @@ const D=new T.Vector3(),F=new T.Vector3();
 export const lens=cam=>cam.isPerspectiveCamera?Math.tan(cam.fov*Math.PI/360)/.5317:1;
 const LIM=TINY?{full:2,mid:2,a:3.4,b:7}:{full:4,mid:9,a:4.8,b:9.5};
 const FULL_HOUSE={full:3,mid:6,a:3.4,b:8};
-export function thin(people,cam,lim=LIM){const near=lens(cam);turn=now()+5;cam.getWorldDirection(F);const L=[];for(const p of people){if(!p?.root||!p.root.visible)continue;D.copy(p.root.position).sub(cam.position);D.y=0;const d=D.length()*near,out=D.dot(F)<D.length()*.42-.35;L.push([d+(out?6:0),p])}
+export function thin(people,cam,lim=LIM){const near=lens(cam);turn=now()+(LITE?3:5);cam.getWorldDirection(F);const L=[];for(const p of people){if(!p?.root||!p.root.visible)continue;D.copy(p.root.position).sub(cam.position);D.y=0;const d=D.length()*near,out=D.dot(F)<D.length()*.42-.35;L.push([d+(out?6:0),p])}
   // whoever is close and in the picture keeps the whole face, also the third and fourth in a talk (a grandmother without eyes was seen on 26 Dec); somebody outside the picture takes nobody's place
   const many=LITE&&!TINY&&lim===LIM&&L.length>8;if(many)lim=FULL_HOUSE;L.sort((a,b)=>a[0]-b[0]);L.forEach(([d,p],i)=>dress(p,i<lim.full&&d<lim.a||d<3.3&&i<lim.full+(many?4:3)?many&&d>1.9?.5:0:i<lim.mid&&d<lim.b?1:2));return now()<turn}

@@ -1,6 +1,6 @@
 // The camera: ambient occlusion, wet reflections, bloom, depth of field, tone mapping, grade, edges, grain and letterbox.
 // Reads the time of day from scene.userData.sky.look (js/sky.js). Quality 0 draws straight to the screen for phones.
-import {LITE,half} from './lite.js';import * as T from 'three';
+import {LITE,half,flow} from './lite.js';import * as T from 'three';
 import {Fn,If,Loop,Break,texture,select,length,pass,rtt,uniform,uv,screenCoordinate,float,vec2,vec3,vec4,mat3,mix,smoothstep,step,clamp,min,max,abs,pow,exp,log2,dot,cross,normalize,reflect,fract,floor,sin,dFdx,dFdy,getViewPosition,interleavedGradientNoise} from 'three/tsl';
 import {ao} from 'three/addons/tsl/display/GTAONode.js';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
@@ -100,7 +100,7 @@ export function makePost(R,scene,camera){
     render(dt=.016){time=(time+dt)%1000;ck+=((cineOn?1:0)-ck)*Math.min(1,dt*4);if(ck<.002)ck=0;fk+=(foc-fk)*Math.min(1,dt*5);R.getDrawingBufferSize(size);
       const sky=root.userData.sky,k=sky?.look||dflt,inside=P.scene!==root,cam2=P.camera,W=size.x,H=size.y,bars=ck*Math.max(0,(1-W/H/2.35)/2);
       if(G.waterInAlpha)G.waterInAlpha.value=q?64:0;
-      if(!q){R.toneMappingExposure=k.exposure*1.25;R.render(P.scene,cam2);return} // shortcut: no letterbox at quality 0, draw it in CSS if phones need it
+      if(!q){R.toneMappingExposure=k.exposure*1.25;flow.cam=P.flow?cam2:null;flow.used=0;try{R.render(P.scene,cam2)}finally{flow.cam=null}return} // shortcut: no letterbox at quality 0, draw it in CSS if phones need it
       if(!play)build();sp.scene=P.scene;cam2.updateMatrixWorld();const f=sky&&!inside?Math.max(0,cam2.getWorldDirection(dir).dot(sky.u.sun.value)):0;
       U.expo.value=k.exposure*(1-.5*Math.sqrt(k.gold)*f*f); // the eye closes a little when facing a low sun
       for(const n of['contrast','sat','warm','night','gold'])U[n].value=k[n];if(inside)U.night.value=U.gold.value=0;U.wet.value=inside?0:sky?.st.wet||0;U.rain.value=k.rain;U.time.value=time;U.vig.value=k.vig+.12*ck;U.bars.value=bars;U.grain.value=.014+.010*k.night;U.asp.value=W/H;U.bl.value=k.bloom*.8;U.sharp.value=.55;U.toe.value=globalThis.__toe??1;U.zn.value=cam2.near*cam2.far;U.zd.value=cam2.far-cam2.near;U.zf.value=cam2.far;
